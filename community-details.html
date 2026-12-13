@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Community Details | NotifyUs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Strict Black & White Palette */
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Page Loader */
+        .page-loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.3s;
+        }
+        .page-loader.hidden { opacity: 0; pointer-events: none; }
+        .spinner-dark {
+            width: 30px; height: 30px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin-bottom: 15px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            width: 100%; background-color: var(--white); display: flex; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid var(--light-gray);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .back-btn {
+            background: none; border: none; font-size: 24px; color: var(--black);
+            cursor: pointer; margin-right: 15px; display: flex; align-items: center;
+        }
+        .header-title { font-size: 18px; font-weight: 700; color: var(--black); }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            width: 100%; max-width: 600px; padding: 20px;
+            display: flex; flex-direction: column; gap: 20px; padding-bottom: 40px;
+        }
+
+        /* Community Hero Card */
+        .hero-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .hero-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hero-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            border: 2px solid var(--light-gray);
+            flex-shrink: 0;
+        }
+
+        .hero-titles { flex: 1; min-width: 0; }
+        
+        .hero-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--black);
+            line-height: 1.2;
+            margin-bottom: 4px;
+            word-wrap: break-word;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .hero-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Action Buttons (Edit / Save) */
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: var(--off-white);
+            color: var(--black);
+            border: 1px solid var(--light-gray);
+        }
+        .btn-edit:hover { background: var(--light-gray); }
+
+        .btn-save {
+            background: var(--black);
+            color: var(--white);
+            border: 1px solid var(--black);
+        }
+        .btn-save:hover { background: var(--dark-gray); }
+
+        /* Description Area */
+        .description-box {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            border-top: 1px solid var(--light-gray);
+            padding-top: 16px;
+        }
+
+        .text-truncated {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .read-more-btn {
+            color: var(--black);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 6px;
+            display: inline-block;
+            text-decoration: underline;
+        }
+
+        /* Expanded Info Grid */
+        .expanded-info {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+            background: var(--off-white);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--light-gray);
+        }
+        .expanded-info.active { display: grid; }
+        
+        @media (max-width: 480px) {
+            .expanded-info { grid-template-columns: 1fr; }
+        }
+
+        .info-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info-row label { font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; }
+        .info-row span { font-size: 14px; font-weight: 500; color: var(--black); }
+
+        /* Menu List */
+        .menu-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--light-gray);
+            text-decoration: none;
+            color: var(--black);
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:hover { background: var(--off-white); }
+
+        .menu-item i {
+            font-size: 22px;
+            color: var(--black);
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item-text {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .menu-item-arrow {
+            color: var(--gray);
+            font-size: 18px;
+        }
+
+        /* Members Section */
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 12px;
+            margin-top: 10px;
+        }
+
+        .member-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .member-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--white);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--light-gray);
+        }
+
+        .member-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .member-details h4 { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 2px; }
+        .member-details p { font-size: 12px; color: var(--gray); }
+
+        .member-role-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--black);
+            background: var(--off-white);
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--light-gray);
+            white-space: nowrap;
+        }
+
+        /* Loading & Empty States */
+        .loading-state {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 40px 0; color: var(--gray);
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="spinner-dark"></div>
+        <p>Loading community...</p>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <button class="back-btn" onclick="window.location.href='index.html'">
+            <i class="ph ph-arrow-left"></i>
+        </button>
+        <div class="header-title">Community Details</div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div id="contentArea" style="display: none; flex-direction: column; gap: 20px;">
+            
+            <!-- Hero Section -->
+            <section class="hero-card" id="heroCard">
+                <div class="hero-header">
+                    <div class="hero-logo" id="heroLogo">C</div>
+                    <div class="hero-titles">
+                        <div class="hero-name" id="heroName">Community Name</div>
+                        <div class="hero-meta">
+                            <span><i class="ph ph-users"></i> <span id="heroMembers">0</span> Members</span>
+                            <span><i class="ph ph-buildings"></i> <span id="heroCategory">Category</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="description-box">
+                    <div id="descText" class="text-truncated">No description available.</div>
+                    <span class="read-more-btn" id="readMoreBtn" onclick="toggleReadMore()">Read more</span>
+                    
+                    <div class="expanded-info" id="expandedInfo">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <div class="hero-actions">
+                    <button class="btn-small btn-edit" onclick="editCommunity()">
+                        <i class="ph ph-pencil-simple"></i> Edit
+                    </button>
+                    <button class="btn-small btn-save" onclick="saveCommunity()">
+                        <i class="ph ph-floppy-disk"></i> Save
+                    </button>
+                </div>
+            </section>
+
+            <!-- Navigation Menu -->
+            <section class="menu-section" id="communityNav">
+                <!-- Filled by JS -->
+            </section>
+
+            <!-- Members Section -->
+            <section>
+                <div class="section-title">Community Members</div>
+                <div class="member-list" id="memberList">
+                    <!-- Filled by JS -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // 1. Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            authDomain: "notify-us-we-chat.firebaseapp.com",
+            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+            projectId: "notify-us-we-chat",
+            storageBucket: "notify-us-we-chat.firebasestorage.app",
+            messagingSenderId: "791536387032",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+            measurementId: "G-0PL9C5GG1W"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        const $ = (id) => document.getElementById(id);
+
+        // Helpers
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+        let currentCommunityId = null;
+        let communityData = null;
+
+        // 2. Initialization
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            // Get community ID from URL or user profile
+            const urlParams = new URLSearchParams(window.location.search);
+            let targetId = urlParams.get('id');
+
+            if (!targetId) {
+                // Fallback: Get user's active community
+                try {
+                    const userDoc = await db.collection("users").doc(user.uid).get();
+                    if (userDoc.exists) {
+                        targetId = userDoc.data().activeCommunityId;
+                    }
+                } catch (e) {
+                    console.error("Could not fetch user profile", e);
+                }
+            }
+
+            if (!targetId) {
+                alert("No community selected.");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentCommunityId = targetId;
+            await loadCommunityDetails();
+            await loadMembers();
+            
+            $("pageLoader").classList.add("hidden");
+            $("contentArea").style.display = "flex";
+        });
+
+        // 3. Load Details
+        async function loadCommunityDetails() {
+            try {
+                const doc = await db.collection("organisations").doc(currentCommunityId).get();
+                if (!doc.exists) {
+                    alert("Community not found.");
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                communityData = doc.data();
+
+                // Populate Hero Card
+                $("heroName").textContent = communityData.name || "Unnamed Community";
+                $("heroMembers").textContent = communityData.membersCount || 1;
+                $("heroCategory").textContent = communityData.category || "Organisation";
+                
+                // Logo
+                const logoEl = $("heroLogo");
+                if (communityData.logoUrl) {
+                    logoEl.innerHTML = `<img src="${esc(communityData.logoUrl)}" style="width:100%;height:100%;border-radius:12px;object-fit:cover;">`;
+                } else {
+                    logoEl.textContent = initials(communityData.name);
+                }
+
+                // Description
+                const desc = communityData.description || "No description available.";
+                $("descText").textContent = desc;
+
+                // Expanded Info Grid
+                const loc = communityData.location || {};
+                const contact = communityData.contact || {};
+                const ops = communityData.operations || {};
+
+                $("expandedInfo").innerHTML = `
+                    <div class="info-row"><label>Acronym</label><span>${esc(communityData.acronym || 'N/A')}</span></div>
+                    <div class="info-row"><label>Established</label><span>${esc(communityData.yearEstablished || 'N/A')}</span></div>
+                    <div class="info-row"><label>Registration</label><span>${esc(communityData.registrationStatus || 'N/A')}</span></div>
+                    <div class="info-row"><label>Reg. Number</label><span>${esc(communityData.registrationNumber || 'N/A')}</span></div>
+                    <div class="info-row"><label>Email</label><span>${esc(contact.email || 'N/A')}</span></div>
+                    <div class="info-row"><label>Phone</label><span>${esc(contact.phone || 'N/A')}</span></div>
+                    <div class="info-row"><label>Website</label><span>${esc(contact.website || 'N/A')}</span></div>
+                    <div class="info-row"><label>Country</label><span>${esc(loc.country || 'N/A')}</span></div>
+                    <div class="info-row"><label>District</label><span>${esc(loc.district || 'N/A')}</span></div>
+                    <div class="info-row"><label>City</label><span>${esc(loc.city || 'N/A')}</span></div>
+                    <div class="info-row"><label>Address</label><span>${esc(loc.address || 'N/A')}</span></div>
+                    <div class="info-row"><label>Scope</label><span>${esc(ops.scope || 'N/A')}</span></div>
+                    <div class="info-row"><label>Size</label><span>${esc(ops.size || 'N/A')}</span></div>
+                    <div class="info-row"><label>Sectors</label><span>${esc(ops.sectors || 'N/A')}</span></div>
+                `;
+
+                // Render Menu Buttons (Blueprint)
+                renderCommunityMenu();
+
+            } catch (err) {
+                console.error("Error loading details:", err);
+                alert("Failed to load community details.");
+            }
+        }
+
+        // 4. Toggle Read More
+        window.toggleReadMore = function() {
+            const descText = $("descText");
+            const infoGrid = $("expandedInfo");
+            const btn = $("readMoreBtn");
+
+            if (infoGrid.classList.contains("active")) {
+                // Collapse
+                infoGrid.classList.remove("active");
+                descText.classList.add("text-truncated");
+                btn.textContent = "Read more";
+            } else {
+                // Expand
+                infoGrid.classList.add("active");
+                descText.classList.remove("text-truncated");
+                btn.textContent = "Show less";
+            }
+        };
+
+        // 5. Placeholder Actions for Edit/Save
+        window.editCommunity = function() {
+            // In production, this would open an edit modal or redirect to an edit page.
+            window.location.href = `edit-community.html?id=${currentCommunityId}`;
+        };
+
+        window.saveCommunity = function() {
+            // Placeholder for saving changes if this page becomes editable directly.
+            alert("Community details saved (Simulated).");
+        };
+
+        // 6. Render Community Menu (Blueprint Part IX)
+        function renderCommunityMenu() {
+            const menuContainer = $("communityNav");
+            const buttons = [
+                { label: "Community/Organisation Structure", icon: "ph-tree-structure", url: `community-structure.html?id=${currentCommunityId}` },
+                { label: "Community/Organisation Leadership", icon: "ph-crown", url: `community-leadership.html?id=${currentCommunityId}` },
+                { label: "Our Leaders Directory", icon: "ph-user-list", url: `leaders-directory.html?id=${currentCommunityId}` },
+                { label: "Community Records", icon: "ph-folder-open", url: `community-records.html?id=${currentCommunityId}` },
+                { label: "Community Links", icon: "ph-link", url: `community-links.html?id=${currentCommunityId}` },
+                { label: "Policies, Rules & Regulations", icon: "ph-file-text", url: `community-policies.html?id=${currentCommunityId}` },
+                { label: "Community Services", icon: "ph-hand-heart", url: `community-services.html?id=${currentCommunityId}` },
+                { label: "Raise Concern or Inquiry", icon: "ph-warning-circle", url: `raise-concern.html?communityId=${currentCommunityId}` },
+                { label: "Create Group", icon: "ph-users-four", url: `create-group.html?communityId=${currentCommunityId}` },
+                { label: "Community Calendar", icon: "ph-calendar-blank", url: `community-calendar.html?id=${currentCommunityId}` },
+                { label: "Community Polls", icon: "ph-chart-pie-slice", url: `community-polls.html?id=${currentCommunityId}` }
+            ];
+
+            menuContainer.innerHTML = buttons.map(btn => `
+                <a href="${btn.url}" class="menu-item">
+                    <i class="ph ${btn.icon}"></i>
+                    <div class="menu-item-text">${btn.label}</div>
+                    <i class="ph ph-caret-right menu-item-arrow"></i>
+                </a>
+            `).join('');
+        }
+
+        // 7. Load Members
+        async function loadMembers() {
+            const list = $("memberList");
+            list.innerHTML = `<div class="loading-state"><div class="spinner-dark"></div></div>`;
+
+            try {
+                // Fetch memberships for this community
+                const snap = await db.collection("memberships").where("organisationId", "==", currentCommunityId).get();
+                
+                if (snap.empty) {
+                    list.innerHTML = `<div style="text-align:center; padding:20px; color:var(--gray);">No members found.</div>`;
+                    return;
+                }
+
+                // Fetch each user's profile details
+                const memberPromises = snap.docs.map(async (doc) => {
+                    const data = doc.data();
+                    let userProfile = {};
+                    try {
+                        const userDoc = await db.collection("users").doc(data.userId).get();
+                        if (userDoc.exists) userProfile = userDoc.data();
+                    } catch (e) {}
+
+                    return {
+                        ...data,
+                        name: userProfile.fullName || "Unknown User",
+                        photoURL: userProfile.photoURL || null
+                    };
+                });
+
+                const members = await Promise.all(memberPromises);
+                
+                // Render
+                list.innerHTML = members.map(m => {
+                    const avatarHtml = m.photoURL 
+                        ? `<img src="${esc(m.photoURL)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`
+                        : initials(m.name);
+
+                    const roleTag = m.position || m.role || "Member";
+
+                    return `
+                        <div class="member-card">
+                            <div class="member-info">
+                                <div class="member-avatar">${avatarHtml}</div>
+                                <div class="member-details">
+                                    <h4>${esc(m.name)}</h4>
+                                    <p>Joined ${new Date(m.joinedAt?.toDate() || Date.now()).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                            <div class="member-role-tag">${esc(roleTag)}</div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                console.error("Error loading members:", err);
+                list.innerHTML = `<div style="text-align:center; color:var(--error-red);">Failed to load members.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
