@@ -117,8 +117,9 @@
     <section class="login-card">
       <div class="welcome-label">WELCOME BACK</div>
       <h2 class="card-title">Sign in to your account</h2>
-      <p class="description">Welcome back! Sign in to continue connecting with people and organisations.</p>
+      <p class="description" id="loginDescription">Welcome back! Sign in to continue connecting with people and organisations.</p>
 
+      <!-- Email/Password Form -->
       <form id="loginForm" novalidate>
         <div class="form-group">
           <label for="email">Email address</label>
@@ -144,8 +145,10 @@
         <button type="submit" id="loginBtn" class="btn-primary">Sign In</button>
       </form>
 
-      <div class="divider">OR</div>
+      <!-- Divider -->
+      <div class="divider" id="googleDivider">OR</div>
 
+      <!-- Google Button -->
       <button type="button" id="googleBtn" class="btn-google">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
         Continue with Google
@@ -175,7 +178,6 @@
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    // Complete and Valid Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
       authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -197,11 +199,39 @@
     const passwordInput = document.getElementById("password");
     const loginBtn = document.getElementById("loginBtn");
     const googleBtn = document.getElementById("googleBtn");
+    const googleDivider = document.getElementById("googleDivider");
     const messageBox = document.getElementById("formMessage");
     const forgotPassword = document.getElementById("forgotPassword");
     const togglePassword = document.getElementById("togglePassword");
+    const loginDescription = document.getElementById("loginDescription");
 
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    // DYNAMIC LOGIN UI: Check how the user signed up previously
+    const savedAuthProvider = localStorage.getItem("auth_provider");
+
+    if (savedAuthProvider === "google") {
+      // Hide Email/Password Form and Divider
+      loginForm.style.display = "none";
+      googleDivider.style.display = "none";
+      
+      // Update UI Text
+      loginDescription.textContent = "You previously signed up with Google. Continue to your account.";
+      document.querySelector(".card-title").textContent = "Welcome back";
+      
+      // Make Google Button look like primary button (optional)
+      googleBtn.style.background = "var(--black)";
+      googleBtn.style.color = "var(--white)";
+      googleBtn.style.border = "none";
+      
+    } else if (savedAuthProvider === "password") {
+      // Hide Google Button and Divider
+      googleBtn.style.display = "none";
+      googleDivider.style.display = "none";
+      
+      // Update UI Text
+      loginDescription.textContent = "Sign in with your email and password.";
+    }
 
     function showMessage(message, type = "error") {
       messageBox.textContent = message;
@@ -261,36 +291,30 @@
         };
 
         if (isGoogle) {
-          // Data from Google Sign-In
           userData.fullName = user.displayName || "User";
           userData.photoURL = user.photoURL || null;
           userData.emailVerified = user.emailVerified;
           userData.authProvider = "google";
         } else {
-          // Data from LocalStorage for Email/Password Signup
           const pendingData = localStorage.getItem("pending_registration");
           if (pendingData) {
             try {
               const parsed = JSON.parse(pendingData);
               userData.fullName = parsed.fullName;
-              userData.emailVerified = true; // Verified because they just logged in successfully
+              userData.emailVerified = true;
               userData.authProvider = "password";
-              
-              // Clear it once used
               localStorage.removeItem("pending_registration");
             } catch (e) {
               console.error("Error parsing local pending data", e);
               userData.fullName = user.displayName || "User";
             }
           } else {
-            // Fallback if local storage was cleared
             userData.fullName = user.displayName || "User";
             userData.emailVerified = true;
             userData.authProvider = "password";
           }
         }
 
-        // Create the document
         await setDoc(userRef, userData);
         console.log("Created new Firestore document for user:", user.uid);
       }
@@ -330,6 +354,9 @@
           return;
         }
 
+        // Ensure localStorage flag is set
+        localStorage.setItem("auth_provider", "password");
+
         // Create Firestore doc if missing
         await checkAndCreateUserDoc(user, false);
 
@@ -349,7 +376,10 @@
     // GOOGLE SIGN IN
     googleBtn.addEventListener("click", async () => {
       clearMessage();
-      setLoading(googleBtn, true, "Continue with Google");
+      
+      const originalHTML = googleBtn.innerHTML;
+      googleBtn.innerHTML = '<span class="spinner" style="border-color:rgba(0,0,0,0.2);border-top-color:#000;"></span>Connecting...';
+      googleBtn.disabled = true;
 
       try {
         await setPersistence(auth, browserLocalPersistence);
@@ -359,9 +389,13 @@
         if (!user.emailVerified) {
           await signOut(auth);
           showMessage("Your Google account email could not be verified.", "error");
-          setLoading(googleBtn, false, "Continue with Google");
+          googleBtn.disabled = false;
+          googleBtn.innerHTML = originalHTML;
           return;
         }
+
+        // Ensure localStorage flag is set
+        localStorage.setItem("auth_provider", "google");
 
         // Create Firestore doc if missing
         await checkAndCreateUserDoc(user, true);
@@ -372,7 +406,8 @@
       } catch (error) {
         console.error("Google login error:", error);
         showMessage(getErrorMessage(error));
-        setLoading(googleBtn, false, "Continue with Google");
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = originalHTML;
       }
     });
 
