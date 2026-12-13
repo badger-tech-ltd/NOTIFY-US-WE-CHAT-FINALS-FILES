@@ -99,17 +99,6 @@
             box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
         }
 
-        /* Menu Section Title */
-        .menu-section-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--gray);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 10px;
-            padding-left: 5px;
-        }
-
         /* List Layout */
         .menu-list {
             display: flex;
@@ -268,13 +257,8 @@
             <input type="text" id="menuSearch" placeholder="Search features, pages, or tools...">
         </div>
 
-        <!-- Frequently Used Section -->
-        <div class="menu-section-title" id="frequentTitle" style="display: none;">Frequently Used</div>
-        <div class="menu-list" id="frequentList"></div>
-
-        <!-- All Features Section -->
-        <div class="menu-section-title" id="allTitle">All Features</div>
-        <div class="menu-list" id="allFeaturesList">
+        <!-- Unified Menu List -->
+        <div class="menu-list" id="menuList">
             <!-- Populated via JS -->
         </div>
     </main>
@@ -333,65 +317,43 @@
 
         const pageLoader = document.getElementById('pageLoader');
         const menuSearch = document.getElementById('menuSearch');
-        const frequentTitle = document.getElementById('frequentTitle');
-        const frequentList = document.getElementById('frequentList');
-        const allTitle = document.getElementById('allTitle');
-        const allFeaturesList = document.getElementById('allFeaturesList');
+        const menuList = document.getElementById('menuList');
 
         let currentUser = null;
         let usageData = [];
 
-        // Define the Default Categories and Features
-        const defaultCategories = [
-            {
-                title: "Organisation & Community",
-                features: [
-                    { id: 'communities', label: 'My Communities', icon: 'ph-users-three', url: 'my-communities.html' },
-                    { id: 'register-org', label: 'Register Organisation', icon: 'ph-buildings', url: 'register-community.html' },
-                    { id: 'dashboard', label: "Leaders' Dashboard", icon: 'ph-chart-line-up', url: 'dashboard.html' }
-                ]
-            },
-            {
-                title: "Communication & Participation",
-                features: [
-                    { id: 'raise', label: 'Raise Concern or Inquiry', icon: 'ph-warning-circle', url: 'raise-concern.html' },
-                    { id: 'polls', label: 'Voting & Polls', icon: 'ph-chart-pie-slice', url: 'polls.html' },
-                    { id: 'events', label: 'Events & Activities', icon: 'ph-calendar', url: 'events.html' },
-                    { id: 'meet', label: 'Meetings & Calls', icon: 'ph-video-camera', url: 'meet.html' }
-                ]
-            },
-            {
-                title: "Discovery & Opportunities",
-                features: [
-                    { id: 'search', label: 'Universal Search', icon: 'ph-magnifying-glass', url: 'search.html' },
-                    { id: 'jobs', label: 'Jobs & Opportunities', icon: 'ph-briefcase', url: 'jobs.html' },
-                    { id: 'business', label: 'Business & Marketplace', icon: 'ph-storefront', url: 'business.html' },
-                    { id: 'education', label: 'Education Services', icon: 'ph-graduation-cap', url: 'education.html' }
-                ]
-            },
-            {
-                title: "Content & Productivity",
-                features: [
-                    { id: 'videos', label: 'Videos & Media', icon: 'ph-play-circle', url: 'videos.html' },
-                    { id: 'library', label: 'Notebook & Library', icon: 'ph-book-open', url: 'library.html' },
-                    { id: 'tasks', label: 'Task Management', icon: 'ph-check-square', url: 'tasks.html' },
-                    { id: 'calendar', label: 'Calendar & Schedules', icon: 'ph-calendar-blank', url: 'calendar.html' }
-                ]
-            },
-            {
-                title: "Personal Services",
-                features: [
-                    { id: 'credentials', label: 'Digital Credentials', icon: 'ph-certificate', url: 'credentials.html' },
-                    { id: 'verify', label: 'Get Verified', icon: 'ph-seal-check', url: 'get-verified.html' },
-                    { id: 'finance', label: 'Financial Services', icon: 'ph-bank', url: 'financial.html' },
-                    { id: 'weather', label: 'Weather Forecast', icon: 'ph-cloud-sun', url: 'weather.html' },
-                    { id: 'leisure', label: 'Leisure & Games', icon: 'ph-game-controller', url: 'leisure.html' }
-                ]
-            }
+        // Flattened default feature order (Defined by the Product Blueprint)
+        const defaultFeatureList = [
+            // Organisation & Community
+            { id: 'communities', label: 'My Communities', icon: 'ph-users-three', url: 'my-communities.html' },
+            { id: 'register-org', label: 'Register Organisation', icon: 'ph-buildings', url: 'register-community.html' },
+            { id: 'dashboard', label: "Leaders' Dashboard", icon: 'ph-chart-line-up', url: 'dashboard.html' },
+            
+            // Communication & Participation
+            { id: 'raise', label: 'Raise Concern or Inquiry', icon: 'ph-warning-circle', url: 'raise-concern.html' },
+            { id: 'polls', label: 'Voting & Polls', icon: 'ph-chart-pie-slice', url: 'polls.html' },
+            { id: 'events', label: 'Events & Activities', icon: 'ph-calendar', url: 'events.html' },
+            { id: 'meet', label: 'Meetings & Calls', icon: 'ph-video-camera', url: 'meet.html' },
+            
+            // Discovery & Opportunities
+            { id: 'search', label: 'Universal Search', icon: 'ph-magnifying-glass', url: 'search.html' },
+            { id: 'jobs', label: 'Jobs & Opportunities', icon: 'ph-briefcase', url: 'jobs.html' },
+            { id: 'business', label: 'Business & Marketplace', icon: 'ph-storefront', url: 'business.html' },
+            { id: 'education', label: 'Education Services', icon: 'ph-graduation-cap', url: 'education.html' },
+            
+            // Content & Productivity
+            { id: 'videos', label: 'Videos & Media', icon: 'ph-play-circle', url: 'videos.html' },
+            { id: 'library', label: 'Notebook & Library', icon: 'ph-book-open', url: 'library.html' },
+            { id: 'tasks', label: 'Task Management', icon: 'ph-check-square', url: 'tasks.html' },
+            { id: 'calendar', label: 'Calendar & Schedules', icon: 'ph-calendar-blank', url: 'calendar.html' },
+            
+            // Personal Services
+            { id: 'credentials', label: 'Digital Credentials', icon: 'ph-certificate', url: 'credentials.html' },
+            { id: 'verify', label: 'Get Verified', icon: 'ph-seal-check', url: 'get-verified.html' },
+            { id: 'finance', label: 'Financial Services', icon: 'ph-bank', url: 'financial.html' },
+            { id: 'weather', label: 'Weather Forecast', icon: 'ph-cloud-sun', url: 'weather.html' },
+            { id: 'leisure', label: 'Leisure & Games', icon: 'ph-game-controller', url: 'leisure.html' }
         ];
-
-        // Flatten all features for easy searching
-        const allFeaturesFlat = defaultCategories.flatMap(c => c.features);
 
         // Track click in Firestore
         async function trackClick(featureId, featureName) {
@@ -402,7 +364,7 @@
                 const usageRef = doc(db, "users", currentUser.uid, "app_usage", featureId);
                 const dateRef = doc(db, "users", currentUser.uid, "app_usage_daily", `${featureId}_${today}`);
 
-                // Update main usage
+                // Update main usage atomically
                 const usageSnap = await getDoc(usageRef);
                 if (usageSnap.exists()) {
                     await updateDoc(usageRef, {
@@ -450,7 +412,7 @@
             event.preventDefault();
             const url = event.currentTarget.getAttribute('href');
             
-            // Track click before navigating
+            // Track click (Fire-and-forget logic: we await it, but it catches errors internally)
             await trackClick(featureId, featureName);
             
             window.location.href = url;
@@ -460,74 +422,63 @@
         function renderMenu() {
             const searchTerm = menuSearch.value.toLowerCase();
 
-            // 1. If searching, show flat list of matches
+            // 1. Handle Search (Flat List)
             if (searchTerm.length > 0) {
-                frequentTitle.style.display = 'none';
-                frequentList.style.display = 'none';
-                allTitle.textContent = 'Search Results';
-                allTitle.style.display = 'block';
-
-                const matches = allFeaturesFlat.filter(f => 
+                const matches = defaultFeatureList.filter(f => 
                     f.label.toLowerCase().includes(searchTerm)
                 );
 
                 if (matches.length === 0) {
-                    allFeaturesList.innerHTML = `
+                    menuList.innerHTML = `
                         <div class="empty-state">
                             <i class="ph ph-magnifying-glass"></i>
                             <p>No features found matching "${searchTerm}"</p>
                         </div>
                     `;
                 } else {
-                    allFeaturesList.innerHTML = matches.map(f => createMenuItemHTML(f)).join('');
+                    menuList.innerHTML = matches.map(f => createMenuItemHTML(f)).join('');
                 }
                 return;
             }
 
-            // 2. Normal view (No search)
-            allTitle.textContent = 'All Features';
-
-            // Determine Frequently Used (Top 3)
-            const sortedByUsage = [...allFeaturesFlat]
-                .map(f => {
-                    const usage = usageData.find(u => u.featureId === f.id);
-                    return { ...f, clicks: usage?.clicks || 0 };
-                })
-                .filter(f => f.clicks > 0)
-                .sort((a, b) => b.clicks - a.clicks);
-
-            const topFeatures = sortedByUsage.slice(0, 3);
-            const topIds = topFeatures.map(f => f.id);
-
-            // Render Frequently Used
-            if (topFeatures.length > 0) {
-                frequentTitle.style.display = 'block';
-                frequentList.style.display = 'flex';
-                frequentList.innerHTML = topFeatures.map(f => createMenuItemHTML(f)).join('');
-            } else {
-                frequentTitle.style.display = 'none';
-                frequentList.style.display = 'none';
-                frequentList.innerHTML = '';
-            }
-
-            // Render All Features (Default Categories, excluding Top Features)
-            let htmlOutput = '';
+            // 2. Handle Personalised Normal View
+            const now = Date.now();
             
-            defaultCategories.forEach(cat => {
-                // Filter out features that are already in the top list
-                const remainingFeatures = cat.features.filter(f => !topIds.includes(f.id));
+            // Calculate a dynamic score for each feature
+            const scoredFeatures = defaultFeatureList.map((feature, index) => {
+                const usage = usageData.find(u => u.featureId === feature.id);
                 
-                if (remainingFeatures.length > 0) {
-                    htmlOutput += `
-                        <div style="padding: 12px 20px 8px; font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; background: var(--white); border-bottom: 1px solid var(--light-gray);">
-                            ${cat.title}
-                        </div>
-                        ${remainingFeatures.map(f => createMenuItemHTML(f)).join('')}
-                    `;
+                let score = 0;
+                if (usage) {
+                    // Basic score is the number of clicks
+                    const baseScore = usage.clicks;
+                    
+                    // Recency multiplier: How recently was it used? 
+                    // If used in the last 24 hours, multiply heavily. If used last month, barely multiply.
+                    const lastUsedTime = usage.lastUsed ? new Date(usage.lastUsed).getTime() : 0;
+                    const hoursSinceUsed = (now - lastUsedTime) / (1000 * 60 * 60);
+                    
+                    // Recency formula: 1 + (100 / (hoursSinceUsed + 1))
+                    // Meaning: If used 1 hour ago, multiplier is ~50. If used 100 hours ago, multiplier is ~2.
+                    const recencyMultiplier = 1 + (100 / (Math.max(0, hoursSinceUsed) + 1));
+                    
+                    score = baseScore * recencyMultiplier;
                 }
+
+                return { ...feature, score, originalIndex: index };
             });
 
-            allFeaturesList.innerHTML = htmlOutput;
+            // Sort logic:
+            // 1. Higher score first.
+            // 2. If scores are equal (e.g., both 0), retain original default order.
+            scoredFeatures.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                return a.originalIndex - b.originalIndex;
+            });
+
+            menuList.innerHTML = scoredFeatures.map(f => createMenuItemHTML(f)).join('');
         }
 
         // Initialization
@@ -551,7 +502,7 @@
             }
         });
 
-        // Live Search Listener (Filters in-memory data, no extra DB reads)
+        // Live Search Listener
         menuSearch.addEventListener('input', () => {
             if (currentUser) renderMenu();
         });
