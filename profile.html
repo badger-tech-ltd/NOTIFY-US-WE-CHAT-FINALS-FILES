@@ -166,18 +166,51 @@
             letter-spacing: -0.5px;
         }
 
+        /* --- SCROLLING EMAIL CONTAINER --- */
         .profile-email {
             font-size: 15px;
             color: var(--gray);
             display: flex;
             align-items: center;
-            gap: 8px;
             background: var(--off-white);
             padding: 10px 18px;
             border-radius: var(--radius-full);
             border: 1px solid var(--light-gray);
             font-weight: 500;
             margin-bottom: 20px;
+            width: 100%;
+            max-width: 320px; /* Limits width so it doesn't stretch infinitely */
+            overflow: hidden; /* Hides the overflow text */
+            position: relative;
+        }
+
+        .profile-email i {
+            flex-shrink: 0;
+            margin-right: 8px;
+        }
+
+        .email-scroll-wrap {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            text-align: left;
+        }
+
+        .email-text {
+            display: inline-block;
+            padding-left: 0;
+        }
+
+        /* Animation triggers only if the text is too long */
+        .email-text.scrolling {
+            padding-left: 100%;
+            animation: scrollEmail 10s linear infinite;
+        }
+
+        @keyframes scrollEmail {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
         }
 
         .btn-edit-profile {
@@ -389,9 +422,12 @@
             
             <div class="profile-name" id="displayName">Loading...</div>
             
+            <!-- Email Container with Scroll Wrap -->
             <div class="profile-email">
                 <i class="ph ph-envelope-simple"></i>
-                <span id="displayEmail">loading@email.com</span>
+                <div class="email-scroll-wrap">
+                    <span class="email-text" id="displayEmail">loading@email.com</span>
+                </div>
             </div>
 
             <a href="edit-complete-profile.html" class="btn-edit-profile">
@@ -546,6 +582,14 @@
 
                     displayName.textContent = name;
                     displayEmail.textContent = email;
+
+                    // Check if email is too long and add scrolling class
+                    setTimeout(() => {
+                        const wrap = document.querySelector('.email-scroll-wrap');
+                        if (displayEmail.scrollWidth > wrap.clientWidth) {
+                            displayEmail.classList.add('scrolling');
+                        }
+                    }, 100);
 
                     if (avatarUrl) {
                         profileAvatar.innerHTML = `<img src="${avatarUrl}" alt="Profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
