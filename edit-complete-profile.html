@@ -13,6 +13,10 @@
     <!-- Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
+    <!-- Cropper.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
     <style>
         :root {
             /* Strict Black & White Palette */
@@ -44,41 +48,23 @@
 
         /* Loading Overlay */
         .page-loader {
-            position: fixed;
-            inset: 0;
-            background: var(--off-white);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            transition: opacity 0.3s;
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.3s;
         }
-        .page-loader.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
+        .page-loader.hidden { opacity: 0; pointer-events: none; }
         .spinner-dark {
-            width: 30px; height: 30px;
-            border: 3px solid var(--light-gray);
-            border-top-color: var(--black);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 15px;
+            width: 30px; height: 30px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin-bottom: 15px;
         }
         .page-loader p { font-size: 14px; color: var(--gray); font-weight: 500; }
 
         /* --- HEADER --- */
         header {
-            width: 100%;
-            background-color: var(--white);
-            display: flex;
-            align-items: center;
-            padding: 15px 20px;
-            border-bottom: 1px solid var(--light-gray);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            width: 100%; background-color: var(--white); display: flex; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid var(--light-gray);
+            position: sticky; top: 0; z-index: 100;
         }
 
         .back-btn {
@@ -90,249 +76,170 @@
 
         /* --- MAIN CONTENT --- */
         main {
-            width: 100%;
-            max-width: 600px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            padding-bottom: 100px;
+            width: 100%; max-width: 600px; padding: 20px;
+            display: flex; flex-direction: column; gap: 20px; padding-bottom: 100px;
         }
+
+        /* Quick Actions */
+        .quick-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+        .action-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--white); padding: 16px 20px; border-radius: var(--radius-lg);
+            border: 1px solid var(--light-gray); text-decoration: none; color: var(--black);
+            font-weight: 600; font-size: 15px; transition: background 0.2s; box-shadow: var(--shadow-sm);
+        }
+        .action-btn:hover { background: var(--off-white); }
+        .action-btn .left-content { display: flex; align-items: center; gap: 12px; }
+        .action-btn i { font-size: 24px; }
 
         /* Section Cards */
         .form-section {
-            background: var(--white);
-            border-radius: var(--radius-lg);
-            padding: 24px;
-            border: 1px solid var(--light-gray);
-            box-shadow: var(--shadow-sm);
+            background: var(--white); border-radius: var(--radius-lg); padding: 24px;
+            border: 1px solid var(--light-gray); box-shadow: var(--shadow-sm);
         }
-
         .section-title {
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            color: var(--black);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid var(--light-gray);
+            font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--black);
+            display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--light-gray);
             padding-bottom: 10px;
         }
-        
         .section-title i { color: var(--black); font-size: 20px; }
 
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--gray);
-            margin-bottom: 8px;
-        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray); margin-bottom: 8px; }
 
         .form-group input,
         .form-group textarea,
         .form-group select {
-            width: 100%;
-            min-height: 48px;
-            padding: 12px 14px;
-            border: 1px solid var(--light-gray);
-            border-radius: var(--radius-md);
-            font-size: 15px;
-            font-family: inherit;
-            color: var(--black);
-            background: var(--white);
-            outline: none;
-            transition: border-color 0.2s;
+            width: 100%; min-height: 48px; padding: 12px 14px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            font-size: 15px; font-family: inherit; color: var(--black);
+            background: var(--white); outline: none; transition: border-color 0.2s;
         }
 
-        .form-group textarea {
-            resize: vertical;
-            min-height: 80px;
+        .form-group input:disabled {
+            background-color: var(--off-white); color: var(--gray); cursor: not-allowed;
         }
 
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            border-color: var(--black);
-            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
         }
 
-        /* Nickname Validation Status */
-        .nickname-status {
-            font-size: 12px;
-            margin-top: 5px;
+        /* Phone Input Group */
+        .phone-group {
             display: flex;
-            align-items: center;
-            gap: 4px;
+            gap: 10px;
         }
+        .phone-group select {
+            width: 110px;
+            flex-shrink: 0;
+        }
+        .phone-group input {
+            flex: 1;
+        }
+
+        /* Username/Nickname Status */
+        .nickname-status { font-size: 12px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
         .nickname-status.available { color: #000; font-weight: 600; }
         .nickname-status.taken { color: var(--error-red); font-weight: 600; }
         .nickname-status.checking { color: var(--gray); }
 
         /* Profile Photo Upload */
-        .photo-upload-area {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
+        .photo-upload-area { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
         .current-photo {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--light-gray);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--white);
-            border: 3px solid var(--white);
-            box-shadow: var(--shadow-sm);
+            width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
+            background: var(--light-gray); display: flex; align-items: center; justify-content: center;
+            font-size: 28px; font-weight: 700; color: var(--white);
+            border: 3px solid var(--white); box-shadow: var(--shadow-sm);
         }
-
-        .upload-btn-wrapper {
-            position: relative;
-            overflow: hidden;
-            display: inline-block;
-        }
-
+        .upload-btn-wrapper { position: relative; overflow: hidden; display: inline-block; }
         .btn-upload {
-            border: 1px solid var(--black);
-            color: var(--black);
-            background: transparent;
-            padding: 8px 16px;
-            border-radius: var(--radius-full);
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s;
+            border: 1px solid var(--black); color: var(--black); background: transparent;
+            padding: 8px 16px; border-radius: var(--radius-full); font-size: 13px;
+            font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;
         }
-        
-        .btn-upload:hover {
-            background: var(--black);
-            color: var(--white);
-        }
-
+        .btn-upload:hover { background: var(--black); color: var(--white); }
         .upload-btn-wrapper input[type=file] {
-            font-size: 100px;
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            cursor: pointer;
+            font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer;
         }
 
-        /* --- MULTI-SELECT INTERESTS --- */
-        .interests-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 8px;
-        }
-
+        /* Multi-Select Interests */
+        .interests-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
         .interest-pill {
-            padding: 8px 16px;
-            border: 1px solid var(--light-gray);
-            border-radius: var(--radius-full);
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--gray);
-            cursor: pointer;
-            background: var(--white);
-            transition: all 0.2s;
-            user-select: none;
+            padding: 8px 16px; border: 1px solid var(--light-gray); border-radius: var(--radius-full);
+            font-size: 13px; font-weight: 500; color: var(--gray); cursor: pointer;
+            background: var(--white); transition: all 0.2s; user-select: none;
         }
+        .interest-pill:hover { border-color: var(--gray); color: var(--black); }
+        .interest-pill.selected { background: var(--black); color: var(--white); border-color: var(--black); }
 
-        .interest-pill:hover {
-            border-color: var(--gray);
-            color: var(--black);
+        /* Email Change Button */
+        .btn-change-email {
+            margin-top: 8px; background: var(--white); border: 1px solid var(--black);
+            color: var(--black); padding: 8px 16px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
         }
-
-        .interest-pill.selected {
-            background: var(--black);
-            color: var(--white);
-            border-color: var(--black);
-        }
+        .btn-change-email:hover { background: var(--black); color: var(--white); }
 
         /* Save Button */
         .save-btn-container {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 15px 20px;
-            background: var(--white);
-            border-top: 1px solid var(--light-gray);
-            display: flex;
-            justify-content: center;
-            z-index: 100;
+            position: fixed; bottom: 0; left: 0; right: 0; padding: 15px 20px;
+            background: var(--white); border-top: 1px solid var(--light-gray);
+            display: flex; justify-content: center; z-index: 100;
         }
-
         .btn-save {
-            width: 100%;
-            max-width: 600px;
-            min-height: 50px;
-            border: none;
-            border-radius: var(--radius-md);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            color: var(--white);
-            background: var(--black);
-            transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            width: 100%; max-width: 600px; min-height: 50px; border: none;
+            border-radius: var(--radius-md); font-size: 16px; font-weight: 700;
+            cursor: pointer; color: var(--white); background: var(--black);
+            transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
         }
-
         .btn-save:hover { background: var(--dark-gray); }
         .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
 
         /* Messages */
         .message {
-            display: none;
-            padding: 12px;
-            border-radius: var(--radius-md);
-            font-size: 13px;
-            line-height: 1.5;
-            margin-bottom: 20px;
-            text-align: center;
-            font-weight: 500;
+            display: none; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; line-height: 1.5; margin-bottom: 20px; text-align: center; font-weight: 500;
         }
         .message.show { display: block; }
         .message.error { color: var(--black); background: #ffebee; border: 1px solid #ffcdd2; }
         .message.success { color: var(--white); background: var(--black); }
         .message.info { color: var(--black); background: var(--light-gray); }
 
-        /* Spinner */
         .spinner {
-            width: 18px; height: 18px;
-            border: 2px solid rgba(255,255,255,0.4);
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .helper-text { font-size: 11px; color: var(--gray); margin-top: 4px; display: block; }
 
-        /* Helper text */
-        .helper-text {
-            font-size: 11px;
-            color: var(--gray);
-            margin-top: 4px;
-            display: block;
+        /* --- CROPPING MODAL --- */
+        .crop-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.9); z-index: 1000; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; backdrop-filter: blur(4px);
         }
+        .crop-modal.active { display: flex; }
+        .crop-header { color: var(--white); font-size: 18px; font-weight: 600; margin-bottom: 20px; text-align: center; }
+        .crop-container {
+            width: 320px; height: 320px; background: var(--black); border-radius: 50%;
+            overflow: hidden; position: relative; border: 4px solid var(--white);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2); margin-bottom: 30px;
+        }
+        .crop-container img { display: block; max-width: 100%; background-color: var(--black); }
+        .cropper-view-box { outline: 2px solid var(--white); outline-color: var(--white); border-radius: 50%; }
+        .cropper-face { background-color: transparent; }
+        .cropper-line { background-color: var(--white); }
+        .cropper-point { background-color: var(--white); width: 6px; height: 6px; }
+        .cropper-modal { background-color: var(--black); opacity: 0.6; }
+        .crop-actions { display: flex; gap: 15px; width: 100%; max-width: 320px; }
+        .crop-btn { flex: 1; padding: 14px; border-radius: var(--radius-full); border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .crop-btn.cancel { background: transparent; color: var(--white); border: 1px solid var(--white); }
+        .crop-btn.cancel:hover { background: var(--white); color: var(--black); }
+        .crop-btn.save { background: var(--white); color: var(--black); }
+        .crop-btn.save:hover { background: var(--light-gray); }
+        .crop-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -353,6 +260,22 @@
 
     <!-- MAIN CONTENT -->
     <main>
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="raise-concern.html" class="action-btn">
+                <div class="left-content">
+                    <i class="ph ph-warning-circle"></i> Raise Concern or Inquiry to Leaders
+                </div>
+                <i class="ph ph-caret-right" style="font-size:18px; color:var(--gray);"></i>
+            </a>
+            <a href="my-communities.html" class="action-btn">
+                <div class="left-content">
+                    <i class="ph ph-users-three"></i> My Communities
+                </div>
+                <i class="ph ph-caret-right" style="font-size:18px; color:var(--gray);"></i>
+            </a>
+        </div>
+
         <div id="formMessage" class="message"></div>
 
         <!-- Account & Photo -->
@@ -376,14 +299,28 @@
                 <input type="text" id="nickname" placeholder="e.g. john_doe" required>
                 <div id="nicknameStatus" class="nickname-status"></div>
             </div>
+        </section>
 
+        <!-- Security / Email Section -->
+        <section class="form-section">
+            <div class="section-title"><i class="ph ph-envelope-simple"></i> Account Email</div>
+            
             <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="email" placeholder="you@example.com" required>
-                <span class="helper-text">
-                    <i class="ph ph-info"></i> If you change this, a verification link will be sent to the new email.
-                </span>
+                <label>Current Email Address</label>
+                <input type="email" id="currentEmail" disabled>
             </div>
+
+            <div class="form-group" id="newEmailGroup" style="display: none;">
+                <label>New Email Address</label>
+                <input type="email" id="newEmailInput" placeholder="Enter new email">
+            </div>
+
+            <button type="button" class="btn-change-email" id="changeEmailBtn">Change Email</button>
+            <button type="button" class="btn-change-email" id="submitEmailBtn" style="display: none; background: var(--black); color: var(--white);">Verify & Update</button>
+            
+            <span class="helper-text" style="margin-top: 12px;">
+                <i class="ph ph-info"></i> Changing your email requires verification. A link will be sent to the new email. Your profile email will only update once verified.
+            </span>
         </section>
 
         <!-- Personal Details -->
@@ -397,7 +334,20 @@
 
             <div class="form-group">
                 <label>Country</label>
-                <input type="text" id="country" placeholder="e.g. Uganda">
+                <select id="country">
+                    <option value="">Select Country...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <div class="phone-group">
+                    <select id="phoneCode">
+                        <!-- Populated via JS based on Country -->
+                    </select>
+                    <input type="tel" id="phoneNumber" placeholder="e.g. 771234567" maxlength="15">
+                </div>
+                <span class="helper-text" id="phoneError" style="color: var(--error-red); display: none;"></span>
             </div>
 
             <div class="form-group">
@@ -422,9 +372,7 @@
             
             <div class="form-group">
                 <label>Areas of Interest (Select all that apply)</label>
-                <div class="interests-grid" id="interestsGrid">
-                    <!-- Injected via JS -->
-                </div>
+                <div class="interests-grid" id="interestsGrid"></div>
             </div>
 
             <div class="form-group">
@@ -460,12 +408,23 @@
         </button>
     </div>
 
+    <!-- CROPPING MODAL -->
+    <div class="crop-modal" id="cropModal">
+        <div class="crop-header">Adjust Profile Picture</div>
+        <div class="crop-container">
+            <img id="cropImage" src="" alt="Crop preview">
+        </div>
+        <div class="crop-actions">
+            <button class="crop-btn cancel" onclick="closeCropModal()">Cancel</button>
+            <button class="crop-btn save" id="saveCropBtn" onclick="uploadCroppedImage()">Upload</button>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, verifyBeforeUpdateEmail, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-        // Firebase Config
         const firebaseConfig = {
             apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
             authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -481,25 +440,33 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Force persistence
-        setPersistence(auth, browserLocalPersistence).catch((error) => {
-            console.error("Persistence error:", error);
-        });
+        setPersistence(auth, browserLocalPersistence).catch((error) => console.error("Persistence error:", error));
 
-        // Cloudinary Config
         const CLOUDINARY_CLOUD_NAME = "dp81zzxlh"; 
         const CLOUDINARY_UPLOAD_PRESET = "unsigned"; 
 
-        // DOM Elements
         const pageLoader = document.getElementById('pageLoader');
         const photoPreview = document.getElementById('photoPreview');
         const photoInput = document.getElementById('photoInput');
+        const cropModal = document.getElementById('cropModal');
+        const cropImage = document.getElementById('cropImage');
+        const saveCropBtn = document.getElementById('saveCropBtn');
+
         const fullNameInput = document.getElementById('fullName');
         const nicknameInput = document.getElementById('nickname');
         const nicknameStatus = document.getElementById('nicknameStatus');
-        const emailInput = document.getElementById('email');
+        
+        const currentEmailInput = document.getElementById('currentEmail');
+        const newEmailGroup = document.getElementById('newEmailGroup');
+        const newEmailInput = document.getElementById('newEmailInput');
+        const changeEmailBtn = document.getElementById('changeEmailBtn');
+        const submitEmailBtn = document.getElementById('submitEmailBtn');
+
         const bioInput = document.getElementById('bio');
         const countryInput = document.getElementById('country');
+        const phoneCodeSelect = document.getElementById('phoneCode');
+        const phoneNumberInput = document.getElementById('phoneNumber');
+        const phoneError = document.getElementById('phoneError');
         const locationInput = document.getElementById('location');
         const professionInput = document.getElementById('profession');
         const educationInput = document.getElementById('education');
@@ -518,31 +485,93 @@
         let nicknameTimer = null;
         let originalNickname = "";
         let selectedInterests = [];
+        let cropper = null;
+        let pendingNewEmail = "";
 
-        // Predefined list of interests based on the blueprint
         const availableInterests = [
             "Education", "Business", "Technology", "Politics & Governance",
             "Agriculture", "Health", "Entertainment", "Sports",
             "Religion", "Professional Development", "Community Development"
         ];
 
-        // Helpers
-        function showMessage(text, type = 'error') {
-            formMessage.textContent = text;
-            formMessage.className = `message show ${type}`;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Comprehensive list with codes and expected lengths
+        const countryData = [
+            { name: "Afghanistan", code: "+93", len: 9 }, { name: "Albania", code: "+355", len: 9 }, { name: "Algeria", code: "+213", len: 9 }, { name: "Andorra", code: "+376", len: 6 }, { name: "Angola", code: "+244", len: 9 }, { name: "Argentina", code: "+54", len: 10 }, { name: "Armenia", code: "+374", len: 8 }, { name: "Australia", code: "+61", len: 9 }, { name: "Austria", code: "+43", len: 10 }, { name: "Azerbaijan", code: "+994", len: 9 },
+            { name: "Bahamas", code: "+1", len: 10 }, { name: "Bahrain", code: "+973", len: 8 }, { name: "Bangladesh", code: "+880", len: 10 }, { name: "Barbados", code: "+1", len: 10 }, { name: "Belarus", code: "+375", len: 9 }, { name: "Belgium", code: "+32", len: 9 }, { name: "Belize", code: "+501", len: 7 }, { name: "Benin", code: "+229", len: 8 }, { name: "Bhutan", code: "+975", len: 8 }, { name: "Bolivia", code: "+591", len: 8 }, { name: "Bosnia and Herzegovina", code: "+387", len: 8 }, { name: "Botswana", code: "+267", len: 7 }, { name: "Brazil", code: "+55", len: 10 }, { name: "Brunei", code: "+673", len: 7 }, { name: "Bulgaria", code: "+359", len: 8 }, { name: "Burkina Faso", code: "+226", len: 8 }, { name: "Burundi", code: "+257", len: 8 },
+            { name: "Cambodia", code: "+855", len: 8 }, { name: "Cameroon", code: "+237", len: 8 }, { name: "Canada", code: "+1", len: 10 }, { name: "Central African Republic", code: "+236", len: 8 }, { name: "Chad", code: "+235", len: 8 }, { name: "Chile", code: "+56", len: 9 }, { name: "China", code: "+86", len: 11 }, { name: "Colombia", code: "+57", len: 10 }, { name: "Comoros", code: "+269", len: 7 }, { name: "Congo", code: "+242", len: 9 }, { name: "Costa Rica", code: "+506", len: 8 }, { name: "Croatia", code: "+385", len: 8 }, { name: "Cuba", code: "+53", len: 8 }, { name: "Cyprus", code: "+357", len: 8 }, { name: "Czechia", code: "+420", len: 9 },
+            { name: "Denmark", code: "+45", len: 8 }, { name: "Djibouti", code: "+253", len: 8 }, { name: "Dominica", code: "+1", len: 10 }, { name: "Dominican Republic", code: "+1", len: 10 },
+            { name: "Ecuador", code: "+593", len: 9 }, { name: "Egypt", code: "+20", len: 10 }, { name: "El Salvador", code: "+503", len: 8 }, { name: "Equatorial Guinea", code: "+240", len: 9 }, { name: "Eritrea", code: "+291", len: 7 }, { name: "Estonia", code: "+372", len: 8 }, { name: "Eswatini", code: "+268", len: 8 }, { name: "Ethiopia", code: "+251", len: 9 },
+            { name: "Fiji", code: "+679", len: 7 }, { name: "Finland", code: "+358", len: 9 }, { name: "France", code: "+33", len: 9 },
+            { name: "Gabon", code: "+241", len: 8 }, { name: "Gambia", code: "+220", len: 7 }, { name: "Georgia", code: "+995", len: 9 }, { name: "Germany", code: "+49", len: 10 }, { name: "Ghana", code: "+233", len: 9 }, { name: "Greece", code: "+30", len: 10 }, { name: "Grenada", code: "+1", len: 10 }, { name: "Guatemala", code: "+502", len: 8 }, { name: "Guinea", code: "+224", len: 8 }, { name: "Guinea-Bissau", code: "+245", len: 7 }, { name: "Guyana", code: "+592", len: 7 },
+            { name: "Haiti", code: "+509", len: 8 }, { name: "Honduras", code: "+504", len: 8 }, { name: "Hungary", code: "+36", len: 9 },
+            { name: "Iceland", code: "+354", len: 7 }, { name: "India", code: "+91", len: 10 }, { name: "Indonesia", code: "+62", len: 10 }, { name: "Iran", code: "+98", len: 10 }, { name: "Iraq", code: "+964", len: 10 }, { name: "Ireland", code: "+353", len: 9 }, { name: "Israel", code: "+972", len: 9 }, { name: "Italy", code: "+39", len: 10 },
+            { name: "Jamaica", code: "+1", len: 10 }, { name: "Japan", code: "+81", len: 10 }, { name: "Jordan", code: "+962", len: 9 },
+            { name: "Kazakhstan", code: "+7", len: 10 }, { name: "Kenya", code: "+254", len: 9 }, { name: "Kiribati", code: "+686", len: 8 }, { name: "Kuwait", code: "+965", len: 8 }, { name: "Kyrgyzstan", code: "+996", len: 9 },
+            { name: "Laos", code: "+856", len: 9 }, { name: "Latvia", code: "+371", len: 8 }, { name: "Lebanon", code: "+961", len: 8 }, { name: "Lesotho", code: "+266", len: 8 }, { name: "Liberia", code: "+231", len: 8 }, { name: "Libya", code: "+218", len: 9 }, { name: "Liechtenstein", code: "+423", len: 7 }, { name: "Lithuania", code: "+370", len: 8 }, { name: "Luxembourg", code: "+352", len: 9 },
+            { name: "Madagascar", code: "+261", len: 9 }, { name: "Malawi", code: "+265", len: 9 }, { name: "Malaysia", code: "+60", len: 9 }, { name: "Maldives", code: "+960", len: 7 }, { name: "Mali", code: "+223", len: 8 }, { name: "Malta", code: "+356", len: 8 }, { name: "Marshall Islands", code: "+692", len: 7 }, { name: "Mauritania", code: "+222", len: 8 }, { name: "Mauritius", code: "+230", len: 8 }, { name: "Mexico", code: "+52", len: 10 }, { name: "Micronesia", code: "+691", len: 7 }, { name: "Moldova", code: "+373", len: 8 }, { name: "Monaco", code: "+377", len: 8 }, { name: "Mongolia", code: "+976", len: 8 }, { name: "Montenegro", code: "+382", len: 8 }, { name: "Morocco", code: "+212", len: 9 }, { name: "Mozambique", code: "+258", len: 9 }, { name: "Myanmar", code: "+95", len: 8 },
+            { name: "Namibia", code: "+264", len: 9 }, { name: "Nauru", code: "+674", len: 7 }, { name: "Nepal", code: "+977", len: 10 }, { name: "Netherlands", code: "+31", len: 9 }, { name: "New Zealand", code: "+64", len: 9 }, { name: "Nicaragua", code: "+505", len: 8 }, { name: "Niger", code: "+227", len: 8 }, { name: "Nigeria", code: "+234", len: 10 }, { name: "North Korea", code: "+850", len: 10 }, { name: "North Macedonia", code: "+389", len: 8 }, { name: "Norway", code: "+47", len: 8 },
+            { name: "Oman", code: "+968", len: 8 },
+            { name: "Pakistan", code: "+92", len: 10 }, { name: "Palau", code: "+680", len: 7 }, { name: "Palestine", code: "+970", len: 9 }, { name: "Panama", code: "+507", len: 8 }, { name: "Papua New Guinea", code: "+675", len: 8 }, { name: "Paraguay", code: "+595", len: 9 }, { name: "Peru", code: "+51", len: 9 }, { name: "Philippines", code: "+63", len: 10 }, { name: "Poland", code: "+48", len: 9 }, { name: "Portugal", code: "+351", len: 9 },
+            { name: "Qatar", code: "+974", len: 8 },
+            { name: "Romania", code: "+40", len: 9 }, { name: "Russia", code: "+7", len: 10 }, { name: "Rwanda", code: "+250", len: 9 },
+            { name: "Saint Kitts and Nevis", code: "+1", len: 10 }, { name: "Saint Lucia", code: "+1", len: 10 }, { name: "Saint Vincent and the Grenadines", code: "+1", len: 10 }, { name: "Samoa", code: "+685", len: 7 }, { name: "San Marino", code: "+378", len: 10 }, { name: "Sao Tome and Principe", code: "+239", len: 7 }, { name: "Saudi Arabia", code: "+966", len: 9 }, { name: "Senegal", code: "+221", len: 9 }, { name: "Serbia", code: "+381", len: 9 }, { name: "Seychelles", code: "+248", len: 7 }, { name: "Sierra Leone", code: "+232", len: 8 }, { name: "Singapore", code: "+65", len: 8 }, { name: "Slovakia", code: "+421", len: 9 }, { name: "Slovenia", code: "+386", len: 8 }, { name: "Solomon Islands", code: "+677", len: 7 }, { name: "Somalia", code: "+252", len: 8 }, { name: "South Africa", code: "+27", len: 9 }, { name: "South Korea", code: "+82", len: 10 }, { name: "South Sudan", code: "+211", len: 9 }, { name: "Spain", code: "+34", len: 9 }, { name: "Sri Lanka", code: "+94", len: 9 }, { name: "Sudan", code: "+249", len: 9 }, { name: "Suriname", code: "+597", len: 7 }, { name: "Sweden", code: "+46", len: 9 }, { name: "Switzerland", code: "+41", len: 9 }, { name: "Syria", code: "+963", len: 9 },
+            { name: "Taiwan", code: "+886", len: 9 }, { name: "Tajikistan", code: "+992", len: 9 }, { name: "Tanzania", code: "+255", len: 9 }, { name: "Thailand", code: "+66", len: 9 }, { name: "Timor-Leste", code: "+670", len: 8 }, { name: "Togo", code: "+228", len: 8 }, { name: "Tonga", code: "+676", len: 7 }, { name: "Trinidad and Tobago", code: "+1", len: 10 }, { name: "Tunisia", code: "+216", len: 8 }, { name: "Turkey", code: "+90", len: 10 }, { name: "Turkmenistan", code: "+993", len: 8 }, { name: "Tuvalu", code: "+688", len: 7 },
+            { name: "Uganda", code: "+256", len: 9 }, { name: "Ukraine", code: "+380", len: 9 }, { name: "United Arab Emirates", code: "+971", len: 9 }, { name: "United Kingdom", code: "+44", len: 10 }, { name: "United States", code: "+1", len: 10 }, { name: "Uruguay", code: "+598", len: 8 }, { name: "Uzbekistan", code: "+998", len: 9 },
+            { name: "Vanuatu", code: "+678", len: 7 }, { name: "Vatican City", code: "+39", len: 10 }, { name: "Venezuela", code: "+58", len: 10 }, { name: "Vietnam", code: "+84", len: 9 },
+            { name: "Yemen", code: "+967", len: 9 },
+            { name: "Zambia", code: "+260", len: 9 }, { name: "Zimbabwe", code: "+263", len: 9 }
+        ];
+
+        function populateCountries() {
+            countryData.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.name;
+                opt.textContent = c.name;
+                countryInput.appendChild(opt);
+            });
+        }
+        populateCountries();
+
+        function updatePhoneCode() {
+            const selectedCountry = countryInput.value;
+            const data = countryData.find(c => c.name === selectedCountry);
+            
+            phoneCodeSelect.innerHTML = '';
+            if (data) {
+                const opt = document.createElement('option');
+                opt.value = data.code;
+                opt.textContent = data.code;
+                phoneCodeSelect.appendChild(opt);
+            }
+            validatePhone();
         }
 
-        function getInitials(name) {
-            return (name || "U").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+        countryInput.addEventListener('change', updatePhoneCode);
+
+        function validatePhone() {
+            const selectedCountry = countryInput.value;
+            const data = countryData.find(c => c.name === selectedCountry);
+            const phoneVal = phoneNumberInput.value.trim();
+
+            if (!data || !phoneVal) {
+                phoneError.style.display = 'none';
+                return true;
+            }
+
+            const cleanPhone = phoneVal.replace(/[\s-]/g, '');
+            
+            if (cleanPhone.length !== data.len) {
+                phoneError.textContent = `Invalid number length for ${selectedCountry}. Expected ${data.len} digits.`;
+                phoneError.style.display = 'block';
+                return false;
+            } else {
+                phoneError.style.display = 'none';
+                return true;
+            }
         }
 
-        function setSaveBtnState() {
-            const hasRequired = fullNameInput.value.trim() && nicknameInput.value.trim() && emailInput.value.trim();
-            saveBtn.disabled = !(hasRequired && isNicknameValid);
-        }
+        phoneNumberInput.addEventListener('input', validatePhone);
 
-        // 0. Render Interests Grid
         function renderInterests() {
             interestsGrid.innerHTML = '';
             availableInterests.forEach(interest => {
@@ -559,18 +588,30 @@
                         selectedInterests = selectedInterests.filter(i => i !== interest);
                     }
                 };
-                
                 interestsGrid.appendChild(pill);
             });
         }
-
         renderInterests();
 
-        // 1. Load User Data (with persistent session)
+        function showMessage(text, type = 'error') {
+            formMessage.textContent = text;
+            formMessage.className = `message show ${type}`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getInitials(name) {
+            return (name || "U").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+        }
+
+        function setSaveBtnState() {
+            const hasRequired = fullNameInput.value.trim() && nicknameInput.value.trim();
+            saveBtn.disabled = !(hasRequired && isNicknameValid);
+        }
+
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
-                emailInput.value = user.email || "";
+                currentEmailInput.value = user.email || "";
 
                 try {
                     const docRef = doc(db, "users", user.uid);
@@ -580,13 +621,25 @@
                         currentUserData = docSnap.data();
                     }
 
-                    // Populate Form
                     const name = currentUserData.fullName || user.displayName || "";
                     fullNameInput.value = name;
                     nicknameInput.value = currentUserData.nickname || "";
                     originalNickname = currentUserData.nickname || "";
                     bioInput.value = currentUserData.bio || "";
                     countryInput.value = currentUserData.country || "";
+                    
+                    updatePhoneCode();
+
+                    if (currentUserData.phoneNumber) {
+                        const parts = currentUserData.phoneNumber.split(' ');
+                        if(parts.length > 1) {
+                            phoneCodeSelect.value = parts[0];
+                            phoneNumberInput.value = parts[1];
+                        } else {
+                            phoneNumberInput.value = currentUserData.phoneNumber;
+                        }
+                    }
+
                     locationInput.value = currentUserData.location || "";
                     professionInput.value = currentUserData.profession || "";
                     educationInput.value = currentUserData.education || "";
@@ -594,7 +647,6 @@
                     websiteInput.value = currentUserData.website || "";
                     visibilityInput.value = currentUserData.profileVisibility || "public";
 
-                    // Handle Avatar
                     const avatarUrl = currentUserData.photoURL || user.photoURL;
                     if (avatarUrl) {
                         photoPreview.innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
@@ -604,7 +656,6 @@
                         photoPreview.style.backgroundColor = "var(--black)";
                     }
 
-                    // Handle Interests (Highlight saved ones)
                     if (currentUserData.interests && Array.isArray(currentUserData.interests)) {
                         selectedInterests = currentUserData.interests;
                         const pills = interestsGrid.querySelectorAll('.interest-pill');
@@ -615,7 +666,6 @@
                         });
                     }
 
-                    // Validate existing nickname
                     if (originalNickname) {
                         checkNickname(originalNickname, true);
                     }
@@ -624,7 +674,6 @@
 
                 } catch (error) {
                     console.error("Error loading profile:", error);
-                    showMessage("Failed to load profile data.");
                     pageLoader.innerHTML = `<p>Error loading data.</p>`;
                 }
             } else {
@@ -632,25 +681,71 @@
             }
         });
 
-        // 2. Nickname Uniqueness Check
+        // Email Update Logic
+        changeEmailBtn.addEventListener('click', () => {
+            newEmailGroup.style.display = 'block';
+            submitEmailBtn.style.display = 'inline-block';
+            changeEmailBtn.style.display = 'none';
+            newEmailInput.focus();
+        });
+
+        submitEmailBtn.addEventListener('click', async () => {
+            const newEmail = newEmailInput.value.trim();
+            if (!newEmail || newEmail === currentUser.email) {
+                showMessage("Please enter a valid, different email address.");
+                return;
+            }
+
+            submitEmailBtn.disabled = true;
+            submitEmailBtn.innerHTML = '<div class="spinner" style="border-color:rgba(255,255,255,0.4); border-top-color:#fff;"></div> Sending...';
+
+            try {
+                await verifyBeforeUpdateEmail(currentUser, newEmail);
+                showMessage("A verification link has been sent to your new email. Please click the link in that email, then click 'Save Profile' here.", "info");
+                
+                pendingNewEmail = newEmail;
+                newEmailGroup.style.display = 'none';
+                submitEmailBtn.style.display = 'none';
+                changeEmailBtn.style.display = 'inline-block';
+                newEmailInput.value = '';
+
+            } catch (err) {
+                console.error("Email update error:", err);
+                showMessage("Failed to update email: " + err.message, "error");
+            } finally {
+                submitEmailBtn.disabled = false;
+                submitEmailBtn.textContent = 'Verify & Update';
+            }
+        });
+
+        // Username Logic
+        nicknameInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+            
+            clearTimeout(nicknameTimer);
+            isNicknameValid = false;
+            setSaveBtnState();
+            
+            const val = e.target.value.trim();
+            if (val.length >= 3) {
+                nicknameStatus.textContent = "Checking availability...";
+                nicknameStatus.className = "nickname-status checking";
+                nicknameTimer = setTimeout(() => checkNickname(val), 600);
+            } else {
+                nicknameStatus.textContent = "Must be at least 3 characters.";
+                nicknameStatus.className = "nickname-status taken";
+            }
+        });
+
         async function checkNickname(nickname, isInitial = false) {
             const cleanNick = nickname.trim().toLowerCase();
             
-            if (!isInitial) {
-                if (cleanNick.length < 3) {
-                    nicknameStatus.textContent = "Must be at least 3 characters.";
-                    nicknameStatus.className = "nickname-status taken";
-                    isNicknameValid = false;
-                    setSaveBtnState();
-                    return;
-                }
-                if (!/^[a-z0-9_]+$/.test(cleanNick)) {
-                    nicknameStatus.textContent = "Use only letters, numbers, and underscores.";
-                    nicknameStatus.className = "nickname-status taken";
-                    isNicknameValid = false;
-                    setSaveBtnState();
-                    return;
-                }
+            if (!isInitial && cleanNick.length < 3) {
+                nicknameStatus.textContent = "Must be at least 3 characters.";
+                nicknameStatus.className = "nickname-status taken";
+                isNicknameValid = false;
+                setSaveBtnState();
+                return;
             }
 
             if (cleanNick === originalNickname.toLowerCase()) {
@@ -684,7 +779,6 @@
                     isNicknameValid = true;
                 }
             } catch (error) {
-                console.error("Nickname check failed:", error);
                 nicknameStatus.textContent = "Error checking availability.";
                 nicknameStatus.className = "nickname-status taken";
                 isNicknameValid = false;
@@ -692,70 +786,91 @@
             setSaveBtnState();
         }
 
-        nicknameInput.addEventListener('input', () => {
-            clearTimeout(nicknameTimer);
-            isNicknameValid = false;
-            setSaveBtnState();
-            
-            const val = nicknameInput.value.trim();
-            if (val.length >= 3) {
-                nicknameStatus.textContent = "Checking availability...";
-                nicknameStatus.className = "nickname-status checking";
-                nicknameTimer = setTimeout(() => checkNickname(val), 600);
-            } else {
-                nicknameStatus.textContent = "Must be at least 3 characters.";
-                nicknameStatus.className = "nickname-status taken";
-            }
-        });
-
         [fullNameInput, emailInput].forEach(el => el.addEventListener('input', setSaveBtnState));
 
-        // 3. Handle Photo Upload to Cloudinary
-        photoInput.addEventListener('change', async (e) => {
+        // Circular Cropping Implementation
+        photoInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { alert("Image must be less than 5MB."); return; }
 
             const reader = new FileReader();
             reader.onload = (event) => {
-                photoPreview.innerHTML = `<img src="${event.target.result}" style="width:100%;height:100%;border-radius:50%;object-fit:cover; opacity:0.6;">`;
+                cropImage.src = event.target.result;
+                cropModal.classList.add('active');
+
+                if (cropper) cropper.destroy();
+                cropper = new Cropper(cropImage, {
+                    aspectRatio: 1, viewMode: 1, dragMode: 'move', autoCropArea: 1,
+                    restore: false, guides: false, center: false, highlight: false,
+                    cropBoxMovable: false, cropBoxResizable: false, toggleDragModeOnDblclick: false,
+                });
             };
             reader.readAsDataURL(file);
-
-            const formData = new FormData();
-            formData.append('file', file);
-            formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-
-            try {
-                const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                const data = await response.json();
-                
-                if (data.secure_url) {
-                    newPhotoUrl = data.secure_url;
-                    photoPreview.innerHTML = `<img src="${newPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-                    showMessage("Photo uploaded! Click 'Save Profile' to finalize.", "info");
-                } else {
-                    throw new Error("Upload failed");
-                }
-            } catch (error) {
-                console.error("Cloudinary Upload Error:", error);
-                showMessage("Failed to upload image. Please try again.");
-                photoPreview.textContent = getInitials(fullNameInput.value);
-                photoPreview.style.backgroundColor = "var(--black)";
-            }
         });
 
-        // 4. Save Profile
+        window.closeCropModal = function() {
+            cropModal.classList.remove('active');
+            if (cropper) { cropper.destroy(); cropper = null; }
+            photoInput.value = '';
+        }
+
+        window.uploadCroppedImage = async function() {
+            if (!cropper) return;
+            saveCropBtn.disabled = true;
+            saveCropBtn.innerHTML = '<div class="spinner" style="border-color:rgba(0,0,0,0.2); border-top-color:#000;"></div> Uploading...';
+
+            const canvas = cropper.getCroppedCanvas({ width: 400, height: 400 });
+            canvas.toBlob(async (blob) => {
+                const formData = new FormData();
+                formData.append('file', blob);
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+                try {
+                    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+                        method: 'POST', body: formData
+                    });
+                    const data = await response.json();
+                    
+                    if (data.secure_url) {
+                        newPhotoUrl = data.secure_url;
+                        photoPreview.innerHTML = `<img src="${newPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                        showMessage("Photo ready! Click 'Save Profile' to finalize.", "info");
+                        closeCropModal();
+                    } else { throw new Error("Upload failed"); }
+                } catch (error) {
+                    showMessage("Failed to upload image. Please try again.");
+                } finally {
+                    saveCropBtn.disabled = false;
+                    saveCropBtn.textContent = 'Upload';
+                }
+            }, 'image/jpeg', 0.9);
+        }
+
         saveBtn.addEventListener('click', async () => {
+            // Reload user to get latest email verification status
+            try {
+                await currentUser.reload();
+            } catch (e) {
+                console.warn("Could not reload user", e);
+            }
+
+            // Check if a pending email verification exists and is NOT verified
+            if (pendingNewEmail && currentUser.email !== pendingNewEmail) {
+                showMessage("Your new email is not verified yet. Please click the link in the email we sent you, then click 'Save Profile' again.", "error");
+                return;
+            }
+
             const newFullName = fullNameInput.value.trim();
             const newNickname = nicknameInput.value.trim();
-            const newEmail = emailInput.value.trim();
 
             if (!newFullName || !newNickname || !isNicknameValid) {
                 showMessage("Please ensure all required fields are correctly filled.");
+                return;
+            }
+
+            if (!validatePhone()) {
+                showMessage("Please correct your phone number format.");
                 return;
             }
 
@@ -763,71 +878,43 @@
             saveBtn.innerHTML = '<div class="spinner"></div> Saving...';
 
             try {
-                // Handle Email Change
-                if (newEmail !== currentUser.email) {
-                    try {
-                        await verifyBeforeUpdateEmail(currentUser, newEmail);
-                        showMessage("A verification link has been sent to your new email. Please check your inbox to confirm the change.", "info");
-                    } catch (err) {
-                        console.error("Email update error:", err);
-                        if (err.code === 'auth/requires-recent-login') {
-                            showMessage("Please log out and log back in to change your email.", "error");
-                        } else {
-                            showMessage("Failed to update email: " + err.message, "error");
-                        }
-                        saveBtn.disabled = false;
-                        saveBtn.innerHTML = '<i class="ph ph-check-circle"></i> Save Profile';
-                        return;
-                    }
-                }
-
-                // Prepare Firestore Data
                 const dataToSave = {
                     fullName: newFullName,
                     nickname: newNickname,
                     nicknameLower: newNickname.toLowerCase(),
+                    email: currentUser.email, // Save the verified email
                     bio: bioInput.value.trim(),
                     country: countryInput.value.trim(),
+                    phoneNumber: phoneNumberInput.value.trim() ? `${phoneCodeSelect.value} ${phoneNumberInput.value.trim()}` : "",
                     location: locationInput.value.trim(),
                     profession: professionInput.value.trim(),
                     education: educationInput.value.trim(),
-                    interests: selectedInterests, // Saving the array of selected interests
+                    interests: selectedInterests,
                     languages: languagesInput.value.trim(),
                     website: websiteInput.value.trim(),
                     profileVisibility: visibilityInput.value,
                     updatedAt: serverTimestamp()
                 };
 
-                if (newPhotoUrl) {
-                    dataToSave.photoURL = newPhotoUrl;
-                }
+                if (newPhotoUrl) dataToSave.photoURL = newPhotoUrl;
 
-                // Save to Firestore 'users' collection
                 await setDoc(doc(db, "users", currentUser.uid), dataToSave, { merge: true });
 
-                // Handle Nickname reservation in 'usernames' collection
                 if (newNickname.toLowerCase() !== originalNickname.toLowerCase()) {
                     await setDoc(doc(db, "usernames", newNickname.toLowerCase()), {
-                        uid: currentUser.uid,
-                        nickname: newNickname,
-                        createdAt: serverTimestamp()
+                        uid: currentUser.uid, nickname: newNickname, createdAt: serverTimestamp()
                     });
-
                     if (originalNickname) {
                         await deleteDoc(doc(db, "usernames", originalNickname.toLowerCase()));
                     }
                 }
 
-                // Update Auth Profile if name changed
                 if (newFullName !== currentUser.displayName) {
                     await updateProfile(currentUser, { displayName: newFullName });
                 }
 
                 showMessage("Profile saved successfully!", "success");
-                
-                setTimeout(() => {
-                    window.location.href = 'profile.html';
-                }, 1500);
+                setTimeout(() => { window.location.href = 'profile.html'; }, 1500);
 
             } catch (error) {
                 console.error("Save error:", error);
