@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Edit Profile | NotifyUs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Strict Black & White Palette */
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Loading Overlay */
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            background: var(--off-white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s;
+        }
+        .page-loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .spinner-dark {
+            width: 30px; height: 30px;
+            border: 3px solid var(--light-gray);
+            border-top-color: var(--black);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 15px;
+        }
+        .page-loader p { font-size: 14px; color: var(--gray); font-weight: 500; }
+
+        /* --- HEADER --- */
+        header {
+            width: 100%;
+            background-color: var(--white);
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--light-gray);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: none; border: none; font-size: 24px; color: var(--black);
+            cursor: pointer; margin-right: 15px; display: flex; align-items: center;
+        }
+
+        .header-title { font-size: 18px; font-weight: 700; color: var(--black); }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* Section Cards */
+        .form-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            border: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--light-gray);
+            padding-bottom: 10px;
+        }
+        
+        .section-title i { color: var(--black); font-size: 20px; }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--black);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--black);
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Nickname Validation Status */
+        .nickname-status {
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .nickname-status.available { color: #000; font-weight: 600; }
+        .nickname-status.taken { color: var(--error-red); font-weight: 600; }
+        .nickname-status.checking { color: var(--gray); }
+
+        /* Profile Photo Upload */
+        .photo-upload-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .current-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--white);
+            border: 3px solid var(--white);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .btn-upload {
+            border: 1px solid var(--black);
+            color: var(--black);
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .btn-upload:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* --- MULTI-SELECT INTERESTS --- */
+        .interests-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .interest-pill {
+            padding: 8px 16px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray);
+            cursor: pointer;
+            background: var(--white);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .interest-pill:hover {
+            border-color: var(--gray);
+            color: var(--black);
+        }
+
+        .interest-pill.selected {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+
+        /* Save Button */
+        .save-btn-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 20px;
+            background: var(--white);
+            border-top: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .btn-save {
+            width: 100%;
+            max-width: 600px;
+            min-height: 50px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--white);
+            background: var(--black);
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover { background: var(--dark-gray); }
+        .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Messages */
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .message.show { display: block; }
+        .message.error { color: var(--black); background: #ffebee; border: 1px solid #ffcdd2; }
+        .message.success { color: var(--white); background: var(--black); }
+        .message.info { color: var(--black); background: var(--light-gray); }
+
+        /* Spinner */
+        .spinner {
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Helper text */
+        .helper-text {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 4px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="spinner-dark"></div>
+        <p>Loading your details...</p>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <button class="back-btn" onclick="window.location.href='profile.html'">
+            <i class="ph ph-arrow-left"></i>
+        </button>
+        <div class="header-title">Complete / Edit Profile</div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div id="formMessage" class="message"></div>
+
+        <!-- Account & Photo -->
+        <section class="form-section">
+            <div class="section-title"><i class="ph ph-camera"></i> Profile Photo</div>
+            <div class="photo-upload-area">
+                <div class="current-photo" id="photoPreview">U</div>
+                <div class="upload-btn-wrapper">
+                    <button class="btn-upload"><i class="ph ph-upload-simple"></i> Upload New</button>
+                    <input type="file" id="photoInput" accept="image/*">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="fullName" placeholder="e.g. John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label>Nickname (Username)</label>
+                <input type="text" id="nickname" placeholder="e.g. john_doe" required>
+                <div id="nicknameStatus" class="nickname-status"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="you@example.com" required>
+                <span class="helper-text">
+                    <i class="ph ph-info"></i> If you change this, a verification link will be sent to the new email.
+                </span>
+            </div>
+        </section>
+
+        <!-- Personal Details -->
+        <section class="form-section">
+            <div class="section-title"><i class="ph ph-user"></i> Personal Details</div>
+            
+            <div class="form-group">
+                <label>Biography</label>
+                <textarea id="bio" placeholder="Tell us a little about yourself..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Country</label>
+                <input type="text" id="country" placeholder="e.g. Uganda">
+            </div>
+
+            <div class="form-group">
+                <label>District / City</label>
+                <input type="text" id="location" placeholder="e.g. Kampala">
+            </div>
+
+            <div class="form-group">
+                <label>Profession / Occupation</label>
+                <input type="text" id="profession" placeholder="e.g. Software Engineer">
+            </div>
+
+            <div class="form-group">
+                <label>Educational Background</label>
+                <input type="text" id="education" placeholder="e.g. BSc Computer Science">
+            </div>
+        </section>
+
+        <!-- Interests & Preferences -->
+        <section class="form-section">
+            <div class="section-title"><i class="ph ph-heart"></i> Interests & Links</div>
+            
+            <div class="form-group">
+                <label>Areas of Interest (Select all that apply)</label>
+                <div class="interests-grid" id="interestsGrid">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Languages Spoken</label>
+                <input type="text" id="languages" placeholder="e.g. English, Swahili">
+            </div>
+
+            <div class="form-group">
+                <label>Website / Social Link</label>
+                <input type="url" id="website" placeholder="https://yourwebsite.com">
+            </div>
+        </section>
+
+        <!-- Privacy Settings -->
+        <section class="form-section">
+            <div class="section-title"><i class="ph ph-lock-key"></i> Privacy</div>
+            <div class="form-group">
+                <label>Who can see my profile?</label>
+                <select id="profileVisibility">
+                    <option value="public">Everyone (Public)</option>
+                    <option value="community">Community Members Only</option>
+                    <option value="connections">Connections Only</option>
+                </select>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SAVE BUTTON -->
+    <div class="save-btn-container">
+        <button class="btn-save" id="saveBtn" disabled>
+            <i class="ph ph-check-circle"></i> Save Profile
+        </button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, verifyBeforeUpdateEmail, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            authDomain: "notify-us-we-chat.firebaseapp.com",
+            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+            projectId: "notify-us-we-chat",
+            storageBucket: "notify-us-we-chat.firebasestorage.app",
+            messagingSenderId: "791536387032",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+            measurementId: "G-0PL9C5GG1W"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Force persistence
+        setPersistence(auth, browserLocalPersistence).catch((error) => {
+            console.error("Persistence error:", error);
+        });
+
+        // Cloudinary Config
+        const CLOUDINARY_CLOUD_NAME = "dp81zzxlh"; 
+        const CLOUDINARY_UPLOAD_PRESET = "unsigned"; 
+
+        // DOM Elements
+        const pageLoader = document.getElementById('pageLoader');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoInput = document.getElementById('photoInput');
+        const fullNameInput = document.getElementById('fullName');
+        const nicknameInput = document.getElementById('nickname');
+        const nicknameStatus = document.getElementById('nicknameStatus');
+        const emailInput = document.getElementById('email');
+        const bioInput = document.getElementById('bio');
+        const countryInput = document.getElementById('country');
+        const locationInput = document.getElementById('location');
+        const professionInput = document.getElementById('profession');
+        const educationInput = document.getElementById('education');
+        const languagesInput = document.getElementById('languages');
+        const websiteInput = document.getElementById('website');
+        const visibilityInput = document.getElementById('profileVisibility');
+        const interestsGrid = document.getElementById('interestsGrid');
+        
+        const saveBtn = document.getElementById('saveBtn');
+        const formMessage = document.getElementById('formMessage');
+
+        let currentUser = null;
+        let currentUserData = {};
+        let newPhotoUrl = null;
+        let isNicknameValid = false;
+        let nicknameTimer = null;
+        let originalNickname = "";
+        let selectedInterests = [];
+
+        // Predefined list of interests based on the blueprint
+        const availableInterests = [
+            "Education", "Business", "Technology", "Politics & Governance",
+            "Agriculture", "Health", "Entertainment", "Sports",
+            "Religion", "Professional Development", "Community Development"
+        ];
+
+        // Helpers
+        function showMessage(text, type = 'error') {
+            formMessage.textContent = text;
+            formMessage.className = `message show ${type}`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getInitials(name) {
+            return (name || "U").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+        }
+
+        function setSaveBtnState() {
+            const hasRequired = fullNameInput.value.trim() && nicknameInput.value.trim() && emailInput.value.trim();
+            saveBtn.disabled = !(hasRequired && isNicknameValid);
+        }
+
+        // 0. Render Interests Grid
+        function renderInterests() {
+            interestsGrid.innerHTML = '';
+            availableInterests.forEach(interest => {
+                const pill = document.createElement('div');
+                pill.className = 'interest-pill';
+                pill.textContent = interest;
+                pill.dataset.value = interest;
+                
+                pill.onclick = () => {
+                    pill.classList.toggle('selected');
+                    if (pill.classList.contains('selected')) {
+                        if (!selectedInterests.includes(interest)) selectedInterests.push(interest);
+                    } else {
+                        selectedInterests = selectedInterests.filter(i => i !== interest);
+                    }
+                };
+                
+                interestsGrid.appendChild(pill);
+            });
+        }
+
+        renderInterests();
+
+        // 1. Load User Data (with persistent session)
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                emailInput.value = user.email || "";
+
+                try {
+                    const docRef = doc(db, "users", user.uid);
+                    const docSnap = await getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        currentUserData = docSnap.data();
+                    }
+
+                    // Populate Form
+                    const name = currentUserData.fullName || user.displayName || "";
+                    fullNameInput.value = name;
+                    nicknameInput.value = currentUserData.nickname || "";
+                    originalNickname = currentUserData.nickname || "";
+                    bioInput.value = currentUserData.bio || "";
+                    countryInput.value = currentUserData.country || "";
+                    locationInput.value = currentUserData.location || "";
+                    professionInput.value = currentUserData.profession || "";
+                    educationInput.value = currentUserData.education || "";
+                    languagesInput.value = currentUserData.languages || "";
+                    websiteInput.value = currentUserData.website || "";
+                    visibilityInput.value = currentUserData.profileVisibility || "public";
+
+                    // Handle Avatar
+                    const avatarUrl = currentUserData.photoURL || user.photoURL;
+                    if (avatarUrl) {
+                        photoPreview.innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                        photoPreview.style.backgroundColor = "transparent";
+                    } else {
+                        photoPreview.textContent = getInitials(name);
+                        photoPreview.style.backgroundColor = "var(--black)";
+                    }
+
+                    // Handle Interests (Highlight saved ones)
+                    if (currentUserData.interests && Array.isArray(currentUserData.interests)) {
+                        selectedInterests = currentUserData.interests;
+                        const pills = interestsGrid.querySelectorAll('.interest-pill');
+                        pills.forEach(pill => {
+                            if (selectedInterests.includes(pill.dataset.value)) {
+                                pill.classList.add('selected');
+                            }
+                        });
+                    }
+
+                    // Validate existing nickname
+                    if (originalNickname) {
+                        checkNickname(originalNickname, true);
+                    }
+
+                    pageLoader.classList.add('hidden');
+
+                } catch (error) {
+                    console.error("Error loading profile:", error);
+                    showMessage("Failed to load profile data.");
+                    pageLoader.innerHTML = `<p>Error loading data.</p>`;
+                }
+            } else {
+                window.location.replace('login.html');
+            }
+        });
+
+        // 2. Nickname Uniqueness Check
+        async function checkNickname(nickname, isInitial = false) {
+            const cleanNick = nickname.trim().toLowerCase();
+            
+            if (!isInitial) {
+                if (cleanNick.length < 3) {
+                    nicknameStatus.textContent = "Must be at least 3 characters.";
+                    nicknameStatus.className = "nickname-status taken";
+                    isNicknameValid = false;
+                    setSaveBtnState();
+                    return;
+                }
+                if (!/^[a-z0-9_]+$/.test(cleanNick)) {
+                    nicknameStatus.textContent = "Use only letters, numbers, and underscores.";
+                    nicknameStatus.className = "nickname-status taken";
+                    isNicknameValid = false;
+                    setSaveBtnState();
+                    return;
+                }
+            }
+
+            if (cleanNick === originalNickname.toLowerCase()) {
+                nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This is your current nickname.';
+                nicknameStatus.className = "nickname-status available";
+                isNicknameValid = true;
+                setSaveBtnState();
+                return;
+            }
+
+            nicknameStatus.textContent = "Checking availability...";
+            nicknameStatus.className = "nickname-status checking";
+
+            try {
+                const usernameDocRef = doc(db, "usernames", cleanNick);
+                const docSnap = await getDoc(usernameDocRef);
+
+                if (docSnap.exists()) {
+                    if (docSnap.data().uid === currentUser.uid) {
+                        nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This is your current nickname.';
+                        nicknameStatus.className = "nickname-status available";
+                        isNicknameValid = true;
+                    } else {
+                        nicknameStatus.innerHTML = '<i class="ph ph-x-circle"></i> This nickname is already taken.';
+                        nicknameStatus.className = "nickname-status taken";
+                        isNicknameValid = false;
+                    }
+                } else {
+                    nicknameStatus.innerHTML = '<i class="ph ph-check-circle"></i> This nickname is available.';
+                    nicknameStatus.className = "nickname-status available";
+                    isNicknameValid = true;
+                }
+            } catch (error) {
+                console.error("Nickname check failed:", error);
+                nicknameStatus.textContent = "Error checking availability.";
+                nicknameStatus.className = "nickname-status taken";
+                isNicknameValid = false;
+            }
+            setSaveBtnState();
+        }
+
+        nicknameInput.addEventListener('input', () => {
+            clearTimeout(nicknameTimer);
+            isNicknameValid = false;
+            setSaveBtnState();
+            
+            const val = nicknameInput.value.trim();
+            if (val.length >= 3) {
+                nicknameStatus.textContent = "Checking availability...";
+                nicknameStatus.className = "nickname-status checking";
+                nicknameTimer = setTimeout(() => checkNickname(val), 600);
+            } else {
+                nicknameStatus.textContent = "Must be at least 3 characters.";
+                nicknameStatus.className = "nickname-status taken";
+            }
+        });
+
+        [fullNameInput, emailInput].forEach(el => el.addEventListener('input', setSaveBtnState));
+
+        // 3. Handle Photo Upload to Cloudinary
+        photoInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                photoPreview.innerHTML = `<img src="${event.target.result}" style="width:100%;height:100%;border-radius:50%;object-fit:cover; opacity:0.6;">`;
+            };
+            reader.readAsDataURL(file);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+            try {
+                const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.secure_url) {
+                    newPhotoUrl = data.secure_url;
+                    photoPreview.innerHTML = `<img src="${newPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                    showMessage("Photo uploaded! Click 'Save Profile' to finalize.", "info");
+                } else {
+                    throw new Error("Upload failed");
+                }
+            } catch (error) {
+                console.error("Cloudinary Upload Error:", error);
+                showMessage("Failed to upload image. Please try again.");
+                photoPreview.textContent = getInitials(fullNameInput.value);
+                photoPreview.style.backgroundColor = "var(--black)";
+            }
+        });
+
+        // 4. Save Profile
+        saveBtn.addEventListener('click', async () => {
+            const newFullName = fullNameInput.value.trim();
+            const newNickname = nicknameInput.value.trim();
+            const newEmail = emailInput.value.trim();
+
+            if (!newFullName || !newNickname || !isNicknameValid) {
+                showMessage("Please ensure all required fields are correctly filled.");
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<div class="spinner"></div> Saving...';
+
+            try {
+                // Handle Email Change
+                if (newEmail !== currentUser.email) {
+                    try {
+                        await verifyBeforeUpdateEmail(currentUser, newEmail);
+                        showMessage("A verification link has been sent to your new email. Please check your inbox to confirm the change.", "info");
+                    } catch (err) {
+                        console.error("Email update error:", err);
+                        if (err.code === 'auth/requires-recent-login') {
+                            showMessage("Please log out and log back in to change your email.", "error");
+                        } else {
+                            showMessage("Failed to update email: " + err.message, "error");
+                        }
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = '<i class="ph ph-check-circle"></i> Save Profile';
+                        return;
+                    }
+                }
+
+                // Prepare Firestore Data
+                const dataToSave = {
+                    fullName: newFullName,
+                    nickname: newNickname,
+                    nicknameLower: newNickname.toLowerCase(),
+                    bio: bioInput.value.trim(),
+                    country: countryInput.value.trim(),
+                    location: locationInput.value.trim(),
+                    profession: professionInput.value.trim(),
+                    education: educationInput.value.trim(),
+                    interests: selectedInterests, // Saving the array of selected interests
+                    languages: languagesInput.value.trim(),
+                    website: websiteInput.value.trim(),
+                    profileVisibility: visibilityInput.value,
+                    updatedAt: serverTimestamp()
+                };
+
+                if (newPhotoUrl) {
+                    dataToSave.photoURL = newPhotoUrl;
+                }
+
+                // Save to Firestore 'users' collection
+                await setDoc(doc(db, "users", currentUser.uid), dataToSave, { merge: true });
+
+                // Handle Nickname reservation in 'usernames' collection
+                if (newNickname.toLowerCase() !== originalNickname.toLowerCase()) {
+                    await setDoc(doc(db, "usernames", newNickname.toLowerCase()), {
+                        uid: currentUser.uid,
+                        nickname: newNickname,
+                        createdAt: serverTimestamp()
+                    });
+
+                    if (originalNickname) {
+                        await deleteDoc(doc(db, "usernames", originalNickname.toLowerCase()));
+                    }
+                }
+
+                // Update Auth Profile if name changed
+                if (newFullName !== currentUser.displayName) {
+                    await updateProfile(currentUser, { displayName: newFullName });
+                }
+
+                showMessage("Profile saved successfully!", "success");
+                
+                setTimeout(() => {
+                    window.location.href = 'profile.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error("Save error:", error);
+                showMessage("Failed to save profile. Please try again.");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="ph ph-check-circle"></i> Save Profile';
+            }
+        });
+    </script>
+</body>
+</html>
