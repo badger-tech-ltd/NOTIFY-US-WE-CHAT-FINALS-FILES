@@ -27,6 +27,7 @@
             --off-white: #F9F9F9;
             --white: #FFFFFF;
             --error-red: #d32f2f;
+            --success-green: #2e7d32;
             
             --radius-md: 12px;
             --radius-lg: 20px;
@@ -79,18 +80,6 @@
             width: 100%; max-width: 600px; padding: 20px;
             display: flex; flex-direction: column; gap: 20px; padding-bottom: 100px;
         }
-
-        /* Quick Actions */
-        .quick-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
-        .action-btn {
-            display: flex; align-items: center; justify-content: space-between;
-            background: var(--white); padding: 16px 20px; border-radius: var(--radius-lg);
-            border: 1px solid var(--light-gray); text-decoration: none; color: var(--black);
-            font-weight: 600; font-size: 15px; transition: background 0.2s; box-shadow: var(--shadow-sm);
-        }
-        .action-btn:hover { background: var(--off-white); }
-        .action-btn .left-content { display: flex; align-items: center; gap: 12px; }
-        .action-btn i { font-size: 24px; }
 
         /* Section Cards */
         .form-section {
@@ -181,6 +170,28 @@
         }
         .btn-change-email:hover { background: var(--black); color: var(--white); }
 
+        /* Verification Pending Banner */
+        .verification-pending-banner {
+            background: #fff3cd;
+            border: 1px solid #ffe69c;
+            color: #664d03;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+        .verification-pending-banner.show { display: block; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
         /* Save Button */
         .save-btn-container {
             position: fixed; bottom: 0; left: 0; right: 0; padding: 15px 20px;
@@ -260,22 +271,6 @@
 
     <!-- MAIN CONTENT -->
     <main>
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-            <a href="raise-concern.html" class="action-btn">
-                <div class="left-content">
-                    <i class="ph ph-warning-circle"></i> Raise Concern or Inquiry to Leaders
-                </div>
-                <i class="ph ph-caret-right" style="font-size:18px; color:var(--gray);"></i>
-            </a>
-            <a href="my-communities.html" class="action-btn">
-                <div class="left-content">
-                    <i class="ph ph-users-three"></i> My Communities
-                </div>
-                <i class="ph ph-caret-right" style="font-size:18px; color:var(--gray);"></i>
-            </a>
-        </div>
-
         <div id="formMessage" class="message"></div>
 
         <!-- Account & Photo -->
@@ -318,6 +313,10 @@
             <button type="button" class="btn-change-email" id="changeEmailBtn">Change Email</button>
             <button type="button" class="btn-change-email" id="submitEmailBtn" style="display: none; background: var(--black); color: var(--white);">Verify & Update</button>
             
+            <div id="emailPendingBanner" class="verification-pending-banner">
+                <i class="ph ph-hourglass-high"></i> Waiting for verification... Please check your new email inbox.
+            </div>
+
             <span class="helper-text" style="margin-top: 12px;">
                 <i class="ph ph-info"></i> Changing your email requires verification. A link will be sent to the new email. Your profile email will only update once verified.
             </span>
@@ -422,7 +421,18 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, verifyBeforeUpdateEmail, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { 
+            getAuth, 
+            onAuthStateChanged, 
+            verifyBeforeUpdateEmail, 
+            updateProfile, 
+            setPersistence, 
+            browserLocalPersistence,
+            EmailAuthProvider,
+            reauthenticateWithCredential,
+            GoogleAuthProvider,
+            reauthenticateWithPopup
+        } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -461,6 +471,7 @@
         const newEmailInput = document.getElementById('newEmailInput');
         const changeEmailBtn = document.getElementById('changeEmailBtn');
         const submitEmailBtn = document.getElementById('submitEmailBtn');
+        const emailPendingBanner = document.getElementById('emailPendingBanner');
 
         const bioInput = document.getElementById('bio');
         const countryInput = document.getElementById('country');
@@ -487,6 +498,7 @@
         let selectedInterests = [];
         let cropper = null;
         let pendingNewEmail = "";
+        let verificationCheckInterval = null;
 
         const availableInterests = [
             "Education", "Business", "Technology", "Politics & Governance",
@@ -681,6 +693,60 @@
             }
         });
 
+        // Helper: Reauthenticate User
+        async function reauthenticateUser(user) {
+            const providers = user.providerData.map(provider => provider.providerId);
+
+            if (providers.includes("password")) {
+                const password = prompt("For security, enter your current password to confirm this email change:");
+                if (!password) throw new Error("Reauthentication cancelled.");
+                
+                const credential = EmailAuthProvider.credential(user.email, password);
+                await reauthenticateWithCredential(user, credential);
+                return;
+            }
+
+            if (providers.includes("google.com")) {
+                const provider = new GoogleAuthProvider();
+                await reauthenticateWithPopup(user, provider);
+                return;
+            }
+
+            throw new Error("Your sign-in method requires a different reauthentication process.");
+        }
+
+        // Verify Email Status in Background
+        function startVerificationCheck() {
+            if (verificationCheckInterval) clearInterval(verificationCheckInterval);
+            
+            verificationCheckInterval = setInterval(async () => {
+                if (!pendingNewEmail) return;
+                
+                try {
+                    await currentUser.reload();
+                    // If the user's current email now matches the pending one, it means they clicked the link
+                    if (currentUser.email === pendingNewEmail) {
+                        clearInterval(verificationCheckInterval);
+                        emailPendingBanner.classList.remove('show');
+                        
+                        // Update Firestore automatically
+                        await setDoc(doc(db, "users", currentUser.uid), { 
+                            email: currentUser.email, 
+                            emailVerified: true 
+                        }, { merge: true });
+
+                        currentEmailInput.value = currentUser.email;
+                        showMessage("Email successfully verified and updated!", "success");
+                        
+                        pendingNewEmail = "";
+                        setSaveBtnState();
+                    }
+                } catch (e) {
+                    console.warn("Background check failed", e);
+                }
+            }, 5000); // Check every 5 seconds
+        }
+
         // Email Update Logic
         changeEmailBtn.addEventListener('click', () => {
             newEmailGroup.style.display = 'block';
@@ -690,28 +756,55 @@
         });
 
         submitEmailBtn.addEventListener('click', async () => {
-            const newEmail = newEmailInput.value.trim();
-            if (!newEmail || newEmail === currentUser.email) {
+            const newEmail = newEmailInput.value.trim().toLowerCase();
+
+            if (!currentUser) {
+                showMessage("Please sign in again.", "error");
+                return;
+            }
+
+            if (!newEmail || newEmail === currentUser.email?.toLowerCase()) {
                 showMessage("Please enter a valid, different email address.");
                 return;
             }
 
             submitEmailBtn.disabled = true;
-            submitEmailBtn.innerHTML = '<div class="spinner" style="border-color:rgba(255,255,255,0.4); border-top-color:#fff;"></div> Sending...';
+            submitEmailBtn.innerHTML = '<div class="spinner" style="border-color:rgba(255,255,255,0.4); border-top-color:#fff;"></div> Processing...';
 
             try {
-                await verifyBeforeUpdateEmail(currentUser, newEmail);
-                showMessage("A verification link has been sent to your new email. Please click the link in that email, then click 'Save Profile' here.", "info");
-                
+                try {
+                    await verifyBeforeUpdateEmail(currentUser, newEmail);
+                } catch (error) {
+                    if (error.code === "auth/requires-recent-login") {
+                        showMessage("Please confirm your identity to continue.", "info");
+                        await reauthenticateUser(currentUser);
+                        await verifyBeforeUpdateEmail(currentUser, newEmail);
+                    } else {
+                        throw error;
+                    }
+                }
+
                 pendingNewEmail = newEmail;
+                showMessage("Verification email sent to " + newEmail + ". Click the link in that email. We will detect it automatically here.", "info");
+                
                 newEmailGroup.style.display = 'none';
                 submitEmailBtn.style.display = 'none';
                 changeEmailBtn.style.display = 'inline-block';
                 newEmailInput.value = '';
+                
+                emailPendingBanner.classList.add('show');
+                setSaveBtnState();
+                startVerificationCheck();
 
             } catch (err) {
                 console.error("Email update error:", err);
-                showMessage("Failed to update email: " + err.message, "error");
+                let message = "Failed to update email: " + err.message;
+                if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+                    message = "The password you entered is incorrect.";
+                } else if (err.code === "auth/email-already-in-use") {
+                    message = "This email address is already registered.";
+                }
+                showMessage(message, "error");
             } finally {
                 submitEmailBtn.disabled = false;
                 submitEmailBtn.textContent = 'Verify & Update';
@@ -786,7 +879,7 @@
             setSaveBtnState();
         }
 
-        [fullNameInput, emailInput].forEach(el => el.addEventListener('input', setSaveBtnState));
+        [fullNameInput, currentEmailInput].forEach(el => el.addEventListener('input', setSaveBtnState));
 
         // Circular Cropping Implementation
         photoInput.addEventListener('change', (e) => {
@@ -849,16 +942,19 @@
 
         saveBtn.addEventListener('click', async () => {
             // Reload user to get latest email verification status
-            try {
-                await currentUser.reload();
-            } catch (e) {
-                console.warn("Could not reload user", e);
+            try { await currentUser.reload(); } catch (e) {}
+
+            // If the user clicked verify but hasn't verified yet, block the save
+            if (pendingNewEmail && currentUser.email !== pendingNewEmail) {
+                showMessage("Your new email is not verified yet. Please click the link in the email we sent you.", "error");
+                return;
             }
 
-            // Check if a pending email verification exists and is NOT verified
-            if (pendingNewEmail && currentUser.email !== pendingNewEmail) {
-                showMessage("Your new email is not verified yet. Please click the link in the email we sent you, then click 'Save Profile' again.", "error");
-                return;
+            // If they just verified via background check, make sure Firestore is synced before saving
+            if (pendingNewEmail && currentUser.email === pendingNewEmail) {
+                 await setDoc(doc(db, "users", currentUser.uid), { email: currentUser.email }, { merge: true });
+                 pendingNewEmail = "";
+                 emailPendingBanner.classList.remove('show');
             }
 
             const newFullName = fullNameInput.value.trim();
@@ -882,7 +978,7 @@
                     fullName: newFullName,
                     nickname: newNickname,
                     nicknameLower: newNickname.toLowerCase(),
-                    email: currentUser.email, // Save the verified email
+                    email: currentUser.email, // Save verified email
                     bio: bioInput.value.trim(),
                     country: countryInput.value.trim(),
                     phoneNumber: phoneNumberInput.value.trim() ? `${phoneCodeSelect.value} ${phoneNumberInput.value.trim()}` : "",
