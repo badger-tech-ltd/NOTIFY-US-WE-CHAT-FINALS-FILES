@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Register Organisation | NotifyUs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Strict Black & White Palette */
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Page Loader */
+        .page-loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.3s;
+        }
+        .page-loader.hidden { opacity: 0; pointer-events: none; }
+        .spinner-dark {
+            width: 30px; height: 30px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin-bottom: 15px;
+        }
+        .page-loader p { font-size: 14px; color: var(--gray); font-weight: 500; }
+
+        /* --- HEADER --- */
+        header {
+            width: 100%; background-color: var(--white); display: flex; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid var(--light-gray);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .back-btn {
+            background: none; border: none; font-size: 24px; color: var(--black);
+            cursor: pointer; margin-right: 15px; display: flex; align-items: center;
+        }
+        .header-title { font-size: 18px; font-weight: 700; color: var(--black); }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            width: 100%; max-width: 600px; padding: 20px;
+            display: flex; flex-direction: column; gap: 20px; padding-bottom: 100px;
+        }
+
+        /* Blocking Message Container */
+        .blocking-container {
+            background: var(--white);
+            border: 1px solid var(--error-red);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+        .blocking-container.active { display: block; }
+
+        .blocking-icon {
+            font-size: 48px;
+            color: var(--error-red);
+            margin-bottom: 15px;
+        }
+        .blocking-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--black);
+        }
+        .blocking-text {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .missing-list {
+            text-align: left;
+            background: var(--off-white);
+            padding: 15px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            border: 1px solid var(--light-gray);
+        }
+        .missing-list li {
+            font-size: 13px;
+            color: var(--black);
+            margin-left: 20px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .btn-complete-profile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--black);
+            color: var(--white);
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn-complete-profile:hover { background: var(--dark-gray); }
+
+        /* Registration Form */
+        .registration-form {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .registration-form.active { display: flex; }
+
+        .form-section {
+            background: var(--white); border-radius: var(--radius-lg); padding: 24px;
+            border: 1px solid var(--light-gray); box-shadow: var(--shadow-sm);
+            animation: fadeIn 0.4s ease;
+        }
+        .section-title {
+            font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--black);
+            display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--light-gray);
+            padding-bottom: 10px;
+        }
+        .section-title i { color: var(--black); font-size: 20px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray); margin-bottom: 8px; }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%; min-height: 48px; padding: 12px 14px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            font-size: 15px; font-family: inherit; color: var(--black);
+            background: var(--white); outline: none; transition: border-color 0.2s;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Org Type Selector */
+        .org-search-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .org-search-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 20px;
+        }
+        .org-search-wrapper input {
+            padding-left: 45px;
+        }
+
+        .category-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            background: var(--off-white);
+        }
+        .category-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .category-item:last-child { border-bottom: none; }
+        .category-item:hover { background: var(--white); }
+        
+        .category-item h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--black);
+            margin-bottom: 4px;
+        }
+        .category-item p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Save Button */
+        .btn-save {
+            width: 100%;
+            min-height: 52px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--white);
+            background: var(--black);
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-save:hover { background: var(--dark-gray); }
+        .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Messages */
+        .message {
+            display: none; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; line-height: 1.5; margin-bottom: 20px; text-align: center; font-weight: 500;
+        }
+        .message.show { display: block; }
+        .message.error { color: var(--black); background: #ffebee; border: 1px solid #ffcdd2; }
+        .message.success { color: var(--white); background: var(--black); }
+        .message.info { color: var(--black); background: var(--light-gray); }
+
+        .spinner {
+            width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .helper-text { font-size: 11px; color: var(--gray); margin-top: 4px; display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="spinner-dark"></div>
+        <p>Verifying your profile...</p>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <button class="back-btn" onclick="window.location.href='index.html'">
+            <i class="ph ph-arrow-left"></i>
+        </button>
+        <div class="header-title">Register Organisation</div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div id="formMessage" class="message"></div>
+
+        <!-- BLOCKING CONTAINER (If Profile Incomplete) -->
+        <div class="blocking-container" id="blockingContainer">
+            <i class="ph ph-warning-circle blocking-icon"></i>
+            <h2 class="blocking-title">Profile Incomplete</h2>
+            <p class="blocking-text">
+                Before you can register a community or organisation, you must complete your personal profile. All platform features, including leadership roles, rely on your verified identity.
+            </p>
+            <div class="missing-list" id="missingFieldsList">
+                <ul>
+                    <!-- Missing fields injected here -->
+                </ul>
+            </div>
+            <a href="edit-complete-profile.html" class="btn-complete-profile">
+                <i class="ph ph-user-circle"></i> Go Complete Profile
+            </a>
+        </div>
+
+        <!-- REGISTRATION FORM (If Profile Complete) -->
+        <div class="registration-form" id="registrationForm">
+            
+            <section class="form-section">
+                <div class="section-title"><i class="ph ph-buildings"></i> Organisation Type</div>
+                
+                <div class="form-group">
+                    <label>Search or select what you are creating</label>
+                    <div class="org-search-wrapper">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="orgSearch" placeholder="Search universities, ministries, NGOs, companies...">
+                    </div>
+                    <div class="category-list" id="categoryList">
+                        <!-- Categories injected via JS -->
+                    </div>
+                    <span class="helper-text">You must select an organisation type to proceed.</span>
+                </div>
+            </section>
+
+            <section class="form-section" id="detailsSection" style="display: none;">
+                <div class="section-title"><i class="ph ph-info"></i> Basic Details</div>
+                
+                <div class="form-group">
+                    <label>Organisation Name</label>
+                    <input type="text" id="orgName" placeholder="e.g. Mountains of the Moon University" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Short Description (Optional)</label>
+                    <textarea id="orgDesc" placeholder="Briefly describe what your organisation does..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Country of Operation</label>
+                    <select id="orgCountry">
+                        <option value="">Select Country...</option>
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+
+                <button class="btn-save" id="submitBtn">
+                    <i class="ph ph-check-circle"></i> Create Organisation
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            authDomain: "notify-us-we-chat.firebaseapp.com",
+            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+            projectId: "notify-us-we-chat",
+            storageBucket: "notify-us-we-chat.firebasestorage.app",
+            messagingSenderId: "791536387032",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+            measurementId: "G-0PL9C5GG1W"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        setPersistence(auth, browserLocalPersistence).catch((error) => console.error("Persistence error:", error));
+
+        const pageLoader = document.getElementById('pageLoader');
+        const blockingContainer = document.getElementById('blockingContainer');
+        const registrationForm = document.getElementById('registrationForm');
+        const missingFieldsList = document.getElementById('missingFieldsList');
+        
+        const orgSearch = document.getElementById('orgSearch');
+        const categoryList = document.getElementById('categoryList');
+        const detailsSection = document.getElementById('detailsSection');
+        const orgNameInput = document.getElementById('orgName');
+        const orgDescInput = document.getElementById('orgDesc');
+        const orgCountryInput = document.getElementById('orgCountry');
+        const submitBtn = document.getElementById('submitBtn');
+        const formMessage = document.getElementById('formMessage');
+
+        let currentUser = null;
+        let selectedCategory = null;
+
+        // 1. Organisation Categories Data
+        const organisationCategories = [
+            { id: 'gov', title: 'Government & Public Sector', desc: 'Ministries, agencies, councils, public administration' },
+            { id: 'edu', title: 'Education', desc: 'Universities, schools, colleges, training institutes' },
+            { id: 'biz', title: 'Companies & Business', desc: 'Corporations, startups, firms, SMEs' },
+            { id: 'health', title: 'Healthcare', desc: 'Hospitals, clinics, health bodies, medical networks' },
+            { id: 'ngo', title: 'NGOs & Development', desc: 'Foundations, charities, CSOs, community organisations' },
+            { id: 'intl', title: 'International Bodies', desc: 'Regional and global organisations' },
+            { id: 'pol', title: 'Political Organisations', desc: 'Parties, movements, coalitions' },
+            { id: 'rel', title: 'Religious Institutions', desc: 'Churches, mosques, ministries' },
+            { id: 'prof', title: 'Professional Bodies', desc: 'Associations, councils, unions' },
+            { id: 'comm', title: 'Communities', desc: 'Villages, districts, neighbourhoods, cultural groups' },
+            { id: 'fin', title: 'Financial & Cooperatives', desc: 'SACCOs, credit unions, investment groups' },
+            { id: 'sports', title: 'Sports & Recreation', desc: 'Clubs, leagues, federations' },
+            { id: 'media', title: 'Media & Technology', desc: 'Media houses, tech networks' },
+            { id: 'agri', title: 'Agriculture & Environment', desc: 'Farmers, conservation groups' },
+            { id: 'sec', title: 'Security & Emergency', desc: 'Safety and response institutions' },
+            { id: 'other', title: 'Other / Custom', desc: 'Create your own organisation type' }
+        ];
+
+        // Country Data
+        const countryData = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"];
+
+        function populateCountries() {
+            countryData.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                orgCountryInput.appendChild(opt);
+            });
+        }
+        populateCountries();
+
+        function renderCategories(filter = "") {
+            categoryList.innerHTML = '';
+            const filtered = organisationCategories.filter(c => 
+                c.title.toLowerCase().includes(filter.toLowerCase()) || 
+                c.desc.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                categoryList.innerHTML = '<div style="padding:15px; text-align:center; color:var(--gray);">No results found.</div>';
+                return;
+            }
+
+            filtered.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = 'category-item';
+                div.innerHTML = `
+                    <h4>${cat.title}</h4>
+                    <p>${cat.desc}</p>
+                `;
+                div.onclick = () => {
+                    selectedCategory = cat.title;
+                    orgSearch.value = cat.title;
+                    categoryList.style.display = 'none';
+                    detailsSection.style.display = 'block';
+                };
+                categoryList.appendChild(div);
+            });
+        }
+
+        renderCategories();
+
+        orgSearch.addEventListener('input', (e) => {
+            categoryList.style.display = 'block';
+            renderCategories(e.target.value);
+            detailsSection.style.display = 'none';
+            selectedCategory = null;
+        });
+
+        orgSearch.addEventListener('focus', () => {
+            categoryList.style.display = 'block';
+        });
+
+        function showMessage(text, type = 'error') {
+            formMessage.textContent = text;
+            formMessage.className = `message show ${type}`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 1. Check Profile Completeness
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                
+                try {
+                    const docRef = doc(db, "users", user.uid);
+                    const docSnap = await getDoc(docRef);
+                    
+                    let userData = {};
+                    if (docSnap.exists()) {
+                        userData = docSnap.data();
+                    }
+
+                    // Define required fields for creating an organisation
+                    const requiredFields = [
+                        { key: 'fullName', label: 'Full Name' },
+                        { key: 'nickname', label: 'Username' },
+                        { key: 'country', label: 'Country' },
+                        { key: 'phoneNumber', label: 'Phone Number' },
+                        { key: 'bio', label: 'Biography' }
+                    ];
+
+                    const missing = requiredFields.filter(f => !userData[f.key] || userData[f.key].trim() === "");
+
+                    pageLoader.classList.add('hidden');
+
+                    if (missing.length > 0) {
+                        // Profile is incomplete
+                        blockingContainer.classList.add('active');
+                        missingFieldsList.innerHTML = '';
+                        missing.forEach(m => {
+                            const li = document.createElement('li');
+                            li.textContent = m.label;
+                            missingFieldsList.querySelector('ul').appendChild(li);
+                        });
+                    } else {
+                        // Profile is complete
+                        registrationForm.classList.add('active');
+                    }
+
+                } catch (error) {
+                    console.error("Error checking profile:", error);
+                    pageLoader.innerHTML = `<p>Error verifying profile. Please refresh.</p>`;
+                }
+            } else {
+                window.location.replace('login.html');
+            }
+        });
+
+        // 2. Create Organisation
+        submitBtn.addEventListener('click', async () => {
+            if (!selectedCategory) {
+                showMessage("Please select an organisation type.");
+                return;
+            }
+
+            const orgName = orgNameInput.value.trim();
+            const orgDesc = orgDescInput.value.trim();
+            const orgCountry = orgCountryInput.value;
+
+            if (!orgName) {
+                showMessage("Please enter the organisation name.");
+                return;
+            }
+
+            if (!orgCountry) {
+                showMessage("Please select a country of operation.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="spinner"></div> Creating...';
+
+            try {
+                // Generate a URL-friendly ID from the name
+                const orgId = orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(Math.random() * 1000);
+
+                const orgData = {
+                    id: orgId,
+                    name: orgName,
+                    category: selectedCategory,
+                    description: orgDesc,
+                    country: orgCountry,
+                    founderId: currentUser.uid,
+                    createdAt: serverTimestamp(),
+                    status: "active",
+                    membersCount: 1,
+                    verified: false
+                };
+
+                // 1. Create Organisation document
+                await setDoc(doc(db, "organisations", orgId), orgData);
+
+                // 2. Add founder as an admin member in the memberships collection
+                const membershipId = `${orgId}_${currentUser.uid}`;
+                await setDoc(doc(db, "memberships", membershipId), {
+                    organisationId: orgId,
+                    userId: currentUser.uid,
+                    role: "admin",
+                    position: "Founder",
+                    joinedAt: serverTimestamp()
+                });
+
+                showMessage("Organisation created successfully! Redirecting...", "success");
+                
+                setTimeout(() => {
+                    // Redirect to a dashboard or the organisation's page
+                    window.location.href = 'index.html'; 
+                }, 1500);
+
+            } catch (error) {
+                console.error("Creation error:", error);
+                showMessage("Failed to create organisation. Please try again.");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="ph ph-check-circle"></i> Create Organisation';
+            }
+        });
+    </script>
+</body>
+</html>
