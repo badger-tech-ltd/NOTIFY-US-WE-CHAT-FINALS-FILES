@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Inbox | NotifyUs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Strict Black & White Palette */
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --primary-blue: #1a73e8; /* Only for active states/unread */
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            
+            --header-height: 65px;
+            --sidebar-width: 320px;
+            --chatlist-width: 350px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT --- */
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--white);
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+        }
+
+        /* 1. SIDEBAR (Filters & Nav) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--off-white);
+            border-right: 1px solid var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        
+        .compose-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; border: none;
+        }
+
+        .sidebar-nav {
+            flex: 1; overflow-y: auto; padding: 15px;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+
+        .filter-btn {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 15px; border-radius: var(--radius-md);
+            font-size: 14px; font-weight: 600; color: var(--gray);
+            cursor: pointer; transition: all 0.2s; border: none; background: transparent;
+            text-align: left; width: 100%;
+        }
+        .filter-btn:hover { background: var(--light-gray); color: var(--black); }
+        .filter-btn.active { background: var(--white); color: var(--black); box-shadow: var(--shadow-sm); }
+        .filter-btn i { font-size: 20px; }
+        .filter-btn .count { margin-left: auto; font-size: 12px; background: var(--light-gray); padding: 2px 8px; border-radius: 10px; }
+        .filter-btn.active .count { background: var(--black); color: var(--white); }
+
+        .folder-title {
+            font-size: 11px; font-weight: 700; color: var(--gray);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin: 20px 15px 10px;
+        }
+
+        /* 2. CHAT LIST */
+        .chat-list-panel {
+            width: var(--chatlist-width);
+            background: var(--white);
+            border-right: 1px solid var(--light-gray);
+            display: flex; flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .search-bar {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            position: relative;
+        }
+        .search-bar i { position: absolute; left: 25px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 18px; }
+        .search-bar input {
+            width: 100%; height: 44px; padding: 0 15px 0 45px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-full);
+            font-family: inherit; font-size: 14px; background: var(--off-white);
+            outline: none; transition: border-color 0.2s;
+        }
+        .search-bar input:focus { border-color: var(--black); background: var(--white); }
+
+        .chats-container { flex: 1; overflow-y: auto; }
+
+        .chat-item {
+            display: flex; align-items: center; gap: 15px;
+            padding: 15px; border-bottom: 1px solid var(--light-gray);
+            cursor: pointer; transition: background 0.2s;
+        }
+        .chat-item:hover { background: var(--off-white); }
+        .chat-item.active { background: var(--off-white); border-left: 3px solid var(--black); }
+
+        .chat-avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 18px; flex-shrink: 0; position: relative;
+        }
+        .chat-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        
+        .online-dot {
+            position: absolute; bottom: 2px; right: 2px;
+            width: 12px; height: 12px; background: #2e7d32;
+            border: 2px solid var(--white); border-radius: 50%;
+        }
+
+        .chat-info { flex: 1; min-width: 0; }
+        .chat-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .chat-name { font-size: 15px; font-weight: 700; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-time { font-size: 11px; color: var(--gray); font-weight: 500; }
+        
+        .chat-preview-row { display: flex; justify-content: space-between; align-items: center; }
+        .chat-preview { font-size: 13px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .chat-meta-icons { display: flex; align-items: center; gap: 5px; }
+        .chat-meta-icons i { font-size: 14px; color: var(--gray); }
+        
+        .unread-badge {
+            background: var(--primary-blue); color: var(--white);
+            font-size: 10px; font-weight: 700; min-width: 18px; height: 18px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* 3. CHAT WORKSPACE */
+        .chat-workspace {
+            flex: 1; display: flex; flex-direction: column;
+            background: var(--off-white); position: relative;
+            min-width: 0;
+        }
+
+        .chat-workspace.empty {
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; color: var(--gray); gap: 15px;
+        }
+        .chat-workspace.empty i { font-size: 64px; color: var(--light-gray); }
+
+        .workspace-header {
+            height: var(--header-height); background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; flex-shrink: 0;
+        }
+
+        .header-info { display: flex; align-items: center; gap: 12px; }
+        .header-info .chat-avatar { width: 40px; height: 40px; font-size: 16px; }
+        .header-details { display: flex; flex-direction: column; }
+        .header-name { font-size: 16px; font-weight: 700; }
+        .header-status { font-size: 12px; color: var(--gray); }
+
+        .header-actions { display: flex; gap: 10px; }
+        .header-action-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--black); font-size: 22px; background: transparent;
+            cursor: pointer; border: none; transition: background 0.2s;
+        }
+        .header-action-btn:hover { background: var(--light-gray); }
+
+        /* Group Topics Bar */
+        .topics-bar {
+            background: var(--white); border-bottom: 1px solid var(--light-gray);
+            display: flex; padding: 10px 20px; gap: 10px; overflow-x: auto;
+            flex-shrink: 0;
+        }
+        .topic-pill {
+            padding: 6px 16px; border-radius: var(--radius-full);
+            background: var(--off-white); border: 1px solid var(--light-gray);
+            font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+        }
+        .topic-pill.active { background: var(--black); color: var(--white); border-color: var(--black); }
+
+        .messages-container {
+            flex: 1; padding: 20px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .message-row { display: flex; flex-direction: column; max-width: 75%; }
+        .message-row.incoming { align-self: flex-start; }
+        .message-row.outgoing { align-self: flex-end; align-items: flex-end; }
+
+        .message-bubble {
+            padding: 12px 16px; border-radius: var(--radius-lg);
+            font-size: 14px; line-height: 1.5; position: relative;
+            word-wrap: break-word;
+        }
+        
+        .incoming .message-bubble {
+            background: var(--white); border: 1px solid var(--light-gray);
+            border-bottom-left-radius: 4px; color: var(--black);
+        }
+        .outgoing .message-bubble {
+            background: var(--black); color: var(--white);
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Official Identity Badge */
+        .official-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+            background: var(--light-gray); color: var(--black);
+            padding: 2px 6px; border-radius: 4px; margin-bottom: 4px;
+        }
+        .incoming .official-badge { background: var(--black); color: var(--white); }
+        .outgoing .official-badge { background: rgba(255,255,255,0.2); color: var(--white); }
+
+        .message-meta {
+            font-size: 10px; color: var(--gray); margin-top: 4px;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .message-actions {
+            position: absolute; top: -10px; right: 10px;
+            background: var(--white); border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); padding: 4px;
+            display: none; gap: 2px; box-shadow: var(--shadow-sm);
+        }
+        .message-row:hover .message-actions { display: flex; }
+        .message-actions button {
+            background: none; border: none; padding: 4px; font-size: 14px;
+            color: var(--gray); cursor: pointer; border-radius: 4px;
+        }
+        .message-actions button:hover { background: var(--off-white); color: var(--black); }
+
+        /* Composer */
+        .composer-container {
+            padding: 15px 20px; background: var(--white);
+            border-top: 1px solid var(--light-gray); flex-shrink: 0;
+        }
+
+        .identity-selector {
+            display: flex; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--gray);
+        }
+        .identity-selector select {
+            padding: 4px 8px; border-radius: 4px; border: 1px solid var(--light-gray);
+            font-family: inherit; font-size: 12px; outline: none;
+        }
+
+        .composer-box {
+            display: flex; align-items: flex-end; gap: 10px;
+            background: var(--off-white); border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg); padding: 8px;
+        }
+        .composer-box:focus-within { border-color: var(--black); }
+
+        .composer-input {
+            flex: 1; border: none; background: transparent; resize: none;
+            padding: 10px; font-family: inherit; font-size: 14px;
+            max-height: 120px; outline: none;
+        }
+
+        .composer-actions { display: flex; gap: 5px; }
+        .composer-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: var(--gray); background: transparent;
+            cursor: pointer; border: none;
+        }
+        .composer-btn:hover { background: var(--light-gray); color: var(--black); }
+        
+        .send-btn {
+            background: var(--black); color: var(--white);
+        }
+        .send-btn:hover { background: var(--dark-gray); color: var(--white); }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 900px) {
+            .sidebar { display: none; } /* Hide sidebar on mobile */
+            .chat-list-panel { width: 100%; border-right: none; }
+            .chat-workspace { position: fixed; top: 0; left: 100%; width: 100%; height: 100vh; z-index: 200; transition: left 0.3s ease; }
+            .chat-workspace.active { left: 0; }
+            
+            .mobile-back-btn { display: flex !important; }
+        }
+
+        @media (min-width: 901px) {
+            .mobile-back-btn { display: none !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. SIDEBAR (Filters) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Inbox</h1>
+                <button class="compose-btn" title="New Message"><i class="ph ph-pencil-simple"></i></button>
+            </div>
+            <div class="sidebar-nav">
+                <button class="filter-btn active" onclick="filterChats('all', this)">
+                    <i class="ph ph-chats-circle"></i> All Chats
+                    <span class="count">12</span>
+                </button>
+                <button class="filter-btn" onclick="filterChats('unread', this)">
+                    <i class="ph ph-circle-notch"></i> Unread
+                    <span class="count">3</span>
+                </button>
+                <button class="filter-btn" onclick="filterChats('personal', this)">
+                    <i class="ph ph-user"></i> Personal
+                </button>
+                <button class="filter-btn" onclick="filterChats('groups', this)">
+                    <i class="ph ph-users-three"></i> Groups
+                </button>
+                <button class="filter-btn" onclick="filterChats('orgs', this)">
+                    <i class="ph ph-buildings"></i> Organisations
+                </button>
+
+                <div class="folder-title">Custom Folders</div>
+                <button class="filter-btn">
+                    <i class="ph ph-folder"></i> University Work
+                </button>
+                <button class="filter-btn">
+                    <i class="ph ph-folder"></i> Business
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. CHAT LIST -->
+        <section class="chat-list-panel" id="chatListPanel">
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="globalSearch" placeholder="Search messages, people, groups..." onkeyup="searchChats()">
+            </div>
+            
+            <div class="chats-container" id="chatsContainer">
+                <!-- Chat items injected via JS -->
+            </div>
+        </section>
+
+        <!-- 3. CHAT WORKSPACE -->
+        <section class="chat-workspace empty" id="chatWorkspace">
+            
+            <div class="chat-workspace empty" id="emptyState">
+                <i class="ph ph-chat-teardrop-text"></i>
+                <h2>Select a conversation</h2>
+                <p>Choose from your existing chats or start a new one.</p>
+            </div>
+
+            <div id="activeChatContainer" style="display: none; flex-direction: column; height: 100%;">
+                <!-- Header -->
+                <header class="workspace-header">
+                    <div class="header-info">
+                        <button class="header-action-btn mobile-back-btn" onclick="closeMobileChat()"><i class="ph ph-arrow-left"></i></button>
+                        <div class="chat-avatar" id="activeChatAvatar">S</div>
+                        <div class="header-details">
+                            <span class="header-name" id="activeChatName">Sarah</span>
+                            <span class="header-status" id="activeChatStatus">Online</span>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="header-action-btn" title="Audio Call"><i class="ph ph-phone"></i></button>
+                        <button class="header-action-btn" title="Video Call"><i class="ph ph-video-camera"></i></button>
+                        <button class="header-action-btn" title="Search in Chat"><i class="ph ph-magnifying-glass"></i></button>
+                        <button class="header-action-btn" title="More Options"><i class="ph ph-dots-three-vertical"></i></button>
+                    </div>
+                </header>
+
+                <!-- Topics Bar (Only for groups) -->
+                <div class="topics-bar" id="topicsBar" style="display: none;">
+                    <div class="topic-pill active">General Discussion</div>
+                    <div class="topic-pill">Finance</div>
+                    <div class="topic-pill">Events</div>
+                    <div class="topic-pill">Constitutional Affairs</div>
+                </div>
+
+                <!-- Messages -->
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Messages injected via JS -->
+                </div>
+
+                <!-- Composer -->
+                <div class="composer-container">
+                    <div class="identity-selector">
+                        Sending as: 
+                        <select id="identitySelect">
+                            <option value="personal">Personal Account</option>
+                            <option value="official">Guild Prime Minister (Official)</option>
+                        </select>
+                    </div>
+                    <div class="composer-box">
+                        <button class="composer-btn"><i class="ph ph-plus"></i></button>
+                        <textarea class="composer-input" id="messageInput" rows="1" placeholder="Type a message..."></textarea>
+                        <button class="composer-btn"><i class="ph ph-smiley"></i></button>
+                        <button class="composer-btn send-btn" onclick="sendMessage()"><i class="ph ph-paper-plane-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // 1. Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            authDomain: "notify-us-we-chat.firebaseapp.com",
+            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+            projectId: "notify-us-we-chat",
+            storageBucket: "notify-us-we-chat.firebasestorage.app",
+            messagingSenderId: "791536387032",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+            measurementId: "G-0PL9C5GG1W"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+
+        // State
+        let currentUser = null;
+        let activeChatId = null;
+        let activeChatType = null; // 'personal' or 'group'
+        let unsubscribeMessages = null;
+
+        // Mock Data for demonstration
+        const mockChats = [
+            { id: '1', type: 'personal', name: 'Sarah Jenkins', preview: 'Can you send me the document?', time: '10:45 PM', unread: 2, avatar: null, online: true },
+            { id: '2', type: 'group', name: 'Nursing Year 3', preview: 'Mentor: The meeting starts tomorrow.', time: '9:32 PM', unread: 5, avatar: null, online: false },
+            { id: '3', type: 'group', name: 'MMU Guild Government', preview: 'New agenda document uploaded.', time: '8:15 PM', unread: 1, avatar: null, online: false, official: true },
+            { id: '4', type: 'group', name: 'One Health Club', preview: 'Announcement: Upcoming activities.', time: 'Yesterday', unread: 0, avatar: null, online: false },
+            { id: '5', type: 'personal', name: 'David Ochieng', preview: 'Thanks for the update!', time: 'Yesterday', unread: 0, avatar: null, online: false },
+        ];
+
+        const mockMessages = {
+            '1': [
+                { id: 'm1', senderId: 'other', text: 'Hey, are you free to chat?', time: '10:40 PM', isOutgoing: false },
+                { id: 'm2', senderId: 'me', text: 'Yes, what\'s up?', time: '10:42 PM', isOutgoing: true },
+                { id: 'm3', senderId: 'other', text: 'Can you send me the document?', time: '10:45 PM', isOutgoing: false },
+            ],
+            '2': [
+                { id: 'm4', senderId: 'other', text: 'Mentor: The meeting starts tomorrow at 9 AM.', time: '9:32 PM', isOutgoing: false, official: true },
+                { id: 'm5', senderId: 'other', text: 'Please bring your logbooks.', time: '9:33 PM', isOutgoing: false, official: true },
+            ],
+            '3': [
+                { id: 'm6', senderId: 'other', text: 'New agenda document uploaded.', time: '8:15 PM', isOutgoing: false, official: true },
+                { id: 'm7', senderId: 'other', text: 'Please review before the meeting.', time: '8:16 PM', isOutgoing: false, official: true },
+            ]
+        };
+
+        // 2. Initialization
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) { window.location.replace("login.html"); return; }
+            currentUser = user;
+            
+            renderChatList(mockChats);
+            setupComposer();
+        });
+
+        // 3. Render Chat List
+        function renderChatList(chats) {
+            const container = $("chatsContainer");
+            if (chats.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--gray);">No chats found.</div>`;
+                return;
+            }
+
+            container.innerHTML = chats.map(chat => {
+                const avatar = chat.avatar ? `<img src="${esc(chat.avatar)}">` : initials(chat.name);
+                const unreadBadge = chat.unread > 0 ? `<span class="unread-badge">${chat.unread}</span>` : '';
+                const onlineDot = chat.online ? `<span class="online-dot"></span>` : '';
+                const officialIcon = chat.official ? `<i class="ph-fill ph-seal-check" style="color:var(--primary-blue);"></i>` : '';
+
+                return `
+                    <div class="chat-item" onclick="openChat('${chat.id}', '${chat.type}', '${esc(chat.name)}')">
+                        <div class="chat-avatar">
+                            ${avatar}
+                            ${onlineDot}
+                        </div>
+                        <div class="chat-info">
+                            <div class="chat-header-row">
+                                <span class="chat-name">${esc(chat.name)} ${officialIcon}</span>
+                                <span class="chat-time">${chat.time}</span>
+                            </div>
+                            <div class="chat-preview-row">
+                                <span class="chat-preview">${esc(chat.preview)}</span>
+                                <div class="chat-meta-icons">
+                                    ${unreadBadge}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 4. Open Chat
+        window.openChat = function(id, type, name) {
+            activeChatId = id;
+            activeChatType = type;
+
+            // UI Updates
+            $("emptyState").style.display = "none";
+            $("activeChatContainer").style.display = "flex";
+            $("activeChatName").textContent = name;
+            $("activeChatAvatar").textContent = initials(name);
+            
+            if (type === 'group') {
+                $("activeChatStatus").textContent = "Group Chat";
+                $("topicsBar").style.display = "flex"; // Show topics for groups
+            } else {
+                $("activeChatStatus").textContent = "Online";
+                $("topicsBar").style.display = "none"; // Hide topics for personal
+            }
+
+            // Mobile view slide in
+            $("chatWorkspace").classList.add("active");
+
+            // Load messages
+            loadMessages(id);
+        };
+
+        window.closeMobileChat = function() {
+            $("chatWorkspace").classList.remove("active");
+        };
+
+        // 5. Load Messages
+        function loadMessages(chatId) {
+            const container = $("messagesContainer");
+            container.innerHTML = "";
+
+            const messages = mockMessages[chatId] || [];
+            
+            if (messages.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:var(--gray); margin-top:20px;">No messages yet. Say hi!</div>`;
+                return;
+            }
+
+            container.innerHTML = messages.map(msg => {
+                const rowClass = msg.isOutgoing ? 'outgoing' : 'incoming';
+                const officialBadge = msg.official ? `<span class="official-badge"><i class="ph ph-seal-check"></i> Official</span>` : '';
+                
+                return `
+                    <div class="message-row ${rowClass}">
+                        <div class="message-bubble">
+                            ${officialBadge}
+                            ${esc(msg.text)}
+                        </div>
+                        <div class="message-meta">
+                            ${msg.time}
+                            ${msg.isOutgoing ? '<i class="ph ph-checks"></i>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 6. Send Message
+        function setupComposer() {
+            const input = $("messageInput");
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        }
+
+        window.sendMessage = function() {
+            const input = $("messageInput");
+            const text = input.value.trim();
+            if (!text || !activeChatId) return;
+
+            const isOfficial = $("identitySelect").value === 'official';
+
+            // Append to UI immediately (Optimistic UI)
+            const container = $("messagesContainer");
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const officialBadge = isOfficial ? `<span class="official-badge"><i class="ph ph-seal-check"></i> Official</span>` : '';
+
+            const newMsgHTML = `
+                <div class="message-row outgoing">
+                    <div class="message-bubble">
+                        ${officialBadge}
+                        ${esc(text)}
+                    </div>
+                    <div class="message-meta">
+                        ${time}
+                        <i class="ph ph-checks"></i>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', newMsgHTML);
+            container.scrollTop = container.scrollHeight;
+
+            // Reset Input
+            input.value = "";
+            input.style.height = 'auto';
+
+            // Simulate network request to Firestore here
+            console.log(`[FIRESTORE] Sending message to ${activeChatType} ${activeChatId}: ${text} as ${isOfficial ? 'Official' : 'Personal'}`);
+        };
+
+        // 7. Search & Filter
+        window.searchChats = function() {
+            const term = $("globalSearch").value.toLowerCase();
+            const filtered = mockChats.filter(c => 
+                c.name.toLowerCase().includes(term) || 
+                c.preview.toLowerCase().includes(term)
+            );
+            renderChatList(filtered);
+        };
+
+        window.filterChats = function(type, btn) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            let filtered = mockChats;
+            if (type === 'unread') filtered = mockChats.filter(c => c.unread > 0);
+            if (type === 'personal') filtered = mockChats.filter(c => c.type === 'personal');
+            if (type === 'groups' || type === 'orgs') filtered = mockChats.filter(c => c.type === 'group');
+
+            renderChatList(filtered);
+        };
+
+    </script>
+</body>
+</html>
