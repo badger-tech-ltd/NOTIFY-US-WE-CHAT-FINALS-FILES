@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chats | NotifyUs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Cropper.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
+    <style>
+        :root {
+            /* Strict Black & White Palette */
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --primary-blue: #1a73e8; 
+            
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+            --header-height: 65px;
+            --community-bar-height: 55px;
+            --bottom-nav-height: 65px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        /* --- HEADER & SEARCH --- */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background-color: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
+            display: flex; flex-direction: column; border-bottom: 1px solid var(--light-gray);
+        }
+
+        .search-container { padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+        
+        .search-bar-wrap {
+            flex: 1; position: relative; display: flex; align-items: center;
+        }
+        .search-bar-wrap i {
+            position: absolute; left: 12px; color: var(--gray); font-size: 20px;
+        }
+        .search-bar-wrap input {
+            width: 100%; height: 44px; padding: 0 15px 0 40px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-full);
+            font-size: 14px; background: var(--off-white); outline: none;
+        }
+        .search-bar-wrap input:focus { border-color: var(--black); background: var(--white); }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex; padding: 0 16px 12px;
+            gap: 10px;
+        }
+        .tab-btn {
+            flex: 1; padding: 10px; border-radius: var(--radius-md);
+            font-size: 14px; font-weight: 600; color: var(--gray);
+            background: transparent; border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--white); color: var(--black);
+            border-color: var(--light-gray); box-shadow: var(--shadow-sm);
+        }
+
+        /* --- ACTIVE COMMUNITY BAR --- */
+        .community-bar {
+            position: fixed; top: 110px; left: 0; right: 0;
+            height: var(--community-bar-height); background-color: var(--white);
+            border-bottom: 1px solid var(--light-gray); display: none;
+            align-items: center; justify-content: space-between; padding: 0 16px; z-index: 90;
+        }
+        .community-bar.show { display: flex; }
+
+        .active-community { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; margin-right: 10px; cursor: pointer; }
+        .community-logo {
+            width: 30px; height: 30px; border-radius: 6px; object-fit: cover;
+            background: var(--off-white); display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 12px; border: 1px solid var(--light-gray); flex-shrink: 0;
+        }
+        .community-name { font-size: 14px; font-weight: 700; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .switch-community-btn {
+            display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+            color: var(--black); background: var(--off-white); border: 1px solid var(--light-gray);
+            padding: 6px 12px; border-radius: var(--radius-full); flex-shrink: 0;
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            flex: 1; padding: 16px;
+            margin-top: 110px; /* Adjusted by JS based on active tab */
+            margin-bottom: var(--bottom-nav-height);
+            display: flex; justify-content: center; width: 100%;
+        }
+        main.show-community { margin-top: 165px; }
+
+        .content-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 12px; }
+
+        /* Add Group Button */
+        .add-group-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--black); color: var(--white); padding: 12px;
+            border-radius: var(--radius-md); font-weight: 600; font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        /* Chat List */
+        .chat-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .chat-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--white); padding: 12px 16px;
+            border-radius: var(--radius-md); border: 1px solid var(--light-gray);
+            cursor: pointer; transition: background 0.2s;
+        }
+        .chat-item:hover { background: var(--off-white); }
+        .chat-item.unread { border-left: 3px solid var(--primary-blue); }
+
+        .chat-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+        .chat-avatar {
+            width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 16px; flex-shrink: 0;
+        }
+        
+        .chat-details { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+        .chat-name-row { display: flex; justify-content: space-between; align-items: center; }
+        .chat-name { font-size: 15px; font-weight: 700; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-time { font-size: 11px; color: var(--gray); }
+        
+        .chat-preview { font-size: 13px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+        .unread-badge {
+            background: var(--primary-blue); color: var(--white);
+            font-size: 10px; font-weight: 700; min-width: 18px; height: 18px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin-left: 8px;
+        }
+
+        /* Three Dot Menu */
+        .chat-options-btn {
+            background: transparent; border: none; font-size: 20px; color: var(--gray);
+            padding: 8px; border-radius: 50%; cursor: pointer;
+        }
+        .chat-options-btn:hover { background: var(--light-gray); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            z-index: 1000; display: flex; justify-content: center; align-items: flex-end;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .bottom-sheet {
+            background: var(--white); width: 100%; max-width: 600px;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 24px;
+            transform: translateY(100%); transition: transform 0.3s;
+            max-height: 90vh; display: flex; flex-direction: column;
+        }
+        .modal-overlay.active .bottom-sheet { transform: translateY(0); }
+
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .sheet-header h2 { font-size: 20px; font-weight: 800; color: var(--black); }
+        .close-btn {
+            background: var(--light-gray); border: none; width: 32px; height: 32px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 18px; color: var(--black);
+        }
+
+        /* Profile Modal specific */
+        .profile-header { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .profile-avatar-lg { width: 80px; height: 80px; border-radius: 50%; background: var(--black); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
+        .profile-name-lg { font-size: 20px; font-weight: 800; }
+        .profile-info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--light-gray); font-size: 14px; }
+        .profile-info-row label { color: var(--gray); font-weight: 500; }
+        .profile-info-row span { font-weight: 600; color: var(--black); text-align: right; }
+
+        /* Form Group */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray); margin-bottom: 8px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); font-family: inherit; font-size: 15px;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--black); outline: none; }
+
+        /* Crop Container */
+        .crop-container { width: 100%; height: 200px; background: var(--black); border-radius: var(--radius-md); margin-bottom: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+        .crop-placeholder { color: var(--white); text-align: center; font-size: 13px; }
+        .crop-container img { max-width: 100%; display: none; }
+        
+        /* Member Selection List */
+        .member-select-list {
+            max-height: 200px; overflow-y: auto; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); margin-bottom: 16px; display: flex; flex-direction: column;
+        }
+        .member-select-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border-bottom: 1px solid var(--light-gray); cursor: pointer;
+        }
+        .member-select-item:last-child { border-bottom: none; }
+        .member-select-item input { width: 18px; height: 18px; accent-color: var(--black); }
+        .member-select-item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        
+        /* Buttons */
+        .btn-primary {
+            width: 100%; padding: 14px; background: var(--black); color: var(--white);
+            border-radius: var(--radius-md); font-weight: 700; font-size: 15px;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn-primary:hover { background: var(--dark-gray); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* --- BOTTOM NAVIGATION --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-nav-height);
+            background-color: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
+            border-top: 1px solid var(--light-gray); display: flex;
+            justify-content: space-around; align-items: center; padding: 0 8px; z-index: 100;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--gray); font-size: 24px; flex: 1; max-width: 70px; transition: color 0.2s;
+        }
+        .nav-item span { font-size: 10px; font-weight: 600; }
+        .nav-item.active { color: var(--primary-blue); }
+        .nav-item.active i { font-weight: bold; }
+
+        .badge-container { position: relative; display: inline-flex; }
+        .badge {
+            position: absolute; top: -2px; right: -8px; background-color: var(--error-red);
+            color: white; font-size: 9px; font-weight: 700; min-width: 16px; height: 16px;
+            padding: 0 4px; border-radius: 10px; border: 2px solid var(--white);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .create-btn-container {
+            position: relative; width: 60px; display: flex;
+            justify-content: center; align-items: center; z-index: 101;
+        }
+        .create-btn {
+            width: 52px; height: 52px; border-radius: 50%; background-color: var(--primary-blue);
+            color: var(--white); display: flex; align-items: center; justify-content: center;
+            font-size: 28px; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.35);
+            transition: transform 0.2s; margin-top: -20px;
+        }
+
+        /* --- FLOATING MENU BUTTON --- */
+        .floating-menu-btn {
+            position: fixed; bottom: calc(var(--bottom-nav-height) + 20px); right: 20px;
+            width: 56px; height: 56px; border-radius: 50%; background-color: var(--white);
+            color: var(--black); display: flex; align-items: center; justify-content: center;
+            font-size: 26px; box-shadow: var(--shadow-lg); border: 1px solid var(--light-gray);
+            z-index: 150; cursor: pointer;
+        }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--gray); }
+        .empty-state i { font-size: 48px; color: var(--light-gray); margin-bottom: 15px; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="search-container">
+            <div class="search-bar-wrap">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="globalSearch" placeholder="Search chats, people, or communities...">
+            </div>
+        </div>
+        <div class="tabs-container">
+            <button class="tab-btn" id="tabInbox" onclick="switchTab('inbox')">Inbox</button>
+            <button class="tab-btn active" id="tabCommunity" onclick="switchTab('community')">Community</button>
+        </div>
+    </header>
+
+    <!-- ACTIVE COMMUNITY BAR -->
+    <section class="community-bar show" id="communityBar">
+        <div class="active-community">
+            <div class="community-logo" id="activeCommLogo">C</div>
+            <span class="community-name" id="activeCommName">Loading...</span>
+        </div>
+        <button class="switch-community-btn" onclick="openSwitchModal()">
+            <i class="ph ph-arrows-left-right"></i> Switch
+        </button>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main id="mainContent" class="show-community">
+        <div class="content-container" id="chatListContainer">
+            <!-- Content injected via JS -->
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <i class="ph ph-house"></i>
+            <span>Notices</span>
+        </a>
+        <a href="chats.html" class="nav-item active">
+            <div class="badge-container">
+                <i class="ph ph-chat-circle"></i>
+                <span class="badge" id="chatNavBadge" style="display:none;">0</span>
+            </div>
+            <span>Chats</span>
+        </a>
+        
+        <div class="create-btn-container">
+            <a href="create.html" class="create-btn">
+                <i class="ph ph-plus"></i>
+            </a>
+        </div>
+
+        <a href="posts.html" class="nav-item">
+            <i class="ph ph-file-text"></i>
+            <span>Posts</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <i class="ph ph-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- FLOATING MENU BUTTON -->
+    <button class="floating-menu-btn" onclick="window.location.href='menu.html'">
+        <i class="ph ph-list"></i>
+    </button>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profileModal" onclick="closeModal('profileModal')">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <h2>User Profile</h2>
+                <button class="close-btn" onclick="closeModal('profileModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div id="profileModalContent">
+                <!-- Injected -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Switch Community Modal -->
+    <div class="modal-overlay" id="switchModal" onclick="closeModal('switchModal')">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <h2>Switch Community</h2>
+                <button class="close-btn" onclick="closeModal('switchModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div id="switchListContainer" style="display:flex; flex-direction:column; gap:10px;">
+                <!-- Injected -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Group Modal -->
+    <div class="modal-overlay" id="addGroupModal" onclick="closeModal('addGroupModal')">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <h2>Create Group</h2>
+                <button class="close-btn" onclick="closeModal('addGroupModal')"><i class="ph ph-x"></i></button>
+            </div>
+            
+            <div class="form-group">
+                <label>Group Name</label>
+                <input type="text" id="newGroupName" placeholder="e.g. Project Team Alpha">
+            </div>
+
+            <div class="form-group">
+                <label>Group Logo</label>
+                <div class="crop-container" id="cropContainer">
+                    <div class="crop-placeholder" id="cropPlaceholder">Click to upload image</div>
+                    <img id="cropImage" src="" alt="crop">
+                </div>
+                <input type="file" id="groupLogoInput" accept="image/*" style="display:none;">
+            </div>
+
+            <div class="form-group">
+                <label>Select Members (From current community)</label>
+                <div class="member-select-list" id="memberSelectList">
+                    <!-- Injected -->
+                </div>
+            </div>
+
+            <button class="btn-primary" id="createGroupBtn" onclick="createGroup()">
+                <i class="ph ph-check-circle"></i> Create Group
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ==========================================
+        // 1. FIREBASE CONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            authDomain: "notify-us-we-chat.firebaseapp.com",
+            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+            projectId: "notify-us-we-chat",
+            storageBucket: "notify-us-we-chat.firebasestorage.app",
+            messagingSenderId: "791536387032",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+            measurementId: "G-0PL9C5GG1W"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // Enable offline persistence
+        db.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn(err));
+
+        const $ = (id) => document.getElementById(id);
+
+        // Helpers
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+        const fmtTime = (v) => {
+            const d = v?.toDate ? v.toDate() : new Date(v);
+            if (isNaN(d)) return "";
+            const today = new Date();
+            if (d.toDateString() === today.toDateString()) {
+                return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        };
+
+        // ==========================================
+        // 2. STATE
+        // ==========================================
+        let currentUser = null;
+        let userProfile = {};
+        let activeCommunity = null;
+        let userCommunities = [];
+        let activeTab = 'community'; // 'inbox' or 'community'
+        let membersList = []; // Community members for Add Group
+        let cropper = null;
+        let searchTimeout = null;
+
+        // ==========================================
+        // 3. INITIALIZATION
+        // ==========================================
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) { window.location.replace("login.html"); return; }
+            currentUser = user;
+
+            try {
+                const snap = await db.collection("users").doc(user.uid).get();
+                if (snap.exists) userProfile = snap.data();
+            } catch (err) { console.error(err); }
+
+            await loadCommunityContext();
+            switchTab('community'); // Default to community
+        });
+
+        // ==========================================
+        // 4. COMMUNITY CONTEXT
+        // ==========================================
+        async function loadCommunityContext() {
+            try {
+                const msSnap = await db.collection("memberships").where("userId", "==", currentUser.uid).get();
+                
+                if (msSnap.empty) {
+                    $("activeCommName").textContent = "No Community";
+                    $("activeCommLogo").textContent = "?";
+                    $("chatListContainer").innerHTML = `<div class="empty-state"><i class="ph ph-users"></i><p>You haven't joined any communities yet.</p></div>`;
+                    return;
+                }
+
+                const promises = msSnap.docs.map(d => d.data().organisationId).map(async (orgId) => {
+                    const orgDoc = await db.collection("organisations").doc(orgId).get();
+                    return orgDoc.exists ? { id: orgDoc.id, ...orgDoc.data() } : null;
+                });
+                
+                const resolvedOrgs = await Promise.all(promises);
+                userCommunities = resolvedOrgs.filter(o => o !== null);
+
+                let targetOrgId = userProfile.activeCommunityId;
+                if (!targetOrgId || !userCommunities.find(m => m.id === targetOrgId)) {
+                    targetOrgId = userCommunities[0].id;
+                    await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: targetOrgId });
+                    userProfile.activeCommunityId = targetOrgId;
+                }
+
+                activeCommunity = userCommunities.find(o => o.id === targetOrgId);
+                updateActiveCommunityUI();
+                fetchCommunityMembers(); // Load members for Add Group modal
+
+            } catch (err) {
+                console.error("Community load failed:", err);
+            }
+        }
+
+        function updateActiveCommunityUI() {
+            if (!activeCommunity) return;
+            $("activeCommName").textContent = activeCommunity.name;
+            $("activeCommLogo").innerHTML = activeCommunity.logoUrl 
+                ? `<img src="${esc(activeCommunity.logoUrl)}" style="width:100%;height:100%;border-radius:6px;object-fit:cover;">` 
+                : initials(activeCommunity.name);
+        }
+
+        async function fetchCommunityMembers() {
+            if (!activeCommunity) return;
+            try {
+                const snap = await db.collection("memberships").where("organisationId", "==", activeCommunity.id).get();
+                const promises = snap.docs.map(async (doc) => {
+                    const data = doc.data();
+                    const userDoc = await db.collection("users").doc(data.userId).get();
+                    return userDoc.exists ? { uid: data.userId, ...userDoc.data() } : null;
+                });
+                membersList = (await Promise.all(promises)).filter(m => m !== null);
+            } catch (e) { console.error(e); }
+        }
+
+        // ==========================================
+        // 5. TAB SWITCHING & RENDERING
+        // ==========================================
+        window.switchTab = function(tab) {
+            activeTab = tab;
+            
+            if (tab === 'inbox') {
+                $("tabInbox").classList.add('active');
+                $("tabCommunity").classList.remove('active');
+                $("communityBar").classList.remove('show');
+                $("mainContent").classList.remove('show-community');
+                renderInbox();
+            } else {
+                $("tabInbox").classList.remove('active');
+                $("tabCommunity").classList.add('active');
+                $("communityBar").classList.add('show');
+                $("mainContent").classList.add('show-community');
+                renderCommunity();
+            }
+        };
+
+        async function renderInbox() {
+            const container = $("chatListContainer");
+            container.innerHTML = `<div style="text-align:center; padding:20px;">Loading...</div>`;
+            
+            try {
+                // Placeholder for real data structure:
+                // db.collection("conversations").where("participants", "array-contains", currentUser.uid)
+                // Simulating with an empty state for now as structure isn't fully defined in blueprint
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="ph ph-chat-circle"></i>
+                        <p>No individual chats yet.</p>
+                        <p style="margin-top:8px; font-size:13px;">Use the search bar above to find people and start chatting.</p>
+                    </div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        async function renderCommunity() {
+            const container = $("chatListContainer");
+            
+            if (!activeCommunity) {
+                container.innerHTML = `<div class="empty-state"><p>Please join a community to see groups.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <button class="add-group-btn" onclick="openAddGroupModal()">
+                    <i class="ph ph-plus-circle"></i> Add New Group
+                </button>
+                <div id="groupsList" class="chat-list">
+                    <div style="text-align:center; padding:20px;">Loading groups...</div>
+                </div>
+            `;
+
+            try {
+                const snap = await db.collection("groups").where("communityId", "==", activeCommunity.id).get();
+                
+                let groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                
+                // Ensure General Group exists (logic handled in DB ideally, simulated here)
+                const hasGeneral = groups.find(g => g.type === 'general');
+                if (!hasGeneral) {
+                    groups.unshift({
+                        id: `general_${activeCommunity.id}`,
+                        name: "GENERAL GROUP",
+                        type: "general",
+                        logoUrl: activeCommunity.logoUrl,
+                        lastMessage: "Welcome to the community!",
+                        updatedAt: new Date()
+                    });
+                }
+
+                // Sort by updated time
+                groups.sort((a, b) => {
+                    const tA = a.updatedAt?.toDate?.() || new Date(0);
+                    const tB = b.updatedAt?.toDate?.() || new Date(0);
+                    return tB - tA;
+                });
+
+                const listEl = $("groupsList");
+                listEl.innerHTML = groups.map(g => {
+                    const avatar = g.logoUrl ? `<img src="${esc(g.logoUrl)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : initials(g.name);
+                    return `
+                        <div class="chat-item">
+                            <div class="chat-info">
+                                <div class="chat-avatar" onclick="event.stopPropagation(); window.location.href='group-details.html?groupId=${g.id}'">${avatar}</div>
+                                <div class="chat-details" onclick="window.location.href='inbox.html?type=group&groupId=${g.id}'">
+                                    <div class="chat-name-row">
+                                        <span class="chat-name">${esc(g.name)}</span>
+                                        <span class="chat-time">${fmtTime(g.updatedAt)}</span>
+                                    </div>
+                                    <div class="chat-preview">${esc(g.lastMessage || 'No messages yet')}</div>
+                                </div>
+                            </div>
+                            <button class="chat-options-btn" onclick="event.stopPropagation(); window.location.href='group-details.html?groupId=${g.id}'">
+                                <i class="ph ph-dots-three-vertical"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (e) {
+                console.error(e);
+                $("groupsList").innerHTML = `<div style="text-align:center; color:var(--error-red);">Failed to load groups.</div>`;
+            }
+        }
+
+        // ==========================================
+        // 6. MODALS & INTERACTIONS
+        // ==========================================
+        window.closeModal = function(id) { $(id).classList.remove("active"); };
+
+        window.openSwitchModal = function() {
+            const list = $("switchListContainer");
+            list.innerHTML = userCommunities.map(c => {
+                const isActive = c.id === activeCommunity.id;
+                const logo = c.logoUrl ? `<img src="${esc(c.logoUrl)}" style="width:100%;height:100%;border-radius:6px;object-fit:cover;">` : initials(c.name);
+                return `
+                    <div class="chat-item" style="border-color: ${isActive ? 'var(--black)' : 'var(--light-gray)'};" onclick="switchActiveCommunity('${c.id}')">
+                        <div class="chat-info">
+                            <div class="chat-avatar" style="border-radius:8px;">${logo}</div>
+                            <div class="chat-details">
+                                <span class="chat-name">${esc(c.name)}</span>
+                            </div>
+                        </div>
+                        ${isActive ? '<i class="ph ph-check-circle" style="font-size:20px;"></i>' : ''}
+                    </div>
+                `;
+            }).join('');
+            $("switchModal").classList.add("active");
+        };
+
+        window.switchActiveCommunity = async function(orgId) {
+            closeModal('switchModal');
+            if (orgId === activeCommunity.id) return;
+            
+            await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: orgId });
+            userProfile.activeCommunityId = orgId;
+            activeCommunity = userCommunities.find(c => c.id === orgId);
+            
+            updateActiveCommunityUI();
+            fetchCommunityMembers();
+            renderCommunity();
+        };
+
+        window.openAddGroupModal = function() {
+            $("newGroupName").value = "";
+            $("cropImage").src = "";
+            $("cropImage").style.display = "none";
+            $("cropPlaceholder").style.display = "block";
+            
+            // Render member selection
+            const list = $("memberSelectList");
+            list.innerHTML = membersList.map(m => `
+                <label class="member-select-item">
+                    <input type="checkbox" value="${m.uid}">
+                    <div class="chat-avatar" style="width:32px;height:32px;font-size:12px;">
+                        ${m.photoURL ? `<img src="${esc(m.photoURL)}" style="width:100%;height:100%;border-radius:50%;">` : initials(m.fullName)}
+                    </div>
+                    <span style="font-size:14px; font-weight:500;">${esc(m.fullName)}</span>
+                </label>
+            `).join('');
+
+            $("addGroupModal").classList.add("active");
+        };
+
+        // Group Logo Upload & Crop
+        $("cropContainer").addEventListener('click', () => {
+            $("groupLogoInput").click();
+        });
+
+        $("groupLogoInput").addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                $("cropPlaceholder").style.display = "none";
+                $("cropImage").style.display = "block";
+                $("cropImage").src = event.target.result;
+                
+                if (cropper) cropper.destroy();
+                cropper = new Cropper($("cropImage"), {
+                    aspectRatio: 1, viewMode: 1, dragMode: 'move',
+                    autoCropArea: 1, restore: false, guides: false,
+                    center: false, highlight: false, cropBoxMovable: false,
+                    cropBoxResizable: false
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        window.createGroup = async function() {
+            const name = $("newGroupName").value.trim();
+            if (!name) { alert("Group name required."); return; }
+
+            const selectedCheckboxes = $("memberSelectList").querySelectorAll('input[type="checkbox"]:checked');
+            const selectedUids = Array.from(selectedCheckboxes).map(cb => cb.value);
+            
+            // Include creator
+            if (!selectedUids.includes(currentUser.uid)) {
+                selectedUids.push(currentUser.uid);
+            }
+
+            if (selectedUids.length === 0) { alert("Select at least one member."); return; }
+
+            const btn = $("createGroupBtn");
+            btn.disabled = true;
+            btn.textContent = "Creating...";
+
+            try {
+                let logoUrl = null;
+
+                // Upload cropped image if exists
+                if (cropper) {
+                    const canvas = cropper.getCroppedCanvas({ width: 200, height: 200 });
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+                    
+                    const formData = new FormData();
+                    formData.append('file', blob);
+                    formData.append('upload_preset', 'unsigned'); // Ensure this matches your Cloudinary preset
+
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/dp81zzxlh/image/upload`, {
+                        method: 'POST', body: formData
+                    });
+                    const data = await res.json();
+                    if (data.secure_url) logoUrl = data.secure_url;
+                }
+
+                // Save Group to Firestore
+                const groupId = db.collection("groups").doc().id;
+                await db.collection("groups").doc(groupId).set({
+                    id: groupId,
+                    communityId: activeCommunity.id,
+                    name: name,
+                    logoUrl: logoUrl,
+                    type: "custom",
+                    members: selectedUids,
+                    creatorId: currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastMessage: "Group created."
+                });
+
+                closeModal('addGroupModal');
+                renderCommunity();
+
+            } catch (err) {
+                console.error(err);
+                alert("Failed to create group.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Create Group";
+            }
+        };
+
+        // Global Search Logic
+        $("globalSearch").addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const term = e.target.value.trim().toLowerCase();
+            
+            searchTimeout = setTimeout(() => {
+                if (term.length > 1) {
+                    // Execute search logic here
+                    console.log("Searching for:", term);
+                }
+            }, 500);
+        });
+
+    </script>
+</body>
+</html>
