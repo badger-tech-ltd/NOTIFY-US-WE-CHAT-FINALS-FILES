@@ -177,6 +177,64 @@
             border-radius: var(--radius-full);
             border: 1px solid var(--light-gray);
             font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .btn-edit-profile {
+            background: var(--black);
+            color: var(--white);
+            padding: 10px 24px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-edit-profile:hover { background: var(--dark-gray); }
+
+        /* Menu List */
+        .menu-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--light-gray);
+            overflow: hidden;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--light-gray);
+            text-decoration: none;
+            color: var(--black);
+            transition: background 0.2s;
+        }
+
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:hover { background: var(--off-white); }
+
+        .menu-item i {
+            font-size: 22px;
+            color: var(--black);
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item-text {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .menu-item-arrow {
+            color: var(--gray);
+            font-size: 18px;
         }
 
         /* Logout Section */
@@ -303,10 +361,10 @@
 </head>
 <body>
 
-    <!-- Page Loader (Waits for Auth Check) -->
+    <!-- Page Loader -->
     <div class="page-loader" id="pageLoader">
         <div class="spinner-dark"></div>
-        <p>Loading profile...</p>
+        <p>Loading your account...</p>
     </div>
 
     <!-- HEADER -->
@@ -319,7 +377,7 @@
 
     <!-- MAIN CONTENT -->
     <main>
-        <!-- Profile Card (Only Name, Email, Photo) -->
+        <!-- Profile Card -->
         <section class="profile-card">
             <div class="avatar-container">
                 <div class="avatar-img" id="profileAvatar">U</div>
@@ -335,6 +393,54 @@
                 <i class="ph ph-envelope-simple"></i>
                 <span id="displayEmail">loading@email.com</span>
             </div>
+
+            <a href="edit-complete-profile.html" class="btn-edit-profile">
+                <i class="ph ph-pencil-simple"></i> Edit Profile
+            </a>
+        </section>
+
+        <!-- Menu List -->
+        <section class="menu-section">
+            <a href="edit-complete-profile.html" class="menu-item">
+                <i class="ph ph-user-circle"></i>
+                <div class="menu-item-text">Complete Profile Details</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="permissions.html" class="menu-item">
+                <i class="ph ph-shield-check"></i>
+                <div class="menu-item-text">App Permissions</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="account-settings.html" class="menu-item">
+                <i class="ph ph-gear"></i>
+                <div class="menu-item-text">Account Settings</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="privacy-settings.html" class="menu-item">
+                <i class="ph ph-lock-key"></i>
+                <div class="menu-item-text">Privacy Settings</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="notification-settings.html" class="menu-item">
+                <i class="ph ph-bell"></i>
+                <div class="menu-item-text">Notification Settings</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="get-verified.html" class="menu-item">
+                <i class="ph ph-seal-check"></i>
+                <div class="menu-item-text">Get Verified</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="switch-account.html" class="menu-item">
+                <i class="ph ph-arrows-left-right"></i>
+                <div class="menu-item-text">Switch Account</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
+            <a href="support.html" class="menu-item">
+                <i class="ph ph-lifebuoy"></i>
+                <div class="menu-item-text">NotifyUs Support</div>
+                <i class="ph ph-caret-right menu-item-arrow"></i>
+            </a>
         </section>
     </main>
 
@@ -359,8 +465,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
         // Firebase Config
         const firebaseConfig = {
@@ -377,6 +483,11 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // Force persistence
+        setPersistence(auth, browserLocalPersistence).catch((error) => {
+            console.error("Persistence error:", error);
+        });
 
         // Cloudinary Config
         const CLOUDINARY_CLOUD_NAME = "dp81zzxlh"; 
@@ -403,7 +514,7 @@
             return (name || "U").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
         }
 
-        // 1. Load User Data from Firestore
+        // 1. Load User Data from Firestore (with proper session wait)
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
@@ -415,15 +526,20 @@
                     if (docSnap.exists()) {
                         currentUserData = docSnap.data();
                     } else {
-                        // Fallback if document is somehow missing
                         currentUserData = {
                             fullName: user.displayName || "User",
                             email: user.email,
-                            photoURL: user.photoURL || null
+                            photoURL: user.photoURL || null,
+                            authProvider: user.providerData[0]?.providerId === 'google.com' ? 'google' : 'password',
+                            role: "user",
+                            accountStatus: "active",
+                            emailVerified: user.emailVerified,
+                            createdAt: serverTimestamp()
                         };
+                        await setDoc(docRef, currentUserData);
                     }
 
-                    // Populate ONLY Name, Email, Photo
+                    // Populate UI
                     const name = currentUserData.fullName || user.displayName || "User Name";
                     const email = currentUserData.email || user.email || "No email provided";
                     const avatarUrl = currentUserData.photoURL || user.photoURL;
@@ -437,7 +553,6 @@
                         profileAvatar.textContent = getInitials(name);
                     }
                     
-                    // Hide Loader
                     pageLoader.classList.add('hidden');
                     
                 } catch (error) {
@@ -445,8 +560,12 @@
                     pageLoader.innerHTML = `<p>Error loading data. Please refresh.</p>`;
                 }
             } else {
-                // Strict redirect if no session found
-                window.location.replace('login.html');
+                const hasLocalSession = localStorage.getItem("auth_provider");
+                if (!hasLocalSession) {
+                    window.location.replace('login.html');
+                } else {
+                    pageLoader.innerHTML = `<p>Restoring session...</p>`;
+                }
             }
         });
 
@@ -483,7 +602,6 @@
             reader.readAsDataURL(file);
         });
 
-        // Expose to window for the inline HTML onclick
         window.closeCropModal = function() {
             cropModal.classList.remove('active');
             if (cropper) {
@@ -520,11 +638,9 @@
                     if (data.secure_url) {
                         const newPhotoURL = data.secure_url;
                         
-                        // Update Firestore
                         await updateDoc(doc(db, "users", currentUser.uid), { photoURL: newPhotoURL });
                         currentUserData.photoURL = newPhotoURL;
 
-                        // Update UI
                         profileAvatar.innerHTML = `<img src="${newPhotoURL}" alt="Profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
                         
                         closeCropModal();
@@ -546,6 +662,7 @@
             if(confirm("Are you sure you want to log out?")) {
                 try {
                     await signOut(auth);
+                    localStorage.removeItem("auth_provider");
                     window.location.replace('login.html');
                 } catch (error) {
                     console.error("Logout error:", error);
