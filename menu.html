@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,40 +47,6 @@
             flex-direction: column;
             align-items: center;
             padding-bottom: calc(var(--bottom-nav-height) + 20px);
-        }
-
-        /* Loading */
-        .page-loader {
-            position: fixed;
-            inset: 0;
-            background: var(--off-white);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            transition: opacity 0.3s;
-        }
-
-        .page-loader.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .spinner-dark {
-            width: 30px;
-            height: 30px;
-            border: 3px solid var(--light-gray);
-            border-top-color: var(--black);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 15px;
-        }
-
-        .page-loader p {
-            font-size: 14px;
-            color: var(--gray);
-            font-weight: 500;
         }
 
         main {
@@ -316,20 +281,10 @@
             align-items: center;
             justify-content: center;
         }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
     </style>
 </head>
 
 <body>
-
-    <!-- Loading Overlay -->
-    <div class="page-loader" id="pageLoader">
-        <div class="spinner-dark"></div>
-        <p>reorganizing your menu in few seconds...</p>
-    </div>
 
     <main>
         <!-- Search -->
@@ -397,7 +352,6 @@
         import {
             getFirestore,
             doc,
-            getDoc,
             setDoc,
             increment,
             collection,
@@ -417,7 +371,7 @@
             projectId: "notify-us-we-chat",
             storageBucket: "notify-us-we-chat.firebasestorage.app",
             messagingSenderId: "791536387032",
-            appId: "1:791536:web:5a1aad497b4ebbc4a3e8ad",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad", // Fixed full appId
             measurementId: "G-0PL9C5GG1W"
         };
 
@@ -433,7 +387,6 @@
         // PAGE ELEMENTS
         // ==========================================
 
-        const pageLoader = document.getElementById("pageLoader");
         const menuSearch = document.getElementById("menuSearch");
         const menuList = document.getElementById("menuList");
 
@@ -444,157 +397,52 @@
 
         // ==========================================
         // DEFAULT FEATURE LIBRARY
-        // This order is used for new users.
         // ==========================================
 
         const defaultCategories = [
             {
                 title: "Organisation & Community",
                 features: [
-                    {
-                        id: "communities",
-                        label: "My Communities",
-                        icon: "ph-users-three",
-                        url: "my-communities.html"
-                    },
-                    {
-                        id: "register-org",
-                        label: "Register Organisation",
-                        icon: "ph-buildings",
-                        url: "register-community.html"
-                    },
-                    {
-                        id: "dashboard",
-                        label: "Leaders' Dashboard",
-                        icon: "ph-chart-line-up",
-                        url: "dashboard.html"
-                    }
+                    { id: "communities", label: "My Communities", icon: "ph-users-three", url: "my-communities.html" },
+                    { id: "register-org", label: "Register Organisation", icon: "ph-buildings", url: "register-community.html" },
+                    { id: "dashboard", label: "Leaders' Dashboard", icon: "ph-chart-line-up", url: "dashboard.html" }
                 ]
             },
-
             {
                 title: "Communication & Participation",
                 features: [
-                    {
-                        id: "raise",
-                        label: "Raise Concern or Inquiry",
-                        icon: "ph-warning-circle",
-                        url: "raise-concern.html"
-                    },
-                    {
-                        id: "polls",
-                        label: "Voting & Polls",
-                        icon: "ph-chart-pie-slice",
-                        url: "polls.html"
-                    },
-                    {
-                        id: "events",
-                        label: "Events & Activities",
-                        icon: "ph-calendar",
-                        url: "events.html"
-                    },
-                    {
-                        id: "meet",
-                        label: "Meetings & Calls",
-                        icon: "ph-video-camera",
-                        url: "meet.html"
-                    }
+                    { id: "raise", label: "Raise Concern or Inquiry", icon: "ph-warning-circle", url: "raise-concern.html" },
+                    { id: "polls", label: "Voting & Polls", icon: "ph-chart-pie-slice", url: "polls.html" },
+                    { id: "events", label: "Events & Activities", icon: "ph-calendar", url: "events.html" },
+                    { id: "meet", label: "Meetings & Calls", icon: "ph-video-camera", url: "meet.html" }
                 ]
             },
-
             {
                 title: "Discovery & Opportunities",
                 features: [
-                    {
-                        id: "search",
-                        label: "Universal Search",
-                        icon: "ph-magnifying-glass",
-                        url: "search.html"
-                    },
-                    {
-                        id: "jobs",
-                        label: "Jobs & Opportunities",
-                        icon: "ph-briefcase",
-                        url: "jobs.html"
-                    },
-                    {
-                        id: "business",
-                        label: "Business & Marketplace",
-                        icon: "ph-storefront",
-                        url: "business.html"
-                    },
-                    {
-                        id: "education",
-                        label: "Education Services",
-                        icon: "ph-graduation-cap",
-                        url: "education.html"
-                    }
+                    { id: "search", label: "Universal Search", icon: "ph-magnifying-glass", url: "search.html" },
+                    { id: "jobs", label: "Jobs & Opportunities", icon: "ph-briefcase", url: "jobs.html" },
+                    { id: "business", label: "Business & Marketplace", icon: "ph-storefront", url: "business.html" },
+                    { id: "education", label: "Education Services", icon: "ph-graduation-cap", url: "education.html" }
                 ]
             },
-
             {
                 title: "Content & Productivity",
                 features: [
-                    {
-                        id: "videos",
-                        label: "Videos & Media",
-                        icon: "ph-play-circle",
-                        url: "videos.html"
-                    },
-                    {
-                        id: "library",
-                        label: "Notebook & Library",
-                        icon: "ph-book-open",
-                        url: "library.html"
-                    },
-                    {
-                        id: "tasks",
-                        label: "Task Management",
-                        icon: "ph-check-square",
-                        url: "tasks.html"
-                    },
-                    {
-                        id: "calendar",
-                        label: "Calendar & Schedules",
-                        icon: "ph-calendar-blank",
-                        url: "calendar.html"
-                    }
+                    { id: "videos", label: "Videos & Media", icon: "ph-play-circle", url: "videos.html" },
+                    { id: "library", label: "Notebook & Library", icon: "ph-book-open", url: "library.html" },
+                    { id: "tasks", label: "Task Management", icon: "ph-check-square", url: "tasks.html" },
+                    { id: "calendar", label: "Calendar & Schedules", icon: "ph-calendar-blank", url: "calendar.html" }
                 ]
             },
-
             {
                 title: "Personal Services",
                 features: [
-                    {
-                        id: "credentials",
-                        label: "Digital Credentials",
-                        icon: "ph-certificate",
-                        url: "credentials.html"
-                    },
-                    {
-                        id: "verify",
-                        label: "Get Verified",
-                        icon: "ph-seal-check",
-                        url: "get-verified.html"
-                    },
-                    {
-                        id: "finance",
-                        label: "Financial Services",
-                        icon: "ph-bank",
-                        url: "financial.html"
-                    },
-                    {
-                        id: "weather",
-                        label: "Weather Forecast",
-                        icon: "ph-cloud-sun",
-                        url: "weather.html"
-                    },
-                    {
-                        id: "leisure",
-                        label: "Leisure & Games",
-                        icon: "ph-game-controller",
-                        url: "leisure.html"
-                    }
+                    { id: "credentials", label: "Digital Credentials", icon: "ph-certificate", url: "credentials.html" },
+                    { id: "verify", label: "Get Verified", icon: "ph-seal-check", url: "get-verified.html" },
+                    { id: "finance", label: "Financial Services", icon: "ph-bank", url: "financial.html" },
+                    { id: "weather", label: "Weather Forecast", icon: "ph-cloud-sun", url: "weather.html" },
+                    { id: "leisure", label: "Leisure & Games", icon: "ph-game-controller", url: "leisure.html" }
                 ]
             }
         ];
@@ -623,7 +471,6 @@
                     '"': "&quot;",
                     "'": "&#039;"
                 };
-
                 return entities[character];
             });
         }
@@ -633,66 +480,28 @@
         // PERSONALISATION ENGINE
         // ==========================================
 
+        function getLastUsedDate(usage) {
+            if (!usage?.lastUsed) return null;
+            if (usage.lastUsed.toDate) return usage.lastUsed.toDate();
+            if (usage.lastUsed.seconds) return new Date(usage.lastUsed.seconds * 1000);
+            const date = new Date(usage.lastUsed);
+            return isNaN(date.getTime()) ? null : date;
+        }
+
         function calculatePersonalisationScore(feature) {
+            const usage = usageData.find(item => item.featureId === feature.id);
+            if (!usage) return 0;
 
-            const usage = usageData.find(
-                item => item.featureId === feature.id
-            );
+            const clicks = Math.max(0, Number(usage.clicks) || 0);
+            if (clicks === 0) return 0;
 
-            // Never-used features receive zero.
-            if (!usage) {
-                return 0;
-            }
-
-            const clicks = Math.max(
-                0,
-                Number(usage.clicks) || 0
-            );
-
-            if (clicks === 0) {
-                return 0;
-            }
-
-            let lastUsedDate = null;
-
-            if (usage.lastUsed?.toDate) {
-                lastUsedDate = usage.lastUsed.toDate();
-
-            } else if (usage.lastUsed?.seconds) {
-                lastUsedDate = new Date(
-                    usage.lastUsed.seconds * 1000
-                );
-
-            } else if (usage.lastUsed) {
-                lastUsedDate = new Date(usage.lastUsed);
-            }
-
-            // If no usable date exists, retain a reasonable fallback.
+            const lastUsedDate = getLastUsedDate(usage);
             const ageInDays = lastUsedDate && !isNaN(lastUsedDate.getTime())
-                ? Math.max(
-                    0,
-                    (Date.now() - lastUsedDate.getTime()) /
-                    (1000 * 60 * 60 * 24)
-                )
+                ? Math.max(0, (Date.now() - lastUsedDate.getTime()) / (1000 * 60 * 60 * 24))
                 : 30;
 
-            /*
-             * Frequency:
-             * Logarithmic scoring prevents huge historical click
-             * counts from dominating indefinitely.
-             *
-             * Recency:
-             * Activity loses influence gradually over time.
-             *
-             * A 30-day decay period is used.
-             */
-
             const frequencyScore = Math.log1p(clicks);
-
-            const recencyWeight = Math.exp(
-                -ageInDays / 30
-            );
-
+            const recencyWeight = Math.exp(-ageInDays / 30);
             return frequencyScore * recencyWeight;
         }
 
@@ -702,140 +511,67 @@
         // ==========================================
 
         function getPersonalisedFeatures() {
-
             return allFeatures
                 .map(feature => {
-
-                    const usage = usageData.find(
-                        item => item.featureId === feature.id
-                    );
-
+                    const usage = usageData.find(item => item.featureId === feature.id);
                     return {
                         ...feature,
-
                         score: calculatePersonalisationScore(feature),
-
                         clicks: Number(usage?.clicks) || 0,
-
                         lastUsed: getLastUsedDate(usage)
                     };
                 })
-
                 .sort((a, b) => {
-
-                    // Used features appear before never-used features.
                     const aUsed = a.clicks > 0;
                     const bUsed = b.clicks > 0;
 
-                    if (aUsed !== bUsed) {
-                        return aUsed ? -1 : 1;
-                    }
+                    if (aUsed !== bUsed) return aUsed ? -1 : 1;
+                    if (Math.abs(a.score - b.score) > 0.0001) return b.score - a.score;
 
-                    // Compare personalised scores.
-                    if (Math.abs(a.score - b.score) > 0.0001) {
-                        return b.score - a.score;
-                    }
-
-                    // Equal scores: recently used feature comes first.
                     const aTime = a.lastUsed?.getTime() || 0;
                     const bTime = b.lastUsed?.getTime() || 0;
+                    if (aTime !== bTime) return bTime - aTime;
 
-                    if (aTime !== bTime) {
-                        return bTime - aTime;
-                    }
-
-                    // Keep default order when everything else is equal.
-                    return (
-                        a.categoryIndex - b.categoryIndex ||
-                        a.featureIndex - b.featureIndex
-                    );
+                    return a.categoryIndex - b.categoryIndex || a.featureIndex - b.featureIndex;
                 });
         }
 
 
-        function getLastUsedDate(usage) {
-
-            if (!usage?.lastUsed) {
-                return null;
-            }
-
-            if (usage.lastUsed.toDate) {
-                return usage.lastUsed.toDate();
-            }
-
-            if (usage.lastUsed.seconds) {
-                return new Date(usage.lastUsed.seconds * 1000);
-            }
-
-            const date = new Date(usage.lastUsed);
-
-            return isNaN(date.getTime()) ? null : date;
-        }
-
-
         // ==========================================
-        // TRACK FEATURE USAGE
+        // TRACK FEATURE USAGE (Waits for completion)
         // ==========================================
 
         async function trackClick(featureId, featureName) {
-
-            if (!currentUser) {
-                return;
-            }
+            if (!currentUser) return false;
 
             const today = new Date().toISOString().split("T")[0];
 
-            const usageRef = doc(
-                db,
-                "users",
-                currentUser.uid,
-                "app_usage",
-                featureId
-            );
-
-            const dailyRef = doc(
-                db,
-                "users",
-                currentUser.uid,
-                "app_usage_daily",
-                `${featureId}_${today}`
-            );
+            const usageRef = doc(db, "users", currentUser.uid, "app_usage", featureId);
+            const dailyRef = doc(db, "users", currentUser.uid, "app_usage_daily", `${featureId}_${today}`);
 
             try {
-
-                // Atomic increment. Creates the document if necessary.
+                // Wait until BOTH Firestore writes are confirmed.
                 await Promise.all([
+                    setDoc(usageRef, {
+                        featureId,
+                        featureName,
+                        clicks: increment(1),
+                        lastUsed: serverTimestamp()
+                    }, { merge: true }),
 
-                    setDoc(
-                        usageRef,
-                        {
-                            featureId,
-                            featureName,
-                            clicks: increment(1),
-                            lastUsed: serverTimestamp()
-                        },
-                        { merge: true }
-                    ),
-
-                    setDoc(
-                        dailyRef,
-                        {
-                            featureId,
-                            date: today,
-                            clicks: increment(1)
-                        },
-                        { merge: true }
-                    )
-
+                    setDoc(dailyRef, {
+                        featureId,
+                        date: today,
+                        clicks: increment(1)
+                    }, { merge: true })
                 ]);
 
-            } catch (error) {
+                console.log("Usage successfully recorded:", featureId);
+                return true;
 
-                // Tracking failure must never interrupt navigation.
-                console.warn(
-                    "NotifyUs usage tracking failed:",
-                    error
-                );
+            } catch (error) {
+                console.error("NotifyUs usage tracking failed:", error);
+                return false;
             }
         }
 
@@ -845,7 +581,6 @@
         // ==========================================
 
         function createMenuItemHTML(feature) {
-
             return `
                 <a
                     href="${escapeHTML(feature.url)}"
@@ -856,13 +591,11 @@
                     <div class="menu-item-icon">
                         <i class="ph ${escapeHTML(feature.icon)}"></i>
                     </div>
-
                     <div class="menu-item-content">
                         <div class="menu-item-label">
                             ${escapeHTML(feature.label)}
                         </div>
                     </div>
-
                     <i class="ph ph-caret-right menu-item-arrow"></i>
                 </a>
             `;
@@ -874,16 +607,10 @@
         // ==========================================
 
         function renderMenu() {
-
-            const searchTerm = menuSearch.value
-                .trim()
-                .toLowerCase();
-
+            const searchTerm = menuSearch.value.trim().toLowerCase();
             let features = getPersonalisedFeatures();
 
-            // Search the entire feature library.
             if (searchTerm) {
-
                 features = features.filter(feature =>
                     feature.label.toLowerCase().includes(searchTerm) ||
                     feature.id.toLowerCase().includes(searchTerm)
@@ -891,21 +618,16 @@
             }
 
             if (features.length === 0) {
-
                 menuList.innerHTML = `
                     <div class="empty-state">
                         <i class="ph ph-magnifying-glass"></i>
                         <p>No features found matching "${escapeHTML(searchTerm)}"</p>
                     </div>
                 `;
-
                 return;
             }
 
-            // One unified menu, no sections or categories.
-            menuList.innerHTML = features
-                .map(feature => createMenuItemHTML(feature))
-                .join("");
+            menuList.innerHTML = features.map(feature => createMenuItemHTML(feature)).join("");
         }
 
 
@@ -913,27 +635,47 @@
         // MENU CLICK HANDLER
         // ==========================================
 
-        menuList.addEventListener("click", event => {
-
+        menuList.addEventListener("click", async event => {
             const menuItem = event.target.closest(".menu-item");
+            if (!menuItem) return;
 
-            if (!menuItem) {
-                return;
-            }
+            // Prevent the browser's immediate navigation.
+            event.preventDefault();
+
+            // Prevent multiple clicks while saving.
+            if (menuItem.dataset.processing === "true") return;
 
             const featureId = menuItem.dataset.featureId;
             const featureName = menuItem.dataset.featureName;
             const destination = menuItem.getAttribute("href");
 
-            if (!featureId || !destination) {
-                return;
+            if (!featureId || !destination) return;
+
+            menuItem.dataset.processing = "true";
+            menuItem.style.opacity = "0.6";
+            menuItem.style.pointerEvents = "none";
+
+            const labelElement = menuItem.querySelector(".menu-item-label");
+            const originalLabel = labelElement.textContent;
+            labelElement.textContent = "Opening...";
+
+            // Wait for Firestore to confirm the usage records.
+            const saved = await trackClick(featureId, featureName);
+
+            if (saved) {
+                window.location.assign(destination);
+            } else {
+                // Do not silently lose the usage record.
+                menuItem.dataset.processing = "false";
+                menuItem.style.opacity = "1";
+                menuItem.style.pointerEvents = "auto";
+                labelElement.textContent = originalLabel;
+
+                alert(
+                    "Your activity could not be recorded. " +
+                    "Please check your internet connection and try again."
+                );
             }
-
-            // Start tracking without waiting for Firestore.
-            trackClick(featureId, featureName);
-
-            // Navigate immediately.
-            window.location.assign(destination);
         });
 
 
@@ -942,7 +684,6 @@
         // ==========================================
 
         menuSearch.addEventListener("input", () => {
-
             if (usageLoaded) {
                 renderMenu();
             }
@@ -954,36 +695,20 @@
         // ==========================================
 
         async function loadUsageData() {
-
             if (!currentUser) {
                 usageData = [];
                 return;
             }
 
             try {
-
-                const usageCollection = collection(
-                    db,
-                    "users",
-                    currentUser.uid,
-                    "app_usage"
-                );
-
+                const usageCollection = collection(db, "users", currentUser.uid, "app_usage");
                 const snapshot = await getDocs(usageCollection);
-
                 usageData = snapshot.docs.map(document => ({
                     ...document.data(),
                     featureId: document.id
                 }));
-
             } catch (error) {
-
-                console.warn(
-                    "Could not load personal usage data:",
-                    error
-                );
-
-                // Default menu remains available.
+                console.warn("Could not load personal usage data:", error);
                 usageData = [];
             }
         }
@@ -994,22 +719,15 @@
         // ==========================================
 
         onAuthStateChanged(auth, async user => {
-
             if (!user) {
-
                 window.location.replace("login.html");
                 return;
             }
 
             currentUser = user;
-
             await loadUsageData();
-
             usageLoaded = true;
-
             renderMenu();
-
-            pageLoader.classList.add("hidden");
         });
 
     </script>
