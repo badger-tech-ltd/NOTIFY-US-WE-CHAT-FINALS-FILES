@@ -175,6 +175,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
+    // Complete and Valid Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
       authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -183,4 +184,218 @@
       storageBucket: "notify-us-we-chat.firebasestorage.app",
       messagingSenderId: "791536387032",
       appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-      measurementId: "
+      measurementId: "G-0PL9C5GG1W"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginBtn = document.getElementById("loginBtn");
+    const googleBtn = document.getElementById("googleBtn");
+    const messageBox = document.getElementById("formMessage");
+    const forgotPassword = document.getElementById("forgotPassword");
+    const togglePassword = document.getElementById("togglePassword");
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function showMessage(message, type = "error") {
+      messageBox.textContent = message;
+      messageBox.className = "message show " + type;
+    }
+
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "message";
+    }
+
+    function setLoading(button, loading, originalText) {
+      button.disabled = loading;
+      button.innerHTML = loading
+        ? '<span class="spinner"></span>Please wait...'
+        : originalText;
+    }
+
+    // PASSWORD VISIBILITY
+    togglePassword.addEventListener("click", () => {
+      const show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      togglePassword.setAttribute("aria-pressed", String(show));
+      togglePassword.innerHTML = show
+        ? `<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    });
+
+    function getErrorMessage(error) {
+      const errors = {
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/invalid-credential": "Incorrect email or password. Please try again.",
+        "auth/user-not-found": "No account was found with this email address.",
+        "auth/wrong-password": "Incorrect email or password. Please try again.",
+        "auth/user-disabled": "This account has been disabled. Please contact support.",
+        "auth/too-many-requests": "Too many attempts. Please wait and try again.",
+        "auth/network-request-failed": "Network error. Please check your internet connection.",
+        "auth/unauthorized-domain": "This website domain is not authorised in Firebase.",
+        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        "auth/popup-blocked": "Your browser blocked the Google sign-in popup. Please allow popups."
+      };
+      return errors[error.code] || "Unable to sign in. Please try again.";
+    }
+
+    // HELPER: Create Firestore Document if it doesn't exist
+    async function checkAndCreateUserDoc(user, isGoogle = false) {
+      const userRef = doc(db, "users", user.uid);
+      const docSnap = await getDoc(userRef);
+
+      if (!docSnap.exists()) {
+        let userData = {
+          uid: user.uid,
+          email: user.email,
+          createdAt: serverTimestamp(),
+          role: "user",
+          accountStatus: "active"
+        };
+
+        if (isGoogle) {
+          // Data from Google Sign-In
+          userData.fullName = user.displayName || "User";
+          userData.photoURL = user.photoURL || null;
+          userData.emailVerified = user.emailVerified;
+          userData.authProvider = "google";
+        } else {
+          // Data from LocalStorage for Email/Password Signup
+          const pendingData = localStorage.getItem("pending_registration");
+          if (pendingData) {
+            try {
+              const parsed = JSON.parse(pendingData);
+              userData.fullName = parsed.fullName;
+              userData.emailVerified = true; // Verified because they just logged in successfully
+              userData.authProvider = "password";
+              
+              // Clear it once used
+              localStorage.removeItem("pending_registration");
+            } catch (e) {
+              console.error("Error parsing local pending data", e);
+              userData.fullName = user.displayName || "User";
+            }
+          } else {
+            // Fallback if local storage was cleared
+            userData.fullName = user.displayName || "User";
+            userData.emailVerified = true;
+            userData.authProvider = "password";
+          }
+        }
+
+        // Create the document
+        await setDoc(userRef, userData);
+        console.log("Created new Firestore document for user:", user.uid);
+      }
+    }
+
+    // EMAIL AND PASSWORD LOGIN
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage("Please enter your email address and password.");
+        return;
+      }
+
+      setLoading(loginBtn, true, "Sign In");
+
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        const user = credential.user;
+
+        await reload(user);
+
+        if (!user.emailVerified) {
+          try {
+            await sendEmailVerification(user);
+            showMessage("Email not verified. A new verification link has been sent to your email.", "info");
+          } catch (err) {
+            showMessage("Email not verified. Please check your inbox.", "info");
+          }
+          await signOut(auth);
+          setLoading(loginBtn, false, "Sign In");
+          return;
+        }
+
+        // Create Firestore doc if missing
+        await checkAndCreateUserDoc(user, false);
+
+        showMessage("Login successful. Redirecting...", "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 1000);
+
+      } catch (error) {
+        console.error("Login error:", error);
+        if (auth.currentUser) {
+          try { await signOut(auth); } catch (e) {}
+        }
+        showMessage(getErrorMessage(error));
+        setLoading(loginBtn, false, "Sign In");
+      }
+    });
+
+    // GOOGLE SIGN IN
+    googleBtn.addEventListener("click", async () => {
+      clearMessage();
+      setLoading(googleBtn, true, "Continue with Google");
+
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+
+        if (!user.emailVerified) {
+          await signOut(auth);
+          showMessage("Your Google account email could not be verified.", "error");
+          setLoading(googleBtn, false, "Continue with Google");
+          return;
+        }
+
+        // Create Firestore doc if missing
+        await checkAndCreateUserDoc(user, true);
+
+        showMessage("Welcome back, " + (user.displayName || "User") + "! Redirecting...", "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 1000);
+
+      } catch (error) {
+        console.error("Google login error:", error);
+        showMessage(getErrorMessage(error));
+        setLoading(googleBtn, false, "Continue with Google");
+      }
+    });
+
+    // FORGOT PASSWORD
+    forgotPassword.addEventListener("click", async (event) => {
+      event.preventDefault();
+      clearMessage();
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        showMessage("Please enter your email address first, then click Forgot password.");
+        emailInput.focus();
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage("If an account exists with this email, a password reset link will be sent. Check your inbox.", "success");
+      } catch (error) {
+        console.error("Password reset error:", error);
+        showMessage(getErrorMessage(error));
+      }
+    });
+  </script>
+</body>
+</html>
