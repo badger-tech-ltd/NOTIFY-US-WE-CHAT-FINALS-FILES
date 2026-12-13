@@ -166,12 +166,6 @@
             color: var(--black);
         }
 
-        .menu-item-clicks {
-            font-size: 12px;
-            color: var(--gray);
-            margin-top: 2px;
-        }
-
         .menu-item-arrow {
             color: var(--light-gray);
             font-size: 20px;
@@ -240,7 +234,7 @@
             transition: transform 0.2s, background 0.2s;
             margin-top: -25px;
             text-decoration: none;
-            border: 4px solid var(--white); /* Added border from screenshot */
+            border: 4px solid var(--white);
         }
         .create-btn:hover { transform: scale(1.05); background: #1557b0; }
 
@@ -279,7 +273,7 @@
         <div class="menu-list" id="frequentList"></div>
 
         <!-- All Features Section -->
-        <div class="menu-section-title">All Features</div>
+        <div class="menu-section-title" id="allTitle">All Features</div>
         <div class="menu-list" id="allFeaturesList">
             <!-- Populated via JS -->
         </div>
@@ -341,45 +335,75 @@
         const menuSearch = document.getElementById('menuSearch');
         const frequentTitle = document.getElementById('frequentTitle');
         const frequentList = document.getElementById('frequentList');
+        const allTitle = document.getElementById('allTitle');
         const allFeaturesList = document.getElementById('allFeaturesList');
 
         let currentUser = null;
+        let usageData = [];
 
-        // Master list of all available features (excluding Notice Board, Chats, My Profile, Notify AI, Notifications)
-        const allFeatures = [
-            { id: 'communities', label: 'My Communities', icon: 'ph-users-three', url: 'my-communities.html' },
-            { id: 'register-org', label: 'Register Organisation', icon: 'ph-buildings', url: 'register-community.html' },
-            { id: 'raise', label: 'Raise Concern or Inquiry', icon: 'ph-warning-circle', url: 'raise-concern.html' },
-            { id: 'dashboard', label: "Leaders' Dashboard", icon: 'ph-chart-line-up', url: 'dashboard.html' },
-            { id: 'events', label: 'Events & Activities', icon: 'ph-calendar', url: 'events.html' },
-            { id: 'jobs', label: 'Jobs & Opportunities', icon: 'ph-briefcase', url: 'jobs.html' },
-            { id: 'videos', label: 'Videos & Media', icon: 'ph-play-circle', url: 'videos.html' },
-            { id: 'meet', label: 'Meetings & Calls', icon: 'ph-video-camera', url: 'meet.html' },
-            { id: 'leisure', label: 'Leisure & Games', icon: 'ph-game-controller', url: 'leisure.html' },
-            { id: 'search', label: 'Universal Search', icon: 'ph-magnifying-glass', url: 'search.html' },
-            { id: 'credentials', label: 'Digital Credentials', icon: 'ph-certificate', url: 'credentials.html' },
-            { id: 'tasks', label: 'Task Management', icon: 'ph-check-square', url: 'tasks.html' },
-            { id: 'library', label: 'Notebook & Library', icon: 'ph-book-open', url: 'library.html' },
-            { id: 'business', label: 'Business & Marketplace', icon: 'ph-storefront', url: 'business.html' },
-            { id: 'polls', label: 'Voting & Polls', icon: 'ph-chart-pie-slice', url: 'polls.html' },
-            { id: 'education', label: 'Education Services', icon: 'ph-graduation-cap', url: 'education.html' },
-            { id: 'weather', label: 'Weather Forecast', icon: 'ph-cloud-sun', url: 'weather.html' },
-            { id: 'calendar', label: 'Calendar & Schedules', icon: 'ph-calendar-blank', url: 'calendar.html' },
-            { id: 'verify', label: 'Get Verified', icon: 'ph-seal-check', url: 'get-verified.html' },
-            { id: 'finance', label: 'Financial Services', icon: 'ph-bank', url: 'financial.html' }
+        // Define the Default Categories and Features
+        const defaultCategories = [
+            {
+                title: "Organisation & Community",
+                features: [
+                    { id: 'communities', label: 'My Communities', icon: 'ph-users-three', url: 'my-communities.html' },
+                    { id: 'register-org', label: 'Register Organisation', icon: 'ph-buildings', url: 'register-community.html' },
+                    { id: 'dashboard', label: "Leaders' Dashboard", icon: 'ph-chart-line-up', url: 'dashboard.html' }
+                ]
+            },
+            {
+                title: "Communication & Participation",
+                features: [
+                    { id: 'raise', label: 'Raise Concern or Inquiry', icon: 'ph-warning-circle', url: 'raise-concern.html' },
+                    { id: 'polls', label: 'Voting & Polls', icon: 'ph-chart-pie-slice', url: 'polls.html' },
+                    { id: 'events', label: 'Events & Activities', icon: 'ph-calendar', url: 'events.html' },
+                    { id: 'meet', label: 'Meetings & Calls', icon: 'ph-video-camera', url: 'meet.html' }
+                ]
+            },
+            {
+                title: "Discovery & Opportunities",
+                features: [
+                    { id: 'search', label: 'Universal Search', icon: 'ph-magnifying-glass', url: 'search.html' },
+                    { id: 'jobs', label: 'Jobs & Opportunities', icon: 'ph-briefcase', url: 'jobs.html' },
+                    { id: 'business', label: 'Business & Marketplace', icon: 'ph-storefront', url: 'business.html' },
+                    { id: 'education', label: 'Education Services', icon: 'ph-graduation-cap', url: 'education.html' }
+                ]
+            },
+            {
+                title: "Content & Productivity",
+                features: [
+                    { id: 'videos', label: 'Videos & Media', icon: 'ph-play-circle', url: 'videos.html' },
+                    { id: 'library', label: 'Notebook & Library', icon: 'ph-book-open', url: 'library.html' },
+                    { id: 'tasks', label: 'Task Management', icon: 'ph-check-square', url: 'tasks.html' },
+                    { id: 'calendar', label: 'Calendar & Schedules', icon: 'ph-calendar-blank', url: 'calendar.html' }
+                ]
+            },
+            {
+                title: "Personal Services",
+                features: [
+                    { id: 'credentials', label: 'Digital Credentials', icon: 'ph-certificate', url: 'credentials.html' },
+                    { id: 'verify', label: 'Get Verified', icon: 'ph-seal-check', url: 'get-verified.html' },
+                    { id: 'finance', label: 'Financial Services', icon: 'ph-bank', url: 'financial.html' },
+                    { id: 'weather', label: 'Weather Forecast', icon: 'ph-cloud-sun', url: 'weather.html' },
+                    { id: 'leisure', label: 'Leisure & Games', icon: 'ph-game-controller', url: 'leisure.html' }
+                ]
+            }
         ];
+
+        // Flatten all features for easy searching
+        const allFeaturesFlat = defaultCategories.flatMap(c => c.features);
 
         // Track click in Firestore
         async function trackClick(featureId, featureName) {
             if (!currentUser) return;
             
             try {
-                const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+                const today = new Date().toISOString().split('T')[0]; 
                 const usageRef = doc(db, "users", currentUser.uid, "app_usage", featureId);
                 const dateRef = doc(db, "users", currentUser.uid, "app_usage_daily", `${featureId}_${today}`);
 
+                // Update main usage
                 const usageSnap = await getDoc(usageRef);
-                
                 if (usageSnap.exists()) {
                     await updateDoc(usageRef, {
                         clicks: increment(1),
@@ -394,21 +418,20 @@
                     });
                 }
 
+                // Update daily usage
                 const dateSnap = await getDoc(dateRef);
                 if (dateSnap.exists()) {
                     await updateDoc(dateRef, { clicks: increment(1) });
                 } else {
                     await setDoc(dateRef, { featureId, date: today, clicks: 1 });
                 }
-                
             } catch (error) {
-                console.error("Error tracking click:", error);
+                console.warn("Usage tracking failed (silent error):", error);
             }
         }
 
-        // Render a single menu item row
-        function createMenuItemHTML(feature, clickCount = 0) {
-            const clickText = clickCount > 0 ? `<span class="menu-item-clicks">${clickCount} click${clickCount > 1 ? 's' : ''}</span>` : '';
+        // Render a single menu item
+        function createMenuItemHTML(feature) {
             return `
                 <a href="${feature.url}" class="menu-item" onclick="handleMenuClick(event, '${feature.id}', '${feature.label}')">
                     <div class="menu-item-icon">
@@ -416,98 +439,119 @@
                     </div>
                     <div class="menu-item-content">
                         <div class="menu-item-label">${feature.label}</div>
-                        ${clickText}
                     </div>
                     <i class="ph ph-caret-right menu-item-arrow"></i>
                 </a>
             `;
         }
 
-        // Expose click handler globally so inline onclick can use it
+        // Handle click, track, and navigate
         window.handleMenuClick = async (event, featureId, featureName) => {
             event.preventDefault();
             const url = event.currentTarget.getAttribute('href');
             
-            // Track the click before navigating
+            // Track click before navigating
             await trackClick(featureId, featureName);
             
             window.location.href = url;
         };
 
-        // Render the full menu
-        async function renderMenu() {
+        // Render the Menu
+        function renderMenu() {
             const searchTerm = menuSearch.value.toLowerCase();
-            
-            // Fetch user's usage data
-            let usageData = [];
-            try {
-                const usageCol = collection(db, "users", currentUser.uid, "app_usage");
-                const snapshot = await getDocs(usageCol);
-                usageData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            } catch (e) {
-                console.warn("Could not load usage data", e);
+
+            // 1. If searching, show flat list of matches
+            if (searchTerm.length > 0) {
+                frequentTitle.style.display = 'none';
+                frequentList.style.display = 'none';
+                allTitle.textContent = 'Search Results';
+                allTitle.style.display = 'block';
+
+                const matches = allFeaturesFlat.filter(f => 
+                    f.label.toLowerCase().includes(searchTerm)
+                );
+
+                if (matches.length === 0) {
+                    allFeaturesList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <p>No features found matching "${searchTerm}"</p>
+                        </div>
+                    `;
+                } else {
+                    allFeaturesList.innerHTML = matches.map(f => createMenuItemHTML(f)).join('');
+                }
+                return;
             }
 
-            // Map usage to features
-            const featuresWithUsage = allFeatures.map(f => {
-                const usage = usageData.find(u => u.featureId === f.id);
-                return { ...f, clicks: usage ? usage.clicks : 0 };
-            });
+            // 2. Normal view (No search)
+            allTitle.textContent = 'All Features';
 
-            // Sort by clicks (descending)
-            featuresWithUsage.sort((a, b) => b.clicks - a.clicks);
+            // Determine Frequently Used (Top 3)
+            const sortedByUsage = [...allFeaturesFlat]
+                .map(f => {
+                    const usage = usageData.find(u => u.featureId === f.id);
+                    return { ...f, clicks: usage?.clicks || 0 };
+                })
+                .filter(f => f.clicks > 0)
+                .sort((a, b) => b.clicks - a.clicks);
 
-            // Filter by search term (live search)
-            const filteredFeatures = featuresWithUsage.filter(f => 
-                f.label.toLowerCase().includes(searchTerm)
-            );
+            const topFeatures = sortedByUsage.slice(0, 3);
+            const topIds = topFeatures.map(f => f.id);
 
-            // Render Frequently Used (Top 3 if they have clicks)
-            const topFeatures = filteredFeatures.filter(f => f.clicks > 0).slice(0, 3);
-            
-            if (topFeatures.length > 0 && searchTerm === '') {
+            // Render Frequently Used
+            if (topFeatures.length > 0) {
                 frequentTitle.style.display = 'block';
-                frequentList.innerHTML = topFeatures.map(f => createMenuItemHTML(f, f.clicks)).join('');
                 frequentList.style.display = 'flex';
+                frequentList.innerHTML = topFeatures.map(f => createMenuItemHTML(f)).join('');
             } else {
                 frequentTitle.style.display = 'none';
                 frequentList.style.display = 'none';
                 frequentList.innerHTML = '';
             }
 
-            // Render All Features
-            let displayFeatures = filteredFeatures;
+            // Render All Features (Default Categories, excluding Top Features)
+            let htmlOutput = '';
             
-            if (searchTerm === '') {
-                // Exclude the top ones from the "All Features" list to avoid duplication
-                const topIds = topFeatures.map(f => f.id);
-                displayFeatures = filteredFeatures.filter(f => !topIds.includes(f.id));
-            }
+            defaultCategories.forEach(cat => {
+                // Filter out features that are already in the top list
+                const remainingFeatures = cat.features.filter(f => !topIds.includes(f.id));
+                
+                if (remainingFeatures.length > 0) {
+                    htmlOutput += `
+                        <div style="padding: 12px 20px 8px; font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; background: var(--white); border-bottom: 1px solid var(--light-gray);">
+                            ${cat.title}
+                        </div>
+                        ${remainingFeatures.map(f => createMenuItemHTML(f)).join('')}
+                    `;
+                }
+            });
 
-            if (displayFeatures.length === 0) {
-                allFeaturesList.innerHTML = `
-                    <div class="empty-state">
-                        <i class="ph ph-magnifying-glass"></i>
-                        <p>No features found matching "${searchTerm}"</p>
-                    </div>
-                `;
-            } else {
-                allFeaturesList.innerHTML = displayFeatures.map(f => createMenuItemHTML(f, f.clicks)).join('');
-            }
+            allFeaturesList.innerHTML = htmlOutput;
         }
 
         // Initialization
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
-                await renderMenu();
+                
+                // Fetch usage data once on load
+                try {
+                    const usageCol = collection(db, "users", currentUser.uid, "app_usage");
+                    const snapshot = await getDocs(usageCol);
+                    usageData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                } catch (e) {
+                    console.warn("Could not load usage data", e);
+                }
+
+                renderMenu();
                 pageLoader.classList.add('hidden');
             } else {
                 window.location.replace('login.html');
             }
         });
 
-        // Search Listener (Live Search)
+        // Live Search Listener (Filters in-memory data, no extra DB reads)
         menuSearch.addEventListener('input', () => {
             if (currentUser) renderMenu();
         });
