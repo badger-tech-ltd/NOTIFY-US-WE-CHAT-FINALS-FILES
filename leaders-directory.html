@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Leaders Directory | NotifyUs</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --primary-blue: #1a73e8;
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- LOADER --- */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer;
+        }
+        .header-title {
+            font-size: 16px;
+            font-weight: 800;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- TOP TABS --- */
+        .top-nav {
+            display: flex;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            position: sticky;
+            top: 55px;
+            z-index: 99;
+        }
+        .top-nav-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .top-nav-btn.active {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+
+        /* --- MAIN --- */
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .community-banner {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .community-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .community-logo img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .community-meta { min-width: 0; flex: 1; }
+        .community-name {
+            font-size: 14px; font-weight: 800;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .community-sub {
+            font-size: 11px; color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .section-heading {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0 4px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- LEADERS GRID (min 3 per row) --- */
+        .leaders-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+        }
+
+        .leader-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            min-width: 0;
+        }
+        .leader-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .leader-photo {
+            width: 100%;
+            max-width: 68px;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            overflow: hidden;
+            border: 2px solid var(--light-gray);
+            flex-shrink: 0;
+        }
+        .leader-photo img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        .leader-name {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--black);
+            line-height: 1.25;
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .leader-office {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            line-height: 1.25;
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .leader-email {
+            font-size: 9px;
+            color: var(--gray);
+            word-break: break-all;
+            line-height: 1.2;
+            width: 100%;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .leader-dates {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--dark-gray);
+            background: var(--off-white);
+            padding: 3px 5px;
+            border-radius: 5px;
+            margin-top: 2px;
+            width: 100%;
+            line-height: 1.3;
+        }
+        .leader-dates.current {
+            background: #e8f7ee;
+            color: #146a3c;
+        }
+
+        /* Empty state */
+        .empty-state {
+            background: var(--white);
+            border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md);
+            text-align: center;
+            padding: 35px 18px;
+            color: var(--gray);
+            font-size: 13px;
+            line-height: 1.7;
+            grid-column: 1 / -1;
+        }
+        .empty-state i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--black); color: var(--white);
+            padding: 10px 18px; border-radius: var(--radius-full);
+            font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-md);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+
+        @media (min-width: 700px) {
+            .leaders-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+            .leader-photo {
+                max-width: 78px;
+            }
+        }
+
+        @media (min-width: 1000px) {
+            .leaders-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading leaders directory...</span>
+</div>
+
+<!-- Header -->
+<header>
+    <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
+    <div class="header-title" id="headerTitle">Leaders Directory</div>
+</header>
+
+<!-- Top Tabs -->
+<div class="top-nav">
+    <button class="top-nav-btn active" id="btnCurrent" onclick="switchTab('current')">
+        <i class="ph ph-users"></i> Current Leaders
+    </button>
+    <button class="top-nav-btn" id="btnPrevious" onclick="switchTab('previous')">
+        <i class="ph ph-clock-counter-clockwise"></i> Previous Leaders
+    </button>
+</div>
+
+<!-- Main -->
+<main>
+    <!-- Community banner -->
+    <div class="community-banner" id="communityBanner" style="display: none;">
+        <div class="community-logo" id="commLogo">C</div>
+        <div class="community-meta">
+            <div class="community-name" id="commName">Community</div>
+            <div class="community-sub" id="commSub">Organisation</div>
+        </div>
+    </div>
+
+    <!-- Section heading -->
+    <div class="section-heading" id="sectionHeading">
+        <i class="ph ph-users"></i>
+        <span id="sectionHeadingText">Current Leaders</span>
+    </div>
+
+    <!-- Leaders Grid -->
+    <div class="leaders-grid" id="leadersGrid">
+        <!-- Injected via JS -->
+    </div>
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIG
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* =====================================================
+   2. HELPERS & STATE
+===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+function formatDate(value) {
+    if (!value) return "";
+    let d;
+    if (value.toDate) d = value.toDate();
+    else if (value.seconds) d = new Date(value.seconds * 1000);
+    else d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+let currentUser = null;
+let communityId = null;
+let communityData = {};
+let currentLeaders = [];   // flattened from leadershipStructure
+let previousLeaders = [];
+let activeTab = "current";
+let profileCache = {};      // email -> user profile
+
+/* =====================================================
+   3. INITIALIZATION
+===================================================== */
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    const params = new URLSearchParams(location.search);
+    communityId = params.get("id");
+
+    if (!communityId) {
+        try {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
+        } catch (e) {}
+    }
+
+    if (!communityId) {
+        alert("No community selected. Redirecting...");
+        location.href = "index.html";
+        return;
+    }
+
+    $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
+
+    try {
+        const cSnap = await db.collection("organisations").doc(communityId).get();
+        if (!cSnap.exists) throw new Error("Community not found.");
+        communityData = cSnap.data();
+
+        extractLeaders();
+        renderCommunityBanner();
+
+        // Preload profiles for all leaders by email
+        await preloadProfiles();
+
+        renderTab(activeTab);
+        $("pageLoader").style.display = "none";
+
+    } catch (err) {
+        console.error("Init error:", err);
+        $("leadersGrid").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                Unable to load leaders.<br>
+                <small>${esc(err.message)}</small>
+            </div>`;
+        $("pageLoader").style.display = "none";
+    }
+});
+
+/* =====================================================
+   4. EXTRACT LEADERS FROM STRUCTURE
+===================================================== */
+function extractLeaders() {
+    currentLeaders = [];
+    const structure = Array.isArray(communityData.leadershipStructure) 
+        ? communityData.leadershipStructure 
+        : [];
+
+    structure.forEach((level, lvlIdx) => {
+        if (!Array.isArray(level)) return;
+        level.forEach(office => {
+            if (!office) return;
+            if (!office.title && !office.occupantName && !office.occupantEmail) return;
+            currentLeaders.push({
+                title: office.title || "Unnamed Office",
+                occupantName: office.occupantName || "Vacant",
+                occupantEmail: office.occupantEmail || "",
+                photoUrl: office.photoUrl || "",
+                termStart: office.termStart || "",
+                termEnd: office.termEnd || "",
+                level: lvlIdx + 1
+            });
+        });
+    });
+
+    previousLeaders = Array.isArray(communityData.previousLeaders)
+        ? [...communityData.previousLeaders]
+        : [];
+
+    // Sort previous leaders: most recent first
+    previousLeaders.sort((a, b) => {
+        const tA = new Date(a.termEnd || a.termStart || a.archivedAt || 0).getTime() || 0;
+        const tB = new Date(b.termEnd || b.termStart || b.archivedAt || 0).getTime() || 0;
+        return tB - tA;
+    });
+}
+
+/* =====================================================
+   5. PRELOAD PROFILE PICTURES BY EMAIL
+===================================================== */
+async function preloadProfiles() {
+    const emails = new Set();
+    currentLeaders.forEach(l => { if (l.occupantEmail) emails.add(l.occupantEmail.toLowerCase()); });
+    previousLeaders.forEach(l => { if (l.occupantEmail) emails.add(l.occupantEmail.toLowerCase()); });
+
+    const list = [...emails];
+    for (let i = 0; i < list.length; i += 10) {
+        const batch = list.slice(i, i + 10);
+        await Promise.all(batch.map(async email => {
+            if (profileCache[email]) return;
+            try {
+                const snap = await db.collection("users").where("email", "==", email).limit(1).get();
+                if (!snap.empty) {
+                    profileCache[email] = snap.docs[0].data();
+                } else {
+                    profileCache[email] = null;
+                }
+            } catch (e) {
+                profileCache[email] = null;
+            }
+        }));
+    }
+}
+
+function resolvePhoto(leader) {
+    if (leader.photoUrl) return leader.photoUrl;
+    if (leader.occupantEmail) {
+        const profile = profileCache[leader.occupantEmail.toLowerCase()];
+        if (profile) {
+            return profile.photoURL || profile.profilePicture || "";
+        }
+    }
+    return "";
+}
+
+/* =====================================================
+   6. RENDER COMMUNITY BANNER
+===================================================== */
+function renderCommunityBanner() {
+    const banner = $("communityBanner");
+    banner.style.display = "flex";
+
+    $("commName").textContent = communityData.name || "Community";
+    $("commSub").textContent = communityData.category || communityData.acronym || "Organisation";
+    $("headerTitle").textContent = `${communityData.name || "Community"} Leaders`;
+
+    const logo = $("commLogo");
+    logo.innerHTML = communityData.logoUrl
+        ? `<img src="${esc(communityData.logoUrl)}" alt="">`
+        : initials(communityData.name);
+}
+
+/* =====================================================
+   7. TAB SWITCHING
+===================================================== */
+function switchTab(tab) {
+    activeTab = tab;
+    $("btnCurrent").classList.toggle("active", tab === "current");
+    $("btnPrevious").classList.toggle("active", tab === "previous");
+
+    $("sectionHeadingText").textContent =
+        tab === "current" ? "Current Leaders" : "Previous Leaders";
+
+    renderTab(tab);
+}
+
+/* =====================================================
+   8. RENDER LEADERS GRID
+===================================================== */
+function renderTab(tab) {
+    const grid = $("leadersGrid");
+
+    if (tab === "current") {
+        if (!currentLeaders.length) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="ph ph-users"></i>
+                    No current leaders have been added yet.<br>
+                    Go to Community Leadership to construct the structure.
+                </div>`;
+            return;
+        }
+        grid.innerHTML = currentLeaders.map(renderLeaderCard).join("");
+    } else {
+        if (!previousLeaders.length) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    No previous leaders recorded yet.<br>
+                    Past office holders appear here once archived.
+                </div>`;
+            return;
+        }
+        grid.innerHTML = previousLeaders.map(l => renderLeaderCard(l, true)).join("");
+    }
+}
+
+function renderLeaderCard(leader, isPrevious = false) {
+    const photo = resolvePhoto(leader);
+    const photoHtml = photo
+        ? `<img src="${esc(photo)}" alt="${esc(leader.occupantName)}" onerror="this.parentElement.textContent='${esc(initials(leader.occupantName))}'">`
+        : initials(leader.occupantName);
+
+    const termStart = formatDate(leader.termStart);
+    const termEnd = formatDate(leader.termEnd);
+    let datesText;
+    if (isPrevious) {
+        datesText = `${termStart || "?"} → ${termEnd || "Ended"}`;
+    } else {
+        datesText = `${termStart || "?"} → ${termEnd || "Present"}`;
+    }
+
+    return `
+        <div class="leader-card" title="${esc(leader.title || "")} — ${esc(leader.occupantName || "")}">
+            <div class="leader-photo">${photoHtml}</div>
+            <div class="leader-name">${esc(leader.occupantName || "Vacant")}</div>
+            <div class="leader-office">${esc(leader.title || "Office")}</div>
+            ${leader.occupantEmail ? `<div class="leader-email">${esc(leader.occupantEmail)}</div>` : ""}
+            <div class="leader-dates ${!isPrevious ? 'current' : ''}">${esc(datesText)}</div>
+        </div>
+    `;
+}
+
+/* =====================================================
+   9. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+window.switchTab = switchTab;
+</script>
+</body>
+</html>
