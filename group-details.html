@@ -3,607 +3,397 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Group details | All-in-one.app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group Details | NotifyUs</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
 <style>
-:root{
-  --blue:#1a73e8;
-  --blue-light:#eef4ff;
-  --dark:#172033;
-  --gray:#687386;
-  --line:#e8ebf0;
-  --bg:#f6f8fb;
-  --white:#fff;
-  --green:#16a36a;
-  --red:#dc3545;
+:root {
+    --black:#000;
+    --dark:#222;
+    --gray:#777;
+    --line:#e5e5e5;
+    --soft:#f7f7f7;
+    --white:#fff;
+    --blue:#1877f2;
+    --danger:#c62828;
+    --radius:16px;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Inter,Arial,sans-serif;
-  background:var(--bg);
-  color:var(--dark);
-  min-height:100vh;
-  padding-bottom:85px;
+* {box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body {
+    font-family:Inter,sans-serif;
+    background:var(--soft);
+    color:var(--black);
+    min-height:100vh;
+    padding-bottom:85px;
 }
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0}
-a{text-decoration:none;color:inherit}
-header{
-  position:sticky;top:0;z-index:20;
-  background:#ffffffed;
-  backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);
-  height:58px;
-  display:flex;align-items:center;
-  padding:0 16px;gap:14px;
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+header {
+    height:60px;background:white;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;padding:0 17px;gap:15px;
+    position:sticky;top:0;z-index:50;
 }
-.back-btn{
-  width:38px;height:38px;border-radius:50%;
-  background:#f1f3f6;font-size:21px;
-  display:grid;place-items:center;
+.back-btn {border:0;background:none;font-size:25px;color:black}
+.header-title {font-weight:800;font-size:17px}
+main {max-width:650px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.card {
+    background:white;border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;
 }
-.header-title{font-size:15px;font-weight:800;flex:1}
-.header-menu{
-  width:36px;height:36px;border-radius:50%;
-  background:transparent;font-size:22px;
+.hero {text-align:center;display:flex;align-items:center;flex-direction:column;gap:13px}
+.logo-wrap {width:105px;height:105px;position:relative;margin:5px auto}
+.group-logo {
+    width:100%;height:100%;border-radius:50%;object-fit:cover;
+    background:black;color:white;display:flex;align-items:center;
+    justify-content:center;font-size:35px;font-weight:800;
+    border:3px solid var(--line);overflow:hidden;
 }
-main{max-width:850px;margin:auto;padding:16px}
-.hero{
-  background:white;border:1px solid var(--line);
-  border-radius:18px;overflow:hidden;
+.logo-edit {
+    position:absolute;right:0;bottom:0;width:34px;height:34px;
+    border-radius:50%;background:black;color:white;border:3px solid white;
+    display:grid;place-items:center;font-size:17px;
 }
-.cover{
-  height:145px;background:linear-gradient(120deg,#1a73e8,#75a9f5);
-  position:relative;overflow:hidden;
+.group-name {font-size:23px;font-weight:800;overflow-wrap:anywhere}
+.meta {font-size:12px;color:var(--gray);display:flex;gap:13px;justify-content:center;flex-wrap:wrap;margin-top:7px}
+.meta span {display:flex;align-items:center;gap:5px}
+.description {
+    border-top:1px solid var(--line);padding-top:14px;
+    width:100%;text-align:left;font-size:14px;line-height:1.7;
+    overflow-wrap:anywhere;
 }
-.cover img{width:100%;height:100%;object-fit:cover}
-.group-avatar{
-  width:86px;height:86px;border-radius:22px;
-  background:#e8efff;border:5px solid white;
-  position:absolute;left:20px;top:105px;
-  display:grid;place-items:center;
-  font-size:27px;font-weight:800;color:var(--blue);
-  overflow:hidden;
+.truncated {
+    display:-webkit-box;-webkit-line-clamp:3;
+    -webkit-box-orient:vertical;overflow:hidden;
 }
-.group-avatar img{width:100%;height:100%;object-fit:cover}
-.hero-content{padding:55px 20px 20px}
-.group-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.group-title{font-size:22px;font-weight:800;overflow-wrap:anywhere}
-.verified{color:var(--blue);font-size:17px}
-.group-subtitle{font-size:12px;color:var(--gray);margin-top:7px}
-.group-stats{
-  display:flex;gap:17px;flex-wrap:wrap;
-  margin-top:15px;color:var(--gray);font-size:12px;
+.read-more {font-size:13px;font-weight:800;cursor:pointer;margin-top:7px;display:inline-block}
+.actions {display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.btn {
+    border:1px solid var(--line);background:white;color:black;
+    padding:10px 13px;border-radius:10px;font-size:12px;
+    font-weight:700;display:inline-flex;align-items:center;
+    justify-content:center;gap:7px;
 }
-.group-stats span{display:flex;align-items:center;gap:5px}
-.group-description{
-  font-size:13px;line-height:1.7;color:#465267;
-  margin-top:15px;white-space:pre-wrap;
+.btn-dark {background:black;color:white;border-color:black}
+.btn-danger {color:var(--danger);border-color:#e5bcbc}
+.btn:disabled {opacity:.5;cursor:not-allowed}
+.section-heading {
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:14px;
 }
-.hero-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;
-  gap:7px;padding:11px 15px;border-radius:10px;
-  font-size:12px;font-weight:800;
+.section-heading h2 {font-size:16px;font-weight:800}
+.muted {font-size:12px;color:var(--gray)}
+.info-grid {display:grid;grid-template-columns:1fr;gap:13px}
+.info-row {border-bottom:1px solid var(--line);padding-bottom:10px}
+.info-row:last-child {border-bottom:0}
+.info-row label {
+    display:block;font-size:10px;text-transform:uppercase;
+    color:var(--gray);font-weight:800;margin-bottom:5px;
 }
-.btn-primary{background:var(--blue);color:white}
-.btn-light{background:#f0f3f8;color:#344054}
-.btn-danger{background:#fff0f1;color:var(--red)}
-.tabs{
-  display:flex;gap:5px;overflow-x:auto;
-  background:white;border:1px solid var(--line);
-  border-radius:13px;padding:6px;margin:15px 0;
-  scrollbar-width:none;
+.info-row .value {font-size:14px;overflow-wrap:anywhere}
+.edit-input {
+    width:100%;padding:10px;border:1px solid var(--line);
+    border-radius:8px;background:white;font-size:14px;outline:none;
 }
-.tabs::-webkit-scrollbar{display:none}
-.tab{
-  flex:1;min-width:max-content;
-  background:transparent;color:var(--gray);
-  padding:11px 13px;border-radius:9px;
-  font-size:12px;font-weight:800;
+.edit-input:focus {border-color:black}
+textarea.edit-input {resize:vertical;min-height:80px}
+.field-actions {display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.custom-field {
+    display:grid;grid-template-columns:1fr 1fr auto;gap:7px;
+    align-items:center;margin-bottom:9px;
 }
-.tab.active{background:var(--blue-light);color:var(--blue)}
-.panel{display:none}
-.panel.active{display:block}
-.card{
-  background:white;border:1px solid var(--line);
-  border-radius:15px;padding:17px;margin-bottom:13px;
+.remove-field {
+    width:35px;height:35px;border:1px solid var(--line);
+    background:white;border-radius:8px;color:var(--danger);
 }
-.card-heading{
-  font-size:14px;font-weight:800;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;margin-bottom:14px;
+.member-search {
+    width:100%;padding:12px;border:1px solid var(--line);
+    border-radius:10px;margin-bottom:12px;background:white;
 }
-.card-heading small{font-size:11px;color:var(--gray);font-weight:600}
-.info-row{
-  display:flex;justify-content:space-between;
-  align-items:flex-start;gap:15px;
-  padding:12px 0;border-bottom:1px solid #f0f2f5;
-  font-size:12px;
+.member-list {display:flex;flex-direction:column;gap:9px}
+.member-card {
+    background:white;border:1px solid var(--line);
+    border-radius:12px;padding:11px;display:flex;
+    justify-content:space-between;align-items:center;gap:10px;
 }
-.info-row:last-child{border-bottom:0}
-.info-label{color:var(--gray)}
-.info-value{text-align:right;font-weight:700;max-width:60%;overflow-wrap:anywhere}
-.member-search{
-  width:100%;padding:12px 14px;
-  border:1px solid var(--line);border-radius:10px;
-  outline:none;background:#fafbfc;font-size:13px;
-  margin-bottom:12px;
+.member-person {display:flex;align-items:center;gap:10px;min-width:0}
+.avatar {
+    width:42px;height:42px;border-radius:50%;background:black;color:white;
+    display:grid;place-items:center;font-size:13px;font-weight:800;
+    overflow:hidden;flex-shrink:0;
 }
-.member-row{
-  display:flex;align-items:center;gap:11px;
-  padding:12px 0;border-bottom:1px solid #f0f2f5;
+.avatar img {width:100%;height:100%;object-fit:cover}
+.member-name {font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.member-sub {font-size:11px;color:var(--gray);margin-top:4px}
+.role {
+    font-size:10px;font-weight:800;padding:6px 9px;
+    border:1px solid var(--line);border-radius:30px;white-space:nowrap;
 }
-.member-row:last-child{border-bottom:0}
-.person-avatar{
-  width:43px;height:43px;border-radius:50%;
-  background:#e9effb;display:grid;place-items:center;
-  overflow:hidden;flex-shrink:0;
-  font-size:13px;font-weight:800;color:#385a91;
+.menu-item {
+    display:flex;align-items:center;gap:13px;padding:15px 5px;
+    text-decoration:none;color:black;border-bottom:1px solid var(--line);
 }
-.person-avatar img{width:100%;height:100%;object-fit:cover}
-.member-info{flex:1;min-width:0}
-.member-name{font-size:13px;font-weight:800}
-.member-role{font-size:11px;color:var(--gray);margin-top:4px}
-.role-tag{
-  display:inline-block;background:#eef4ff;color:var(--blue);
-  padding:4px 7px;border-radius:20px;font-size:10px;font-weight:800;
+.menu-item:last-child {border-bottom:0}
+.menu-item i:first-child {font-size:22px;width:25px}
+.menu-item strong {font-size:13px;flex:1}
+.menu-item .arrow {color:var(--gray)}
+.notice {
+    padding:12px;border:1px solid var(--line);border-radius:10px;
+    color:var(--gray);font-size:12px;text-align:center;
 }
-.member-actions{display:flex;gap:5px}
-.icon-btn{
-  width:33px;height:33px;border-radius:9px;
-  background:#f2f4f7;color:#475467;font-size:17px;
+.modal {
+    position:fixed;inset:0;background:#0008;z-index:200;
+    display:none;align-items:center;justify-content:center;padding:15px;
 }
-.resource-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+.modal.active {display:flex}
+.modal-box {
+    width:100%;max-width:450px;max-height:85vh;overflow:auto;
+    background:white;border-radius:16px;padding:18px;
 }
-.resource{
-  border:1px solid var(--line);border-radius:12px;
-  padding:15px;min-width:0;
+.modal-head {display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h3 {font-size:17px}
+.close {
+    border:0;background:var(--soft);width:32px;height:32px;
+    border-radius:50%;font-size:17px;
 }
-.resource i{font-size:23px;color:var(--blue)}
-.resource strong{display:block;font-size:12px;margin-top:9px}
-.resource span{font-size:11px;color:var(--gray);display:block;margin-top:4px}
-.resource a{font-size:11px;color:var(--blue);display:inline-block;margin-top:9px;font-weight:800}
-.activity-item{
-  display:flex;gap:11px;padding:12px 0;
-  border-bottom:1px solid #f0f2f5;
+.results {display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}
+.result {
+    display:flex;justify-content:space-between;align-items:center;
+    gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px;
 }
-.activity-item:last-child{border:0}
-.activity-icon{
-  width:36px;height:36px;border-radius:10px;
-  background:#eef4ff;color:var(--blue);
-  display:grid;place-items:center;font-size:18px;flex-shrink:0;
+.result-person {display:flex;align-items:center;gap:9px;min-width:0}
+.result-person strong {font-size:12px;display:block}
+.result-person small {font-size:10px;color:var(--gray)}
+.crop-modal {
+    position:fixed;inset:0;background:#000e;z-index:300;
+    display:none;align-items:center;justify-content:center;
+    flex-direction:column;padding:20px;
 }
-.activity-text{font-size:12px;line-height:1.6}
-.activity-text small{display:block;color:var(--gray);margin-top:3px}
-.empty{
-  text-align:center;padding:28px 15px;
-  color:var(--gray);font-size:12px;line-height:1.7;
+.crop-modal.active {display:flex}
+.crop-container {
+    width:min(80vw,320px);height:min(80vw,320px);
+    background:black;border-radius:50%;overflow:hidden;margin-bottom:20px;
 }
-.empty i{display:block;font-size:30px;margin-bottom:8px;color:#aab3c1}
-.field{margin-bottom:14px}
-.field label{
-  display:block;font-size:12px;font-weight:800;
-  color:#475467;margin-bottom:7px;
+.crop-container img {max-width:100%;display:block}
+.cropper-view-box,.cropper-face {border-radius:50%}
+.crop-actions {display:flex;gap:12px}
+.crop-actions button {padding:12px 22px;border-radius:30px;border:1px solid white;font-weight:800}
+.crop-cancel {background:transparent;color:white}
+.crop-save {background:white;color:black}
+.loader {
+    position:fixed;inset:0;background:#ffffffed;z-index:500;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;
 }
-.field input,.field textarea,.field select{
-  width:100%;border:1px solid var(--line);
-  border-radius:10px;padding:12px;
-  outline:none;background:#fff;font-size:13px;
+.loader.hidden {display:none}
+.bottom-nav {
+    position:fixed;bottom:0;left:0;right:0;height:67px;
+    background:white;border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;align-items:center;
+    z-index:100;padding:0 5px;
 }
-.field textarea{min-height:95px;resize:vertical}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue)}
-.notice{
-  display:none;padding:12px 14px;border-radius:10px;
-  margin-bottom:13px;font-size:12px;line-height:1.5;
+.nav-item {
+    border:0;background:none;color:#555;flex:1;max-width:75px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    font-size:21px;
 }
-.notice.show{display:block}
-.notice.error{background:#fff0f1;color:#b42318}
-.notice.success{background:#eaf8f0;color:#137547}
-.loading{text-align:center;padding:35px;color:var(--gray);font-size:13px}
-.spinner{
-  width:19px;height:19px;border:2px solid #dce5f4;
-  border-top-color:var(--blue);border-radius:50%;
-  display:inline-block;animation:spin .7s linear infinite;
+.nav-item span {font-size:10px;font-weight:700}
+.nav-item.active {color:black}
+.create-wrap {width:65px;display:flex;justify-content:center}
+.create-btn {
+    width:51px;height:51px;border-radius:50%;border:0;
+    background:black;color:white;font-size:28px;
+    display:grid;place-items:center;margin-top:-20px;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-.bottom-nav{
-  position:fixed;bottom:0;left:0;right:0;height:66px;
-  background:#ffffffed;border-top:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-around;
-  z-index:30;
-}
-.nav-item{
-  flex:1;display:flex;flex-direction:column;
-  align-items:center;gap:3px;color:var(--gray);
-  font-size:21px;
-}
-.nav-item span{font-size:10px;font-weight:700}
-.nav-item.active{color:var(--blue)}
-.floating-menu{
-  position:fixed;right:17px;bottom:83px;
-  width:47px;height:47px;border-radius:50%;
-  background:var(--blue);color:white;
-  box-shadow:0 5px 18px #1a73e855;
-  font-size:22px;z-index:35;
-}
-.modal{
-  display:none;position:fixed;inset:0;
-  background:#10182888;z-index:100;
-  align-items:flex-end;justify-content:center;
-}
-.modal.show{display:flex}
-.sheet{
-  background:white;width:100%;max-width:600px;
-  max-height:88vh;overflow:auto;
-  border-radius:19px 19px 0 0;padding:20px;
-}
-.sheet-head{
-  display:flex;align-items:center;
-  justify-content:space-between;margin-bottom:18px;
-}
-.sheet-head h2{font-size:17px}
-.close{
-  width:34px;height:34px;border-radius:50%;
-  background:#f1f3f6;font-size:20px;
-}
-@media(min-width:700px){
-  main{padding:22px}
-  .modal{align-items:center}
-  .sheet{border-radius:18px}
-  .cover{height:175px}
-  .group-avatar{top:135px}
-  .hero-content{padding-top:58px}
+.create-btn i {color:var(--blue)}
+@media(min-width:600px) {
+    main {padding-top:22px}
+    .info-grid {grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
 
 <body>
 
+<div class="loader" id="pageLoader">Loading group details...</div>
+
 <header>
-  <button class="back-btn" onclick="history.back()" aria-label="Go back">
-    <i class="ph ph-arrow-left"></i>
-  </button>
-  <div class="header-title">Group details</div>
-  <button class="header-menu" onclick="openGroupMenu()" aria-label="More options">
-    <i class="ph ph-dots-three-vertical"></i>
-  </button>
+    <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'">
+        <i class="ph ph-arrow-left"></i>
+    </button>
+    <div class="header-title">Group Details</div>
 </header>
 
-<main>
-  <div id="notice" class="notice"></div>
+<main id="contentArea" style="display:none">
 
-  <section class="hero">
-    <div class="cover" id="groupCover"></div>
-    <div class="group-avatar" id="groupAvatar">G</div>
+    <!-- GROUP PROFILE -->
+    <section class="card hero">
+        <div class="logo-wrap">
+            <div class="group-logo" id="groupLogo">G</div>
+            <label class="logo-edit" for="logoInput" title="Change group picture">
+                <i class="ph ph-camera"></i>
+            </label>
+            <input type="file" id="logoInput" accept="image/*" hidden>
+        </div>
 
-    <div class="hero-content">
-      <div class="group-title-row">
-        <h1 class="group-title" id="groupName">Loading group...</h1>
-        <span id="verifiedBadge" class="verified" style="display:none" title="Verified group">
-          <i class="ph-fill ph-seal-check"></i>
-        </span>
-      </div>
+        <div style="width:100%">
+            <h1 class="group-name" id="groupName">Group name</h1>
+            <div class="meta">
+                <span><i class="ph ph-users"></i><b id="memberCount">0</b> Members</span>
+                <span><i class="ph ph-buildings"></i><b id="parentName">Community</b></span>
+                <span><i class="ph ph-lock"></i><b id="privacyLabel">Private</b></span>
+            </div>
+        </div>
 
-      <div class="group-subtitle" id="groupSubtitle">Loading group information...</div>
+        <div class="actions" id="adminActions">
+            <button class="btn" onclick="openAddMemberModal()">
+                <i class="ph ph-user-plus"></i> Add members
+            </button>
+            <button class="btn" onclick="copyGroupLink()">
+                <i class="ph ph-share-network"></i> Share group
+            </button>
+        </div>
 
-      <div class="group-stats">
-        <span><i class="ph ph-users"></i><b id="memberCount">—</b> members</span>
-        <span><i class="ph ph-calendar-blank"></i><span id="createdDate">—</span></span>
-        <span><i class="ph ph-lock"></i><span id="privacyLabel">Group</span></span>
-      </div>
+        <div class="description" id="descriptionArea">
+            <div id="descriptionText" class="truncated">No group description.</div>
+            <span class="read-more" id="readMoreBtn" onclick="toggleDescription()">Read more</span>
+        </div>
 
-      <p class="group-description" id="groupDescription"></p>
+        <div class="actions" id="editActions">
+            <button class="btn btn-dark" id="editBtn" onclick="enableEditMode()">
+                <i class="ph ph-pencil-simple"></i> Edit group details
+            </button>
+            <button class="btn btn-dark" id="saveBtn" onclick="saveGroupChanges()" style="display:none">
+                <i class="ph ph-floppy-disk"></i> Save changes
+            </button>
+            <button class="btn" id="cancelEditBtn" onclick="cancelEditMode()" style="display:none">
+                Cancel
+            </button>
+        </div>
+    </section>
 
-      <div class="hero-actions">
-        <button class="btn btn-primary" onclick="openGroupChat()">
-          <i class="ph ph-chat-circle"></i> Open chat
+    <!-- GROUP DETAILS -->
+    <section class="card">
+        <div class="section-heading">
+            <h2>Group information</h2>
+            <span class="muted">Details</span>
+        </div>
+        <div class="info-grid" id="detailsGrid"></div>
+        <div id="customFieldsArea" style="margin-top:15px"></div>
+        <div id="customFieldEditor" style="display:none;margin-top:15px">
+            <div class="section-heading">
+                <h2>Additional fields</h2>
+                <span class="muted">Custom information</span>
+            </div>
+            <div id="customFieldInputs"></div>
+            <button class="btn" onclick="addCustomFieldInput()">
+                <i class="ph ph-plus"></i> Add another field
+            </button>
+        </div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section class="card">
+        <div class="section-heading">
+            <h2>Group members</h2>
+            <span class="muted" id="memberCountLabel">0 members</span>
+        </div>
+        <input id="memberSearch" class="member-search" placeholder="Search group members..." oninput="filterMembers()">
+        <div class="member-list" id="memberList">
+            <div class="notice">Loading members...</div>
+        </div>
+    </section>
+
+    <!-- GROUP MENU -->
+    <section class="card">
+        <div class="section-heading"><h2>Group activities</h2></div>
+
+        <a class="menu-item" href="#" onclick="openGroupChat(event)">
+            <i class="ph ph-chat-circle"></i>
+            <strong>Open group conversation</strong>
+            <i class="ph ph-caret-right arrow"></i>
+        </a>
+
+        <a class="menu-item" href="#" onclick="copyGroupLink(event)">
+            <i class="ph ph-link"></i>
+            <strong>Copy group link</strong>
+            <i class="ph ph-caret-right arrow"></i>
+        </a>
+
+        <a class="menu-item" href="#" onclick="showGroupInfo(event)">
+            <i class="ph ph-info"></i>
+            <strong>About this group</strong>
+            <i class="ph ph-caret-right arrow"></i>
+        </a>
+    </section>
+
+    <!-- DANGER ZONE -->
+    <section class="card">
+        <div class="section-heading"><h2>Membership</h2></div>
+        <p class="muted" style="line-height:1.6;margin-bottom:13px">
+            You can leave this group at any time. Leaving removes your membership from this group.
+        </p>
+        <button class="btn btn-danger" style="width:100%" onclick="leaveGroup()">
+            <i class="ph ph-sign-out"></i> Leave group
         </button>
-        <button class="btn btn-light" onclick="showTab('members')">
-          <i class="ph ph-users"></i> Members
-        </button>
-        <button class="btn btn-light" onclick="shareGroup()">
-          <i class="ph ph-share-network"></i> Share
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="overview" onclick="showTab('overview')">Overview</button>
-    <button class="tab" data-tab="members" onclick="showTab('members')">Members</button>
-    <button class="tab" data-tab="media" onclick="showTab('media')">Media</button>
-    <button class="tab" data-tab="files" onclick="showTab('files')">Files</button>
-    <button class="tab" data-tab="activities" onclick="showTab('activities')">Activities</button>
-    <button class="tab" data-tab="leadership" onclick="showTab('leadership')">Leadership</button>
-    <button class="tab" data-tab="settings" onclick="showTab('settings')">Settings</button>
-  </nav>
-
-  <!-- OVERVIEW -->
-  <section class="panel active" id="panel-overview">
-
-    <div class="card">
-      <div class="card-heading">About this group</div>
-      <div class="info-row">
-        <span class="info-label">Group name</span>
-        <span class="info-value" id="infoName">—</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Category</span>
-        <span class="info-value" id="infoCategory">Not specified</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Privacy</span>
-        <span class="info-value" id="infoPrivacy">Not specified</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Parent community</span>
-        <span class="info-value" id="infoCommunity">Loading...</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Created by</span>
-        <span class="info-value" id="infoCreator">Not available</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-heading">
-        Group administrators
-        <small id="adminCount">0 administrators</small>
-      </div>
-      <div id="overviewAdmins">
-        <div class="loading"><span class="spinner"></span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-heading">Group activity</div>
-      <div id="overviewActivity">
-        <div class="empty">
-          <i class="ph ph-chat-circle-dots"></i>
-          Recent group activity will appear here as the group uses more features.
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-heading">Pinned information</div>
-      <div id="pinnedInformation">
-        <div class="empty">
-          <i class="ph ph-push-pin"></i>
-          No pinned group information available.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MEMBERS -->
-  <section class="panel" id="panel-members">
-    <div class="card">
-      <div class="card-heading">
-        Group members
-        <small id="membersHeadingCount">0 members</small>
-      </div>
-      <input class="member-search" id="memberSearch"
-        placeholder="Search members by name..."
-        oninput="renderMembers()">
-      <div id="membersList">
-        <div class="loading"><span class="spinner"></span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MEDIA -->
-  <section class="panel" id="panel-media">
-    <div class="card">
-      <div class="card-heading">Shared media</div>
-      <div class="resource-grid" id="mediaList">
-        <div class="empty">Loading shared media...</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FILES -->
-  <section class="panel" id="panel-files">
-    <div class="card">
-      <div class="card-heading">Shared files and documents</div>
-      <div id="filesList">
-        <div class="empty">Loading shared files...</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACTIVITIES -->
-  <section class="panel" id="panel-activities">
-    <div class="card">
-      <div class="card-heading">Group activities</div>
-      <div class="empty">
-        <i class="ph ph-calendar-dots"></i>
-        Group activities will be displayed here when events, tasks, polls and meeting features are connected to this group.
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-heading">Available group tools</div>
-      <div class="resource-grid">
-        <div class="resource">
-          <i class="ph ph-calendar-check"></i>
-          <strong>Events and meetings</strong>
-          <span>Group schedules and meetings.</span>
-        </div>
-        <div class="resource">
-          <i class="ph ph-list-checks"></i>
-          <strong>Tasks and projects</strong>
-          <span>Responsibilities and progress.</span>
-        </div>
-        <div class="resource">
-          <i class="ph ph-chart-bar"></i>
-          <strong>Polls and voting</strong>
-          <span>Group decisions and opinions.</span>
-        </div>
-        <div class="resource">
-          <i class="ph ph-megaphone"></i>
-          <strong>Announcements</strong>
-          <span>Important group information.</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LEADERSHIP -->
-  <section class="panel" id="panel-leadership">
-    <div class="card">
-      <div class="card-heading">Group leadership directory</div>
-      <div id="leadershipList">
-        <div class="loading"><span class="spinner"></span></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-heading">Leadership information</div>
-      <p style="font-size:12px;line-height:1.7;color:var(--gray)">
-        Leadership positions are shown from the roles recorded in the group's member records. An administrator can manage group roles where the database permissions allow it.
-      </p>
-    </div>
-  </section>
-
-  <!-- SETTINGS -->
-  <section class="panel" id="panel-settings">
-    <div class="card">
-      <div class="card-heading">Your participation</div>
-
-      <div class="info-row">
-        <span class="info-label">Notifications</span>
-        <button class="btn btn-light" id="muteButton" onclick="toggleMute()">Mute group</button>
-      </div>
-
-      <div class="info-row">
-        <span class="info-label">Search messages</span>
-        <button class="btn btn-light" onclick="searchGroupMessages()">Search</button>
-      </div>
-
-      <div class="info-row">
-        <span class="info-label">Group conversation</span>
-        <button class="btn btn-light" onclick="openGroupChat()">Open chat</button>
-      </div>
-
-      <div class="info-row">
-        <span class="info-label">Share group</span>
-        <button class="btn btn-light" onclick="shareGroup()">Share</button>
-      </div>
-    </div>
-
-    <div class="card" id="adminSettings" style="display:none">
-      <div class="card-heading">Group administration</div>
-
-      <button class="btn btn-light" style="width:100%;margin-bottom:9px"
-        onclick="openEditModal()">
-        <i class="ph ph-pencil-simple"></i> Edit group information
-      </button>
-
-      <button class="btn btn-light" style="width:100%;margin-bottom:9px"
-        onclick="showTab('members')">
-        <i class="ph ph-users"></i> Manage members and roles
-      </button>
-
-      <p style="font-size:11px;color:var(--gray);line-height:1.6">
-        Administrative actions are subject to your Firestore security rules.
-      </p>
-    </div>
-
-    <div class="card">
-      <div class="card-heading">Leave group</div>
-      <p style="font-size:12px;color:var(--gray);line-height:1.6;margin-bottom:13px">
-        You will lose access to this group's conversations and shared information unless you are added again.
-      </p>
-      <button class="btn btn-danger" onclick="leaveGroup()">
-        <i class="ph ph-sign-out"></i> Leave group
-      </button>
-    </div>
-  </section>
+    </section>
 
 </main>
 
+<!-- ADD MEMBERS MODAL -->
+<div class="modal" id="addMemberModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>Add community members</h3>
+            <button class="close" onclick="closeModal('addMemberModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <p class="muted" style="margin-bottom:12px">
+            Search for users who already belong to this group's parent community.
+        </p>
+        <input id="userSearch" class="member-search" placeholder="Search by name or email..." oninput="searchCommunityUsers()">
+        <div class="results" id="userResults">
+            <div class="notice">Start typing to search community members.</div>
+        </div>
+    </div>
+</div>
+
+<!-- CROP MODAL -->
+<div class="crop-modal" id="cropModal">
+    <div class="crop-container"><img id="cropImage" alt="Crop group picture"></div>
+    <div class="crop-actions">
+        <button class="crop-cancel" onclick="closeCropModal()">Cancel</button>
+        <button class="crop-save" id="cropSaveBtn" onclick="uploadCroppedImage()">Save picture</button>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
-  <a href="index.html" class="nav-item">
-    <i class="ph ph-house"></i><span>Notices</span>
-  </a>
-  <a href="chats.html" class="nav-item active">
-    <i class="ph ph-chat-circle"></i><span>Chats</span>
-  </a>
-  <a href="create.html" class="nav-item">
-    <i class="ph ph-plus-circle"></i><span>Create</span>
-  </a>
-  <a href="posts.html" class="nav-item">
-    <i class="ph ph-file-text"></i><span>Posts</span>
-  </a>
-  <a href="profile.html" class="nav-item">
-    <i class="ph ph-user"></i><span>Profile</span>
-  </a>
+    <button class="nav-item" onclick="location.href='index.html'">
+        <i class="ph ph-house"></i><span>Notices</span>
+    </button>
+    <button class="nav-item" onclick="location.href='chats.html'">
+        <i class="ph ph-chat-circle"></i><span>Chats</span>
+    </button>
+    <div class="create-wrap">
+        <button class="create-btn" onclick="location.href='create.html'">
+            <i class="ph ph-plus"></i>
+        </button>
+    </div>
+    <button class="nav-item" onclick="location.href='posts.html'">
+        <i class="ph ph-file-text"></i><span>Posts</span>
+    </button>
+    <button class="nav-item" onclick="location.href='profile.html'">
+        <i class="ph ph-user"></i><span>Profile</span>
+    </button>
 </nav>
 
-<button class="floating-menu" onclick="location.href='menu.html'" aria-label="Open menu">
-  <i class="ph ph-squares-four"></i>
-</button>
-
-<!-- EDIT GROUP MODAL -->
-<div class="modal" id="editModal" onclick="closeModal('editModal')">
-  <div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheet-head">
-      <h2>Edit group information</h2>
-      <button class="close" onclick="closeModal('editModal')">×</button>
-    </div>
-
-    <div class="field">
-      <label>Group name</label>
-      <input id="editName" maxlength="70">
-    </div>
-
-    <div class="field">
-      <label>Description</label>
-      <textarea id="editDescription" maxlength="1000"></textarea>
-    </div>
-
-    <div class="field">
-      <label>Group logo URL</label>
-      <input id="editLogo" type="url" placeholder="https://...">
-    </div>
-
-    <button class="btn btn-primary" style="width:100%" id="saveGroupButton"
-      onclick="saveGroupDetails()">Save changes</button>
-  </div>
-</div>
-
-<!-- MEMBER ACTION MODAL -->
-<div class="modal" id="memberModal" onclick="closeModal('memberModal')">
-  <div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheet-head">
-      <h2 id="memberModalTitle">Manage member</h2>
-      <button class="close" onclick="closeModal('memberModal')">×</button>
-    </div>
-    <div id="memberModalContent"></div>
-  </div>
-</div>
-
-<!-- SEARCH MODAL -->
-<div class="modal" id="searchModal" onclick="closeModal('searchModal')">
-  <div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheet-head">
-      <h2>Search group messages</h2>
-      <button class="close" onclick="closeModal('searchModal')">×</button>
-    </div>
-    <div class="field">
-      <input id="messageSearchInput" placeholder="Enter a word or phrase">
-    </div>
-    <button class="btn btn-primary" style="width:100%" onclick="runMessageSearch()">Search messages</button>
-    <div id="messageSearchResults" style="margin-top:15px"></div>
-  </div>
-</div>
-
+<!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -613,881 +403,804 @@ main{max-width:850px;margin:auto;padding:16px}
    FIREBASE CONFIGURATION
 ========================================================= */
 const firebaseConfig = {
-  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-  authDomain: "notify-us-we-chat.firebaseapp.com",
-  databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-  projectId: "notify-us-we-chat",
-  storageBucket: "notify-us-we-chat.firebasestorage.app",
-  messagingSenderId: "791536387032",
-  appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-  measurementId: "G-0PL9C5GG1W"
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
 };
 
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
-const FV = firebase.firestore.FieldValue;
-
 const $ = id => document.getElementById(id);
 
-const params = new URLSearchParams(location.search);
-const groupId = params.get("id");
+const CLOUD_NAME = "dp81zzxlh";
+const UPLOAD_PRESET = "unsigned";
 
+/* =========================================================
+   STATE
+========================================================= */
 let currentUser = null;
-let userProfile = {};
-let groupData = {};
-let groupRef = null;
-let currentMember = {};
+let currentGroupId = null;
+let groupData = null;
+let parentCommunity = null;
+let myMembership = null;
 let members = [];
-let communityData = null;
-let creatorProfile = null;
-let messageDocs = [];
-let muted = false;
+let cropper = null;
+let editMode = false;
+let customFieldsDraft = [];
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[c]));
+
+const initials = name => String(name || "G")
+    .trim().split(/\s+/).slice(0,2).map(x => x[0]).join("").toUpperCase();
+
+function notify(message) {
+    alert(message);
+}
+
+function groupRef() {
+    return db.collection("groups").doc(currentGroupId);
+}
+
+function membersRef() {
+    return groupRef().collection("members");
+}
+
+function isAdmin() {
+    const role = String(myMembership?.role || myMembership?.position || "").toLowerCase();
+    return [
+        "admin", "owner", "creator", "moderator",
+        "group admin", "group owner"
+    ].includes(role) || groupData?.createdBy === currentUser?.uid;
+}
 
 /* =========================================================
-   HELPERS
+   INITIALIZATION
 ========================================================= */
-function esc(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
 
-function initials(name){
-  return String(name || "?").trim().split(/\s+/)
-    .slice(0,2).map(x=>x[0] || "").join("").toUpperCase();
-}
+    currentUser = user;
+    currentGroupId = new URLSearchParams(location.search).get("groupId");
 
-function dateText(value){
-  if(!value) return "Not available";
-  const d = value.toDate ? value.toDate() : new Date(value);
-  if(isNaN(d.getTime())) return "Not available";
-  return d.toLocaleDateString(undefined,{
-    day:"numeric",month:"long",year:"numeric"
-  });
-}
+    if (!currentGroupId) {
+        notify("No group was selected.");
+        location.replace("index.html");
+        return;
+    }
 
-function getPhoto(profile){
-  return profile?.photoURL || profile?.profilePicture || profile?.avatarUrl || "";
-}
+    try {
+        const groupDoc = await groupRef().get();
 
-function getName(profile){
-  return profile?.fullName || profile?.name ||
-    profile?.nickname || "Unknown member";
-}
+        if (!groupDoc.exists) {
+            notify("This group could not be found.");
+            location.replace("index.html");
+            return;
+        }
 
-function avatarHTML(profile,sizeClass=""){
-  const name = getName(profile);
-  const url = getPhoto(profile);
-  return `<div class="person-avatar ${sizeClass}">
-    ${url ? `<img src="${esc(url)}" alt="" onerror="this.remove()">` : esc(initials(name))}
-  </div>`;
-}
+        groupData = groupDoc.data();
 
-function showNotice(message,type="success"){
-  const box = $("notice");
-  box.textContent = message;
-  box.className = "notice show " + type;
-  window.scrollTo({top:0,behavior:"smooth"});
-  setTimeout(()=>box.classList.remove("show"),5000);
-}
+        // Verify that the current user belongs to this group.
+        const myMemberDoc = await membersRef().doc(user.uid).get();
 
-function showTab(tab){
-  document.querySelectorAll(".tab").forEach(button=>{
-    button.classList.toggle("active",button.dataset.tab===tab);
-  });
+        if (!myMemberDoc.exists) {
+            notify("You are not a member of this group.");
+            location.replace("index.html");
+            return;
+        }
 
-  document.querySelectorAll(".panel").forEach(panel=>{
-    panel.classList.toggle("active",panel.id==="panel-"+tab);
-  });
+        myMembership = myMemberDoc.data();
 
-  if(tab==="media" || tab==="files") loadSharedResources();
-  if(tab==="members") renderMembers();
-  if(tab==="leadership") renderLeadership();
+        await loadParentCommunity();
+        renderGroupDetails();
+        await loadMembers();
 
-  window.scrollTo({top:0,behavior:"smooth"});
-}
+        $("contentArea").style.display = "flex";
+        $("pageLoader").classList.add("hidden");
 
-window.showTab = showTab;
-
-function closeModal(id){
-  $(id).classList.remove("show");
-}
-window.closeModal = closeModal;
-
-/* =========================================================
-   AUTHENTICATION AND INITIALIZATION
-========================================================= */
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.warn);
-
-auth.onAuthStateChanged(async user=>{
-  if(!user){
-    location.replace("login.html");
-    return;
-  }
-
-  currentUser = user;
-
-  if(!groupId){
-    showNotice("The group link is missing its group ID.","error");
-    return;
-  }
-
-  groupRef = db.collection("groups").doc(groupId);
-
-  try{
-    const profileSnap = await db.collection("users").doc(user.uid).get();
-    userProfile = profileSnap.exists ? profileSnap.data() : {};
-
-    await loadGroup();
-  }catch(error){
-    console.error("Group details initialization:",error);
-    showNotice(error.message || "Could not load this group.","error");
-  }
+    } catch (error) {
+        console.error("Group initialization error:", error);
+        notify("Unable to load group details. Check your connection and permissions.");
+        $("pageLoader").classList.add("hidden");
+    }
 });
-
-/* =========================================================
-   LOAD GROUP AND VERIFY MEMBERSHIP
-========================================================= */
-async function loadGroup(){
-  const snap = await groupRef.get();
-
-  if(!snap.exists){
-    throw new Error("This group could not be found.");
-  }
-
-  groupData = snap.data();
-
-  const memberSnap = await groupRef.collection("members")
-    .doc(currentUser.uid).get();
-
-  if(!memberSnap.exists){
-    throw new Error("You are not a member of this group.");
-  }
-
-  currentMember = memberSnap.data();
-
-  await Promise.all([
-    loadCommunity(),
-    loadMembers(),
-    loadCreator()
-  ]);
-
-  renderGroup();
-  renderMembers();
-  renderLeadership();
-  renderOverviewAdmins();
-
-  muted = localStorage.getItem("muted_group_"+groupId)==="true";
-  updateMuteButton();
-}
 
 /* =========================================================
    PARENT COMMUNITY
 ========================================================= */
-async function resolveOrganisation(id){
-  if(!id) return null;
+async function loadParentCommunity() {
+    const organisationId = groupData.organisationId;
 
-  const direct = await db.collection("organisations").doc(id).get();
-
-  if(direct.exists){
-    return {docId:direct.id,data:direct.data()};
-  }
-
-  const query = await db.collection("organisations")
-    .where("id","==",id).limit(1).get();
-
-  if(!query.empty){
-    const doc = query.docs[0];
-    return {docId:doc.id,data:doc.data()};
-  }
-
-  return null;
-}
-
-async function loadCommunity(){
-  const orgId = groupData.organisationId || groupData.communityId;
-
-  if(!orgId){
-    communityData = null;
-    return;
-  }
-
-  communityData = await resolveOrganisation(orgId);
-}
-
-/* =========================================================
-   MEMBERS AND PROFILES
-========================================================= */
-async function loadMembers(){
-  const snap = await groupRef.collection("members").get();
-
-  const records = snap.docs.map(doc=>({
-    uid:doc.id,
-    ...doc.data()
-  }));
-
-  const profiles = await Promise.all(records.map(async member=>{
-    try{
-      const profileSnap = await db.collection("users")
-        .doc(member.uid).get();
-
-      return {
-        ...member,
-        profile:profileSnap.exists ? profileSnap.data() : {}
-      };
-    }catch(error){
-      console.warn("Could not load member profile:",member.uid,error);
-      return {...member,profile:{}};
+    if (!organisationId) {
+        parentCommunity = null;
+        $("parentName").textContent = "Community not specified";
+        return;
     }
-  }));
 
-  members = profiles.sort((a,b)=>
-    getName(a.profile).localeCompare(getName(b.profile))
-  );
-}
-
-async function loadCreator(){
-  const creatorId = groupData.creatorId;
-
-  if(!creatorId){
-    creatorProfile = null;
-    return;
-  }
-
-  if(creatorId===currentUser.uid){
-    creatorProfile = userProfile;
-    return;
-  }
-
-  const snap = await db.collection("users").doc(creatorId).get();
-  creatorProfile = snap.exists ? snap.data() : null;
+    try {
+        const doc = await db.collection("organisations").doc(organisationId).get();
+        parentCommunity = doc.exists ? doc.data() : null;
+        $("parentName").textContent = parentCommunity?.name || "Community";
+    } catch (error) {
+        console.error("Parent community error:", error);
+        $("parentName").textContent = "Community";
+    }
 }
 
 /* =========================================================
-   PERMISSIONS
+   DISPLAY GROUP DETAILS
 ========================================================= */
-function roleOf(member){
-  return String(member?.role || "member").toLowerCase();
-}
+function renderGroupDetails() {
+    $("groupName").textContent = groupData.name || "Unnamed Group";
 
-function isCreator(){
-  return groupData.creatorId === currentUser.uid;
-}
+    $("privacyLabel").textContent =
+        groupData.privacy || groupData.visibility || "Private";
 
-function isAdmin(){
-  const role = roleOf(currentMember);
-  return isCreator() ||
-    ["owner","admin","administrator","group admin"].includes(role);
-}
+    $("descriptionText").textContent =
+        groupData.description || "No group description has been added.";
 
-function isModerator(){
-  const role = roleOf(currentMember);
-  return isAdmin() ||
-    ["moderator","mod"].includes(role);
-}
+    const logo = $("groupLogo");
 
-function canManageMembers(){
-  return isAdmin() || isModerator();
+    if (groupData.photoURL || groupData.logoUrl || groupData.imageUrl) {
+        const url = groupData.photoURL || groupData.logoUrl || groupData.imageUrl;
+        logo.innerHTML = `<img src="${esc(url)}" alt="Group picture" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    } else {
+        logo.textContent = initials(groupData.name);
+    }
+
+    const count = members.length || Number(groupData.membersCount || 0);
+    $("memberCount").textContent = count;
+    $("memberCountLabel").textContent = `${count} members`;
+
+    $("adminActions").style.display = isAdmin() ? "flex" : "none";
+    $("editActions").style.display = isAdmin() ? "flex" : "none";
+
+    renderDetailsFields();
+    renderCustomFields();
 }
 
 /* =========================================================
-   RENDER GROUP
+   GROUP INFORMATION FIELDS
 ========================================================= */
-function renderGroup(){
-  const name = groupData.name || "Unnamed group";
-  const logo = groupData.logoUrl || groupData.photoURL || "";
-  const cover = groupData.coverUrl || groupData.coverImage || "";
+const standardFields = [
+    {key:"category", label:"Group category"},
+    {key:"groupType", label:"Group type"},
+    {key:"privacy", label:"Privacy"},
+    {key:"purpose", label:"Purpose"},
+    {key:"rules", label:"Group rules"},
+    {key:"createdByName", label:"Created by"},
+    {key:"email", label:"Contact email"},
+    {key:"phone", label:"Contact phone"},
+    {key:"website", label:"Website"},
+    {key:"location", label:"Location"},
+    {key:"createdAt", label:"Created on", date:true}
+];
 
-  $("groupName").textContent = name;
-  $("groupAvatar").innerHTML = logo
-    ? `<img src="${esc(logo)}" alt="">`
-    : esc(initials(name));
+function renderDetailsFields() {
+    $("detailsGrid").innerHTML = standardFields.map(field => {
+        let value = groupData[field.key] || "";
 
-  $("groupCover").innerHTML = cover
-    ? `<img src="${esc(cover)}" alt="">`
-    : "";
+        if (field.date && groupData.createdAt?.toDate) {
+            value = groupData.createdAt.toDate().toLocaleDateString();
+        }
 
-  $("groupSubtitle").textContent =
-    (communityData?.data?.name || "Community group") +
-    " · " + (groupData.privacy || groupData.visibility || "Group");
-
-  $("memberCount").textContent = members.length;
-  $("createdDate").textContent = dateText(groupData.createdAt);
-
-  $("privacyLabel").textContent =
-    groupData.privacy || groupData.visibility || "Not specified";
-
-  $("groupDescription").textContent =
-    groupData.description || "This group has not added a description yet.";
-
-  $("infoName").textContent = name;
-  $("infoCategory").textContent = groupData.category || groupData.type || "Not specified";
-  $("infoPrivacy").textContent = groupData.privacy || groupData.visibility || "Not specified";
-  $("infoCommunity").textContent = communityData?.data?.name || "Not linked";
-  $("infoCreator").textContent = creatorProfile
-    ? getName(creatorProfile)
-    : (groupData.creatorId ? "Group creator" : "Not available");
-
-  // Only show verification when the group record explicitly says it is verified.
-  if(groupData.verified === true || groupData.isVerified === true){
-    $("verifiedBadge").style.display="inline";
-  }
-
-  $("membersHeadingCount").textContent = members.length+" members";
-  $("adminCount").textContent =
-    members.filter(m=>["owner","admin","administrator","group admin"].includes(roleOf(m))).length +
-    " administrators";
-
-  $("adminSettings").style.display = isAdmin() ? "block" : "none";
+        return `
+            <div class="info-row">
+                <label>${esc(field.label)}</label>
+                <div class="value">${esc(value || "Not provided")}</div>
+            </div>
+        `;
+    }).join("");
 }
 
 /* =========================================================
-   MEMBER RENDERING
+   CUSTOM GROUP FIELDS
 ========================================================= */
-function renderMembers(){
-  const term = ($("memberSearch")?.value || "").trim().toLowerCase();
+function renderCustomFields() {
+    const fields = Array.isArray(groupData.customFields) ? groupData.customFields : [];
 
-  const filtered = members.filter(member=>{
-    const name = getName(member.profile).toLowerCase();
-    const role = roleOf(member);
-    return name.includes(term) || role.includes(term);
-  });
+    $("customFieldsArea").innerHTML = fields.length
+        ? `<div class="info-grid">${fields.map(field => `
+            <div class="info-row">
+                <label>${esc(field.label)}</label>
+                <div class="value">${esc(field.value || "Not provided")}</div>
+            </div>
+        `).join("")}</div>`
+        : `<div class="notice">No additional group information has been added.</div>`;
+}
 
-  if(!filtered.length){
-    $("membersList").innerHTML =
-      `<div class="empty"><i class="ph ph-users"></i>No matching members found.</div>`;
-    return;
-  }
+function addCustomFieldInput(label = "", value = "") {
+    const wrapper = document.createElement("div");
+    wrapper.className = "custom-field";
 
-  $("membersList").innerHTML = filtered.map(member=>{
-    const name = getName(member.profile);
-    const role = roleOf(member);
-    const isSelf = member.uid===currentUser.uid;
-
-    let roleLabel = role==="member" ? "Member" : role;
-
-    return `
-      <div class="member-row">
-        ${avatarHTML(member.profile)}
-        <div class="member-info">
-          <div class="member-name">${esc(name)} ${isSelf?"(You)":""}</div>
-          <div class="member-role">
-            <span class="role-tag">${esc(roleLabel)}</span>
-          </div>
-        </div>
-        ${canManageMembers() && !isSelf ? `
-          <div class="member-actions">
-            <button class="icon-btn" title="Manage member"
-              onclick="openMemberActions('${esc(member.uid)}')">
-              <i class="ph ph-dots-three"></i>
-            </button>
-          </div>` : ""}
-      </div>
+    wrapper.innerHTML = `
+        <input class="edit-input custom-label" placeholder="Field name" value="${esc(label)}">
+        <input class="edit-input custom-value" placeholder="Field value" value="${esc(value)}">
+        <button type="button" class="remove-field" title="Remove field">
+            <i class="ph ph-trash"></i>
+        </button>
     `;
-  }).join("");
-}
 
-window.renderMembers = renderMembers;
-
-/* =========================================================
-   LEADERSHIP
-========================================================= */
-function isLeadershipRole(role){
-  return [
-    "owner","admin","administrator","group admin",
-    "moderator","chairperson","chairman","chair",
-    "president","vice president","secretary",
-    "treasurer","coordinator"
-  ].includes(String(role||"").toLowerCase());
-}
-
-function renderLeadership(){
-  const leaders = members.filter(member=>
-    isLeadershipRole(roleOf(member))
-  );
-
-  if(!leaders.length){
-    $("leadershipList").innerHTML =
-      `<div class="empty"><i class="ph ph-identification-card"></i>No leadership roles have been recorded for this group.</div>`;
-    return;
-  }
-
-  $("leadershipList").innerHTML = leaders.map(member=>`
-    <div class="member-row">
-      ${avatarHTML(member.profile)}
-      <div class="member-info">
-        <div class="member-name">${esc(getName(member.profile))}</div>
-        <div class="member-role">${esc(member.role || "Group leader")}</div>
-      </div>
-      <span class="role-tag">${esc(member.role || "Leader")}</span>
-    </div>
-  `).join("");
-}
-
-function renderOverviewAdmins(){
-  const admins = members.filter(member=>
-    ["owner","admin","administrator","group admin","moderator","mod"].includes(roleOf(member))
-  );
-
-  if(!admins.length){
-    $("overviewAdmins").innerHTML =
-      `<div class="empty">No administrators are recorded.</div>`;
-    return;
-  }
-
-  $("overviewAdmins").innerHTML = admins.slice(0,5).map(member=>`
-    <div class="member-row">
-      ${avatarHTML(member.profile)}
-      <div class="member-info">
-        <div class="member-name">${esc(getName(member.profile))}</div>
-        <div class="member-role">${esc(member.role || "Administrator")}</div>
-      </div>
-    </div>
-  `).join("");
+    wrapper.querySelector(".remove-field").onclick = () => wrapper.remove();
+    $("customFieldInputs").appendChild(wrapper);
 }
 
 /* =========================================================
-   SHARED MEDIA AND FILES
-   Uses the existing messages collection and groupId field.
+   READ MORE
 ========================================================= */
-let resourcesLoaded = false;
+let descriptionExpanded = false;
 
-async function loadSharedResources(){
-  if(resourcesLoaded) return;
-  resourcesLoaded = true;
-
-  try{
-    const snap = await db.collection("messages")
-      .where("groupId","==",groupId)
-      .limit(200).get();
-
-    messageDocs = snap.docs.map(doc=>({
-      id:doc.id,
-      ...doc.data()
-    }));
-
-    messageDocs.sort((a,b)=>{
-      const da = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt || 0);
-      const dbb = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt || 0);
-      return dbb-da;
-    });
-
-    renderMedia();
-    renderFiles();
-
-  }catch(error){
-    console.error("Resource loading error:",error);
-    $("mediaList").innerHTML =
-      `<div class="empty">Could not load shared media. Check Firestore permissions.</div>`;
-    $("filesList").innerHTML =
-      `<div class="empty">Could not load shared files. Check Firestore permissions.</div>`;
-  }
+function toggleDescription() {
+    descriptionExpanded = !descriptionExpanded;
+    $("descriptionText").classList.toggle("truncated", !descriptionExpanded);
+    $("readMoreBtn").textContent = descriptionExpanded ? "Show less" : "Read more";
 }
 
-function isImageMessage(message){
-  const type = String(message.mediaType || "").toLowerCase();
-  const url = String(message.mediaUrl || "");
-  return type.includes("image") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(url);
-}
+/* =========================================================
+   EDIT GROUP DETAILS
+========================================================= */
+function enableEditMode() {
+    if (!isAdmin()) {
+        notify("Only group administrators can edit group details.");
+        return;
+    }
 
-function isVideoMessage(message){
-  const type = String(message.mediaType || "").toLowerCase();
-  const url = String(message.mediaUrl || "");
-  return type.includes("video") || /\.(mp4|mov|webm)(\?|$)/i.test(url);
-}
+    editMode = true;
 
-function renderMedia(){
-  const media = messageDocs.filter(m=>
-    m.mediaUrl && (isImageMessage(m) || isVideoMessage(m))
-  );
-
-  if(!media.length){
-    $("mediaList").innerHTML =
-      `<div class="empty"><i class="ph ph-images"></i>No shared photos or videos yet.</div>`;
-    return;
-  }
-
-  $("mediaList").innerHTML = media.map(item=>{
-    const label = isVideoMessage(item) ? "Video" : "Image";
-    return `
-      <div class="resource">
-        <i class="ph ${isVideoMessage(item)?"ph-video-camera":"ph-image"}"></i>
-        <strong>${esc(item.fileName || label)}</strong>
-        <span>${esc(dateText(item.createdAt))}</span>
-        <a href="${esc(item.mediaUrl)}" target="_blank" rel="noopener">Open ${label.toLowerCase()}</a>
-      </div>
+    $("groupName").innerHTML = `
+        <input class="edit-input" id="editGroupName"
+        value="${esc(groupData.name || "")}" placeholder="Group name">
     `;
-  }).join("");
+
+    $("descriptionText").innerHTML = `
+        <textarea class="edit-input" id="editDescription"
+        placeholder="Describe this group...">${esc(groupData.description || "")}</textarea>
+    `;
+
+    $("descriptionText").classList.remove("truncated");
+    $("readMoreBtn").style.display = "none";
+
+    $("detailsGrid").innerHTML = standardFields
+        .filter(f => !f.date)
+        .map(field => `
+            <div class="info-row">
+                <label>${esc(field.label)}</label>
+                <input class="edit-input" id="field_${field.key}"
+                value="${esc(groupData[field.key] || "")}"
+                placeholder="${esc(field.label)}">
+            </div>
+        `).join("");
+
+    customFieldsDraft = Array.isArray(groupData.customFields)
+        ? JSON.parse(JSON.stringify(groupData.customFields))
+        : [];
+
+    $("customFieldEditor").style.display = "block";
+    $("customFieldInputs").innerHTML = "";
+
+    customFieldsDraft.forEach(f => addCustomFieldInput(f.label, f.value));
+
+    $("editBtn").style.display = "none";
+    $("saveBtn").style.display = "inline-flex";
+    $("cancelEditBtn").style.display = "inline-flex";
 }
 
-function renderFiles(){
-  const files = messageDocs.filter(m=>{
-    if(!m.mediaUrl) return false;
-    return !isImageMessage(m) && !isVideoMessage(m);
-  });
-
-  if(!files.length){
-    $("filesList").innerHTML =
-      `<div class="empty"><i class="ph ph-folder-open"></i>No shared documents or attachments yet.</div>`;
-    return;
-  }
-
-  $("filesList").innerHTML = files.map(item=>`
-    <div class="member-row">
-      <div class="activity-icon"><i class="ph ph-file"></i></div>
-      <div class="member-info">
-        <div class="member-name">${esc(item.fileName || "Shared attachment")}</div>
-        <div class="member-role">${esc(dateText(item.createdAt))}</div>
-      </div>
-      <a class="btn btn-light" href="${esc(item.mediaUrl)}"
-        target="_blank" rel="noopener">Open</a>
-    </div>
-  `).join("");
+function cancelEditMode() {
+    editMode = false;
+    $("customFieldEditor").style.display = "none";
+    $("readMoreBtn").style.display = "inline-block";
+    $("editBtn").style.display = "inline-flex";
+    $("saveBtn").style.display = "none";
+    $("cancelEditBtn").style.display = "none";
+    renderGroupDetails();
 }
 
 /* =========================================================
-   GROUP CHAT NAVIGATION
+   SAVE GROUP DETAILS
 ========================================================= */
-function openGroupChat(){
-  location.href = "inbox.html?type=group&id="+encodeURIComponent(groupId);
-}
-window.openGroupChat = openGroupChat;
+async function saveGroupChanges() {
+    if (!editMode || !isAdmin()) return;
 
-/* =========================================================
-   EDIT GROUP
-========================================================= */
-function openEditModal(){
-  if(!isAdmin()){
-    showNotice("Only group administrators can edit group information.","error");
-    return;
-  }
+    const name = $("editGroupName").value.trim();
+    const description = $("editDescription").value.trim();
 
-  $("editName").value = groupData.name || "";
-  $("editDescription").value = groupData.description || "";
-  $("editLogo").value = groupData.logoUrl || "";
+    if (!name) {
+        notify("Group name cannot be empty.");
+        return;
+    }
 
-  $("editModal").classList.add("show");
-}
-window.openEditModal = openEditModal;
+    const updates = {
+        name,
+        description,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
 
-async function saveGroupDetails(){
-  if(!isAdmin()){
-    showNotice("You do not have permission to edit this group.","error");
-    return;
-  }
-
-  const name = $("editName").value.trim();
-  const description = $("editDescription").value.trim();
-  const logoUrl = $("editLogo").value.trim();
-
-  if(!name){
-    showNotice("Enter a group name.","error");
-    return;
-  }
-
-  const button = $("saveGroupButton");
-  button.disabled = true;
-  button.textContent = "Saving...";
-
-  try{
-    await groupRef.update({
-      name,
-      description,
-      logoUrl,
-      updatedAt:FV.serverTimestamp()
+    standardFields.filter(f => !f.date).forEach(field => {
+        const input = $("field_" + field.key);
+        if (input) updates[field.key] = input.value.trim();
     });
 
-    groupData.name = name;
-    groupData.description = description;
-    groupData.logoUrl = logoUrl;
+    const customFields = [];
 
-    renderGroup();
-    closeModal("editModal");
-    showNotice("Group information updated.");
+    document.querySelectorAll(".custom-field").forEach(row => {
+        const label = row.querySelector(".custom-label").value.trim();
+        const value = row.querySelector(".custom-value").value.trim();
 
-  }catch(error){
-    console.error(error);
-    showNotice("Could not update group: "+error.message,"error");
-  }finally{
-    button.disabled = false;
-    button.textContent = "Save changes";
-  }
-}
-window.saveGroupDetails = saveGroupDetails;
-
-/* =========================================================
-   MEMBER MANAGEMENT
-========================================================= */
-function openMemberActions(uid){
-  if(!canManageMembers()) return;
-
-  const member = members.find(m=>m.uid===uid);
-  if(!member) return;
-
-  // A moderator cannot manage another administrator or the creator.
-  const targetRole = roleOf(member);
-  const targetIsCreator = groupData.creatorId===uid;
-
-  if(!isAdmin() && (
-    targetIsCreator ||
-    ["owner","admin","administrator","group admin","moderator","mod"].includes(targetRole)
-  )){
-    showNotice("Moderators cannot manage group administrators.","error");
-    return;
-  }
-
-  $("memberModalTitle").textContent = getName(member.profile);
-
-  $("memberModalContent").innerHTML = `
-    <div class="member-row" style="margin-bottom:15px">
-      ${avatarHTML(member.profile)}
-      <div class="member-info">
-        <div class="member-name">${esc(getName(member.profile))}</div>
-        <div class="member-role">Current role: ${esc(member.role || "Member")}</div>
-      </div>
-    </div>
-
-    ${isAdmin() ? `
-      <div class="field">
-        <label>Change member role</label>
-        <select id="newMemberRole">
-          <option value="member" ${targetRole==="member"?"selected":""}>Member</option>
-          <option value="moderator" ${targetRole==="moderator"?"selected":""}>Moderator</option>
-          <option value="admin" ${["admin","administrator","group admin"].includes(targetRole)?"selected":""}>Administrator</option>
-        </select>
-      </div>
-      <button class="btn btn-primary" style="width:100%;margin-bottom:10px"
-        onclick="changeMemberRole('${esc(uid)}')">Save role</button>
-    ` : ""}
-
-    <button class="btn btn-danger" style="width:100%"
-      onclick="removeMember('${esc(uid)}')">
-      Remove member from group
-    </button>
-  `;
-
-  $("memberModal").classList.add("show");
-}
-window.openMemberActions = openMemberActions;
-
-async function changeMemberRole(uid){
-  if(!isAdmin()) return;
-
-  const member = members.find(m=>m.uid===uid);
-  if(!member) return;
-
-  if(uid===groupData.creatorId){
-    showNotice("The group creator's role cannot be changed here.","error");
-    return;
-  }
-
-  const role = $("newMemberRole").value;
-
-  try{
-    await groupRef.collection("members").doc(uid).update({
-      role
+        if (label) customFields.push({label, value});
     });
 
-    closeModal("memberModal");
-    await loadMembers();
-    renderMembers();
-    renderLeadership();
-    renderOverviewAdmins();
-    renderGroup();
+    updates.customFields = customFields;
 
-    showNotice("Member role updated.");
+    const saveBtn = $("saveBtn");
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="ph ph-spinner"></i> Saving...';
 
-  }catch(error){
-    console.error(error);
-    showNotice("Could not update member role: "+error.message,"error");
-  }
+    try {
+        await groupRef().update(updates);
+
+        groupData = {...groupData, ...updates};
+        editMode = false;
+
+        $("customFieldEditor").style.display = "none";
+        $("readMoreBtn").style.display = "inline-block";
+        $("editBtn").style.display = "inline-flex";
+        $("saveBtn").style.display = "none";
+        $("cancelEditBtn").style.display = "none";
+
+        renderGroupDetails();
+        notify("Group details saved successfully.");
+
+    } catch (error) {
+        console.error("Group save error:", error);
+        notify("Could not save group details. Check your Firestore permissions.");
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="ph ph-floppy-disk"></i> Save changes';
+    }
 }
-window.changeMemberRole = changeMemberRole;
-
-async function removeMember(uid){
-  if(!canManageMembers()) return;
-
-  if(uid===currentUser.uid){
-    showNotice("Use Leave group to remove yourself.","error");
-    return;
-  }
-
-  if(uid===groupData.creatorId){
-    showNotice("The group creator cannot be removed here.","error");
-    return;
-  }
-
-  if(!confirm("Remove this person from the group?")) return;
-
-  try{
-    await groupRef.collection("members").doc(uid).delete();
-
-    closeModal("memberModal");
-    await loadMembers();
-    renderMembers();
-    renderLeadership();
-    renderOverviewAdmins();
-    renderGroup();
-
-    showNotice("Member removed from the group.");
-
-  }catch(error){
-    console.error(error);
-    showNotice("Could not remove member: "+error.message,"error");
-  }
-}
-window.removeMember = removeMember;
 
 /* =========================================================
-   PERSONAL NOTIFICATION PREFERENCE
-   Stored locally on this device only.
+   LOAD GROUP MEMBERS
 ========================================================= */
-function updateMuteButton(){
-  $("muteButton").innerHTML = muted
-    ? '<i class="ph ph-bell"></i> Unmute group'
-    : '<i class="ph ph-bell-slash"></i> Mute group';
-}
+async function loadMembers() {
+    $("memberList").innerHTML = `<div class="notice">Loading members...</div>`;
 
-function toggleMute(){
-  muted = !muted;
-  localStorage.setItem("muted_group_"+groupId,String(muted));
-  updateMuteButton();
-  showNotice(muted
-    ? "This group is muted on this device."
-    : "Group notifications are unmuted on this device.");
+    try {
+        const snapshot = await membersRef().get();
+        const memberPromises = snapshot.docs.map(async doc => {
+            const data = doc.data();
+            const uid = data.userId || doc.id;
+
+            let profile = {};
+
+            try {
+                const userDoc = await db.collection("users").doc(uid).get();
+                if (userDoc.exists) profile = userDoc.data();
+            } catch (error) {
+                console.warn("Could not load member profile:", uid, error);
+            }
+
+            return {
+                ...data,
+                userId: uid,
+                name: profile.fullName || data.fullName || "Unknown member",
+                photoURL: profile.photoURL || data.photoURL || "",
+                email: profile.email || data.email || ""
+            };
+        });
+
+        members = await Promise.all(memberPromises);
+
+        $("memberCount").textContent = members.length;
+        $("memberCountLabel").textContent = `${members.length} members`;
+
+        renderMemberList(members);
+
+    } catch (error) {
+        console.error("Members loading error:", error);
+        $("memberList").innerHTML = `
+            <div class="notice">Could not load group members. Check Firestore permissions.</div>
+        `;
+    }
 }
-window.toggleMute = toggleMute;
 
 /* =========================================================
-   SEARCH GROUP MESSAGES
+   RENDER MEMBERS
 ========================================================= */
-function searchGroupMessages(){
-  $("searchModal").classList.add("show");
-  $("messageSearchInput").focus();
+function renderMemberList(list) {
+    if (!list.length) {
+        $("memberList").innerHTML = `<div class="notice">No members found.</div>`;
+        return;
+    }
+
+    $("memberList").innerHTML = list.map(member => {
+        const avatar = member.photoURL
+            ? `<img src="${esc(member.photoURL)}" alt="">`
+            : esc(initials(member.name));
+
+        const role = member.position || member.role || "Member";
+
+        return `
+            <div class="member-card">
+                <div class="member-person">
+                    <div class="avatar">${avatar}</div>
+                    <div>
+                        <div class="member-name">${esc(member.name)}</div>
+                        <div class="member-sub">${esc(role)}</div>
+                    </div>
+                </div>
+                <span class="role">${esc(role)}</span>
+            </div>
+        `;
+    }).join("");
 }
-window.searchGroupMessages = searchGroupMessages;
 
-async function runMessageSearch(){
-  const term = $("messageSearchInput").value.trim().toLowerCase();
-  const results = $("messageSearchResults");
+function filterMembers() {
+    const term = $("memberSearch").value.trim().toLowerCase();
 
-  if(!term){
-    results.innerHTML = `<div class="empty">Enter a search term.</div>`;
-    return;
-  }
-
-  results.innerHTML = `<div class="loading"><span class="spinner"></span> Searching...</div>`;
-
-  try{
-    const snap = await db.collection("messages")
-      .where("groupId","==",groupId)
-      .limit(200).get();
-
-    const matches = snap.docs.map(doc=>({
-      id:doc.id,...doc.data()
-    })).filter(message=>
-      String(message.text || "").toLowerCase().includes(term)
+    const filtered = members.filter(member =>
+        String(member.name || "").toLowerCase().includes(term) ||
+        String(member.email || "").toLowerCase().includes(term)
     );
 
-    if(!matches.length){
-      results.innerHTML = `<div class="empty">No matching messages found in the latest 200 group messages.</div>`;
-      return;
-    }
-
-    results.innerHTML = matches.slice(0,30).map(message=>`
-      <div class="activity-item">
-        <div class="activity-icon"><i class="ph ph-chat-text"></i></div>
-        <div class="activity-text">
-          ${esc(message.text || "")}
-          <small>${esc(message.senderName || "Group member")} · ${esc(dateText(message.createdAt))}</small>
-        </div>
-      </div>
-    `).join("");
-
-  }catch(error){
-    console.error(error);
-    results.innerHTML = `<div class="empty">Could not search messages: ${esc(error.message)}</div>`;
-  }
+    renderMemberList(filtered);
 }
-window.runMessageSearch = runMessageSearch;
 
 /* =========================================================
-   SHARE GROUP
+   ADD MEMBERS FROM THE SAME COMMUNITY
 ========================================================= */
-async function shareGroup(){
-  const url = location.origin + location.pathname +
-    "?id=" + encodeURIComponent(groupId);
+function openAddMemberModal() {
+    if (!isAdmin()) {
+        notify("Only group administrators can add members.");
+        return;
+    }
 
-  try{
-    if(navigator.share){
-      await navigator.share({
-        title:groupData.name || "Group",
-        text:"View this group on All-in-one.app",
-        url
-      });
-    }else if(navigator.clipboard){
-      await navigator.clipboard.writeText(url);
-      showNotice("Group link copied.");
-    }else{
-      prompt("Copy this group link:",url);
+    if (!groupData.organisationId) {
+        notify("This group is not linked to a parent community.");
+        return;
     }
-  }catch(error){
-    if(error.name!=="AbortError"){
-      console.warn("Share failed:",error);
-    }
-  }
+
+    $("userSearch").value = "";
+    $("userResults").innerHTML = `
+        <div class="notice">Search for members of this community.</div>
+    `;
+
+    $("addMemberModal").classList.add("active");
+    $("userSearch").focus();
 }
-window.shareGroup = shareGroup;
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+let userSearchTimer = null;
+
+function searchCommunityUsers() {
+    clearTimeout(userSearchTimer);
+    userSearchTimer = setTimeout(runCommunityUserSearch, 350);
+}
+
+async function runCommunityUserSearch() {
+    const term = $("userSearch").value.trim().toLowerCase();
+
+    if (term.length < 2) {
+        $("userResults").innerHTML = `
+            <div class="notice">Enter at least two characters.</div>
+        `;
+        return;
+    }
+
+    $("userResults").innerHTML = `<div class="notice">Searching...</div>`;
+
+    try {
+        // Get members of the parent organisation, not all platform users.
+        const communitySnapshot = await db.collection("memberships")
+            .where("organisationId", "==", groupData.organisationId)
+            .get();
+
+        const existingIds = new Set(members.map(m => m.userId));
+        const results = [];
+
+        for (const membershipDoc of communitySnapshot.docs) {
+            const membership = membershipDoc.data();
+            const uid = membership.userId || membershipDoc.id;
+
+            if (!uid || existingIds.has(uid)) continue;
+
+            try {
+                const userDoc = await db.collection("users").doc(uid).get();
+                if (!userDoc.exists) continue;
+
+                const user = userDoc.data();
+                const name = user.fullName || "";
+                const email = user.email || "";
+
+                if (
+                    name.toLowerCase().includes(term) ||
+                    email.toLowerCase().includes(term)
+                ) {
+                    results.push({
+                        id: uid,
+                        name,
+                        email,
+                        photoURL: user.photoURL || ""
+                    });
+                }
+            } catch (error) {
+                console.warn("Could not inspect user:", uid, error);
+            }
+        }
+
+        if (!results.length) {
+            $("userResults").innerHTML = `
+                <div class="notice">No matching community members found, or they are already in this group.</div>
+            `;
+            return;
+        }
+
+        $("userResults").innerHTML = results.map(user => {
+            const avatar = user.photoURL
+                ? `<img src="${esc(user.photoURL)}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`
+                : `<div class="avatar">${esc(initials(user.name))}</div>`;
+
+            return `
+                <div class="result">
+                    <div class="result-person">
+                        ${avatar}
+                        <div>
+                            <strong>${esc(user.name)}</strong>
+                            <small>${esc(user.email)}</small>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark"
+                        onclick="addUserToGroup('${esc(user.id)}')">Add</button>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Community user search error:", error);
+        $("userResults").innerHTML = `
+            <div class="notice">Search failed. Check Firestore permissions and indexes.</div>
+        `;
+    }
+}
+
+/* =========================================================
+   ADD USER TO GROUP
+========================================================= */
+async function addUserToGroup(userId) {
+    if (!isAdmin()) return;
+
+    if (members.some(m => m.userId === userId)) {
+        notify("This user is already a group member.");
+        return;
+    }
+
+    const confirmed = confirm("Add this community member to the group?");
+    if (!confirmed) return;
+
+    try {
+        const memberRef = membersRef().doc(userId);
+        const existing = await memberRef.get();
+
+        if (existing.exists) {
+            notify("This user is already a member.");
+            return;
+        }
+
+        await memberRef.set({
+            userId,
+            role: "member",
+            position: "Member",
+            joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            addedBy: currentUser.uid
+        });
+
+        // Update the displayed count from the actual membership collection.
+        await loadMembers();
+
+        notify("Member added successfully.");
+        $("addMemberModal").classList.remove("active");
+
+    } catch (error) {
+        console.error("Add member error:", error);
+        notify("Could not add member. Check your Firestore permissions.");
+    }
+}
 
 /* =========================================================
    LEAVE GROUP
 ========================================================= */
-async function leaveGroup(){
-  if(!confirm("Are you sure you want to leave this group?")) return;
+async function leaveGroup() {
+    if (!currentUser || !currentGroupId) return;
 
-  if(isCreator()){
-    showNotice("The group creator must transfer ownership before leaving.","error");
-    return;
-  }
+    if (isAdmin() && members.length > 1) {
+        notify("You are an administrator. Transfer administration to another member before leaving this group.");
+        return;
+    }
 
-  try{
-    await groupRef.collection("members").doc(currentUser.uid).delete();
-    localStorage.removeItem("muted_group_"+groupId);
-    location.href = "chats.html";
+    const confirmed = confirm(
+        "Are you sure you want to leave this group? You will need to be added again to rejoin."
+    );
 
-  }catch(error){
-    console.error(error);
-    showNotice("Could not leave the group: "+error.message,"error");
-  }
+    if (!confirmed) return;
+
+    try {
+        await membersRef().doc(currentUser.uid).delete();
+
+        // Keep the group document. Leaving does not delete the group.
+        location.replace("index.html");
+
+    } catch (error) {
+        console.error("Leave group error:", error);
+        notify("Unable to leave this group. Check your Firestore permissions.");
+    }
 }
-window.leaveGroup = leaveGroup;
 
 /* =========================================================
-   GROUP MENU
+   GROUP PROFILE PICTURE: CROP + CLOUDINARY
 ========================================================= */
-function openGroupMenu(){
-  const options = [
-    "Open group chat",
-    "View members",
-    "Share group"
-  ];
+$("logoInput").addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
 
-  if(isAdmin()) options.push("Edit group information");
+    if (!file.type.startsWith("image/")) {
+        notify("Please select an image.");
+        return;
+    }
 
-  const choice = prompt(
-    "Group options:\n"+options.map((x,i)=>(i+1)+". "+x).join("\n")+
-    "\n\nEnter an option number:"
-  );
+    if (file.size > 5 * 1024 * 1024) {
+        notify("Please select an image smaller than 5MB.");
+        return;
+    }
 
-  if(choice==="1") openGroupChat();
-  if(choice==="2") showTab("members");
-  if(choice==="3") shareGroup();
-  if(choice==="4" && isAdmin()) openEditModal();
+    const reader = new FileReader();
+
+    reader.onload = event => {
+        $("cropImage").src = event.target.result;
+        $("cropModal").classList.add("active");
+
+        if (cropper) cropper.destroy();
+
+        cropper = new Cropper($("cropImage"), {
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: "move",
+            autoCropArea: 1,
+            guides: false,
+            center: false,
+            highlight: false,
+            cropBoxMovable: false,
+            cropBoxResizable: false,
+            toggleDragModeOnDblclick: false
+        });
+    };
+
+    reader.readAsDataURL(file);
+});
+
+function closeCropModal() {
+    $("cropModal").classList.remove("active");
+
+    if (cropper) {
+        cropper.destroy();
+        cropper = null;
+    }
+
+    $("logoInput").value = "";
 }
-window.openGroupMenu = openGroupMenu;
 
+async function uploadCroppedImage() {
+    if (!cropper || !isAdmin()) {
+        notify("Only group administrators can change the group picture.");
+        return;
+    }
+
+    const button = $("cropSaveBtn");
+    button.disabled = true;
+    button.textContent = "Uploading...";
+
+    try {
+        const blob = await new Promise(resolve => {
+            cropper.getCroppedCanvas({
+                width: 500,
+                height: 500,
+                imageSmoothingQuality: "high"
+            }).toBlob(resolve, "image/jpeg", 0.9);
+        });
+
+        if (!blob) throw new Error("Could not crop image.");
+
+        const formData = new FormData();
+        formData.append("file", blob, "group-picture.jpg");
+        formData.append("upload_preset", UPLOAD_PRESET);
+
+        const response = await fetch(
+            `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+            {method:"POST", body:formData}
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.secure_url) {
+            throw new Error(result.error?.message || "Image upload failed.");
+        }
+
+        await groupRef().update({
+            photoURL: result.secure_url,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        groupData.photoURL = result.secure_url;
+
+        $("groupLogo").innerHTML = `
+            <img src="${esc(result.secure_url)}"
+            style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+        `;
+
+        closeCropModal();
+        notify("Group picture updated.");
+
+    } catch (error) {
+        console.error("Group picture upload error:", error);
+        notify("Could not update group picture: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save picture";
+    }
+}
+
+/* =========================================================
+   GROUP NAVIGATION
+========================================================= */
+function openGroupChat(event) {
+    if (event) event.preventDefault();
+
+    // Group conversations are opened in the existing inbox page.
+    location.href = `inbox.html?groupId=${encodeURIComponent(currentGroupId)}`;
+}
+
+async function copyGroupLink(event) {
+    if (event) event.preventDefault();
+
+    const link = `${location.origin}${location.pathname}?groupId=${encodeURIComponent(currentGroupId)}`;
+
+    try {
+        await navigator.clipboard.writeText(link);
+        notify("Group link copied.");
+    } catch (error) {
+        prompt("Copy this group link:", link);
+    }
+}
+
+function showGroupInfo(event) {
+    if (event) event.preventDefault();
+
+    const parent = parentCommunity?.name || "Not specified";
+    const created = groupData.createdAt?.toDate
+        ? groupData.createdAt.toDate().toLocaleDateString()
+        : "Not available";
+
+    notify(
+        `Group: ${groupData.name || "Unnamed"}\n` +
+        `Community: ${parent}\n` +
+        `Members: ${members.length}\n` +
+        `Created: ${created}`
+    );
+}
 </script>
+
 </body>
 </html>
