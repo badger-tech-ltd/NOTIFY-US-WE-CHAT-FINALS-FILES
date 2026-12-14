@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Community Links | NotifyUs</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Loader */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer;
+        }
+        .header-title {
+            font-size: 16px; font-weight: 800; flex: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 700px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* Add Link Form */
+        .form-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .form-card h2 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .form-card p {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: var(--white);
+        }
+        .form-group input:focus {
+            border-color: var(--black);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid var(--black);
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: var(--dark-gray); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Links List */
+        .links-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .links-header h3 {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .links-count {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .link-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .link-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .link-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .link-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .link-text {
+            min-width: 0;
+            flex: 1;
+        }
+        .link-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--black);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+        .link-meta {
+            font-size: 11px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .link-url {
+            font-size: 11px;
+            color: var(--primary-blue);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .link-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-open {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 800;
+            border: 1px solid var(--light-gray);
+            background: var(--white);
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-open:hover {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+        .btn-delete-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #ffcdd2;
+            background: #ffebee;
+            color: var(--error-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-delete-icon:hover {
+            background: var(--error-red);
+            color: var(--white);
+        }
+
+        /* Empty state */
+        .empty-state {
+            background: var(--white);
+            border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md);
+            text-align: center;
+            padding: 35px 18px;
+            color: var(--gray);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .empty-state i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 380px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center; transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+        .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5; }
+        .modal-options { display: flex; flex-direction: column; gap: 8px; }
+        .modal-opt-btn {
+            width: 100%; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .modal-opt-btn:hover { background: var(--off-white); }
+        .modal-opt-btn.danger {
+            color: var(--error-red); border-color: #ffcdd2; background: #ffebee;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: var(--white); padding: 10px 18px;
+            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-md);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading community links...</span>
+</div>
+
+<!-- Header -->
+<header>
+    <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
+    <div class="header-title" id="headerTitle">Community Links</div>
+</header>
+
+<!-- Main -->
+<main>
+
+    <!-- Add Link Form -->
+    <section class="form-card">
+        <h2><i class="ph ph-link"></i> Add a Link</h2>
+        <p>Paste an important web address for this community (website, form, portal, meeting link, etc.).</p>
+
+        <div class="form-group">
+            <label for="linkName">Name of the link</label>
+            <input type="text" id="linkName" placeholder="e.g. Official Website, Registration Form" maxlength="80">
+        </div>
+
+        <div class="form-group">
+            <label for="linkUrl">URL (Web Address)</label>
+            <input type="url" id="linkUrl" placeholder="https://example.com/register">
+        </div>
+
+        <button class="btn-primary" id="saveBtn" onclick="saveLink()">
+            <i class="ph ph-check-circle"></i> Save Link
+        </button>
+    </section>
+
+    <!-- Links List -->
+    <section>
+        <div class="links-header">
+            <h3>Saved Links</h3>
+            <span class="links-count" id="linksCount">0 links</span>
+        </div>
+
+        <div class="links-list" id="linksList">
+            <div class="empty-state">
+                <i class="ph ph-link"></i>
+                Loading links...
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-title">Delete Link</div>
+        <div class="modal-desc" id="deleteModalDesc">Are you sure you want to remove this link?</div>
+        <div class="modal-options">
+            <button class="modal-opt-btn danger" onclick="confirmDelete()">
+                <i class="ph ph-trash"></i> Yes, delete
+            </button>
+            <button class="modal-opt-btn" onclick="closeModal('deleteModal')">
+                <i class="ph ph-x"></i> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+/* =====================================================
+   2. HELPERS & STATE
+===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function formatDate(value) {
+    if (!value) return "";
+    let d;
+    if (value.toDate) d = value.toDate();
+    else if (value.seconds) d = new Date(value.seconds * 1000);
+    else d = new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+function normalizeUrl(url) {
+    let clean = url.trim();
+    if (!clean) return "";
+    if (!/^https?:\/\//i.test(clean)) {
+        clean = "https://" + clean;
+    }
+    return clean;
+}
+
+function isValidUrl(url) {
+    try {
+        const u = new URL(url);
+        return !!u.hostname && u.hostname.includes(".");
+    } catch {
+        return false;
+    }
+}
+
+let currentUser = null;
+let userProfile = {};
+let communityId = null;
+let communityData = {};
+let links = [];
+let pendingDeleteId = null;
+let unsubscribeLinks = null;
+
+/* =====================================================
+   3. INITIALIZATION
+===================================================== */
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    const params = new URLSearchParams(location.search);
+    communityId = params.get("id");
+
+    if (!communityId) {
+        try {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
+        } catch (e) {}
+    }
+
+    if (!communityId) {
+        alert("No community selected. Redirecting...");
+        location.href = "index.html";
+        return;
+    }
+
+    $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
+
+    try {
+        const uSnap = await db.collection("users").doc(user.uid).get();
+        if (uSnap.exists) userProfile = uSnap.data();
+
+        const cSnap = await db.collection("organisations").doc(communityId).get();
+        if (!cSnap.exists) throw new Error("Community not found.");
+        communityData = cSnap.data();
+
+        $("headerTitle").textContent = `${communityData.name || "Community"} Links`;
+
+        listenToLinks();
+        $("pageLoader").style.display = "none";
+
+    } catch (err) {
+        console.error("Init error:", err);
+        $("linksList").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                Unable to load links.<br>
+                <small>${esc(err.message)}</small>
+            </div>`;
+        $("pageLoader").style.display = "none";
+    }
+});
+
+/* =====================================================
+   4. REAL-TIME LINKS LISTENER
+===================================================== */
+function listenToLinks() {
+    if (unsubscribeLinks) unsubscribeLinks();
+
+    const list = $("linksList");
+
+    unsubscribeLinks = db.collection("communityLinks")
+        .where("communityId", "==", communityId)
+        .orderBy("createdAt", "desc")
+        .limit(200)
+        .onSnapshot(snapshot => {
+            links = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderLinks();
+        }, err => {
+            console.error("Links listener error:", err);
+            list.innerHTML = `
+                <div class="empty-state">
+                    <i class="ph ph-warning-circle"></i>
+                    Failed to load links.<br>
+                    <small>${esc(err.message)}</small>
+                </div>`;
+        });
+}
+
+/* =====================================================
+   5. RENDER LINKS
+===================================================== */
+function renderLinks() {
+    const list = $("linksList");
+    $("linksCount").textContent = `${links.length} link${links.length === 1 ? "" : "s"}`;
+
+    if (!links.length) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-link"></i>
+                No links added yet.<br>
+                Use the form above to add the first link.
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = links.map(link => {
+        const addedBy = link.uploaderName || "Community member";
+        const dateAdded = formatDate(link.createdAt);
+        return `
+            <div class="link-card">
+                <div class="link-info">
+                    <div class="link-icon"><i class="ph ph-link-simple"></i></div>
+                    <div class="link-text">
+                        <div class="link-name" title="${esc(link.name)}">${esc(link.name)}</div>
+                        <div class="link-meta">
+                            <i class="ph ph-user"></i> ${esc(addedBy)}
+                            ${dateAdded ? `<span>•</span> <i class="ph ph-calendar-blank"></i> ${esc(dateAdded)}` : ""}
+                        </div>
+                        <div class="link-url" title="${esc(link.url)}">${esc(link.url)}</div>
+                    </div>
+                </div>
+                <div class="link-actions">
+                    <a class="btn-open" href="${esc(link.url)}" target="_blank" rel="noopener">
+                        <i class="ph ph-arrow-square-out"></i> Open
+                    </a>
+                    <button class="btn-delete-icon" title="Delete link" onclick="promptDelete('${esc(link.id)}')">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+/* =====================================================
+   6. SAVE NEW LINK
+===================================================== */
+async function saveLink() {
+    const nameInput = $("linkName");
+    const urlInput = $("linkUrl");
+
+    const name = nameInput.value.trim();
+    const rawUrl = urlInput.value.trim();
+
+    if (!name) {
+        showToast("Please enter a name for the link.");
+        nameInput.focus();
+        return;
+    }
+
+    if (!rawUrl) {
+        showToast("Please enter the URL.");
+        urlInput.focus();
+        return;
+    }
+
+    const url = normalizeUrl(rawUrl);
+    if (!isValidUrl(url)) {
+        showToast("Please enter a valid web address (e.g. https://example.com).");
+        urlInput.focus();
+        return;
+    }
+
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    btn.innerHTML = `<i class="ph ph-spinner"></i> Saving...`;
+
+    try {
+        await db.collection("communityLinks").add({
+            communityId: communityId,
+            name: name,
+            url: url,
+            addedBy: currentUser.uid,
+            uploaderName: userProfile.fullName || "Community member",
+            uploaderEmail: userProfile.email || currentUser.email || "",
+            createdAt: FV.serverTimestamp()
+        });
+
+        nameInput.value = "";
+        urlInput.value = "";
+        showToast("Link saved successfully.");
+        nameInput.focus();
+
+    } catch (err) {
+        console.error("Save link error:", err);
+        showToast("Failed to save link: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="ph ph-check-circle"></i> Save Link`;
+    }
+}
+
+/* =====================================================
+   7. DELETE LINK
+===================================================== */
+function promptDelete(linkId) {
+    const link = links.find(l => l.id === linkId);
+    if (!link) return;
+
+    pendingDeleteId = linkId;
+    $("deleteModalDesc").textContent = `Remove "${link.name || "this link"}" from community links?`;
+    $("deleteModal").classList.add("active");
+}
+
+async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    pendingDeleteId = null;
+    closeModal("deleteModal");
+
+    try {
+        await db.collection("communityLinks").doc(id).delete();
+        showToast("Link removed.");
+    } catch (err) {
+        console.error("Delete link error:", err);
+        showToast("Failed to delete link: " + err.message);
+    }
+}
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+/* =====================================================
+   8. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+window.saveLink = saveLink;
+window.promptDelete = promptDelete;
+window.confirmDelete = confirmDelete;
+window.closeModal = closeModal;
+
+window.addEventListener("beforeunload", () => {
+    if (unsubscribeLinks) unsubscribeLinks();
+});
+</script>
+</body>
+</html>
