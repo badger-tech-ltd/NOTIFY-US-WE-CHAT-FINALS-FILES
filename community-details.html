@@ -445,7 +445,6 @@
                 <!-- Admin Quick Actions (Below Logo) -->
                 <div class="admin-actions">
                     <button class="btn-small" onclick="openAddMemberModal()"><i class="ph ph-user-plus"></i> Add Members</button>
-                    <button class="btn-small" onclick="window.location.href='invite-members.html?id=' + currentCommunityId"><i class="ph ph-envelope-simple"></i> Invite</button>
                     <button class="btn-small" onclick="window.location.href='pending-members.html?id=' + currentCommunityId"><i class="ph ph-hourglass"></i> Pending</button>
                 </div>
 
@@ -774,17 +773,14 @@
         function renderCommunityMenu() {
             const menuContainer = $("communityNav");
             const buttons = [
-                { label: "Community Chat", icon: "ph-chat-circle", url: `community-chats.html?id=${currentCommunityId}` },
                 { label: "Community/Organisation Structure", icon: "ph-tree-structure", url: `community-structure.html?id=${currentCommunityId}` },
                 { label: "Community/Organisation Leadership", icon: "ph-crown", url: `community-leadership.html?id=${currentCommunityId}` },
                 { label: "Our Leaders Directory", icon: "ph-user-list", url: `leaders-directory.html?id=${currentCommunityId}` },
                 { label: "Community Records", icon: "ph-folder-open", url: `community-records.html?id=${currentCommunityId}` },
                 { label: "Community Links", icon: "ph-link", url: `community-links.html?id=${currentCommunityId}` },
                 { label: "Policies, Rules & Regulations", icon: "ph-file-text", url: `community-policies.html?id=${currentCommunityId}` },
-                { label: "Community Services", icon: "ph-hand-heart", url: `community-services.html?id=${currentCommunityId}` },
                 { label: "Raise Concern or Inquiry", icon: "ph-warning-circle", url: `raise-concern.html?communityId=${currentCommunityId}` },
                 { label: "Create Group", icon: "ph-users-four", url: `create-group.html?communityId=${currentCommunityId}` },
-                { label: "Community Calendar", icon: "ph-calendar-blank", url: `community-calendar.html?id=${currentCommunityId}` },
                 { label: "Community Polls", icon: "ph-chart-pie-slice", url: `community-polls.html?id=${currentCommunityId}` }
             ];
 
