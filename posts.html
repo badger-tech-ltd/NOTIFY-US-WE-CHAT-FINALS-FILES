@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Posts | NotifyUsWeChat</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --bottom-nav-height: 65px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--white);
+            color: var(--black);
+            min-height: 100vh;
+            padding-bottom: calc(var(--bottom-nav-height) + 20px);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        /* --- TOP HEADER --- */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .top-header h1 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .compose-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--black);
+            color: var(--white);
+            padding: 8px 14px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* --- FEED --- */
+        .feed-container {
+            max-width: 650px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .post-card {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .post-left {
+            flex-shrink: 0;
+        }
+        .post-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--black);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header row */
+        .post-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .post-author-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+        .post-author-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--black);
+            cursor: pointer;
+        }
+        .post-author-name:hover { text-decoration: underline; }
+        .post-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        .reposted-label {
+            font-size: 11px;
+            color: var(--gray);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .post-more-btn {
+            color: var(--gray);
+            font-size: 20px;
+            padding: 4px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .post-more-btn:hover { background: var(--off-white); color: var(--black); }
+
+        /* Post text with 4-line clamp */
+        .post-text-wrap {
+            margin-bottom: 10px;
+        }
+        .post-text {
+            font-size: 14.5px;
+            line-height: 1.45;
+            color: var(--black);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .post-text.clamped {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .read-more-btn, .read-less-btn {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gray);
+            margin-top: 2px;
+            display: inline-block;
+        }
+        .read-more-btn:hover, .read-less-btn:hover { color: var(--black); }
+
+        /* --- MEDIA CAROUSEL --- */
+        .post-media-wrap {
+            margin-top: 6px;
+            margin-bottom: 10px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            position: relative;
+            background: #000;
+        }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.45s ease;
+            width: 100%;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            position: relative;
+            background: #000;
+        }
+        .carousel-slide img {
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+        .carousel-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            z-index: 2;
+        }
+        .carousel-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+        }
+        .carousel-dot.active {
+            background: #fff;
+        }
+        .media-pause-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            z-index: 2;
+        }
+
+        .post-media-single {
+            margin-top: 6px;
+            margin-bottom: 10px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            position: relative;
+            background: #000;
+            cursor: pointer;
+        }
+        .post-media-single img,
+        .post-media-single video {
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            display: block;
+        }
+        .video-play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .video-play-overlay i {
+            font-size: 54px;
+            color: rgba(255,255,255,0.9);
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+        }
+
+        .doc-attachment {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            background: var(--off-white);
+            margin-top: 6px;
+            text-decoration: none;
+            color: var(--black);
+        }
+        .doc-attachment i {
+            font-size: 24px;
+            color: var(--primary-blue);
+        }
+        .doc-attachment .doc-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .doc-attachment .doc-info strong {
+            display: block;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .doc-attachment .doc-info span {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        /* --- ACTION BAR --- */
+        .post-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: var(--gray);
+            font-size: 12px;
+        }
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 8px;
+            border-radius: var(--radius-full);
+            color: var(--gray);
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+            cursor: pointer;
+        }
+        .action-item i { font-size: 18px; }
+        .action-item:hover { background: var(--off-white); color: var(--black); }
+
+        .action-item.liked { color: var(--error-red); }
+        .action-item.liked i { font-weight: bold; }
+
+        .action-item.reposted { color: var(--success-green); }
+        .action-item.reposted i { font-weight: bold; }
+
+        /* --- COMMENTS SECTION (in-card expand) --- */
+        .comments-section {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--light-gray);
+            display: none;
+        }
+        .comments-section.show { display: block; }
+
+        .comment-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .comment-input-row input {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+        .comment-input-row input:focus { border-color: var(--black); }
+        .comment-send-btn {
+            padding: 0 14px;
+            border-radius: var(--radius-full);
+            background: var(--black);
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .comment-item {
+            background: var(--off-white);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+        .comment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+        .comment-author {
+            font-weight: 800;
+            font-size: 12px;
+            color: var(--black);
+        }
+        .comment-time {
+            font-size: 10px;
+            color: var(--gray);
+        }
+        .comment-body {
+            color: var(--dark-gray);
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .comment-reply-btn {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-top: 5px;
+            cursor: pointer;
+        }
+        .comment-reply-btn:hover { text-decoration: underline; }
+
+        .comment-replies {
+            margin-top: 8px;
+            margin-left: 16px;
+            padding-left: 10px;
+            border-left: 2px solid var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .comment-reply-item {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .replying-to-bar {
+            font-size: 11px;
+            color: var(--gray);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .replying-to-bar button {
+            color: var(--error-red);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        /* --- EMPTY STATE --- */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .empty-state i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 10px;
+            color: #d1d5db;
+        }
+
+        /* --- PROFILE LIGHTBOX --- */
+        .profile-lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .profile-lightbox.active { display: flex; }
+        .profile-lightbox img {
+            max-width: 85vw;
+            max-height: 85vh;
+            border-radius: 16px;
+            object-fit: contain;
+        }
+        .profile-lightbox .close-lb {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        /* --- TIKTOK-STYLE MEDIA VIEWER --- */
+        .tiktok-viewer {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 4000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .tiktok-viewer.active { display: flex; }
+
+        .tiktok-scroll {
+            flex: 1;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        .tiktok-scroll::-webkit-scrollbar { display: none; }
+
+        .tiktok-item {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+        }
+        .tiktok-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .tiktok-item video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Overlay on tiktok item */
+        .tiktok-overlay-top {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 5;
+        }
+        .tiktok-close {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .tiktok-caption {
+            position: absolute;
+            bottom: 24px;
+            left: 16px;
+            right: 80px;
+            color: white;
+            z-index: 5;
+        }
+        .tiktok-user-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .tiktok-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--black);
+            border: 2px solid white;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .tiktok-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .tiktok-username {
+            font-size: 14px;
+            font-weight: 800;
+        }
+        .tiktok-post-text {
+            font-size: 13px;
+            line-height: 1.4;
+            color: #f3f4f6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Floating action buttons on right */
+        .tiktok-actions {
+            position: absolute;
+            right: 12px;
+            bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            align-items: center;
+            z-index: 5;
+        }
+        .tiktok-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .tiktok-action-btn i {
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        .tiktok-action-btn.liked i { color: #ff4d4f; }
+
+        /* --- BOTTOM NAVIGATION (MATCHING INDEX) --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: var(--bottom-nav-height);
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--gray);
+            font-size: 22px;
+            flex: 1;
+            max-width: 70px;
+        }
+        .nav-item span { font-size: 10px; font-weight: 600; }
+        .nav-item.active { color: var(--black); }
+        .nav-item.active i { font-weight: bold; }
+
+        .create-btn-container {
+            position: relative;
+            width: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+        }
+        .create-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(26,115,232,0.35);
+            margin-top: -20px;
+        }
+
+        /* Floating menu button */
+        .floating-menu-btn {
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 20px);
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: 1px solid var(--light-gray);
+            z-index: 90;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 85px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--black);
+            color: var(--white);
+            padding: 10px 18px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 5000;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Loader */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 12px;
+        }
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--light-gray);
+            border-top-color: var(--black);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Delete confirm modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 2500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 380px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center;
+        }
+        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+        .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; }
+        .modal-options { display: flex; flex-direction: column; gap: 8px; }
+        .modal-opt-btn {
+            width: 100%; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black);
+        }
+        .modal-opt-btn.danger {
+            color: var(--error-red); border-color: #ffcdd2; background: #ffebee;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading posts...</span>
+</div>
+
+<!-- Top Header -->
+<header class="top-header">
+    <h1>Posts</h1>
+    <a href="create.html" class="compose-link">
+        <i class="ph ph-plus"></i> New Post
+    </a>
+</header>
+
+<!-- Feed -->
+<main class="feed-container" id="feedContainer">
+    <div class="empty-state" id="emptyFeed" style="display:none;">
+        <i class="ph ph-file-text"></i>
+        No posts yet.<br>
+        Tap "New Post" to create the first one.
+    </div>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+    <button class="nav-item" onclick="location.href='index.html'">
+        <i class="ph ph-house"></i><span>Notices</span>
+    </button>
+    <button class="nav-item" onclick="location.href='chats.html'">
+        <i class="ph ph-chat-circle"></i><span>Chats</span>
+    </button>
+    <div class="create-btn-container">
+        <button class="create-btn" onclick="location.href='create.html'">
+            <i class="ph ph-plus"></i>
+        </button>
+    </div>
+    <button class="nav-item active" onclick="location.href='posts.html'">
+        <i class="ph ph-file-text"></i><span>Posts</span>
+    </button>
+    <button class="nav-item" onclick="location.href='profile.html'">
+        <i class="ph ph-user"></i><span>Profile</span>
+    </button>
+</nav>
+
+<!-- Floating Menu Button -->
+<button class="floating-menu-btn" onclick="location.href='menu.html'" aria-label="Menu">
+    <i class="ph ph-list"></i>
+</button>
+
+<!-- Profile Picture Lightbox -->
+<div class="profile-lightbox" id="profileLightbox" onclick="closeProfileLightbox()">
+    <i class="ph ph-x close-lb"></i>
+    <img id="profileLightboxImg" src="" alt="">
+</div>
+
+<!-- TikTok-style Media Viewer -->
+<div class="tiktok-viewer" id="tiktokViewer">
+    <div class="tiktok-scroll" id="tiktokScroll">
+        <!-- Items injected dynamically -->
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-title">Delete Post</div>
+        <div class="modal-desc">Are you sure you want to permanently delete this post?</div>
+        <div class="modal-options">
+            <button class="modal-opt-btn danger" onclick="confirmDelete()">Yes, delete</button>
+            <button class="modal-opt-btn" onclick="closeModal('deleteModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+/* =====================================================
+   2. HELPERS & STATE
+===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+function timeAgo(value) {
+    if (!value) return "just now";
+    let d;
+    if (value.toDate) d = value.toDate();
+    else if (value.seconds) d = new Date(value.seconds * 1000);
+    else d = new Date(value);
+    if (isNaN(d.getTime())) return "just now";
+    const diffMs = Date.now() - d.getTime();
+    const sec = Math.floor(diffMs / 1000);
+    if (sec < 60) return sec + "s";
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + "m";
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + "h";
+    const day = Math.floor(hr / 24);
+    if (day < 30) return day + "d";
+    return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+let currentUser = null;
+let userProfile = {};
+let allPosts = [];
+let followingIds = new Set();
+let connectedIds = new Set();
+let postListeners = [];
+let commentListeners = [];
+let pendingDeletePostId = null;
+let activeReplyingTo = null; // { postId, commentId, author }
+let carouselTimers = new Map();
+let tiktokItems = [];
+
+/* =====================================================
+   3. INITIALIZATION
+===================================================== */
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    try {
+        const uSnap = await db.collection("users").doc(user.uid).get();
+        if (uSnap.exists) userProfile = uSnap.data();
+
+        // Load following set
+        try {
+            const followSnap = await db.collection("follows").where("followerId", "==", user.uid).get();
+            followSnap.forEach(doc => followingIds.add(doc.data().followingId));
+        } catch {}
+
+        // Load connections (shared community memberships)
+        try {
+            const myMembershipSnap = await db.collection("memberships").where("userId", "==", user.uid).get();
+            const myOrgs = myMembershipSnap.docs.map(d => d.data().organisationId);
+            for (const orgId of myOrgs) {
+                const orgMembers = await db.collection("memberships").where("organisationId", "==", orgId).limit(200).get();
+                orgMembers.forEach(m => {
+                    if (m.data().userId !== user.uid) connectedIds.add(m.data().userId);
+                });
+            }
+        } catch {}
+
+        await loadPosts();
+
+    } catch (err) {
+        console.error("Init error:", err);
+        showToast("Failed to load feed.");
+    } finally {
+        $("pageLoader").style.display = "none";
+    }
+});
+
+/* =====================================================
+   4. LOAD POSTS (REAL-TIME)
+===================================================== */
+async function loadPosts() {
+    // Clean old listeners
+    postListeners.forEach(u => { try { u(); } catch {} });
+    postListeners = [];
+
+    const unsub = db.collection("posts")
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .onSnapshot(snapshot => {
+            allPosts = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            // Record a view for each post upon page/feed load
+            recordViewsForFeed(allPosts);
+
+            // Sort by priority: recent + trending + followed/connected
+            const sorted = sortPosts(allPosts);
+            renderFeed(sorted);
+        }, err => {
+            console.error("Posts listener error:", err);
+            showToast("Could not load posts: " + err.message);
+        });
+    postListeners.push(unsub);
+}
+
+/* =====================================================
+   5. VIEW TRACKING
+===================================================== */
+async function recordViewsForFeed(posts) {
+    const viewedKey = "viewed_posts_" + currentUser.uid + "_" + new Date().toDateString();
+    let viewedSet = new Set();
+    try {
+        const raw = localStorage.getItem(viewedKey);
+        if (raw) viewedSet = new Set(JSON.parse(raw));
+    } catch {}
+
+    for (const p of posts) {
+        if (viewedSet.has(p.id)) continue;
+        viewedSet.add(p.id);
+        try {
+            await db.collection("posts").doc(p.id).update({
+                views: FV.increment(1)
+            });
+        } catch (e) { console.warn("View increment error:", e); }
+    }
+    try { localStorage.setItem(viewedKey, JSON.stringify([...viewedSet])); } catch {}
+}
+
+/* =====================================================
+   6. PRIORITY SORT
+   1. Recent posts (last 24h)
+   2. Trending (many likes relative to time)
+   3. Followed/Connected
+   4. Others
+===================================================== */
+function sortPosts(posts) {
+    const now = Date.now();
+    return [...posts].sort((a, b) => {
+        const ageA = (now - getTime(a.createdAt)) / 3600000;
+        const ageB = (now - getTime(b.createdAt)) / 3600000;
+        const likesA = Array.isArray(a.likedBy) ? a.likedBy.length : 0;
+        const likesB = Array.isArray(b.likedBy) ? b.likedBy.length : 0;
+        const trendScoreA = likesA / Math.max(1, ageA);
+        const trendScoreB = likesB / Math.max(1, ageB);
+
+        const recentA = ageA <= 24;
+        const recentB = ageB <= 24;
+
+        if (recentA && !recentB) return -1;
+        if (!recentA && recentB) return 1;
+
+        if (recentA && recentB) {
+            return trendScoreB - trendScoreA;
+        }
+
+        const followA = followingIds.has(a.authorId) || connectedIds.has(a.authorId);
+        const followB = followingIds.has(b.authorId) || connectedIds.has(b.authorId);
+        if (followA && !followB) return -1;
+        if (!followA && followB) return 1;
+
+        return trendScoreB - trendScoreA;
+    });
+}
+
+function getTime(value) {
+    if (!value) return 0;
+    if (value.toDate) return value.toDate().getTime();
+    if (value.seconds) return value.seconds * 1000;
+    return new Date(value).getTime() || 0;
+}
+
+/* =====================================================
+   7. RENDER FEED
+===================================================== */
+function renderFeed(posts) {
+    const container = $("feedContainer");
+    container.innerHTML = "";
+
+    if (!posts.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-file-text"></i>
+                No posts yet.<br>
+                Tap "New Post" to create the first one.
+            </div>`;
+        return;
+    }
+
+    posts.forEach(post => {
+        container.appendChild(createPostCard(post));
+    });
+}
+
+function createPostCard(post) {
+    const card = document.createElement("article");
+    card.className = "post-card";
+    card.id = "post-" + post.id;
+
+    const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+    const isLiked = likedBy.includes(currentUser.uid);
+    const isOwn = post.authorId === currentUser.uid;
+    const isReposted = post.repostedFrom && post.repostedBy === currentUser.uid;
+
+    const attachments = Array.isArray(post.attachments) ? post.attachments : [];
+    const images = attachments.filter(a => a.type === "image");
+    const videos = attachments.filter(a => a.type === "video");
+    const docs = attachments.filter(a => a.type !== "image" && a.type !== "video");
+
+    // Build media area
+    let mediaHtml = "";
+    if (images.length >= 1) {
+        if (images.length === 1) {
+            mediaHtml += `
+                <div class="post-media-single" onclick="openTikTokViewer('${esc(post.id)}')">
+                    <img src="${esc(images[0].url)}" alt="">
+                    <div class="video-play-overlay" style="display:none;"></div>
+                </div>
+            `;
+        } else {
+            const slides = images.map(img => `
+                <div class="carousel-slide">
+                    <img src="${esc(img.url)}" alt="" onclick="openTikTokViewer('${esc(post.id)}')">
+                </div>
+            `).join("");
+            const dots = images.map((_, i) => `<div class="carousel-dot ${i === 0 ? 'active' : ''}"></div>`).join("");
+            mediaHtml += `
+                <div class="post-media-wrap" id="carousel-${esc(post.id)}">
+                    <div class="carousel-track" data-index="0">${slides}</div>
+                    <div class="carousel-dots">${dots}</div>
+                    <button class="media-pause-btn" onclick="toggleCarouselPause('${esc(post.id)}', event)">
+                        <i class="ph ph-pause"></i>
+                    </button>
+                </div>
+            `;
+        }
+    }
+    if (videos.length >= 1) {
+        mediaHtml += `
+            <div class="post-media-single" onclick="openTikTokViewer('${esc(post.id)}')">
+                <video src="${esc(videos[0].url)}" preload="metadata" muted></video>
+                <div class="video-play-overlay"><i class="ph ph-play-circle"></i></div>
+            </div>
+        `;
+    }
+    docs.forEach(d => {
+        mediaHtml += `
+            <a class="doc-attachment" href="${esc(d.url)}" target="_blank" rel="noopener">
+                <i class="ph ph-file-text"></i>
+                <div class="doc-info">
+                    <strong>${esc(d.name || "Document")}</strong>
+                    <span>Tap to open</span>
+                </div>
+            </a>
+        `;
+    });
+
+    const avatarHtml = post.authorPhoto
+        ? `<img src="${esc(post.authorPhoto)}" alt="" onclick="openProfileLightbox('${esc(post.authorPhoto)}', event)">`
+        : initials(post.authorName || "U");
+
+    card.innerHTML = `
+        <div class="post-left">
+            <div class="post-avatar" onclick="openProfileLightbox('${esc(post.authorPhoto || "")}', event)">
+                ${avatarHtml}
+            </div>
+        </div>
+        <div class="post-main">
+            ${post.repostedFrom ? `<span class="reposted-label">Reposted from ${esc(post.repostedFrom)}</span>` : ""}
+            <div class="post-header-row">
+                <div class="post-author-meta">
+                    <span class="post-author-name" onclick="goToInbox('${esc(post.authorId)}')">${esc(post.authorName || "User")}</span>
+                    <span class="post-time">· ${timeAgo(post.createdAt)}</span>
+                </div>
+                ${isOwn ? `<button class="post-more-btn" title="Delete" onclick="promptDelete('${esc(post.id)}', event)"><i class="ph ph-trash"></i></button>` : ""}
+            </div>
+            ${post.title ? `<div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">${esc(post.title)}</div>` : ""}
+            <div class="post-text-wrap">
+                <div class="post-text clamped" id="text-${esc(post.id)}">${esc(post.message || "")}</div>
+                <span class="read-more-btn" id="more-${esc(post.id)}" onclick="toggleReadMore('${esc(post.id)}', event)">Read more</span>
+            </div>
+            ${mediaHtml}
+            <div class="post-actions">
+                <button class="action-item ${isLiked ? 'liked' : ''}" id="like-${esc(post.id)}" onclick="toggleLike('${esc(post.id)}', event)">
+                    <i class="ph ${isLiked ? 'ph-fill ph-heart' : 'ph-heart'}"></i>
+                    <span id="like-count-${esc(post.id)}">${likedBy.length}</span>
+                </button>
+                <button class="action-item" onclick="toggleComments('${esc(post.id)}', event)">
+                    <i class="ph ph-chat-circle"></i>
+                    <span id="comment-count-${esc(post.id)}">${post.commentsCount || 0}</span>
+                </button>
+                <button class="action-item ${isReposted ? 'reposted' : ''}" onclick="toggleRepost('${esc(post.id)}', event)">
+                    <i class="ph ph-arrows-clockwise"></i>
+                    <span>Repost</span>
+                </button>
+                <button class="action-item" onclick="openTikTokViewer('${esc(post.id)}')">
+                    <i class="ph ph-eye"></i>
+                    <span>${post.views || 0}</span>
+                </button>
+            </div>
+            <div class="comments-section" id="comments-${esc(post.id)}">
+                <div class="comment-input-row">
+                    <input type="text" id="comment-input-${esc(post.id)}" placeholder="Write a comment...">
+                    <button class="comment-send-btn" onclick="sendComment('${esc(post.id)}')">Send</button>
+                </div>
+                <div class="comments-list" id="comments-list-${esc(post.id)}"></div>
+            </div>
+        </div>
+    `;
+
+    // Check text clamp
+    setTimeout(() => {
+        const textEl = card.querySelector(`#text-${post.id}`);
+        const moreBtn = card.querySelector(`#more-${post.id}`);
+        if (!textEl || !moreBtn) return;
+        if (textEl.scrollHeight <= textEl.clientHeight + 2) {
+            moreBtn.style.display = "none";
+        }
+    }, 60);
+
+    // Start carousel auto-advance
+    if (images.length > 1) {
+        startCarousel(post.id, images.length);
+    }
+
+    // Attach comment listener when comments open
+    // Attach click listeners handled by inline onclicks
+    return card;
+}
+
+/* =====================================================
+   8. READ MORE / LESS
+===================================================== */
+function toggleReadMore(postId, event) {
+    event.stopPropagation();
+    const textEl = $(`text-${postId}`);
+    const btn = $(`more-${postId}`);
+    if (!textEl || !btn) return;
+
+    if (textEl.classList.contains("clamped")) {
+        textEl.classList.remove("clamped");
+        btn.textContent = "Read less";
+        btn.classList.remove("read-more-btn");
+        btn.classList.add("read-less-btn");
+    } else {
+        textEl.classList.add("clamped");
+        btn.textContent = "Read more";
+        btn.classList.remove("read-less-btn");
+        btn.classList.add("read-more-btn");
+    }
+}
+
+/* =====================================================
+   9. CAROUSEL AUTO-SLIDE (5s)
+===================================================== */
+function startCarousel(postId, count) {
+    if (carouselTimers.has(postId)) clearInterval(carouselTimers.get(postId));
+    let index = 0;
+    const wrap = $(`carousel-${postId}`);
+    if (!wrap) return;
+    const track = wrap.querySelector(".carousel-track");
+    const dots = wrap.querySelectorAll(".carousel-dot");
+
+    const timer = setInterval(() => {
+        index = (index + 1) % count;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((d, i) => d.classList.toggle("active", i === index));
+    }, 5000);
+    carouselTimers.set(postId, timer);
+}
+
+function toggleCarouselPause(postId, event) {
+    event.stopPropagation();
+    const wrap = $(`carousel-${postId}`);
+    if (!wrap) return;
+    const btn = wrap.querySelector(".media-pause-btn");
+    const icon = btn.querySelector("i");
+    const isPaused = btn.dataset.paused === "1";
+    if (isPaused) {
+        btn.dataset.paused = "0";
+        icon.className = "ph ph-pause";
+        const count = wrap.querySelectorAll(".carousel-slide").length;
+        startCarousel(postId, count);
+    } else {
+        btn.dataset.paused = "1";
+        icon.className = "ph ph-play";
+        if (carouselTimers.has(postId)) {
+            clearInterval(carouselTimers.get(postId));
+            carouselTimers.delete(postId);
+        }
+    }
+}
+
+/* =====================================================
+   10. PROFILE LIGHTBOX
+===================================================== */
+function openProfileLightbox(url, event) {
+    if (event) event.stopPropagation();
+    if (!url) return;
+    $("profileLightboxImg").src = url;
+    $("profileLightbox").classList.add("active");
+}
+
+function closeProfileLightbox() {
+    $("profileLightbox").classList.remove("active");
+}
+
+/* =====================================================
+   11. GO TO INBOX
+===================================================== */
+function goToInbox(authorId) {
+    if (!authorId || authorId === currentUser.uid) return;
+    const convId = [currentUser.uid, authorId].sort().join("_");
+    db.collection("conversations").doc(convId).get().then(snap => {
+        if (!snap.exists) {
+            return db.collection("conversations").doc(convId).set({
+                type: "direct",
+                participants: [currentUser.uid, authorId],
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp()
+            });
+        }
+    }).then(() => {
+        location.href = `inbox.html?type=direct&id=${encodeURIComponent(convId)}`;
+    }).catch(err => {
+        console.error("Inbox redirect error:", err);
+        showToast("Could not open inbox.");
+    });
+}
+
+/* =====================================================
+   12. LIKE TOGGLE
+===================================================== */
+async function toggleLike(postId, event) {
+    event.stopPropagation();
+    const postRef = db.collection("posts").doc(postId);
+    try {
+        const snap = await postRef.get();
+        if (!snap.exists) return;
+        const data = snap.data();
+        const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+        const isLiked = likedBy.includes(currentUser.uid);
+
+        if (isLiked) {
+            await postRef.update({ likedBy: FV.arrayRemove(currentUser.uid) });
+            showToast("Like removed.");
+        } else {
+            await postRef.update({ likedBy: FV.arrayUnion(currentUser.uid) });
+            showToast("Liked.");
+        }
+    } catch (err) {
+        console.error("Like error:", err);
+    }
+}
+
+/* =====================================================
+   13. REPOST TOGGLE
+===================================================== */
+async function toggleRepost(postId, event) {
+    event.stopPropagation();
+    const postRef = db.collection("posts").doc(postId);
+    try {
+        const snap = await postRef.get();
+        if (!snap.exists) return;
+        const data = snap.data();
+        const repostedBy = Array.isArray(data.repostedBy) ? data.repostedBy : [];
+        const isReposted = repostedBy.includes(currentUser.uid);
+
+        if (isReposted) {
+            await postRef.update({
+                repostedBy: FV.arrayRemove(currentUser.uid),
+                repostedByMe: false
+            });
+            showToast("Repost undone.");
+        } else {
+            await postRef.update({
+                repostedBy: FV.arrayUnion(currentUser.uid),
+                repostedByMe: true,
+                repostedFrom: data.authorName || "User",
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp()
+            });
+            showToast("Reposted. Timestamp renewed.");
+        }
+    } catch (err) {
+        console.error("Repost error:", err);
+    }
+}
+
+/* =====================================================
+   14. COMMENTS
+===================================================== */
+let activeCommentListener = null;
+
+function toggleComments(postId, event) {
+    event.stopPropagation();
+    const section = $(`comments-${postId}`);
+    if (!section) return;
+    const isOpen = section.classList.contains("show");
+
+    if (isOpen) {
+        section.classList.remove("show");
+        return;
+    }
+
+    section.classList.add("show");
+    activeReplyingTo = null;
+    listenToComments(postId);
+}
+
+function listenToComments(postId) {
+    const list = $(`comments-list-${postId}`);
+    if (!list) return;
+
+    const unsub = db.collection("posts").doc(postId)
+        .collection("comments")
+        .orderBy("createdAt", "desc")
+        .limit(50)
+        .onSnapshot(snapshot => {
+            const comments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            comments.sort((a, b) => getTime(a.createdAt) - getTime(b.createdAt));
+            renderComments(postId, comments);
+        }, err => {
+            console.error("Comments listener error:", err);
+            list.innerHTML = `<div style="font-size:12px;color:var(--gray);">Failed to load comments.</div>`;
+        });
+    commentListeners.push(unsub);
+}
+
+function renderComments(postId, comments) {
+    const list = $(`comments-list-${postId}`);
+    if (!list) return;
+
+    if (!comments.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--gray);text-align:center;padding:6px;">No comments yet.</div>`;
+        return;
+    }
+
+    // Group: top-level comments + replies
+    const topLevel = comments.filter(c => !c.replyTo);
+    const replies = comments.filter(c => c.replyTo);
+
+    list.innerHTML = topLevel.map(c => renderCommentItem(c, replies.filter(r => r.replyTo === c.id))).join("");
+}
+
+function renderCommentItem(comment, replies) {
+    const repliesHtml = replies.map(r => `
+        <div class="comment-reply-item">
+            <div class="comment-header">
+                <span class="comment-author">${esc(r.authorName || "User")}</span>
+                <span class="comment-time">${timeAgo(r.createdAt)}</span>
+            </div>
+            <div class="comment-body">${esc(r.body)}</div>
+        </div>
+    `).join("");
+
+    return `
+        <div class="comment-item">
+            <div class="comment-header">
+                <span class="comment-author">${esc(comment.authorName || "User")}</span>
+                <span class="comment-time">${timeAgo(comment.createdAt)}</span>
+            </div>
+            <div class="comment-body">${esc(comment.body)}</div>
+            <div class="comment-reply-btn" onclick="startReplyTo('${esc(comment.postId || "")}', '${esc(comment.id)}', '${esc(comment.authorName || "User")}')">Reply</div>
+            ${replies.length ? `<div class="comment-replies">${repliesHtml}</div>` : ""}
+        </div>
+    `;
+}
+
+function startReplyTo(postId, commentId, authorName) {
+    // Determine actual postId from parent list container
+    const section = $(`comments-${postId}`);
+    if (!section) return;
+
+    activeReplyingTo = { postId, commentId, author: authorName };
+    const input = $(`comment-input-${postId}`);
+    if (input) {
+        input.value = `@${authorName} `;
+        input.focus();
+    }
+    showToast(`Replying to ${authorName}`);
+}
+
+async function sendComment(postId) {
+    const input = $(`comment-input-${postId}`);
+    if (!input) return;
+    const body = input.value.trim();
+    if (!body) return;
+
+    const commentData = {
+        authorId: currentUser.uid,
+        authorName: userProfile.fullName || "User",
+        body,
+        createdAt: FV.serverTimestamp()
+    };
+    if (activeReplyingTo && activeReplyingTo.postId === postId) {
+        commentData.replyTo = activeReplyingTo.commentId;
+    }
+
+    try {
+        await db.collection("posts").doc(postId).collection("comments").add(commentData);
+        await db.collection("posts").doc(postId).update({ commentsCount: FV.increment(1) });
+        input.value = "";
+        activeReplyingTo = null;
+    } catch (err) {
+        console.error("Comment send error:", err);
+        showToast("Could not send comment.");
+    }
+}
+
+/* =====================================================
+   15. DELETE OWN POST
+===================================================== */
+function promptDelete(postId, event) {
+    if (event) event.stopPropagation();
+    const post = allPosts.find(p => p.id === postId);
+    if (!post) return;
+    if (post.authorId !== currentUser.uid) {
+        showToast("You can only delete your own posts.");
+        return;
+    }
+    pendingDeletePostId = postId;
+    $("deleteModal").classList.add("active");
+}
+
+async function confirmDelete() {
+    if (!pendingDeletePostId) return;
+    const id = pendingDeletePostId;
+    pendingDeletePostId = null;
+    closeModal("deleteModal");
+
+    try {
+        // Delete comments subcollection
+        const commentsSnap = await db.collection("posts").doc(id).collection("comments").get();
+        const batch = db.batch();
+        commentsSnap.docs.forEach(d => batch.delete(d.ref));
+        batch.delete(db.collection("posts").doc(id));
+        await batch.commit();
+        showToast("Post deleted.");
+    } catch (err) {
+        console.error("Delete error:", err);
+        showToast("Could not delete post.");
+    }
+}
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+/* =====================================================
+   16. TIKTOK-STYLE MEDIA VIEWER
+===================================================== */
+function openTikTokViewer(startPostId) {
+    const postsWithMedia = sortPosts(allPosts).filter(p => {
+        const att = Array.isArray(p.attachments) ? p.attachments : [];
+        return att.some(a => a.type === "image" || a.type === "video");
+    });
+
+    if (!postsWithMedia.length) return;
+
+    tiktokItems = [];
+    const scroll = $("tiktokScroll");
+    scroll.innerHTML = "";
+
+    postsWithMedia.forEach(post => {
+        const att = Array.isArray(post.attachments) ? post.attachments : [];
+        att.filter(a => a.type === "image" || a.type === "video").forEach((media, idx) => {
+            const item = document.createElement("div");
+            item.className = "tiktok-item";
+            item.dataset.postId = post.id;
+
+            const avatarHtml = post.authorPhoto
+                ? `<img src="${esc(post.authorPhoto)}" alt="">`
+                : initials(post.authorName || "U");
+
+            let mediaHtml;
+            if (media.type === "video") {
+                mediaHtml = `<video src="${esc(media.url)}" playsinline loop preload="auto"></video>`;
+            } else {
+                mediaHtml = `<img src="${esc(media.url)}" alt="">`;
+            }
+
+            const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+            const isLiked = likedBy.includes(currentUser.uid);
+            const repostedBy = Array.isArray(post.repostedBy) ? post.repostedBy : [];
+            const isReposted = repostedBy.includes(currentUser.uid);
+
+            item.innerHTML = `
+                ${mediaHtml}
+                <div class="tiktok-overlay-top">
+                    <button class="tiktok-close" onclick="closeTikTokViewer()"><i class="ph ph-x"></i></button>
+                </div>
+                <div class="tiktok-caption">
+                    <div class="tiktok-user-row">
+                        <div class="tiktok-avatar">${avatarHtml}</div>
+                        <span class="tiktok-username">${esc(post.authorName || "User")}</span>
+                    </div>
+                    <div class="tiktok-post-text">${esc(post.message || "")}</div>
+                </div>
+                <div class="tiktok-actions">
+                    <button class="tiktok-action-btn ${isLiked ? 'liked' : ''}" id="tt-like-${esc(post.id)}-${idx}" onclick="toggleLike('${esc(post.id)}', event)">
+                        <i class="ph ${isLiked ? 'ph-fill ph-heart' : 'ph-heart'}"></i>
+                        <span>${likedBy.length}</span>
+                    </button>
+                    <button class="tiktok-action-btn" onclick="scrollToCommentsFor('${esc(post.id)}')">
+                        <i class="ph ph-chat-circle"></i>
+                        <span>${post.commentsCount || 0}</span>
+                    </button>
+                    <button class="tiktok-action-btn" onclick="downloadWithWatermark('${esc(media.url)}', '${esc(post.authorName || "User")}', event)">
+                        <i class="ph ph-download-simple"></i>
+                        <span>Save</span>
+                    </button>
+                </div>
+            `;
+            scroll.appendChild(item);
+        });
+    });
+
+    // Scroll to the first item of the target post
+    const target = scroll.querySelector(`.tiktok-item[data-post-id="${startPostId}"]`);
+    if (target) {
+        setTimeout(() => {
+            target.scrollIntoView({ behavior: "auto" });
+        }, 50);
+    }
+
+    $("tiktokViewer").classList.add("active");
+
+    // Attach scroll observer for autoplay
+    setTimeout(() => {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const item = entry.target;
+                const video = item.querySelector("video");
+                if (!video) return;
+                if (entry.isIntersecting) {
+                    video.muted = false;
+                    video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+                } else {
+                    video.pause();
+                }
+            });
+        }, { threshold: 0.6 });
+        scroll.querySelectorAll(".tiktok-item").forEach(item => observer.observe(item));
+        scroll._observer = observer;
+    }, 100);
+}
+
+function closeTikTokViewer() {
+    const scroll = $("tiktokScroll");
+    scroll.querySelectorAll("video").forEach(v => v.pause());
+    if (scroll._observer) scroll._observer.disconnect();
+    $("tiktokViewer").classList.remove("active");
+}
+
+function scrollToCommentsFor(postId) {
+    closeTikTokViewer();
+    const el = $(`post-${postId}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+        const section = $(`comments-${postId}`);
+        if (section && !section.classList.contains("show")) {
+            toggleComments(postId, { stopPropagation: () => {} });
+        }
+    }, 300);
+}
+
+/* =====================================================
+   17. DOWNLOAD WITH WATERMARK
+===================================================== */
+async function downloadWithWatermark(url, authorName, event) {
+    if (event) event.stopPropagation();
+    showToast("Preparing download...");
+
+    try {
+        const response = await fetch(url, { mode: "cors" });
+        const blob = await response.blob();
+        const img = await createImageBitmap(blob);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+
+        // Watermark bottom-right
+        const text = "notifyuswechat.com";
+        const fontSize = Math.max(16, Math.floor(canvas.width / 28));
+        ctx.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.strokeStyle = "rgba(0,0,0,0.6)";
+        ctx.lineWidth = 3;
+        const padding = fontSize * 0.6;
+        const textWidth = ctx.measureText(text).width;
+        const x = canvas.width - textWidth - padding;
+        const y = canvas.height - padding;
+        ctx.strokeText(text, x, y);
+        ctx.fillText(text, x, y);
+
+        canvas.toBlob((outBlob) => {
+            const downloadUrl = URL.createObjectURL(outBlob);
+            const a = document.createElement("a");
+            a.href = downloadUrl;
+            a.download = `notifyus_${Date.now()}.jpg`;
+            a.click();
+            URL.revokeObjectURL(downloadUrl);
+            showToast("Downloaded with watermark.");
+        }, "image/jpeg", 0.92);
+
+    } catch (err) {
+        console.error("Watermark error:", err);
+        // Fallback: open original
+        window.open(url, "_blank");
+        showToast("Opened original (watermark not applied on this media).");
+    }
+}
+
+/* =====================================================
+   18. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+window.toggleReadMore = toggleReadMore;
+window.toggleCarouselPause = toggleCarouselPause;
+window.openProfileLightbox = openProfileLightbox;
+window.closeProfileLightbox = closeProfileLightbox;
+window.goToInbox = goToInbox;
+window.toggleLike = toggleLike;
+window.toggleRepost = toggleRepost;
+window.toggleComments = toggleComments;
+window.sendComment = sendComment;
+window.startReplyTo = startReplyTo;
+window.promptDelete = promptDelete;
+window.confirmDelete = confirmDelete;
+window.closeModal = closeModal;
+window.openTikTokViewer = openTikTokViewer;
+window.closeTikTokViewer = closeTikTokViewer;
+window.scrollToCommentsFor = scrollToCommentsFor;
+window.downloadWithWatermark = downloadWithWatermark;
+
+window.addEventListener("beforeunload", () => {
+    postListeners.forEach(u => { try { u(); } catch {} });
+    commentListeners.forEach(u => { try { u(); } catch {} });
+    carouselTimers.forEach(t => clearInterval(t));
+});
+</script>
+</body>
+</html>
