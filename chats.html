@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Chats | All-in-one.app</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,15 +10,16 @@
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
 <style>
-:root{
+:root {
   --blue:#1a73e8;
   --black:#111827;
   --gray:#6b7280;
   --line:#e5e7eb;
   --bg:#f7f8fa;
   --white:#fff;
-  --green:#16a34a;
   --red:#dc2626;
+  --green:#16a34a;
+  --nav-height:65px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
@@ -27,16 +27,19 @@ body{
   background:var(--bg);
   color:var(--black);
   min-height:100vh;
-  padding-bottom:75px;
+  padding-bottom:calc(var(--nav-height) + 15px);
 }
 button,input{font:inherit}
 button{cursor:pointer;border:0}
+a{text-decoration:none;color:inherit}
+
+/* HEADER */
 header{
   position:sticky;
   top:0;
-  z-index:20;
+  z-index:30;
   background:#ffffffed;
-  backdrop-filter:blur(12px);
+  backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
 }
 .search-area{padding:12px 16px}
@@ -70,8 +73,55 @@ header{
   font-size:13px;
 }
 .tab.active{background:#eef4ff;color:var(--blue)}
+
+/* SEARCH RESULTS */
+.search-results{
+  display:none;
+  position:absolute;
+  top:65px;
+  left:12px;
+  right:12px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  max-height:65vh;
+  overflow:auto;
+  box-shadow:0 8px 25px #0002;
+  z-index:50;
+}
+.search-results.show{display:block}
+.result-heading{
+  font-size:11px;
+  font-weight:800;
+  color:var(--gray);
+  padding:13px 13px 7px;
+  text-transform:uppercase;
+}
+.result-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 13px;
+  border-top:1px solid #f1f2f4;
+  cursor:pointer;
+}
+.result-row:hover{background:#f8fafc}
+.result-row .avatar{width:39px;height:39px}
+.result-info{flex:1;min-width:0}
+.result-name{font-size:13px;font-weight:700}
+.result-sub{
+  font-size:11px;
+  color:var(--gray);
+  margin-top:3px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.result-action{font-size:11px;color:var(--blue);font-weight:800}
+
+/* COMMUNITY BAR */
 .community-bar{
-  height:58px;
+  min-height:58px;
   background:white;
   border-bottom:1px solid var(--line);
   display:none;
@@ -88,8 +138,8 @@ header{
   cursor:pointer;
 }
 .logo{
-  width:34px;
-  height:34px;
+  width:36px;
+  height:36px;
   border-radius:9px;
   background:#eef2f7;
   display:grid;
@@ -134,10 +184,10 @@ header{
   border:1px solid var(--line);
   box-shadow:0 8px 25px #0002;
   border-radius:12px;
-  width:190px;
+  width:210px;
   padding:6px;
   display:none;
-  z-index:40;
+  z-index:60;
 }
 .menu.show{display:block}
 .menu button{
@@ -153,30 +203,33 @@ header{
   gap:10px;
 }
 .menu button:hover{background:#f3f4f6}
-main{max-width:650px;margin:auto;padding:16px}
+
+/* MAIN */
+main{max-width:700px;margin:auto;padding:16px}
 .section-heading{
   font-size:12px;
   color:var(--gray);
   font-weight:800;
   text-transform:uppercase;
   letter-spacing:.5px;
-  margin:8px 4px 10px;
+  margin:8px 4px 12px;
 }
-.chat-list{display:flex;flex-direction:column;gap:8px}
+.chat-list{display:flex;flex-direction:column;gap:9px}
 .chat-item{
   display:flex;
   align-items:center;
   gap:12px;
   background:white;
   border:1px solid var(--line);
-  border-radius:13px;
+  border-radius:14px;
   padding:12px;
   cursor:pointer;
+  transition:.15s;
 }
 .chat-item:hover{border-color:#b7cdf7;background:#fbfdff}
 .avatar{
-  width:48px;
-  height:48px;
+  width:49px;
+  height:49px;
   border-radius:50%;
   background:#e8eef8;
   display:grid;
@@ -185,8 +238,9 @@ main{max-width:650px;margin:auto;padding:16px}
   flex-shrink:0;
   font-weight:800;
   color:#334155;
+  font-size:13px;
 }
-.avatar.group{border-radius:12px}
+.avatar.group{border-radius:13px}
 .chat-details{min-width:0;flex:1}
 .chat-title-row{
   display:flex;
@@ -210,6 +264,38 @@ main{max-width:650px;margin:auto;padding:16px}
   overflow:hidden;
   text-overflow:ellipsis;
 }
+.chat-item.unread .chat-name{font-weight:800}
+.chat-item.unread .chat-preview{color:#111827;font-weight:600}
+.unread-badge{
+  min-width:19px;
+  height:19px;
+  padding:0 5px;
+  border-radius:20px;
+  background:var(--green);
+  color:white;
+  font-size:10px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.item-actions{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-shrink:0;
+}
+.item-more{
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--gray);
+  font-size:19px;
+}
+.item-more:hover{background:#f1f3f5}
 .empty{
   background:white;
   border:1px dashed #d1d5db;
@@ -221,51 +307,10 @@ main{max-width:650px;margin:auto;padding:16px}
   line-height:1.7;
 }
 .empty i{font-size:35px;display:block;margin-bottom:8px;color:#9ca3af}
-.search-results{
-  display:none;
-  margin:0 16px 12px;
-  background:white;
-  border:1px solid var(--line);
-  border-radius:14px;
-  max-height:65vh;
-  overflow:auto;
-  box-shadow:0 8px 22px #0000000d;
-}
-.search-results.show{display:block}
-.result-heading{
-  font-size:11px;
-  font-weight:800;
-  color:var(--gray);
-  padding:13px 13px 7px;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-}
-.result-row{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:11px 13px;
-  border-top:1px solid #f1f2f4;
-  cursor:pointer;
-}
-.result-row:hover{background:#f8fafc}
-.result-row .avatar{width:38px;height:38px;font-size:12px}
-.result-info{flex:1;min-width:0}
-.result-name{font-size:13px;font-weight:700}
-.result-sub{
-  font-size:11px;
-  color:var(--gray);
-  margin-top:3px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.result-action{
-  font-size:11px;
-  color:var(--blue);
-  font-weight:800;
-  white-space:nowrap;
-}
+.muted{font-size:12px;color:var(--gray);text-align:center;padding:18px}
+.small-label{font-size:10px;color:var(--gray);margin-top:3px}
+
+/* MODALS */
 .modal{
   position:fixed;
   inset:0;
@@ -345,37 +390,6 @@ main{max-width:650px;margin:auto;padding:16px}
   font-size:14px;
 }
 .primary:disabled{opacity:.55;cursor:not-allowed}
-.muted{
-  font-size:12px;
-  color:var(--gray);
-  text-align:center;
-  padding:18px;
-}
-.bottom-nav{
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  height:65px;
-  background:#ffffffed;
-  border-top:1px solid var(--line);
-  display:flex;
-  justify-content:space-around;
-  align-items:center;
-  z-index:30;
-}
-.nav-item{
-  color:var(--gray);
-  text-decoration:none;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-  font-size:21px;
-  flex:1;
-}
-.nav-item span{font-size:10px;font-weight:700}
-.nav-item.active{color:var(--blue)}
 .spinner{
   display:inline-block;
   width:16px;
@@ -386,6 +400,99 @@ main{max-width:650px;margin:auto;padding:16px}
   animation:spin .7s linear infinite;
   vertical-align:middle;
 }
+
+/* INDEX.HTML BOTTOM NAVIGATION */
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:var(--nav-height);
+  background:#ffffffed;
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  padding:0 8px;
+  z-index:80;
+}
+.nav-item{
+  color:var(--gray);
+  text-decoration:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  font-size:22px;
+  flex:1;
+  max-width:70px;
+  background:transparent;
+}
+.nav-item span{font-size:10px;font-weight:600}
+.nav-item.active{color:var(--black)}
+.nav-item.active i{font-weight:bold}
+.badge-container{position:relative;display:inline-flex}
+.badge{
+  position:absolute;
+  top:-7px;
+  right:-10px;
+  background:var(--red);
+  color:white;
+  font-size:9px;
+  font-weight:800;
+  min-width:16px;
+  height:16px;
+  padding:0 4px;
+  border-radius:10px;
+  border:2px solid white;
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.create-btn-container{
+  position:relative;
+  width:60px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:81;
+}
+.create-btn{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:var(--blue);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  box-shadow:0 4px 12px #1a73e855;
+  margin-top:-20px;
+}
+
+/* FLOATING MENU BUTTON */
+.floating-menu-btn{
+  position:fixed;
+  bottom:calc(var(--nav-height) + 20px);
+  right:20px;
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  background:white;
+  color:var(--black);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  box-shadow:0 8px 24px #0002;
+  border:1px solid var(--line);
+  z-index:70;
+}
+.floating-menu-btn:hover{background:#f1f3f5}
+
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(min-width:700px){
   main{padding-top:22px}
@@ -414,8 +521,12 @@ main{max-width:650px;margin:auto;padding:16px}
   <div class="search-results" id="searchResults"></div>
 
   <div class="tabs">
-    <button class="tab active" id="tabInbox" onclick="switchTab('inbox')">Inbox</button>
-    <button class="tab" id="tabCommunity" onclick="switchTab('community')">Community</button>
+    <button class="tab active" id="tabInbox" onclick="switchTab('inbox')">
+      Inbox
+    </button>
+    <button class="tab" id="tabCommunity" onclick="switchTab('community')">
+      Community
+    </button>
   </div>
 </header>
 
@@ -437,7 +548,13 @@ main{max-width:650px;margin:auto;padding:16px}
 
       <div class="menu" id="moreMenu">
         <button onclick="openAddGroupModal()">
-          <i class="ph ph-users-three"></i> Add new group
+          <i class="ph ph-users-three"></i>
+          Add new group
+        </button>
+
+        <button onclick="openCommunityDetails()">
+          <i class="ph ph-buildings"></i>
+          Community details
         </button>
       </div>
     </div>
@@ -446,30 +563,51 @@ main{max-width:650px;margin:auto;padding:16px}
 
 <main>
   <div id="pageHeading" class="section-heading">Recent conversations</div>
+
   <div class="chat-list" id="chatListContainer">
     <div class="muted">Restoring your saved session...</div>
   </div>
 </main>
 
+<!-- FLOATING MENU BUTTON - SAME AS INDEX -->
+<button class="floating-menu-btn" id="floatingMenuBtn"
+        onclick="location.href='menu.html'" aria-label="Open menu">
+  <i class="ph ph-list"></i>
+</button>
+
+<!-- BOTTOM NAVIGATION - SAME AS INDEX -->
 <nav class="bottom-nav">
-  <a href="index.html" class="nav-item">
-    <i class="ph ph-house"></i><span>Notices</span>
-  </a>
-  <a href="chats.html" class="nav-item active">
-    <i class="ph ph-chat-circle"></i><span>Chats</span>
-  </a>
-  <a href="create.html" class="nav-item">
-    <i class="ph ph-plus-circle"></i><span>Create</span>
-  </a>
-  <a href="posts.html" class="nav-item">
-    <i class="ph ph-file-text"></i><span>Posts</span>
-  </a>
-  <a href="profile.html" class="nav-item">
-    <i class="ph ph-user"></i><span>Profile</span>
-  </a>
+  <button class="nav-item" onclick="location.href='index.html'">
+    <i class="ph ph-house"></i>
+    <span>Notices</span>
+  </button>
+
+  <button class="nav-item active" onclick="location.href='chats.html'">
+    <div class="badge-container">
+      <i class="ph ph-chat-circle"></i>
+      <span class="badge" id="chatBadge"></span>
+    </div>
+    <span>Chats</span>
+  </button>
+
+  <div class="create-btn-container">
+    <button class="create-btn" onclick="location.href='create.html'">
+      <i class="ph ph-plus"></i>
+    </button>
+  </div>
+
+  <button class="nav-item" onclick="location.href='posts.html'">
+    <i class="ph ph-file-text"></i>
+    <span>Posts</span>
+  </button>
+
+  <button class="nav-item" onclick="location.href='profile.html'">
+    <i class="ph ph-user"></i>
+    <span>Profile</span>
+  </button>
 </nav>
 
-<!-- Switch community -->
+<!-- SWITCH COMMUNITY -->
 <div class="modal" id="switchModal" onclick="closeModal('switchModal')">
   <div class="sheet" onclick="event.stopPropagation()">
     <div class="sheet-head">
@@ -480,7 +618,7 @@ main{max-width:650px;margin:auto;padding:16px}
   </div>
 </div>
 
-<!-- Create group -->
+<!-- CREATE GROUP -->
 <div class="modal" id="groupModal" onclick="closeModal('groupModal')">
   <div class="sheet" onclick="event.stopPropagation()">
     <div class="sheet-head">
@@ -531,19 +669,17 @@ const firebaseConfig = {
   measurementId: "G-0PL9C5GG1W"
 };
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
 
-/* =========================================================
-   GENERAL HELPERS
-========================================================= */
-
 const $ = id => document.getElementById(id);
+
+/* =========================================================
+   HELPERS
+========================================================= */
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;",
@@ -562,7 +698,7 @@ const initials = name =>
     .join("")
     .toUpperCase();
 
-const photo = (url,name,group=false) => {
+function photo(url,name,group=false) {
   if (url) {
     return `
       <div class="avatar ${group ? "group" : ""}">
@@ -574,19 +710,63 @@ const photo = (url,name,group=false) => {
     <div class="avatar ${group ? "group" : ""}">
       ${esc(initials(name))}
     </div>`;
-};
+}
 
-const timeText = value => {
+function timeText(value) {
   if (!value) return "";
 
-  const d = value.toDate ? value.toDate() : new Date(value);
+  const date = value.toDate ? value.toDate() : new Date(value);
 
-  if (isNaN(d.getTime())) return "";
+  if (isNaN(date.getTime())) return "";
 
-  return d.toDateString() === new Date().toDateString()
-    ? d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
-    : d.toLocaleDateString([], {month:"short",day:"numeric"});
-};
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
+    : date.toLocaleDateString([], {month:"short",day:"numeric"});
+}
+
+function showToast(message) {
+  let toast = $("toastMessage");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toastMessage";
+    toast.style.cssText = `
+      position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+      background:#111827;color:white;padding:11px 16px;border-radius:10px;
+      font-size:12px;z-index:200;max-width:90%;text-align:center;
+    `;
+    document.body.appendChild(toast);
+  }
+
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.style.display = "none",3000);
+}
+
+function errorBox(error) {
+  return `
+    <div class="empty">
+      <i class="ph ph-warning-circle"></i>
+      Unable to load this list.
+      <br>
+      <small>${esc(error.message || "Please try again.")}</small>
+    </div>`;
+}
+
+function setBadge(element,value) {
+  if (!element) return;
+
+  const count = Math.max(0,Number(value) || 0);
+
+  if (count > 0) {
+    element.textContent = count > 99 ? "99+" : count;
+    element.style.display = "flex";
+  } else {
+    element.style.display = "none";
+  }
+}
 
 /* =========================================================
    APPLICATION STATE
@@ -607,6 +787,7 @@ let activeTab = "inbox";
 
 let unsubInbox = null;
 let unsubGroups = null;
+let unreadUnsubscribers = [];
 
 let searchTimer = null;
 let searchRequest = 0;
@@ -615,13 +796,6 @@ let selectedGroupMembers = new Set();
 
 /* =========================================================
    AUTHENTICATION
-
-   Firebase LOCAL persistence keeps the signed-in session
-   in the browser.
-
-   This page does NOT redirect to login.html.
-
-   It waits for Firebase to restore the saved session.
 ========================================================= */
 
 async function initialiseAuthentication() {
@@ -629,11 +803,9 @@ async function initialiseAuthentication() {
     `<div class="muted">Restoring your saved login session...</div>`;
 
   try {
-    // Preserve the locally persisted Firebase login session.
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
     auth.onAuthStateChanged(async user => {
-
       if (!user) {
         currentUser = null;
 
@@ -642,10 +814,10 @@ async function initialiseAuthentication() {
             <i class="ph ph-user-circle"></i>
             No saved login session was found in this browser.
             <br>
-            This page has not redirected you anywhere.
-            <br>
             Sign in through the main application, then return here.
           </div>`;
+
+        setBadge($("chatBadge"),0);
         return;
       }
 
@@ -654,21 +826,14 @@ async function initialiseAuthentication() {
       try {
         await startApplication();
       } catch (error) {
-        console.error("Chats startup error:", error);
-        showError("Could not load your chat information.", error);
+        console.error("Chats startup error:",error);
+        $("chatListContainer").innerHTML = errorBox(error);
       }
     });
 
   } catch (error) {
-    console.error("Authentication initialisation error:", error);
-
-    $("chatListContainer").innerHTML = `
-      <div class="empty">
-        <i class="ph ph-warning-circle"></i>
-        Could not restore your saved login session.
-        <br>
-        ${esc(error.message)}
-      </div>`;
+    console.error("Authentication initialisation error:",error);
+    $("chatListContainer").innerHTML = errorBox(error);
   }
 }
 
@@ -680,8 +845,7 @@ async function startApplication() {
   $("chatListContainer").innerHTML =
     `<div class="muted">Loading your chats...</div>`;
 
-  const profileSnap = await db
-    .collection("users")
+  const profileSnap = await db.collection("users")
     .doc(currentUser.uid)
     .get();
 
@@ -694,43 +858,31 @@ async function startApplication() {
     await loadCommunityMembers();
   }
 
+  startUnreadMonitoring();
   switchTab("inbox");
 }
 
 /* =========================================================
    ORGANISATION RESOLUTION
-
-   Supports organisation document IDs and legacy internal IDs.
 ========================================================= */
 
 async function resolveOrganisation(id) {
   if (!id) return null;
 
-  const direct = await db
-    .collection("organisations")
-    .doc(id)
-    .get();
+  const direct = await db.collection("organisations").doc(id).get();
 
   if (direct.exists) {
-    return {
-      docId:direct.id,
-      data:direct.data()
-    };
+    return {docId:direct.id,data:direct.data()};
   }
 
-  const byInternalId = await db
-    .collection("organisations")
+  const byInternalId = await db.collection("organisations")
     .where("id","==",id)
     .limit(1)
     .get();
 
   if (!byInternalId.empty) {
     const doc = byInternalId.docs[0];
-
-    return {
-      docId:doc.id,
-      data:doc.data()
-    };
+    return {docId:doc.id,data:doc.data()};
   }
 
   return null;
@@ -741,22 +893,17 @@ async function resolveOrganisation(id) {
 ========================================================= */
 
 async function loadUserCommunities() {
-  const snap = await db
-    .collection("memberships")
+  const snap = await db.collection("memberships")
     .where("userId","==",currentUser.uid)
     .get();
 
   const ids = [
     ...new Set(
-      snap.docs
-        .map(doc => doc.data().organisationId)
-        .filter(Boolean)
+      snap.docs.map(doc => doc.data().organisationId).filter(Boolean)
     )
   ];
 
-  const resolved = await Promise.all(
-    ids.map(resolveOrganisation)
-  );
+  const resolved = await Promise.all(ids.map(resolveOrganisation));
 
   userCommunities = resolved.filter(Boolean);
 
@@ -766,15 +913,12 @@ async function loadUserCommunities() {
     c.docId === activeId || c.data.id === activeId
   ) || userCommunities[0] || null;
 
-  if (
-    activeCommunity &&
-    userProfile.activeCommunityId !== activeCommunity.docId
-  ) {
-    await db.collection("users")
-      .doc(currentUser.uid)
-      .update({
-        activeCommunityId:activeCommunity.docId
-      });
+  if (activeCommunity &&
+      userProfile.activeCommunityId !== activeCommunity.docId) {
+
+    await db.collection("users").doc(currentUser.uid).update({
+      activeCommunityId:activeCommunity.docId
+    });
 
     userProfile.activeCommunityId = activeCommunity.docId;
   }
@@ -783,38 +927,29 @@ async function loadUserCommunities() {
 }
 
 /* =========================================================
-   LOAD ALL REAL COMMUNITIES
+   LOAD ALL COMMUNITIES
 ========================================================= */
 
 async function loadAllCommunities() {
-  const snap = await db
-    .collection("organisations")
+  const snap = await db.collection("organisations")
     .limit(300)
     .get();
 
-  allCommunities = snap.docs
-    .map(doc => ({
-      docId:doc.id,
-      data:doc.data()
-    }))
-    .filter(c => c.data && c.data.name);
+  allCommunities = snap.docs.map(doc => ({
+    docId:doc.id,
+    data:doc.data()
+  }));
 }
 
 /* =========================================================
-   UPDATE ACTIVE COMMUNITY BAR
+   UPDATE COMMUNITY BAR
 ========================================================= */
 
 function updateCommunityBar() {
-  const bar = $("communityBar");
-
   if (!activeCommunity) {
-    bar.classList.remove("show");
-    $("activeCommName").textContent = "No community joined";
-    $("activeCommLogo").textContent = "C";
+    $("communityBar").classList.remove("show");
     return;
   }
-
-  bar.classList.add("show");
 
   $("activeCommName").textContent =
     activeCommunity.data.name || "Community";
@@ -844,8 +979,7 @@ async function loadCommunityMembers() {
   let membershipDocs = [];
 
   for (const id of ids) {
-    const snap = await db
-      .collection("memberships")
+    const snap = await db.collection("memberships")
       .where("organisationId","==",id)
       .get();
 
@@ -856,10 +990,7 @@ async function loadCommunityMembers() {
 
   membershipDocs.forEach(doc => {
     const data = doc.data();
-
-    if (data.userId) {
-      unique.set(data.userId,data);
-    }
+    if (data.userId) unique.set(data.userId,data);
   });
 
   const userIds = [...unique.keys()];
@@ -867,25 +998,13 @@ async function loadCommunityMembers() {
   const profiles = await Promise.all(
     userIds.map(async uid => {
       try {
-        const snap = await db
-          .collection("users")
-          .doc(uid)
-          .get();
+        const snap = await db.collection("users").doc(uid).get();
 
         if (!snap.exists) return null;
 
-        return {
-          uid,
-          ...snap.data()
-        };
-
+        return {uid,...snap.data()};
       } catch (error) {
-        console.warn(
-          "Could not load community member:",
-          uid,
-          error
-        );
-
+        console.warn("Could not load community member:",uid,error);
         return null;
       }
     })
@@ -898,6 +1017,83 @@ async function loadCommunityMembers() {
       (a.fullName || a.nickname || "")
         .localeCompare(b.fullName || b.nickname || "")
     );
+}
+
+/* =========================================================
+   UNREAD MESSAGE COUNTS
+
+   Reads per-user unread values from conversation/group data.
+
+   Supported conversation fields:
+   unreadCounts[uid]
+   unread[uid]
+
+   Supported group fields:
+   unreadCounts[uid]
+   unread[uid]
+
+   Group member documents may also contain:
+   unreadCount
+   unread
+========================================================= */
+
+function readUserUnread(data) {
+  if (!data) return 0;
+
+  const uid = currentUser.uid;
+
+  const values = [
+    data.unreadCounts?.[uid],
+    data.unread?.[uid],
+    data.unreadByUser?.[uid],
+    data.unreadCountByUser?.[uid]
+  ];
+
+  for (const value of values) {
+    if (value !== undefined && value !== null) {
+      return Math.max(0,Number(value) || 0);
+    }
+  }
+
+  return 0;
+}
+
+function startUnreadMonitoring() {
+  stopUnreadMonitoring();
+
+  // The individual inbox/group listeners also refresh the
+  // displayed unread counts when their documents change.
+  // This listener keeps the bottom navigation badge updated.
+  const conversationQuery = db.collection("conversations")
+    .where("participants","array-contains",currentUser.uid)
+    .limit(100);
+
+  const stop = conversationQuery.onSnapshot(snapshot => {
+    let total = 0;
+
+    snapshot.forEach(doc => {
+      total += readUserUnread(doc.data());
+    });
+
+    // Include unread group counts already loaded in the list.
+    communityGroups.forEach(group => {
+      total += group.unread || 0;
+    });
+
+    setBadge($("chatBadge"),total);
+  },error => {
+    console.warn("Unread count listener:",error);
+  });
+
+  unreadUnsubscribers.push(stop);
+}
+
+function stopUnreadMonitoring() {
+  unreadUnsubscribers.forEach(stop => {
+    try { stop(); } catch(e) {}
+  });
+
+  unreadUnsubscribers = [];
 }
 
 /* =========================================================
@@ -947,8 +1143,7 @@ function loadInbox() {
   container.innerHTML =
     `<div class="muted">Loading conversations...</div>`;
 
-  unsubInbox = db
-    .collection("conversations")
+  unsubInbox = db.collection("conversations")
     .where("participants","array-contains",currentUser.uid)
     .orderBy("updatedAt","desc")
     .limit(100)
@@ -967,13 +1162,8 @@ function loadInbox() {
         let profile = {};
 
         try {
-          const userDoc = await db
-            .collection("users")
-            .doc(otherUid)
-            .get();
-
+          const userDoc = await db.collection("users").doc(otherUid).get();
           profile = userDoc.exists ? userDoc.data() : {};
-
         } catch (error) {
           console.warn("Could not load conversation profile",error);
         }
@@ -983,12 +1173,15 @@ function loadInbox() {
           name:profile.fullName || profile.nickname || "Unknown user",
           avatar:profile.photoURL || profile.profilePicture || "",
           preview:conversation.lastMessage || "No messages yet",
-          updatedAt:conversation.updatedAt
+          updatedAt:conversation.updatedAt,
+          unread:readUserUnread(conversation)
         });
       }
 
       inboxChats = rows;
       renderChats(rows,false);
+
+      refreshBottomUnreadBadge();
 
     },error => {
       console.error("Inbox listener:",error);
@@ -1029,32 +1222,77 @@ function loadGroups() {
     ].filter(Boolean))
   ];
 
-  const query = db
-    .collection("groups")
+  const query = db.collection("groups")
     .where("organisationId","in",orgIds)
     .orderBy("updatedAt","desc")
     .limit(100);
 
-  unsubGroups = query.onSnapshot(snapshot => {
+  unsubGroups = query.onSnapshot(async snapshot => {
+    const rows = [];
 
-    communityGroups = snapshot.docs.map(doc => {
+    for (const doc of snapshot.docs) {
       const group = doc.data();
 
-      return {
+      let unread = readUserUnread(group);
+
+      // If the group stores unread count in the member record,
+      // use that value as a fallback.
+      if (!unread) {
+        try {
+          const memberSnap = await db.collection("groups")
+            .doc(doc.id)
+            .collection("members")
+            .doc(currentUser.uid)
+            .get();
+
+          if (memberSnap.exists) {
+            const memberData = memberSnap.data();
+
+            unread = Number(
+              memberData.unreadCount ??
+              memberData.unread ??
+              0
+            ) || 0;
+          }
+        } catch(error) {
+          console.warn("Could not load group unread count:",error);
+        }
+      }
+
+      rows.push({
         id:doc.id,
         name:group.name || "Unnamed group",
         avatar:group.logoUrl || group.photoURL || "",
         preview:group.lastMessage || "No messages yet",
-        updatedAt:group.updatedAt
-      };
-    });
+        updatedAt:group.updatedAt,
+        unread
+      });
+    }
 
-    renderChats(communityGroups,true);
+    communityGroups = rows;
+    renderChats(rows,true);
+    refreshBottomUnreadBadge();
 
   },error => {
     console.error("Groups listener:",error);
     container.innerHTML = errorBox(error);
   });
+}
+
+/* =========================================================
+   REFRESH BOTTOM UNREAD BADGE
+========================================================= */
+
+function refreshBottomUnreadBadge() {
+  let total = inboxChats.reduce(
+    (sum,chat) => sum + (Number(chat.unread) || 0),0
+  );
+
+  total += communityGroups.reduce(
+    (sum,group) => sum + (Number(group.unread) || 0),0
+  );
+
+  setBadge($("chatBadge"),total);
 }
 
 /* =========================================================
@@ -1085,13 +1323,18 @@ function renderChats(chats,isGroup) {
   }
 
   container.innerHTML = chats.map(chat => {
-
     const url = isGroup
       ? `inbox.html?type=group&id=${encodeURIComponent(chat.id)}`
       : `inbox.html?type=direct&id=${encodeURIComponent(chat.id)}`;
 
+    const detailsUrl = isGroup
+      ? `group-details.html?id=${encodeURIComponent(chat.id)}`
+      : "";
+
     return `
-      <div class="chat-item" onclick="location.href='${url}'">
+      <div class="chat-item ${chat.unread > 0 ? "unread" : ""}"
+           onclick="openConversation('${esc(url)}')">
+
         ${photo(chat.avatar,chat.name,isGroup)}
 
         <div class="chat-details">
@@ -1103,37 +1346,38 @@ function renderChats(chats,isGroup) {
           <div class="chat-preview">${esc(chat.preview)}</div>
         </div>
 
-        <i class="ph ph-caret-right" style="color:#9ca3af"></i>
+        <div class="item-actions">
+          ${
+            chat.unread > 0
+              ? `<span class="unread-badge">${chat.unread > 99 ? "99+" : chat.unread}</span>`
+              : ""
+          }
+
+          ${
+            isGroup
+              ? `<button class="item-more"
+                   title="Group details"
+                   onclick="event.stopPropagation();openGroupDetails('${esc(chat.id)}')">
+                   <i class="ph ph-dots-three"></i>
+                 </button>`
+              : `<i class="ph ph-caret-right" style="color:#9ca3af"></i>`
+          }
+        </div>
       </div>`;
   }).join("");
 }
 
-/* =========================================================
-   ERROR DISPLAY
-========================================================= */
+window.openConversation = function(url) {
+  location.href = url;
+};
 
-function errorBox(error) {
-  return `
-    <div class="empty">
-      <i class="ph ph-warning-circle"></i>
-      Unable to load this list.
-      <br>
-      <small>${esc(error.message || "Please try again.")}</small>
-    </div>`;
-}
-
-function showError(message,error) {
-  console.error(message,error);
-
-  $("chatListContainer").innerHTML =
-    errorBox(error || {message});
-}
+window.openGroupDetails = function(groupId) {
+  location.href =
+    `group-details.html?id=${encodeURIComponent(groupId)}`;
+};
 
 /* =========================================================
    GLOBAL SEARCH
-   1. Search people in the active community.
-   2. Search real organisations.
-   3. Join a community by clicking Join.
 ========================================================= */
 
 window.showSearchResults = function() {
@@ -1164,7 +1408,7 @@ async function renderSearchResults(term) {
   if (!allCommunities.length) {
     try {
       await loadAllCommunities();
-    } catch (error) {
+    } catch(error) {
       console.error(error);
     }
   }
@@ -1183,27 +1427,20 @@ async function renderSearchResults(term) {
 
         return term.length >= 1 &&
           (name.includes(normal) || email.includes(normal));
-
-      }).slice(0,12)
+      }).slice(0,15)
     : [];
 
-  const joinedIds = new Set(
-    userCommunities.map(c => c.docId)
-  );
+  const joinedIds = new Set(userCommunities.map(c => c.docId));
 
   const communities = allCommunities.filter(c => {
     const name = (c.data.name || "").toLowerCase();
-
-    const description = (
-      c.data.description || ""
-    ).toLowerCase();
+    const description = (c.data.description || "").toLowerCase();
 
     const matches = !term ||
       name.includes(normal) ||
       description.includes(normal);
 
     return matches && !joinedIds.has(c.docId);
-
   }).slice(0,20);
 
   let html = "";
@@ -1216,7 +1453,9 @@ async function renderSearchResults(term) {
 
     if (people.length) {
       html += people.map(person => `
-        <div class="result-row" onclick="startDirectChat('${esc(person.uid)}')">
+        <div class="result-row"
+             onclick="startDirectChat('${esc(person.uid)}')">
+
           ${photo(
             person.photoURL || person.profilePicture,
             person.fullName || person.nickname
@@ -1226,7 +1465,6 @@ async function renderSearchResults(term) {
             <div class="result-name">
               ${esc(person.fullName || person.nickname || "Member")}
             </div>
-
             <div class="result-sub">
               ${esc(person.email || "Community member")}
             </div>
@@ -1255,17 +1493,16 @@ async function renderSearchResults(term) {
       </div>`;
   }
 
-  html += `
-    <div class="result-heading">Communities to join</div>`;
+  html += `<div class="result-heading">Communities to join</div>`;
 
   if (communities.length) {
     html += communities.map(c => `
       <div class="result-row" onclick="joinCommunity('${esc(c.docId)}')">
+
         ${photo(c.data.logoUrl,c.data.name,true)}
 
         <div class="result-info">
           <div class="result-name">${esc(c.data.name)}</div>
-
           <div class="result-sub">
             ${esc(c.data.description || "Community")}
           </div>
@@ -1303,9 +1540,7 @@ window.startDirectChat = async function(otherUserId) {
     otherUserId
   ].sort().join("_");
 
-  const ref = db
-    .collection("conversations")
-    .doc(conversationId);
+  const ref = db.collection("conversations").doc(conversationId);
 
   try {
     const existing = await ref.get();
@@ -1335,12 +1570,9 @@ window.startDirectChat = async function(otherUserId) {
     location.href =
       `inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`;
 
-  } catch (error) {
+  } catch(error) {
     console.error("Could not open direct chat:",error);
-
-    alert(
-      "Could not open this conversation: " + error.message
-    );
+    showToast("Could not open conversation: " + error.message);
   }
 };
 
@@ -1349,18 +1581,14 @@ window.startDirectChat = async function(otherUserId) {
 ========================================================= */
 
 window.joinCommunity = async function(orgDocId) {
-  const community = allCommunities.find(
-    c => c.docId === orgDocId
-  );
+  const community = allCommunities.find(c => c.docId === orgDocId);
 
   if (!community) {
-    alert("This community could not be found.");
+    showToast("This community could not be found.");
     return;
   }
 
-  const alreadyJoined = userCommunities.some(
-    c => c.docId === orgDocId
-  );
+  const alreadyJoined = userCommunities.some(c => c.docId === orgDocId);
 
   if (alreadyJoined) {
     await switchActiveCommunity(orgDocId);
@@ -1369,8 +1597,7 @@ window.joinCommunity = async function(orgDocId) {
   }
 
   try {
-    const existing = await db
-      .collection("memberships")
+    const existing = await db.collection("memberships")
       .where("userId","==",currentUser.uid)
       .where("organisationId","==",orgDocId)
       .limit(1)
@@ -1386,24 +1613,16 @@ window.joinCommunity = async function(orgDocId) {
 
     await loadUserCommunities();
     await loadCommunityMembers();
-
     await switchActiveCommunity(orgDocId);
 
     closeSearchResults();
     $("globalSearch").value = "";
 
-    alert(
-      "You have joined " +
-      (community.data.name || "the community") +
-      "."
-    );
+    showToast("You have joined " + (community.data.name || "the community"));
 
-  } catch (error) {
+  } catch(error) {
     console.error("Community join failed:",error);
-
-    alert(
-      "Could not join this community: " + error.message
-    );
+    showToast("Could not join this community: " + error.message);
   }
 };
 
@@ -1447,27 +1666,22 @@ window.openSwitchModal = function() {
 };
 
 window.switchActiveCommunity = async function(docId) {
-  const selected = userCommunities.find(
-    c => c.docId === docId
-  );
+  const selected = userCommunities.find(c => c.docId === docId);
 
   if (!selected) {
-    alert("You are not a member of that community.");
+    showToast("You are not a member of that community.");
     return;
   }
 
   try {
-    await db.collection("users")
-      .doc(currentUser.uid)
-      .update({
-        activeCommunityId:selected.docId
-      });
+    await db.collection("users").doc(currentUser.uid).update({
+      activeCommunityId:selected.docId
+    });
 
     activeCommunity = selected;
     userProfile.activeCommunityId = selected.docId;
 
     updateCommunityBar();
-
     await loadCommunityMembers();
 
     closeModal("switchModal");
@@ -1481,18 +1695,30 @@ window.switchActiveCommunity = async function(docId) {
       loadGroups();
     }
 
-    // Refresh search results if the search panel is open.
     if ($("searchResults").classList.contains("show")) {
       renderSearchResults($("globalSearch").value.trim());
     }
 
-  } catch (error) {
+  } catch(error) {
     console.error("Community switch failed:",error);
-
-    alert(
-      "Could not switch community: " + error.message
-    );
+    showToast("Could not switch community: " + error.message);
   }
+};
+
+/* =========================================================
+   COMMUNITY DETAILS
+========================================================= */
+
+window.openCommunityDetails = function() {
+  $("moreMenu").classList.remove("show");
+
+  if (!activeCommunity) {
+    showToast("Select a community first.");
+    return;
+  }
+
+  location.href =
+    `community-details.html?id=${encodeURIComponent(activeCommunity.docId)}`;
 };
 
 /* =========================================================
@@ -1501,7 +1727,6 @@ window.switchActiveCommunity = async function(docId) {
 
 window.toggleMenu = function(event) {
   event.stopPropagation();
-
   $("moreMenu").classList.toggle("show");
 };
 
@@ -1519,7 +1744,7 @@ window.openAddGroupModal = async function() {
   $("moreMenu").classList.remove("show");
 
   if (!activeCommunity) {
-    alert("Join or select a community before creating a group.");
+    showToast("Join or select a community before creating a group.");
     return;
   }
 
@@ -1536,25 +1761,18 @@ window.openAddGroupModal = async function() {
   try {
     await loadCommunityMembers();
     renderGroupMembers();
-
-  } catch (error) {
+  } catch(error) {
     console.error("Member loading failed:",error);
-
     $("groupMembersList").innerHTML = errorBox(error);
   }
 };
 
 /* =========================================================
    RENDER GROUP MEMBERS
-
-   Selections are kept in a Set, so filtering does not
-   remove previously selected members.
 ========================================================= */
 
 function renderGroupMembers() {
-  const term = (
-    $("memberSearch").value || ""
-  ).trim().toLowerCase();
+  const term = ($("memberSearch").value || "").trim().toLowerCase();
 
   const people = communityMembers.filter(person => {
     const name = (
@@ -1591,7 +1809,6 @@ function renderGroupMembers() {
         <div class="member-name">
           ${esc(person.fullName || person.nickname || "Member")}
         </div>
-
         <div class="member-email">
           ${esc(person.email || "Community member")}
         </div>
@@ -1618,14 +1835,14 @@ window.filterGroupMembers = function() {
 
 window.createGroup = async function() {
   if (!activeCommunity) {
-    alert("Select a community first.");
+    showToast("Select a community first.");
     return;
   }
 
   const name = $("groupName").value.trim();
 
   if (!name) {
-    alert("Enter a group name.");
+    showToast("Enter a group name.");
     $("groupName").focus();
     return;
   }
@@ -1638,24 +1855,22 @@ window.createGroup = async function() {
   }
 
   if (selected.length < 2) {
-    alert("Select at least one other community member.");
+    showToast("Select at least one other community member.");
     return;
   }
 
   if (selected.length > 400) {
-    alert("Please create a smaller group. You can select up to 400 members.");
+    showToast("You can select up to 400 members.");
     return;
   }
 
   const button = $("createGroupButton");
 
   button.disabled = true;
-  button.innerHTML =
-    '<span class="spinner"></span> Creating group...';
+  button.innerHTML = '<span class="spinner"></span> Creating group...';
 
   try {
     const groupRef = db.collection("groups").doc();
-
     const batch = db.batch();
 
     batch.set(groupRef,{
@@ -1670,14 +1885,11 @@ window.createGroup = async function() {
     });
 
     selected.forEach(uid => {
-      batch.set(
-        groupRef.collection("members").doc(uid),
-        {
-          userId:uid,
-          role:uid === currentUser.uid ? "admin" : "member",
-          joinedAt:FV.serverTimestamp()
-        }
-      );
+      batch.set(groupRef.collection("members").doc(uid),{
+        userId:uid,
+        role:uid === currentUser.uid ? "admin" : "member",
+        joinedAt:FV.serverTimestamp()
+      });
     });
 
     await batch.commit();
@@ -1687,12 +1899,9 @@ window.createGroup = async function() {
     location.href =
       `inbox.html?type=group&id=${encodeURIComponent(groupRef.id)}`;
 
-  } catch (error) {
+  } catch(error) {
     console.error("Group creation failed:",error);
-
-    alert(
-      "Could not create the group: " + error.message
-    );
+    showToast("Could not create the group: " + error.message);
 
   } finally {
     button.disabled = false;
@@ -1713,7 +1922,6 @@ document.addEventListener("keydown",event => {
     closeModal("switchModal");
     closeModal("groupModal");
     closeSearchResults();
-
     $("moreMenu").classList.remove("show");
   }
 });
@@ -1728,6 +1936,16 @@ document.addEventListener("click",event => {
   ) {
     closeSearchResults();
   }
+});
+
+/* =========================================================
+   CLEANUP
+========================================================= */
+
+window.addEventListener("beforeunload",() => {
+  if (unsubInbox) unsubInbox();
+  if (unsubGroups) unsubGroups();
+  stopUnreadMonitoring();
 });
 
 /* =========================================================
