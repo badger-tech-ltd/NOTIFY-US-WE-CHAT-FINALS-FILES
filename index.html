@@ -167,6 +167,46 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+
+        .notice-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.raise-concern-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border: 1px solid rgba(100, 116, 139, 0.25);
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.raise-concern-btn:hover {
+    background: rgba(100, 116, 139, 0.08);
+    color: #334155;
+    border-color: rgba(100, 116, 139, 0.45);
+}
+
+.raise-concern-btn span {
+    font-size: 16px;
+    line-height: 1;
+}
         
         /* Read More Button */
         .read-more-btn {
@@ -298,7 +338,7 @@
         <div class="brand-container" onclick="window.location.reload()">
             <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo" class="brand-logo">
             <div class="brand-text">
-                <h1>NotifyUsWeChat</h1>
+                <h1>Notify Us We Chat</h1>
                 <p>Everything in one app</p>
             </div>
         </div>
@@ -308,7 +348,7 @@
                 <i class="ph ph-magnifying-glass"></i>
             </button>
             <a href="notify-ai.html" class="icon-btn ai-header-btn" aria-label="Notify AI" title="Notify AI">
-                <span class="ai-symbol">AI</span>
+                <span class="ai-symbol">Ai</span>
             </a>
             <button class="icon-btn bell-btn" onclick="window.location.href='notifications.html'" aria-label="Notifications">
                 <i class="ph ph-bell"></i>
@@ -322,18 +362,25 @@
         <!-- Injected via JS -->
     </section>
 
-    <!-- MAIN CONTENT -->
-    <main id="feedContainer">
-        <div class="feed-container">
+<!-- MAIN CONTENT -->
+<main id="feedContainer">
+    <div class="feed-container">
+
+        <div class="notice-header">
             <h1 class="page-title">Notice Board</h1>
-            
-            <div id="noticesContainer">
-                <!-- Notices injected via JS -->
-            </div>
-            
-            <div style="height: 80px;"></div>
+
+            <a href="raise-concern.html" class="raise-concern-btn">
+                <span>＋</span> Raise a Concern
+            </a>
         </div>
-    </main>
+
+        <div id="noticesContainer">
+            <!-- Notices injected via JS -->
+        </div>
+
+        <div style="height: 80px;"></div>
+    </div>
+</main>
 
     <!-- FLOATING MENU BUTTON -->
     <button class="floating-menu-btn" id="floatingMenuBtn" onclick="window.location.href='menu.html'">
