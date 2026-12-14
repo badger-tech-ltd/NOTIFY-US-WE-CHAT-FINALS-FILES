@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Policies & Regulations | NotifyUs</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Loader */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer;
+        }
+        .header-title {
+            font-size: 16px; font-weight: 800; flex: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 750px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* Editor card */
+        .editor-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .editor-card h2 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .editor-card p {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: var(--white);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.5;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--black);
+        }
+
+        /* PDF upload area */
+        .pdf-zone {
+            border: 2px dashed var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--off-white);
+        }
+        .pdf-zone:hover {
+            border-color: var(--black);
+            background: #f3f4f6;
+        }
+        .pdf-zone i {
+            font-size: 28px;
+            color: var(--gray);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .pdf-zone strong { font-size: 12px; display: block; }
+        .pdf-zone span { font-size: 11px; color: var(--gray); }
+        .pdf-attached {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #eff6ff;
+            border-left: 3px solid var(--primary-blue);
+            border-radius: var(--radius-sm);
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+        .pdf-attached.show { display: flex; }
+        .pdf-attached .info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .pdf-attached .info i { font-size: 20px; color: var(--primary-blue); }
+        .pdf-attached .info span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 600;
+        }
+        .pdf-attached button {
+            border: 0;
+            background: transparent;
+            color: var(--error-red);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+        .btn-primary:hover { background: var(--dark-gray); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--light-gray);
+        }
+        .btn-secondary:hover { background: var(--off-white); }
+
+        /* Policies list */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .section-header h3 {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .count-badge {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .policies-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .policy-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .policy-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .policy-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--black);
+            line-height: 1.3;
+            word-break: break-word;
+            flex: 1;
+        }
+        .policy-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .icon-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--light-gray);
+            background: var(--white);
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .icon-action:hover { background: var(--off-white); }
+        .icon-action.danger {
+            color: var(--error-red);
+            border-color: #ffcdd2;
+            background: #ffebee;
+        }
+        .icon-action.danger:hover {
+            background: var(--error-red);
+            color: var(--white);
+        }
+
+        .policy-meta {
+            font-size: 11px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .policy-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--dark-gray);
+            white-space: pre-wrap;
+            word-break: break-word;
+            border-top: 1px solid var(--light-gray);
+            padding-top: 10px;
+        }
+        .policy-pdf {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: var(--radius-sm);
+        }
+        .policy-pdf i {
+            font-size: 22px;
+            color: var(--primary-blue);
+            flex-shrink: 0;
+        }
+        .policy-pdf .pdf-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .policy-pdf .pdf-info strong {
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .policy-pdf .pdf-info span {
+            font-size: 10px;
+            color: var(--gray);
+        }
+        .policy-pdf a {
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: var(--primary-blue);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        /* Empty state */
+        .empty-state {
+            background: var(--white);
+            border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md);
+            text-align: center;
+            padding: 35px 18px;
+            color: var(--gray);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .empty-state i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 380px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center; transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+        .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5; }
+        .modal-options { display: flex; flex-direction: column; gap: 8px; }
+        .modal-opt-btn {
+            width: 100%; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .modal-opt-btn.danger {
+            color: var(--error-red); border-color: #ffcdd2; background: #ffebee;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: var(--white); padding: 10px 18px;
+            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-md);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading policies...</span>
+</div>
+
+<!-- Header -->
+<header>
+    <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
+    <div class="header-title" id="headerTitle">Policies & Regulations</div>
+</header>
+
+<!-- Main -->
+<main>
+
+    <!-- Editor -->
+    <section class="editor-card">
+        <h2 id="editorHeading"><i class="ph ph-file-plus"></i> Create or Update Policy</h2>
+        <p>Write a policy directly or attach a PDF document.</p>
+
+        <div class="form-group">
+            <label for="policyTitle">Policy Title</label>
+            <input type="text" id="policyTitle" maxlength="120" placeholder="e.g. Code of Conduct, Membership Rules">
+        </div>
+
+        <div class="form-group">
+            <label for="policyText">Policy Text (Optional if PDF is attached)</label>
+            <textarea id="policyText" placeholder="Write the full policy content here..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Attach PDF (Optional)</label>
+            <div class="pdf-zone" onclick="document.getElementById('pdfInput').click()">
+                <i class="ph ph-file-pdf"></i>
+                <strong>Click to upload PDF</strong>
+                <span>Maximum 20 MB</span>
+            </div>
+            <div class="pdf-attached" id="pdfAttached">
+                <div class="info">
+                    <i class="ph ph-file-pdf"></i>
+                    <span id="pdfName">document.pdf</span>
+                </div>
+                <button type="button" onclick="clearPdf()" title="Remove PDF"><i class="ph ph-x"></i></button>
+            </div>
+            <input type="file" id="pdfInput" accept="application/pdf,.pdf" style="display: none;">
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-secondary" id="cancelEditBtn" style="display: none;" onclick="cancelEdit()">Cancel Edit</button>
+            <button class="btn btn-primary" id="saveBtn" onclick="savePolicy()">
+                <i class="ph ph-check-circle"></i> <span id="saveBtnText">Save Policy</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Policies List -->
+    <section>
+        <div class="section-header">
+            <h3>Community Policies</h3>
+            <span class="count-badge" id="policiesCount">0 policies</span>
+        </div>
+
+        <div class="policies-list" id="policiesList">
+            <div class="empty-state">
+                <i class="ph ph-file-text"></i>
+                Loading policies...
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-title">Delete Policy</div>
+        <div class="modal-desc" id="deleteModalDesc">Are you sure you want to permanently delete this policy?</div>
+        <div class="modal-options">
+            <button class="modal-opt-btn danger" onclick="confirmDelete()">
+                <i class="ph ph-trash"></i> Yes, delete
+            </button>
+            <button class="modal-opt-btn" onclick="closeModal('deleteModal')">
+                <i class="ph ph-x"></i> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
+/* =====================================================
+   2. HELPERS & STATE
+===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function formatDate(value) {
+    if (!value) return "";
+    let d;
+    if (value.toDate) d = value.toDate();
+    else if (value.seconds) d = new Date(value.seconds * 1000);
+    else d = new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+let currentUser = null;
+let userProfile = {};
+let communityId = null;
+let communityData = {};
+let policies = [];
+let editingPolicyId = null;
+let pendingPdfFile = null;
+let pendingPdfUrl = null;       // if existing policy has a PDF being kept
+let pendingPdfName = null;
+let pendingDeleteId = null;
+let unsubscribePolicies = null;
+
+/* =====================================================
+   3. INITIALIZATION
+===================================================== */
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    const params = new URLSearchParams(location.search);
+    communityId = params.get("id");
+
+    if (!communityId) {
+        try {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
+        } catch (e) {}
+    }
+
+    if (!communityId) {
+        alert("No community selected. Redirecting...");
+        location.href = "index.html";
+        return;
+    }
+
+    $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
+
+    try {
+        const uSnap = await db.collection("users").doc(user.uid).get();
+        if (uSnap.exists) userProfile = uSnap.data();
+
+        const cSnap = await db.collection("organisations").doc(communityId).get();
+        if (!cSnap.exists) throw new Error("Community not found.");
+        communityData = cSnap.data();
+
+        $("headerTitle").textContent = `${communityData.name || "Community"} Policies`;
+
+        listenToPolicies();
+        $("pageLoader").style.display = "none";
+
+    } catch (err) {
+        console.error("Init error:", err);
+        $("policiesList").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                Unable to load policies.<br>
+                <small>${esc(err.message)}</small>
+            </div>`;
+        $("pageLoader").style.display = "none";
+    }
+});
+
+/* =====================================================
+   4. REAL-TIME POLICIES LISTENER
+===================================================== */
+function listenToPolicies() {
+    if (unsubscribePolicies) unsubscribePolicies();
+
+    const list = $("policiesList");
+
+    unsubscribePolicies = db.collection("communityPolicies")
+        .where("communityId", "==", communityId)
+        .orderBy("updatedAt", "desc")
+        .limit(200)
+        .onSnapshot(snapshot => {
+            policies = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderPolicies();
+        }, err => {
+            console.error("Policies listener error:", err);
+            list.innerHTML = `
+                <div class="empty-state">
+                    <i class="ph ph-warning-circle"></i>
+                    Failed to load policies.<br>
+                    <small>${esc(err.message)}</small>
+                </div>`;
+        });
+}
+
+/* =====================================================
+   5. RENDER POLICIES
+===================================================== */
+function renderPolicies() {
+    const list = $("policiesList");
+    $("policiesCount").textContent = `${policies.length} polic${policies.length === 1 ? "y" : "ies"}`;
+
+    if (!policies.length) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-file-text"></i>
+                No policies added yet.<br>
+                Use the editor above to create the first policy.
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = policies.map(p => {
+        const author = p.uploaderName || "Community member";
+        const updated = formatDate(p.updatedAt || p.createdAt);
+        const isEdited = p.editedAt ? " (edited)" : "";
+
+        const pdfBlock = p.pdfUrl ? `
+            <div class="policy-pdf">
+                <i class="ph ph-file-pdf"></i>
+                <div class="pdf-info">
+                    <strong>${esc(p.pdfName || "Policy Document.pdf")}</strong>
+                    <span>PDF Attachment</span>
+                </div>
+                <a href="${esc(p.pdfUrl)}" target="_blank" rel="noopener">Open PDF</a>
+            </div>
+        ` : "";
+
+        const textBlock = p.text ? `<div class="policy-text">${esc(p.text)}</div>` : "";
+
+        return `
+            <div class="policy-card">
+                <div class="policy-header">
+                    <div class="policy-title">${esc(p.title || "Untitled Policy")}</div>
+                    <div class="policy-actions">
+                        <button class="icon-action" title="Edit policy" onclick="editPolicy('${esc(p.id)}')">
+                            <i class="ph ph-pencil-simple"></i>
+                        </button>
+                        <button class="icon-action danger" title="Delete policy" onclick="promptDelete('${esc(p.id)}')">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="policy-meta">
+                    <i class="ph ph-user"></i> ${esc(author)}
+                    ${updated ? `<span>•</span> <i class="ph ph-calendar-blank"></i> ${esc(updated)}${isEdited}` : ""}
+                </div>
+                ${textBlock}
+                ${pdfBlock}
+            </div>
+        `;
+    }).join("");
+}
+
+/* =====================================================
+   6. PDF UPLOAD HANDLING
+===================================================== */
+$("pdfInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        showToast("Please select a PDF file.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        showToast("PDF is too large. Maximum 20 MB.");
+        e.target.value = "";
+        return;
+    }
+
+    pendingPdfFile = file;
+    $("pdfName").textContent = file.name;
+    $("pdfAttached").classList.add("show");
+});
+
+function clearPdf() {
+    pendingPdfFile = null;
+    pendingPdfUrl = null;
+    pendingPdfName = null;
+    $("pdfInput").value = "";
+    $("pdfAttached").classList.remove("show");
+}
+
+async function uploadPdfToCloudinary(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`;
+    const response = await fetch(endpoint, { method: "POST", body: formData });
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+        throw new Error(result.error?.message || "PDF upload failed.");
+    }
+
+    return {
+        url: result.secure_url,
+        name: file.name
+    };
+}
+
+/* =====================================================
+   7. SAVE POLICY (CREATE OR UPDATE)
+===================================================== */
+async function savePolicy() {
+    const title = $("policyTitle").value.trim();
+    const text = $("policyText").value.trim();
+
+    if (!title) {
+        showToast("Please enter a policy title.");
+        $("policyTitle").focus();
+        return;
+    }
+
+    if (!text && !pendingPdfFile && !pendingPdfUrl) {
+        showToast("Please write the policy text or attach a PDF.");
+        return;
+    }
+
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    btn.innerHTML = `<i class="ph ph-spinner"></i> Saving...`;
+
+    try {
+        let pdfUrl = pendingPdfUrl;
+        let pdfName = pendingPdfName;
+
+        if (pendingPdfFile) {
+            const uploaded = await uploadPdfToCloudinary(pendingPdfFile);
+            pdfUrl = uploaded.url;
+            pdfName = uploaded.name;
+        }
+
+        const baseData = {
+            communityId: communityId,
+            title: title,
+            text: text,
+            pdfUrl: pdfUrl || null,
+            pdfName: pdfName || null,
+            uploaderName: userProfile.fullName || "Community member",
+            updatedAt: FV.serverTimestamp()
+        };
+
+        if (editingPolicyId) {
+            baseData.editedAt = FV.serverTimestamp();
+            await db.collection("communityPolicies").doc(editingPolicyId).update(baseData);
+            showToast("Policy updated.");
+        } else {
+            baseData.addedBy = currentUser.uid;
+            baseData.uploaderEmail = userProfile.email || currentUser.email || "";
+            baseData.createdAt = FV.serverTimestamp();
+            await db.collection("communityPolicies").add(baseData);
+            showToast("Policy saved.");
+        }
+
+        resetEditor();
+
+    } catch (err) {
+        console.error("Save policy error:", err);
+        showToast("Failed to save: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="ph ph-check-circle"></i> <span id="saveBtnText">Save Policy</span>`;
+    }
+}
+
+/* =====================================================
+   8. EDIT / CANCEL
+===================================================== */
+function editPolicy(policyId) {
+    const p = policies.find(x => x.id === policyId);
+    if (!p) return;
+
+    editingPolicyId = policyId;
+
+    $("policyTitle").value = p.title || "";
+    $("policyText").value = p.text || "";
+
+    pendingPdfFile = null;
+    pendingPdfUrl = p.pdfUrl || null;
+    pendingPdfName = p.pdfName || null;
+
+    if (pendingPdfUrl) {
+        $("pdfName").textContent = pendingPdfName || "attached.pdf";
+        $("pdfAttached").classList.add("show");
+    } else {
+        $("pdfAttached").classList.remove("show");
+    }
+
+    $("editorHeading").innerHTML = `<i class="ph ph-pencil-simple"></i> Edit Policy`;
+    $("saveBtnText").textContent = "Update Policy";
+    $("cancelEditBtn").style.display = "flex";
+
+    $("policyTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("policyTitle").focus();
+}
+
+function cancelEdit() {
+    resetEditor();
+}
+
+function resetEditor() {
+    editingPolicyId = null;
+    pendingPdfFile = null;
+    pendingPdfUrl = null;
+    pendingPdfName = null;
+
+    $("policyTitle").value = "";
+    $("policyText").value = "";
+    $("pdfInput").value = "";
+    $("pdfAttached").classList.remove("show");
+
+    $("editorHeading").innerHTML = `<i class="ph ph-file-plus"></i> Create or Update Policy`;
+    $("saveBtnText").textContent = "Save Policy";
+    $("cancelEditBtn").style.display = "none";
+}
+
+/* =====================================================
+   9. DELETE POLICY
+===================================================== */
+function promptDelete(policyId) {
+    const p = policies.find(x => x.id === policyId);
+    if (!p) return;
+
+    pendingDeleteId = policyId;
+    $("deleteModalDesc").textContent = `Delete "${p.title || "this policy"}" permanently?`;
+    $("deleteModal").classList.add("active");
+}
+
+async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    pendingDeleteId = null;
+    closeModal("deleteModal");
+
+    try {
+        await db.collection("communityPolicies").doc(id).delete();
+        showToast("Policy deleted.");
+
+        if (editingPolicyId === id) resetEditor();
+    } catch (err) {
+        console.error("Delete policy error:", err);
+        showToast("Failed to delete: " + err.message);
+    }
+}
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+/* =====================================================
+   10. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+window.savePolicy = savePolicy;
+window.editPolicy = editPolicy;
+window.cancelEdit = cancelEdit;
+window.clearPdf = clearPdf;
+window.promptDelete = promptDelete;
+window.confirmDelete = confirmDelete;
+window.closeModal = closeModal;
+
+window.addEventListener("beforeunload", () => {
+    if (unsubscribePolicies) unsubscribePolicies();
+});
+</script>
+</body>
+</html>
