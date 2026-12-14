@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Community Polls | NotifyUs</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Loader */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer;
+        }
+        .header-title {
+            font-size: 16px; font-weight: 800; flex: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* Builder card */
+        .builder-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .builder-card h2 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .builder-card p {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: var(--white);
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus { border-color: var(--black); }
+
+        .helper {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        /* Contestant rows */
+        .contestant-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .contestant-row input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            outline: none;
+        }
+        .contestant-row input[type="email"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            outline: none;
+        }
+        .contestant-row .remove-contestant {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            border: 1px solid #ffcdd2;
+            background: #ffebee;
+            color: var(--error-red);
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .contestant-photo-preview {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700;
+            overflow: hidden;
+            flex-shrink: 0;
+            color: var(--dark-gray);
+        }
+        .contestant-photo-preview img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        .btn-add-contestant {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px dashed var(--light-gray);
+            background: var(--off-white);
+            color: var(--dark-gray);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-add-contestant:hover {
+            background: var(--white);
+            border-color: var(--black);
+        }
+
+        /* Position card */
+        .position-builder {
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 12px;
+            background: var(--off-white);
+        }
+        .position-builder-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .position-builder-header h4 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--dark-gray);
+        }
+        .position-builder-header button {
+            border: 0;
+            background: transparent;
+            color: var(--error-red);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Voters input */
+        .voters-mode-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .voters-mode-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid var(--light-gray);
+            background: var(--white);
+            color: var(--gray);
+            cursor: pointer;
+        }
+        .voters-mode-btn.active {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+
+        /* Actions */
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+        .btn-primary:hover { background: var(--dark-gray); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--light-gray);
+        }
+        .btn-secondary:hover { background: var(--off-white); }
+
+        /* Polls list */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .section-header h3 {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .count-badge {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .polls-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .poll-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .poll-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .poll-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--black);
+            line-height: 1.3;
+            flex: 1;
+        }
+        .poll-status {
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .poll-status.active {
+            background: #eff6ff;
+            color: var(--primary-blue);
+        }
+        .poll-status.closed {
+            background: #f3f4f6;
+            color: var(--gray);
+        }
+        .poll-meta {
+            font-size: 11px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        /* Position block inside poll */
+        .position-block {
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            background: var(--off-white);
+        }
+        .position-block h4 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* Voting progress */
+        .vote-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--gray);
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--light-gray);
+        }
+        .vote-progress strong { color: var(--black); }
+
+        /* Contestant cards */
+        .contestant-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .contestant-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .contestant-card:hover { border-color: var(--black); }
+        .contestant-card.voted {
+            border-color: var(--primary-blue);
+            background: #eff6ff;
+        }
+        .contestant-card.winner {
+            border-color: var(--success-green);
+            background: #e8f7ee;
+        }
+        .contestant-photo {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            background: var(--black);
+            color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 15px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .contestant-photo img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .contestant-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .contestant-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--black);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .contestant-email {
+            font-size: 11px;
+            color: var(--gray);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+        .contestant-votes {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            white-space: nowrap;
+        }
+        .contestant-votes.winner {
+            color: var(--success-green);
+        }
+        .contestant-check {
+            font-size: 20px;
+            color: var(--primary-blue);
+        }
+
+        /* Closed results */
+        .results-note {
+            font-size: 11px;
+            color: var(--gray);
+            text-align: center;
+            padding: 6px;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--light-gray);
+        }
+
+        /* Empty state */
+        .empty-state {
+            background: var(--white);
+            border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md);
+            text-align: center;
+            padding: 35px 18px;
+            color: var(--gray);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .empty-state i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 380px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center; transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+        .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5; }
+        .modal-options { display: flex; flex-direction: column; gap: 8px; }
+        .modal-opt-btn {
+            width: 100%; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .modal-opt-btn.danger {
+            color: var(--error-red); border-color: #ffcdd2; background: #ffebee;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: var(--white); padding: 10px 18px;
+            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-md);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Small screens */
+        @media (max-width: 480px) {
+            .contestant-row {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading polls...</span>
+</div>
+
+<!-- Header -->
+<header>
+    <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
+    <div class="header-title" id="headerTitle">Community Polls</div>
+</header>
+
+<!-- Main -->
+<main>
+
+    <!-- Poll Builder -->
+    <section class="builder-card">
+        <h2><i class="ph ph-chart-pie-slice"></i> Create New Poll</h2>
+        <p>Name this poll session. Then add one or more positions, contestants, and voting rules.</p>
+
+        <div class="form-group">
+            <label for="pollTitle">Poll Title</label>
+            <input type="text" id="pollTitle" maxlength="100" placeholder="e.g. 2026 Guild Elections">
+        </div>
+
+        <div id="positionsBuilder"></div>
+
+        <button type="button" class="btn-add-contestant" onclick="addPositionBlock()">
+            <i class="ph ph-plus"></i> Add another position
+        </button>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" id="publishBtn" onclick="publishPoll()">
+                <i class="ph ph-check-circle"></i> Publish Poll
+            </button>
+        </div>
+    </section>
+
+    <!-- Polls List -->
+    <section>
+        <div class="section-header">
+            <h3>Community Polls</h3>
+            <span class="count-badge" id="pollsCount">0 polls</span>
+        </div>
+
+        <div class="polls-list" id="pollsList">
+            <div class="empty-state">
+                <i class="ph ph-chart-pie-slice"></i>
+                Loading polls...
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-title">Delete Poll</div>
+        <div class="modal-desc" id="deleteModalDesc">Are you sure you want to permanently delete this poll and all its votes?</div>
+        <div class="modal-options">
+            <button class="modal-opt-btn danger" onclick="confirmDelete()">
+                <i class="ph ph-trash"></i> Yes, delete
+            </button>
+            <button class="modal-opt-btn" onclick="closeModal('deleteModal')">
+                <i class="ph ph-x"></i> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+/* =====================================================
+   2. HELPERS & STATE
+===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+function formatDateTime(value) {
+    if (!value) return "";
+    let d;
+    if (value.toDate) d = value.toDate();
+    else if (value.seconds) d = new Date(value.seconds * 1000);
+    else d = new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+let currentUser = null;
+let userProfile = {};
+let communityId = null;
+let communityData = {};
+let communityMembers = [];
+
+let polls = [];
+let votesByPoll = {};          // pollId -> array of vote documents
+let unsubscribePolls = null;
+let unsubVoteListeners = {};   // pollId -> unsubscribe
+
+let pendingDeleteId = null;
+let emailProfileCache = {};    // email -> user profile
+
+/* =====================================================
+   3. INITIALIZATION
+===================================================== */
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    const params = new URLSearchParams(location.search);
+    communityId = params.get("id");
+
+    if (!communityId) {
+        try {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
+        } catch (e) {}
+    }
+
+    if (!communityId) {
+        alert("No community selected. Redirecting...");
+        location.href = "index.html";
+        return;
+    }
+
+    $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
+
+    try {
+        const uSnap = await db.collection("users").doc(user.uid).get();
+        if (uSnap.exists) userProfile = uSnap.data();
+
+        const cSnap = await db.collection("organisations").doc(communityId).get();
+        if (!cSnap.exists) throw new Error("Community not found.");
+        communityData = cSnap.data();
+
+        $("headerTitle").textContent = `${communityData.name || "Community"} Polls`;
+
+        await loadCommunityMembers();
+
+        // Add initial position block
+        addPositionBlock();
+
+        listenToPolls();
+        $("pageLoader").style.display = "none";
+
+    } catch (err) {
+        console.error("Init error:", err);
+        $("pollsList").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                Unable to load polls.<br>
+                <small>${esc(err.message)}</small>
+            </div>`;
+        $("pageLoader").style.display = "none";
+    }
+});
+
+/* =====================================================
+   4. LOAD COMMUNITY MEMBERS (for autocomplete / voter email matching)
+===================================================== */
+async function loadCommunityMembers() {
+    try {
+        const snap = await db.collection("memberships")
+            .where("organisationId", "==", communityId)
+            .limit(500)
+            .get();
+
+        const profiles = await Promise.all(snap.docs.map(async doc => {
+            const uid = doc.data().userId;
+            if (!uid) return null;
+            try {
+                const uDoc = await db.collection("users").doc(uid).get();
+                if (!uDoc.exists) return null;
+                return { uid, ...uDoc.data() };
+            } catch { return null; }
+        }));
+        communityMembers = profiles.filter(Boolean);
+    } catch (e) { console.warn("Members load error:", e); }
+}
+
+/* =====================================================
+   5. LOOKUP PROFILE BY EMAIL
+===================================================== */
+async function lookupProfileByEmail(email) {
+    if (!email) return null;
+    const clean = email.trim().toLowerCase();
+    if (emailProfileCache[clean] !== undefined) return emailProfileCache[clean];
+
+    try {
+        const snap = await db.collection("users").where("email", "==", clean).limit(1).get();
+        if (!snap.empty) {
+            const u = snap.docs[0].data();
+            const result = { photoURL: u.photoURL || u.profilePicture || "", fullName: u.fullName || "" };
+            emailProfileCache[clean] = result;
+            return result;
+        }
+    } catch {}
+    emailProfileCache[clean] = null;
+    return null;
+}
+
+/* =====================================================
+   6. POSITION BUILDER UI
+===================================================== */
+let positionBlockCounter = 0;
+
+function addPositionBlock() {
+    positionBlockCounter++;
+    const id = "pos_" + positionBlockCounter;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "position-builder";
+    wrapper.id = id;
+
+    wrapper.innerHTML = `
+        <div class="position-builder-header">
+            <h4>Position #${positionBlockCounter}</h4>
+            <button type="button" onclick="removePositionBlock('${id}')">Remove</button>
+        </div>
+
+        <div class="form-group">
+            <label>Name of Position</label>
+            <input type="text" class="pos-title" placeholder="e.g. Prime Minister, Treasurer, Chairperson" maxlength="80">
+        </div>
+
+        <div class="form-group">
+            <label>Contestants (Name, Email, Profile Picture)</label>
+            <div class="contestants-container"></div>
+            <button type="button" class="btn-add-contestant" onclick="addContestantRow('${id}')">
+                <i class="ph ph-plus"></i> Add contestant
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label>Voting Stops At</label>
+            <input type="datetime-local" class="pos-end-time">
+        </div>
+
+        <div class="form-group">
+            <label>Who Can Vote</label>
+            <div class="voters-mode-row">
+                <button type="button" class="voters-mode-btn active" data-mode="all" onclick="setVotersMode('${id}', 'all', this)">All Community Members</button>
+                <button type="button" class="voters-mode-btn" data-mode="specific" onclick="setVotersMode('${id}', 'specific', this)">Specific Emails Only</button>
+            </div>
+            <textarea class="pos-voters-emails" placeholder="Paste voting emails separated by commas or new lines (only used when Specific Emails is selected)" style="display:none;"></textarea>
+        </div>
+    `;
+
+    $("positionsBuilder").appendChild(wrapper);
+    addContestantRow(id); // start with one contestant row
+}
+
+function removePositionBlock(id) {
+    const el = $(id);
+    if (el) el.remove();
+}
+
+function setVotersMode(positionId, mode, btn) {
+    const wrapper = $(positionId);
+    wrapper.querySelectorAll(".voters-mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const textarea = wrapper.querySelector(".pos-voters-emails");
+    textarea.style.display = mode === "specific" ? "block" : "none";
+}
+
+function addContestantRow(positionId) {
+    const wrapper = $(positionId);
+    const container = wrapper.querySelector(".contestants-container");
+
+    const row = document.createElement("div");
+    row.className = "contestant-row";
+
+    row.innerHTML = `
+        <div class="contestant-photo-preview">?</div>
+        <input type="text" class="contestant-name" placeholder="Full name" maxlength="80">
+        <input type="email" class="contestant-email" placeholder="email@example.com" onblur="autoFillContestantPhoto(this)">
+        <button type="button" class="remove-contestant" onclick="this.parentElement.remove()">
+            <i class="ph ph-x"></i>
+        </button>
+    `;
+    container.appendChild(row);
+}
+
+async function autoFillContestantPhoto(emailInput) {
+    const email = emailInput.value.trim();
+    if (!email) return;
+    const row = emailInput.closest(".contestant-row");
+    const preview = row.querySelector(".contestant-photo-preview");
+    const nameInput = row.querySelector(".contestant-name");
+
+    const profile = await lookupProfileByEmail(email);
+    if (profile) {
+        if (profile.fullName && !nameInput.value.trim()) {
+            nameInput.value = profile.fullName;
+        }
+        if (profile.photoURL) {
+            preview.innerHTML = `<img src="${esc(profile.photoURL)}" alt="">`;
+        } else {
+            preview.textContent = initials(nameInput.value || profile.fullName);
+        }
+    }
+}
+
+/* =====================================================
+   7. PUBLISH POLL
+===================================================== */
+async function publishPoll() {
+    const pollTitle = $("pollTitle").value.trim();
+    if (!pollTitle) {
+        showToast("Please enter a poll title.");
+        return;
+    }
+
+    const blocks = document.querySelectorAll(".position-builder");
+    if (!blocks.length) {
+        showToast("Add at least one position.");
+        return;
+    }
+
+    const positions = [];
+    for (const block of blocks) {
+        const title = block.querySelector(".pos-title").value.trim();
+        if (!title) {
+            showToast("Every position needs a name.");
+            return;
+        }
+
+        const endTimeVal = block.querySelector(".pos-end-time").value;
+        if (!endTimeVal) {
+            showToast("Set voting end time for " + title);
+            return;
+        }
+        const endTime = new Date(endTimeVal);
+        if (endTime.getTime() <= Date.now()) {
+            showToast("End time must be in the future for " + title);
+            return;
+        }
+
+        const contestantRows = block.querySelectorAll(".contestant-row");
+        const contestants = [];
+        for (const row of contestantRows) {
+            const name = row.querySelector(".contestant-name").value.trim();
+            const email = row.querySelector(".contestant-email").value.trim().toLowerCase();
+            if (!name) continue;
+            const preview = row.querySelector(".contestant-photo-preview");
+            let photoUrl = "";
+            const img = preview.querySelector("img");
+            if (img) photoUrl = img.src;
+            contestants.push({ name, email, photoUrl });
+        }
+        if (contestants.length < 2) {
+            showToast("Position '" + title + "' needs at least 2 contestants.");
+            return;
+        }
+
+        const votersMode = block.querySelector(".voters-mode-btn.active").dataset.mode;
+        let voterEmails = [];
+        if (votersMode === "specific") {
+            const raw = block.querySelector(".pos-voters-emails").value;
+            voterEmails = raw
+                .split(/[\s,;]+/)
+                .map(e => e.trim().toLowerCase())
+                .filter(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+            if (!voterEmails.length) {
+                showToast("Enter valid voter emails for '" + title + "'.");
+                return;
+            }
+        }
+
+        positions.push({
+            id: "pos_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            title,
+            contestants,
+            endTime: FV.Timestamp.fromDate(endTime),
+            votersMode,
+            voterEmails
+        });
+    }
+
+    const btn = $("publishBtn");
+    btn.disabled = true;
+    btn.innerHTML = `<i class="ph ph-spinner"></i> Publishing...`;
+
+    try {
+        await db.collection("communityPolls").add({
+            communityId: communityId,
+            title: pollTitle,
+            positions,
+            createdBy: currentUser.uid,
+            creatorName: userProfile.fullName || "Community member",
+            createdAt: FV.serverTimestamp(),
+            status: "active"
+        });
+
+        $("pollTitle").value = "";
+        $("positionsBuilder").innerHTML = "";
+        positionBlockCounter = 0;
+        addPositionBlock();
+
+        showToast("Poll published.");
+    } catch (err) {
+        console.error("Publish error:", err);
+        showToast("Failed to publish: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="ph ph-check-circle"></i> Publish Poll`;
+    }
+}
+
+/* =====================================================
+   8. REAL-TIME POLLS LISTENER
+===================================================== */
+function listenToPolls() {
+    if (unsubscribePolls) unsubscribePolls();
+
+    const list = $("pollsList");
+
+    unsubscribePolls = db.collection("communityPolls")
+        .where("communityId", "==", communityId)
+        .orderBy("createdAt", "desc")
+        .limit(50)
+        .onSnapshot(snapshot => {
+            polls = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderPolls();
+            subscribeToVotes();
+        }, err => {
+            console.error("Polls listener error:", err);
+            list.innerHTML = `
+                <div class="empty-state">
+                    <i class="ph ph-warning-circle"></i>
+                    Failed to load polls.<br>
+                    <small>${esc(err.message)}</small>
+                </div>`;
+        });
+}
+
+function subscribeToVotes() {
+    // Clean up unused listeners
+    Object.keys(unsubVoteListeners).forEach(pid => {
+        if (!polls.find(p => p.id === pid)) {
+            unsubVoteListeners[pid]();
+            delete unsubVoteListeners[pid];
+            delete votesByPoll[pid];
+        }
+    });
+
+    polls.forEach(poll => {
+        if (unsubVoteListeners[poll.id]) return;
+        const unsub = db.collection("communityPolls").doc(poll.id)
+            .collection("votes")
+            .onSnapshot(vSnap => {
+                votesByPoll[poll.id] = vSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderPolls();
+            }, err => console.warn("Votes listener error:", poll.id, err));
+        unsubVoteListeners[poll.id] = unsub;
+    });
+}
+
+/* =====================================================
+   9. RENDER POLLS
+===================================================== */
+function renderPolls() {
+    const list = $("pollsList");
+    $("pollsCount").textContent = `${polls.length} poll${polls.length === 1 ? "" : "s"}`;
+
+    if (!polls.length) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-chart-pie-slice"></i>
+                No polls created yet.<br>
+                Use the builder above to publish the first poll.
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = polls.map(p => renderPollCard(p)).join("");
+}
+
+function renderPollCard(poll) {
+    const createdAt = formatDateTime(poll.createdAt);
+    const positions = poll.positions || [];
+    const anyActive = positions.some(p => !isPositionClosed(p));
+
+    const positionsHtml = positions.map(pos => renderPositionBlock(poll, pos)).join("");
+
+    return `
+        <div class="poll-card">
+            <div class="poll-header">
+                <div class="poll-title">${esc(poll.title)}</div>
+                <div class="poll-status ${anyActive ? 'active' : 'closed'}">
+                    ${anyActive ? 'Voting Open' : 'Closed'}
+                </div>
+            </div>
+            <div class="poll-meta">
+                <i class="ph ph-user"></i> ${esc(poll.creatorName || "Community")}
+                ${createdAt ? `<span>•</span> <i class="ph ph-calendar-blank"></i> ${esc(createdAt)}` : ""}
+                <span style="margin-left:auto;">
+                    <button onclick="promptDelete('${esc(poll.id)}')" style="background:none;border:0;color:var(--error-red);font-size:11px;font-weight:700;cursor:pointer;">
+                        <i class="ph ph-trash"></i> Delete
+                    </button>
+                </span>
+            </div>
+            ${positionsHtml}
+        </div>
+    `;
+}
+
+function isPositionClosed(pos) {
+    if (!pos.endTime) return false;
+    let endDate;
+    if (pos.endTime.toDate) endDate = pos.endTime.toDate();
+    else if (pos.endTime.seconds) endDate = new Date(pos.endTime.seconds * 1000);
+    else endDate = new Date(pos.endTime);
+    return endDate.getTime() <= Date.now();
+}
+
+function renderPositionBlock(poll, pos) {
+    const closed = isPositionClosed(pos);
+    const endDateStr = formatDateTime(pos.endTime);
+
+    // Eligible voters
+    let eligibleEmails = [];
+    if (pos.votersMode === "all") {
+        eligibleEmails = communityMembers.map(m => (m.email || "").toLowerCase()).filter(Boolean);
+    } else {
+        eligibleEmails = (pos.voterEmails || []).map(e => e.toLowerCase());
+    }
+    const totalVoters = eligibleEmails.length;
+
+    const votes = votesByPoll[poll.id] || [];
+    const posVotes = votes.filter(v => v.positionId === pos.id);
+
+    // Count votes per contestant
+    const counts = {};
+    (pos.contestants || []).forEach((c, i) => { counts[i] = 0; });
+    posVotes.forEach(v => {
+        if (typeof v.contestantIndex === "number" && counts[v.contestantIndex] !== undefined) {
+            counts[v.contestantIndex]++;
+        }
+    });
+
+    const totalCast = posVotes.length;
+    const remaining = Math.max(0, totalVoters - totalCast);
+
+    const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
+    const userIsEligible = eligibleEmails.includes(userEmail);
+    const userVote = posVotes.find(v => v.voterUid === currentUser.uid);
+    const maxVotes = Math.max(...Object.values(counts), 0);
+
+    let contestantsHtml = (pos.contestants || []).map((c, i) => {
+        const photoHtml = c.photoUrl
+            ? `<img src="${esc(c.photoUrl)}" alt="${esc(c.name)}">`
+            : initials(c.name);
+        const votesCount = counts[i] || 0;
+        const isWinner = closed && maxVotes > 0 && votesCount === maxVotes;
+        const voted = userVote && userVote.contestantIndex === i;
+
+        return `
+            <div class="contestant-card ${closed && isWinner ? 'winner' : ''} ${voted ? 'voted' : ''}"
+                 onclick="castVote('${esc(poll.id)}', '${esc(pos.id)}', ${i})">
+                <div class="contestant-photo">${photoHtml}</div>
+                <div class="contestant-info">
+                    <div class="contestant-name">${esc(c.name)}</div>
+                    ${c.email ? `<div class="contestant-email">${esc(c.email)}</div>` : ""}
+                </div>
+                ${closed ? `<div class="contestant-votes ${isWinner ? 'winner' : ''}">${votesCount} votes</div>` : ""}
+                ${!closed && voted ? `<i class="ph ph-check-circle contestant-check"></i>` : ""}
+            </div>
+        `;
+    }).join("");
+
+    let voteBanner = "";
+    if (!closed) {
+        if (!userIsEligible) {
+            voteBanner = `<div class="results-note">Your email is not authorised to vote in this position.</div>`;
+        } else {
+            voteBanner = `
+                <div class="vote-progress">
+                    <span><strong>${totalCast}</strong> voted • <strong>${remaining}</strong> remaining</span>
+                    <span>Ends ${esc(endDateStr)}</span>
+                </div>
+            `;
+        }
+    } else {
+        voteBanner = `
+            <div class="vote-progress">
+                <span><strong>${totalCast}</strong> of <strong>${totalVoters}</strong> voted</span>
+                <span>Closed ${esc(endDateStr)}</span>
+            </div>
+            <div class="results-note">Final results are shown below.</div>
+        `;
+    }
+
+    return `
+        <div class="position-block">
+            <h4>
+                <span>${esc(pos.title)}</span>
+                <span style="font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;">${closed ? 'RESULTS' : 'VOTE'}</span>
+            </h4>
+            ${voteBanner}
+            <div class="contestant-list">
+                ${contestantsHtml}
+            </div>
+        </div>
+    `;
+}
+
+/* =====================================================
+   10. CAST VOTE
+===================================================== */
+async function castVote(pollId, positionId, contestantIndex) {
+    const poll = polls.find(p => p.id === pollId);
+    if (!poll) return;
+
+    const pos = (poll.positions || []).find(p => p.id === positionId);
+    if (!pos) return;
+
+    if (isPositionClosed(pos)) {
+        showToast("Voting for this position has closed.");
+        return;
+    }
+
+    const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
+    let eligibleEmails = [];
+    if (pos.votersMode === "all") {
+        eligibleEmails = communityMembers.map(m => (m.email || "").toLowerCase()).filter(Boolean);
+    } else {
+        eligibleEmails = (pos.voterEmails || []).map(e => e.toLowerCase());
+    }
+    if (!eligibleEmails.includes(userEmail)) {
+        showToast("Your email is not authorised to vote in this position.");
+        return;
+    }
+
+    // Prevent double voting
+    const voteDocId = `${positionId}_${currentUser.uid}`;
+    const voteRef = db.collection("communityPolls").doc(pollId).collection("votes").doc(voteDocId);
+
+    try {
+        const existing = await voteRef.get();
+        if (existing.exists) {
+            showToast("You have already voted for this position.");
+            return;
+        }
+
+        await voteRef.set({
+            positionId,
+            contestantIndex,
+            voterUid: currentUser.uid,
+            voterEmail: userEmail,
+            voterName: userProfile.fullName || "Community member",
+            createdAt: FV.serverTimestamp()
+        });
+
+        showToast("Vote recorded.");
+    } catch (err) {
+        console.error("Vote error:", err);
+        showToast("Failed to record vote: " + err.message);
+    }
+}
+
+/* =====================================================
+   11. DELETE POLL
+===================================================== */
+function promptDelete(pollId) {
+    const poll = polls.find(p => p.id === pollId);
+    if (!poll) return;
+
+    pendingDeleteId = pollId;
+    $("deleteModalDesc").textContent = `Delete "${poll.title || "this poll"}" and all votes?`;
+    $("deleteModal").classList.add("active");
+}
+
+async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    pendingDeleteId = null;
+    closeModal("deleteModal");
+
+    try {
+        // Delete votes subcollection docs
+        const votesSnap = await db.collection("communityPolls").doc(id).collection("votes").get();
+        const batch = db.batch();
+        votesSnap.docs.forEach(d => batch.delete(d.ref));
+        batch.delete(db.collection("communityPolls").doc(id));
+        await batch.commit();
+
+        showToast("Poll deleted.");
+    } catch (err) {
+        console.error("Delete poll error:", err);
+        showToast("Failed to delete: " + err.message);
+    }
+}
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+/* =====================================================
+   12. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+window.addPositionBlock = addPositionBlock;
+window.removePositionBlock = removePositionBlock;
+window.setVotersMode = setVotersMode;
+window.addContestantRow = addContestantRow;
+window.autoFillContestantPhoto = autoFillContestantPhoto;
+window.publishPoll = publishPoll;
+window.castVote = castVote;
+window.promptDelete = promptDelete;
+window.confirmDelete = confirmDelete;
+window.closeModal = closeModal;
+
+window.addEventListener("beforeunload", () => {
+    if (unsubscribePolls) unsubscribePolls();
+    Object.values(unsubVoteListeners).forEach(u => { try { u(); } catch {} });
+});
+</script>
+</body>
+</html>
