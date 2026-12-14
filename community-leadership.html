@@ -91,7 +91,7 @@
             overflow: hidden;
         }
 
-        /* --- SPLIT VIEW (Structure / Edit) --- */
+        /* --- SPLIT VIEW --- */
         .split-container {
             flex: 1;
             display: flex;
@@ -106,6 +106,7 @@
             padding: 16px;
             border-bottom: 2px solid var(--light-gray);
             position: relative;
+            scroll-behavior: smooth;
         }
 
         .bottom-panel {
@@ -132,6 +133,7 @@
             width: 100%; padding: 10px 12px;
             border: 1px solid var(--light-gray); border-radius: var(--radius-md);
             font-size: 13px; font-family: inherit; outline: none;
+            transition: border-color 0.2s;
         }
         .form-group input:focus { border-color: var(--black); }
         .date-row { display: flex; gap: 8px; }
@@ -244,9 +246,32 @@
             border-radius: var(--radius-full); text-transform: uppercase;
             white-space: nowrap;
         }
+
+        /* Auto-pulled profile picture on office card */
+        .office-profile-pic {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            margin: 8px auto 4px;
+            background: var(--light-gray);
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            overflow: hidden;
+            border: 2px solid var(--off-white);
+        }
+        .office-profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .office-title {
             font-size: 12px; font-weight: 800; color: var(--black);
-            margin-top: 6px; margin-bottom: 3px;
+            margin-top: 4px; margin-bottom: 3px;
         }
         .office-occupant {
             font-size: 11px; font-weight: 600; color: var(--primary-blue);
@@ -268,121 +293,6 @@
         .perm-dot {
             width: 5px; height: 5px; border-radius: 50%; background: var(--black);
         }
-
-        /* --- PREVIOUS LEADERS VIEW --- */
-        .previous-leaders-view {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            background: var(--off-white);
-            display: none;
-            flex-direction: column;
-        }
-        .previous-leaders-view.active { display: flex; }
-
-        .leaders-intro {
-            font-size: 12px;
-            color: var(--gray);
-            margin-bottom: 14px;
-            line-height: 1.5;
-            background: var(--white);
-            padding: 10px 12px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--light-gray);
-        }
-
-        .leaders-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            width: 100%;
-        }
-
-        .leader-portrait-card {
-            background: var(--white);
-            border: 1px solid var(--light-gray);
-            border-radius: var(--radius-md);
-            padding: 8px 6px;
-            text-align: center;
-            box-shadow: var(--shadow-sm);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            position: relative;
-        }
-
-        .leader-photo {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            border-radius: 50%;
-            background: var(--black);
-            color: var(--white);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 14px;
-            overflow: hidden;
-            border: 2px solid var(--light-gray);
-        }
-        .leader-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .leader-name {
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--black);
-            line-height: 1.2;
-            word-break: break-word;
-        }
-
-        .leader-office {
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--primary-blue);
-            line-height: 1.2;
-        }
-
-        .leader-email {
-            font-size: 8.5px;
-            color: var(--gray);
-            word-break: break-all;
-            line-height: 1.2;
-        }
-
-        .leader-dates {
-            font-size: 8.5px;
-            font-weight: 600;
-            color: var(--dark-gray);
-            background: var(--off-white);
-            padding: 2px 4px;
-            border-radius: 4px;
-            margin-top: 2px;
-            width: 100%;
-        }
-
-        .leader-remove-btn {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #ffebee;
-            color: var(--error-red);
-            border: 1px solid #ffcdd2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            cursor: pointer;
-            z-index: 2;
-        }
-        .leader-remove-btn:hover { background: var(--error-red); color: white; }
 
         .empty-state {
             text-align: center; padding: 30px 20px; color: var(--gray);
@@ -449,7 +359,6 @@
             .split-container { flex-direction: row; }
             .top-panel { border-bottom: none; border-right: 2px solid var(--light-gray); }
             .permissions-grid { grid-template-columns: 1fr 1fr; }
-            .leaders-grid { grid-template-columns: repeat(4, 1fr); }
         }
     </style>
 </head>
@@ -472,20 +381,15 @@
 <!-- Top Navigation Modes -->
 <div class="top-nav">
     <button class="top-nav-btn active" id="btnModeStructure" onclick="switchMode('structure')">
-        <i class="ph ph-tree-structure"></i> Current Leaders
+        <i class="ph ph-tree-structure"></i> Current Leaders / Structure
     </button>
     <button class="top-nav-btn" id="btnModeEdit" onclick="switchMode('edit')">
-        <i class="ph ph-pencil-simple"></i> Edit Leaders
-    </button>
-    <button class="top-nav-btn" id="btnModeHistory" onclick="switchMode('history')">
-        <i class="ph ph-clock-counter-clockwise"></i> Previous Leaders
+        <i class="ph ph-pencil-simple"></i> Edit Current Leaders
     </button>
 </div>
 
 <!-- Main Wrapper -->
 <div class="main-wrapper">
-
-    <!-- SPLIT VIEW -->
     <div class="split-container" id="splitContainer">
         
         <!-- TOP PANEL: FORM & CONTROLS -->
@@ -497,22 +401,17 @@
 
                 <div class="form-group">
                     <label>Name of Office / Title</label>
-                    <input type="text" id="officeTitle" placeholder="e.g. Guild Prime Minister, President, Chairperson">
+                    <input type="text" id="officeTitle" placeholder="e.g. Chancellor, Vice Chancellor, President, CEO, Chairperson">
                 </div>
 
                 <div class="form-group">
                     <label>Name of Current Occupant</label>
-                    <input type="text" id="occupantName" placeholder="Full name of person holding office">
+                    <input type="text" id="occupantName" placeholder="e.g. Prof. John Doe, Dr. Jane Smith">
                 </div>
 
                 <div class="form-group">
-                    <label>Email of Occupant</label>
-                    <input type="email" id="occupantEmail" placeholder="e.g. leader@example.com">
-                </div>
-
-                <div class="form-group">
-                    <label>Profile Picture URL (Optional)</label>
-                    <input type="url" id="occupantPhoto" placeholder="https://...">
+                    <label>Email of Occupant (Auto-pulls profile picture)</label>
+                    <input type="email" id="occupantEmail" placeholder="e.g. chancellor@university.ac.ug">
                 </div>
 
                 <div class="date-row">
@@ -566,17 +465,6 @@
         </div>
 
     </div>
-
-    <!-- PREVIOUS LEADERS VIEW -->
-    <div class="previous-leaders-view" id="previousLeadersView">
-        <div class="leaders-intro">
-            <strong>Previous Leaders Archive:</strong> All past office holders of this community are displayed below with 4 portraits per row. Most recent terms appear first. Those with <strong>structure removal permissions</strong> can remove records.
-        </div>
-        <div class="leaders-grid" id="previousLeadersGrid">
-            <!-- Injected via JS -->
-        </div>
-    </div>
-
 </div>
 
 <!-- ================= MODALS ================= -->
@@ -688,14 +576,17 @@ let userProfile = {};
 let communityId = null;
 let communityData = {};
 
-let currentMode = 'structure'; // 'structure', 'edit', 'history'
-let leadershipStructure = [];  // Array of levels -> Array of offices
-let previousLeaders = [];      // Flat array of past leaders
+let currentMode = 'structure'; // 'structure', 'edit'
+let leadershipStructure = [];
+let previousLeaders = [];
 
 let selectedPermissions = new Set();
 let currentLevelIndex = 0;
-let editingOfficeRef = null; // { levelIndex, officeIndex }
+let editingOfficeRef = null;
 let pendingRemoveTarget = null;
+
+// Cache for email → user profile lookup
+const emailProfileCache = {};
 
 /* =====================================================
    4. INITIALIZATION
@@ -733,26 +624,15 @@ auth.onAuthStateChanged(async user => {
         if (!cSnap.exists) throw new Error("Community not found.");
         communityData = cSnap.data();
 
-        // Load structure
-        if (Array.isArray(communityData.leadershipStructure)) {
-            leadershipStructure = communityData.leadershipStructure;
-        } else {
-            leadershipStructure = [];
-        }
-
-        // Load previous leaders
-        if (Array.isArray(communityData.previousLeaders)) {
-            previousLeaders = communityData.previousLeaders;
-        } else {
-            previousLeaders = [];
-        }
+        leadershipStructure = Array.isArray(communityData.leadershipStructure) ? communityData.leadershipStructure : [];
+        previousLeaders = Array.isArray(communityData.previousLeaders) ? communityData.previousLeaders : [];
 
         renderPermissionsGrid();
         renderStructure();
-        renderPreviousLeaders();
-
-        // Check permission for Edit button
         updatePermissionUI();
+
+        // Set starting level to next available level
+        currentLevelIndex = leadershipStructure.length;
 
         $("pageLoader").style.display = "none";
 
@@ -764,13 +644,79 @@ auth.onAuthStateChanged(async user => {
 });
 
 /* =====================================================
-   5. PERMISSION LOGIC
+   5. AUTO-PULL PROFILE PICTURES BY EMAIL
+===================================================== */
+async function lookupProfileByEmail(email) {
+    if (!email) return null;
+    const cleanEmail = email.trim().toLowerCase();
+    if (emailProfileCache[cleanEmail] !== undefined) return emailProfileCache[cleanEmail];
+
+    try {
+        const snap = await db.collection("users").where("email", "==", cleanEmail).limit(1).get();
+        if (!snap.empty) {
+            const u = snap.docs[0].data();
+            const result = {
+                photoURL: u.photoURL || u.profilePicture || "",
+                fullName: u.fullName || ""
+            };
+            emailProfileCache[cleanEmail] = result;
+            return result;
+        }
+    } catch (e) {
+        console.warn("Profile lookup by email failed:", e);
+    }
+    emailProfileCache[cleanEmail] = null;
+    return null;
+}
+
+// Auto-fill occupant name if found when typing email
+$("occupantEmail").addEventListener("blur", async () => {
+    const email = $("occupantEmail").value.trim();
+    if (!email) return;
+    const found = await lookupProfileByEmail(email);
+    if (found && found.fullName && !$("occupantName").value.trim()) {
+        $("occupantName").value = found.fullName;
+        showToast("Auto-filled occupant name from registered account.");
+    }
+});
+
+// Auto-scroll to next empty field when user completes current one
+function setupAutoScroll() {
+    const fields = ["officeTitle", "occupantName", "occupantEmail", "termStart", "termEnd"];
+
+    fields.forEach(id => {
+        const el = $(id);
+        if (!el) return;
+
+        el.addEventListener("blur", () => {
+            if (!el.value.trim()) return;
+
+            // Find next empty field in sequence
+            const currentIdx = fields.indexOf(id);
+            for (let i = currentIdx + 1; i < fields.length; i++) {
+                const nextEl = $(fields[i]);
+                if (nextEl && !nextEl.value.trim()) {
+                    nextEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                    break;
+                }
+            }
+
+            // If all basic fields filled, scroll to permissions
+            const allBasicFilled = ["officeTitle", "occupantName", "occupantEmail"].every(f => $(f).value.trim());
+            if (id === "termEnd" && allBasicFilled) {
+                $("permissionsGrid").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+    });
+}
+setupAutoScroll();
+
+/* =====================================================
+   6. PERMISSION LOGIC
 ===================================================== */
 function userHasPermission(permId) {
-    // Founder always has superior permissions unless explicitly unchecked
     if (communityData.founderId === currentUser.uid) return true;
 
-    // Check if user's email matches an occupant in the structure with the permission
     const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
     if (!userEmail) return false;
 
@@ -798,7 +744,7 @@ function updatePermissionUI() {
 }
 
 /* =====================================================
-   6. RENDER FORM & PERMISSIONS
+   7. RENDER FORM & PERMISSIONS
 ===================================================== */
 function renderPermissionsGrid() {
     const grid = $("permissionsGrid");
@@ -824,9 +770,9 @@ function togglePermission(permId) {
 }
 
 /* =====================================================
-   7. RENDER STRUCTURE VISUALIZATION
+   8. RENDER STRUCTURE VISUALIZATION
 ===================================================== */
-function renderStructure() {
+async function renderStructure() {
     const tree = $("structureTree");
     
     if (leadershipStructure.length === 0 || leadershipStructure.every(lvl => !lvl || lvl.length === 0)) {
@@ -839,16 +785,36 @@ function renderStructure() {
         return;
     }
 
-    tree.innerHTML = leadershipStructure.map((level, lvlIndex) => {
-        if (!level || level.length === 0) return '';
+    let html = "";
+    for (let lvlIndex = 0; lvlIndex < leadershipStructure.length; lvlIndex++) {
+        const level = leadershipStructure[lvlIndex];
+        if (!level || level.length === 0) continue;
         const levelNum = lvlIndex + 1;
-        const officeCards = level.map((office, offIndex) => {
+        
+        let officeCards = "";
+        for (let offIndex = 0; offIndex < level.length; offIndex++) {
+            const office = level[offIndex];
             const permCount = (office.permissions || []).length;
             const isSelected = currentMode === 'edit' && editingOfficeRef && editingOfficeRef.levelIndex === lvlIndex && editingOfficeRef.officeIndex === offIndex;
             
-            return `
+            // Auto-pull profile picture by email if not stored
+            let photoUrl = office.photoUrl || "";
+            if (!photoUrl && office.occupantEmail) {
+                const found = await lookupProfileByEmail(office.occupantEmail);
+                if (found && found.photoURL) {
+                    photoUrl = found.photoURL;
+                    office.photoUrl = photoUrl; // Cache on object
+                }
+            }
+
+            const photoHtml = photoUrl 
+                ? `<img src="${esc(photoUrl)}" alt="${esc(office.occupantName)}">` 
+                : initials(office.occupantName);
+
+            officeCards += `
                 <div class="office-card ${isSelected ? 'highlight' : ''}" onclick="selectOfficeForEdit(${lvlIndex}, ${offIndex})">
                     <div class="level-badge">Level ${levelNum}</div>
+                    <div class="office-profile-pic">${photoHtml}</div>
                     <div class="office-title">${esc(office.title || 'Unnamed Office')}</div>
                     <div class="office-occupant">${esc(office.occupantName || 'Vacant')}</div>
                     <div class="office-email">${esc(office.occupantEmail || 'No email')}</div>
@@ -860,58 +826,10 @@ function renderStructure() {
                     ` : ''}
                 </div>
             `;
-        }).join('');
-
-        return `<div class="level-row">${officeCards}</div>`;
-    }).join('');
-}
-
-/* =====================================================
-   8. RENDER PREVIOUS LEADERS (4 PER ROW)
-===================================================== */
-function renderPreviousLeaders() {
-    const grid = $("previousLeadersGrid");
-
-    if (previousLeaders.length === 0) {
-        grid.innerHTML = `
-            <div class="empty-state" style="grid-column: 1 / -1;">
-                <i class="ph ph-clock-counter-clockwise"></i>
-                No previous leaders recorded yet.<br>
-                Past leaders appear here once recorded or archived.
-            </div>
-        `;
-        return;
+        }
+        html += `<div class="level-row">${officeCards}</div>`;
     }
-
-    // Sort recent ones on top (by termEnd or termStart descending)
-    const sorted = [...previousLeaders].sort((a, b) => {
-        const dateA = new Date(a.termEnd || a.termStart || a.archivedAt || 0).getTime() || 0;
-        const dateB = new Date(b.termEnd || b.termStart || b.archivedAt || 0).getTime() || 0;
-        return dateB - dateA;
-    });
-
-    const canRemove = userHasPermission('remove_structure');
-
-    grid.innerHTML = sorted.map((leader, idx) => {
-        const photoHtml = leader.photoUrl 
-            ? `<img src="${esc(leader.photoUrl)}" alt="${esc(leader.occupantName)}">` 
-            : initials(leader.occupantName);
-
-        const removeBtn = canRemove 
-            ? `<button class="leader-remove-btn" title="Remove leader" onclick="promptRemovePreviousLeader(${idx})"><i class="ph ph-x"></i></button>` 
-            : '';
-
-        return `
-            <div class="leader-portrait-card">
-                ${removeBtn}
-                <div class="leader-photo">${photoHtml}</div>
-                <div class="leader-name">${esc(leader.occupantName || 'Unknown')}</div>
-                <div class="leader-office">${esc(leader.title || 'Office')}</div>
-                <div class="leader-email">${esc(leader.occupantEmail || 'No email')}</div>
-                <div class="leader-dates">${esc(leader.termStart || '?')} → ${esc(leader.termEnd || 'Present')}</div>
-            </div>
-        `;
-    }).join('');
+    tree.innerHTML = html;
 }
 
 /* =====================================================
@@ -926,17 +844,6 @@ function switchMode(mode) {
     currentMode = mode;
     $("btnModeStructure").classList.toggle('active', mode === 'structure');
     $("btnModeEdit").classList.toggle('active', mode === 'edit');
-    $("btnModeHistory").classList.toggle('active', mode === 'history');
-
-    if (mode === 'history') {
-        $("splitContainer").style.display = 'none';
-        $("previousLeadersView").classList.add('active');
-        renderPreviousLeaders();
-        return;
-    }
-
-    $("previousLeadersView").classList.remove('active');
-    $("splitContainer").style.display = 'flex';
 
     if (mode === 'structure') {
         resetForm();
@@ -974,16 +881,22 @@ function validateForm() {
     return true;
 }
 
-function handleNextStep() {
+async function handleNextStep() {
     if (!validateForm()) return;
 
     const title = $("officeTitle").value.trim() || "Untitled Office";
     const name = $("occupantName").value.trim();
     const email = $("occupantEmail").value.trim();
-    const photoUrl = $("occupantPhoto").value.trim();
     const termStart = $("termStart").value;
     const termEnd = $("termEnd").value;
     const permissions = [...selectedPermissions];
+
+    // Auto-pull photo if email provided
+    let photoUrl = "";
+    if (email) {
+        const found = await lookupProfileByEmail(email);
+        if (found && found.photoURL) photoUrl = found.photoURL;
+    }
 
     if (!leadershipStructure[currentLevelIndex]) {
         leadershipStructure[currentLevelIndex] = [];
@@ -1004,6 +917,9 @@ function handleNextStep() {
     $("modalQuestionTitle").textContent = `"${title}" Added`;
     $("modalQuestionDesc").textContent = `Is there any other office with the same authority and roles as "${title}"?`;
     $("nextStepModal").classList.add("active");
+
+    // Auto-scroll form to top to prepare for next office
+    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function handleHierarchyChoice(choice) {
@@ -1041,7 +957,6 @@ function resetForm() {
     $("officeTitle").value = "";
     $("occupantName").value = "";
     $("occupantEmail").value = "";
-    $("occupantPhoto").value = "";
     $("termStart").value = "";
     $("termEnd").value = "";
     selectedPermissions.clear();
@@ -1060,16 +975,18 @@ function selectOfficeForEdit(levelIndex, officeIndex) {
     $("officeTitle").value = office.title || "";
     $("occupantName").value = office.occupantName || "";
     $("occupantEmail").value = office.occupantEmail || "";
-    $("occupantPhoto").value = office.photoUrl || "";
     $("termStart").value = office.termStart || "";
     $("termEnd").value = office.termEnd || "";
     selectedPermissions = new Set(office.permissions || []);
     renderPermissionsGrid();
     renderStructure();
     updatePermissionUI();
+    
+    // Scroll form to top
+    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function saveEditedOffice() {
+async function saveEditedOffice() {
     if (!editingOfficeRef) {
         showToast("Select an office card below to edit first.");
         return;
@@ -1079,17 +996,24 @@ function saveEditedOffice() {
     const { levelIndex, officeIndex } = editingOfficeRef;
     const oldOffice = leadershipStructure[levelIndex][officeIndex];
 
+    const newEmail = $("occupantEmail").value.trim();
+    let photoUrl = oldOffice.photoUrl || "";
+    if (newEmail) {
+        const found = await lookupProfileByEmail(newEmail);
+        if (found && found.photoURL) photoUrl = found.photoURL;
+    }
+
     const updatedOffice = {
         title: $("officeTitle").value.trim() || "Untitled Office",
         occupantName: $("occupantName").value.trim(),
-        occupantEmail: $("occupantEmail").value.trim(),
-        photoUrl: $("occupantPhoto").value.trim(),
+        occupantEmail: newEmail,
+        photoUrl,
         termStart: $("termStart").value,
         termEnd: $("termEnd").value,
         permissions: [...selectedPermissions]
     };
 
-    // If occupant changed from previous, optionally archive old one
+    // Archive previous occupant if changed
     if (oldOffice.occupantName && oldOffice.occupantName !== updatedOffice.occupantName) {
         previousLeaders.push({
             title: oldOffice.title,
@@ -1100,7 +1024,13 @@ function saveEditedOffice() {
             termEnd: oldOffice.termEnd || "Ended",
             archivedAt: new Date().toISOString()
         });
-        renderPreviousLeaders();
+
+        // Save previous leaders alongside structure
+        try {
+            await db.collection("organisations").doc(communityId).update({
+                previousLeaders: previousLeaders
+            });
+        } catch (e) { console.warn(e); }
     }
 
     leadershipStructure[levelIndex][officeIndex] = updatedOffice;
@@ -1148,7 +1078,7 @@ function pushDown() {
 }
 
 /* =====================================================
-   12. REMOVE OFFICE / LEADER FROM STRUCTURE
+   12. REMOVE OFFICE
 ===================================================== */
 function removeSelectedOffice() {
     if (!editingOfficeRef) return;
@@ -1158,58 +1088,52 @@ function removeSelectedOffice() {
     }
     const { levelIndex, officeIndex } = editingOfficeRef;
     const office = leadershipStructure[levelIndex][officeIndex];
-    pendingRemoveTarget = { type: 'structure', levelIndex, officeIndex };
+    pendingRemoveTarget = { levelIndex, officeIndex };
     
     $("removeModalDesc").textContent = `Remove "${office.title || 'this office'}" (${office.occupantName || 'Vacant'}) from the leadership structure?`;
     $("removeModal").classList.add("active");
 }
 
-function promptRemovePreviousLeader(sortedIndex) {
-    if (!userHasPermission('remove_structure')) {
-        showToast("You do not have permission to remove previous leaders.");
-        return;
-    }
-    const sorted = [...previousLeaders].sort((a, b) => {
-        const dateA = new Date(a.termEnd || a.termStart || a.archivedAt || 0).getTime() || 0;
-        const dateB = new Date(b.termEnd || b.termStart || b.archivedAt || 0).getTime() || 0;
-        return dateB - dateA;
-    });
-    const target = sorted[sortedIndex];
-    if (!target) return;
-
-    pendingRemoveTarget = { type: 'previous', leader: target };
-    $("removeModalDesc").textContent = `Remove "${target.occupantName || 'this leader'}" from previous leaders archive?`;
-    $("removeModal").classList.add("active");
-}
-
 async function confirmRemoveOffice() {
     if (!pendingRemoveTarget) return;
-    const target = pendingRemoveTarget;
+    const { levelIndex, officeIndex } = pendingRemoveTarget;
     pendingRemoveTarget = null;
     closeModal('removeModal');
 
-    if (target.type === 'structure') {
-        const { levelIndex, officeIndex } = target;
-        leadershipStructure[levelIndex].splice(officeIndex, 1);
-        if (leadershipStructure[levelIndex].length === 0) {
-            leadershipStructure.splice(levelIndex, 1);
-        }
-        editingOfficeRef = null;
-        resetForm();
-        renderStructure();
-        updatePermissionUI();
-        await saveStructureToFirestore();
-        showToast("Office removed from structure.");
-    } else if (target.type === 'previous') {
-        const idx = previousLeaders.indexOf(target.leader);
-        if (idx >= 0) previousLeaders.splice(idx, 1);
-        renderPreviousLeaders();
+    const removed = leadershipStructure[levelIndex][officeIndex];
+    leadershipStructure[levelIndex].splice(officeIndex, 1);
+    
+    // If office had an occupant, archive them to previous leaders
+    if (removed && removed.occupantName) {
+        previousLeaders.push({
+            title: removed.title,
+            occupantName: removed.occupantName,
+            occupantEmail: removed.occupantEmail,
+            photoUrl: removed.photoUrl || "",
+            termStart: removed.termStart || "Unknown",
+            termEnd: removed.termEnd || "Removed",
+            archivedAt: new Date().toISOString()
+        });
+    }
+
+    if (leadershipStructure[levelIndex].length === 0) {
+        leadershipStructure.splice(levelIndex, 1);
+    }
+    
+    editingOfficeRef = null;
+    resetForm();
+    renderStructure();
+    updatePermissionUI();
+    
+    try {
         await db.collection("organisations").doc(communityId).update({
+            leadershipStructure: leadershipStructure,
             previousLeaders: previousLeaders,
             updatedAt: FV.serverTimestamp()
         });
-        showToast("Previous leader record removed.");
-    }
+    } catch (e) { console.warn(e); }
+    
+    showToast("Office removed from structure.");
 }
 
 function closeModal(id) {
