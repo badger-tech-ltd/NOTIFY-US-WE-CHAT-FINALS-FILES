@@ -1029,121 +1029,356 @@
             }
         }
 
-        /* =====================================================
-           7. NOTICES
-        ===================================================== */
-        function loadNotices() {
-            const container = $("noticesContainer");
-            if (!container) return;
+/* =====================================================
+   7. NOTICES
+   COLLECTION: notices
+   FILTER: communityId === activeCommunity.id
+===================================================== */
 
-            if (!activeCommunity) {
-                renderWelcomeState();
+function loadNotices() {
+    const container = $("noticesContainer");
+    if (!container) return;
+
+    // Stop listening to the previous community
+    if (unsubscribeNotices) {
+        unsubscribeNotices();
+        unsubscribeNotices = null;
+    }
+
+    cachedNoticesAll = [];
+
+    // Check active community
+    if (!activeCommunity || !activeCommunity.id) {
+        renderWelcomeState();
+        return;
+    }
+
+    const communityId = activeCommunity.id;
+    const communityName = activeCommunity.name || "your community";
+
+    container.innerHTML = `
+        <div class="default-message">
+            <i class="ph ph-spinner"></i>
+            <h3>Loading notices...</h3>
+            <p>Getting notices from ${esc(communityName)}.</p>
+        </div>
+    `;
+
+    // Listen to notices belonging to the active community
+    unsubscribeNotices = db.collection("notices")
+        .where("communityId", "==", communityId)
+        .onSnapshot((snapshot) => {
+
+            // Prevent an old community listener from updating the page
+            if (!activeCommunity || activeCommunity.id !== communityId) return;
+
+            const notices = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            // Sort newest notices first
+            notices.sort((a, b) => {
+                const dateA = toDate(a.createdAt || a.publishedAt);
+                const dateB = toDate(b.createdAt || b.publishedAt);
+
+                return (dateB ? dateB.getTime() : 0) -
+                       (dateA ? dateA.getTime() : 0);
+            });
+
+            cachedNoticesAll = notices;
+
+            // No notices
+            if (notices.length === 0) {
+                container.innerHTML = `
+                    <div class="default-message">
+                        <i class="ph ph-megaphone"></i>
+                        <h3>No notices yet</h3>
+                        <p>Official notices from ${esc(communityName)} will appear here.</p>
+                    </div>
+                `;
                 return;
             }
 
-            if (unsubscribeNotices) unsubscribeNotices();
+            // Display notices
+            container.innerHTML = notices
+                .map(notice => renderNoticeCard(notice))
+                .join("");
 
-            unsubscribeNotices = db.collection("announcements")
-                .where("organisationId", "==", activeCommunity.id)
-                .onSnapshot((snapshot) => {
-                    const notices = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
-                        .sort((a, b) => (toDate(b.publishedAt || b.createdAt) || 0) - (toDate(a.publishedAt || a.createdAt) || 0));
+            showNoticesDot();
 
-                    cachedNoticesAll = notices;
+        }, (error) => {
+            console.error("Notice listener failed:", error);
 
-                    if (notices.length === 0) {
-                        container.innerHTML = `
-                            <div class="default-message">
-                                <i class="ph ph-check-circle"></i>
-                                <h3>No notices yet</h3>
-                                <p>When ${esc(activeCommunity.name)} publishes an announcement, it will appear here.</p>
-                            </div>
-                        `;
-                        return;
-                    }
+            container.innerHTML = `
+                <div class="default-message">
+                    <i class="ph ph-warning-circle"></i>
+                    <h3>Unable to load notices</h3>
+                    <p>${esc(error.message || "Please try again.")}</p>
+                    <button class="btn-join" onclick="loadNotices()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        });
+}
 
-                    container.innerHTML = notices.map(notice => renderNoticeCard(notice)).join("");
 
-                    notices.forEach(notice => {
-                        db.collection("announcements").doc(notice.id)
-                            .update({ views: FV.increment(1) }).catch(() => {});
-                    });
+/* =====================================================
+   RENDER NOTICE CARD
+===================================================== */
 
-                    showNoticesDot();
-                }, (error) => {
-                    console.error("Notice listener failed:", error);
-                });
-        }
+function renderNoticeCard(notice) {
 
-        function renderNoticeCard(notice) {
-            const orgName = activeCommunity?.name || "Organisation";
-            const orgLogo = activeCommunity?.logoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(orgName)}&background=000&color=fff&rounded=true`;
-            const dateStr = fmtDate(notice.publishedAt || notice.createdAt);
-            const authorName = notice.authorName || orgName;
-            const authorPosition = notice.authorPosition || "Member";
-            const textContent = notice.summary || notice.body || notice.message || "";
-            const isLongText = textContent.length > 150;
+    const orgName = activeCommunity?.name || "Organisation";
 
+    const orgLogo = activeCommunity?.logoUrl ||
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(orgName)}&background=000&color=fff&rounded=true`;
+
+    const dateStr = fmtDate(notice.createdAt || notice.publishedAt);
+
+    const authorName = notice.authorName || orgName;
+
+    const authorPosition =
+        notice.authorPosition ||
+        notice.authorRole ||
+        "Community member";
+
+    const textContent =
+        notice.message ||
+        notice.body ||
+        notice.summary ||
+        "";
+
+    const isLongText = textContent.length > 150;
+
+    // New attachment structure
+    let attachments = Array.isArray(notice.attachments)
+        ? notice.attachments
+        : [];
+
+    // Backward compatibility with older notice documents
+    if (!attachments.length && notice.imageUrl) {
+        attachments.push({
+            url: notice.imageUrl,
+            type: "image",
+            name: "Notice image"
+        });
+    }
+
+    if (!attachments.length && notice.fileUrl) {
+        attachments.push({
+            url: notice.fileUrl,
+            type: "file",
+            name: "Notice attachment"
+        });
+    }
+
+    // Render attachments
+    const mediaHtml = attachments.map((attachment, index) => {
+
+        if (!attachment.url) return "";
+
+        const url = esc(attachment.url);
+        const name = esc(attachment.name || "Attachment");
+        const type = (attachment.type || "").toLowerCase();
+
+        // Images
+        if (type === "image") {
             return `
-                <article class="notice-card" id="notice-${notice.id}">
-                    <div class="notice-header-row">
-                        <div class="org-info">
-                            <img src="${esc(orgLogo)}" alt="${esc(orgName)}" class="org-avatar">
-                            <div class="org-details">
-                                <div class="org-name-row">
-                                    <span class="org-name">${esc(authorName)}</span>
-                                    <i class="ph-fill ph-seal-check verified-badge"></i>
-                                </div>
-                                <span class="org-position">${esc(authorPosition)}</span>
-                                <span class="org-handle-time">${dateStr}</span>
-                            </div>
-                        </div>
-                        <button class="icon-btn" onclick="window.location.href='post-options.html'"><i class="ph ph-dots-three"></i></button>
-                    </div>
-
-                    <div class="notice-content">
-                        <div class="notice-title">${esc(notice.title || "Untitled Notice")}</div>
-                        <div class="text-body ${isLongText ? 'text-truncated' : ''}" id="text-body-${notice.id}">
-                            ${esc(textContent)}
-                        </div>
-                        ${isLongText ? `<button class="read-more-btn" onclick="toggleReadMore('${notice.id}')">Read more</button>` : ''}
-                    </div>
-
-                    ${notice.imageUrl ? `
-                        <div class="notice-media">
-                            <img src="${esc(notice.imageUrl)}" alt="Notice attachment" onclick="window.location.href='videos-images.html?id=${notice.id}'">
-                        </div>
-                    ` : ''}
-
-                    ${notice.fileUrl ? `
-                        <div class="notice-file">
-                            <a href="${esc(notice.fileUrl)}" download style="display:flex; align-items:center; gap:8px; color:var(--primary-blue); font-weight:600; font-size:14px; padding:10px; background:var(--off-white); border-radius:8px;">
-                                <i class="ph ph-download-simple" style="font-size:20px;"></i> Download Attachment
-                            </a>
-                        </div>
-                    ` : ''}
-
-                    <div class="notice-actions">
-                        <button class="action-btn" onclick="toggleLike(this)"><i class="ph ph-heart"></i> ${notice.likes || 0}</button>
-                        <button class="action-btn"><i class="ph ph-chart-bar"></i> ${notice.views || 0}</button>
-                        <button class="action-btn"><i class="ph ph-chat-circle"></i> ${notice.comments || 0}</button>
-                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> ${notice.saves || 0}</button>
-                    </div>
-                </article>
+                <div class="notice-media">
+                    <img
+                        src="${url}"
+                        alt="${name}"
+                        loading="lazy"
+                        onclick="window.open('${url}', '_blank')"
+                    >
+                </div>
             `;
         }
 
-        window.toggleReadMore = function (noticeId) {
-            const textBody = $(`text-body-${noticeId}`);
-            const btn = textBody.nextElementSibling;
-            if (textBody.classList.contains('text-truncated')) {
-                textBody.classList.remove('text-truncated');
-                btn.textContent = "Read less";
-            } else {
-                textBody.classList.add('text-truncated');
-                btn.textContent = "Read more";
-            }
-        };
+        // Videos
+        if (type === "video") {
+            return `
+                <div class="notice-media">
+                    <video
+                        src="${url}"
+                        controls
+                        playsinline
+                        preload="metadata"
+                        style="width:100%;display:block;"
+                    ></video>
+                </div>
+            `;
+        }
+
+        // Audio
+        if (type === "audio") {
+            return `
+                <div class="notice-media">
+                    <audio
+                        src="${url}"
+                        controls
+                        preload="metadata"
+                        style="width:100%;"
+                    ></audio>
+                </div>
+            `;
+        }
+
+        // Other files
+        return `
+            <div class="notice-file">
+                <a
+                    href="${url}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="display:flex;align-items:center;gap:8px;color:var(--primary-blue);font-weight:600;font-size:14px;padding:10px;background:var(--off-white);border-radius:8px;"
+                >
+                    <i class="ph ph-download-simple" style="font-size:20px;"></i>
+                    ${name}
+                </a>
+            </div>
+        `;
+
+    }).join("");
+
+
+    return `
+        <article class="notice-card" id="notice-${esc(notice.id)}">
+
+            <div class="notice-header-row">
+
+                <div class="org-info">
+
+                    <img
+                        src="${esc(orgLogo)}"
+                        alt="${esc(orgName)}"
+                        class="org-avatar"
+                    >
+
+                    <div class="org-details">
+
+                        <div class="org-name-row">
+                            <span class="org-name">
+                                ${esc(authorName)}
+                            </span>
+
+                            <i class="ph-fill ph-seal-check verified-badge"></i>
+                        </div>
+
+                        <span class="org-position">
+                            ${esc(authorPosition)}
+                        </span>
+
+                        <span class="org-handle-time">
+                            ${esc(dateStr)}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <button
+                    class="icon-btn"
+                    onclick="window.location.href='post-options.html?id=${encodeURIComponent(notice.id)}'"
+                >
+                    <i class="ph ph-dots-three"></i>
+                </button>
+
+            </div>
+
+
+            <div class="notice-content">
+
+                <div class="notice-title">
+                    ${esc(notice.title || "Untitled Notice")}
+                </div>
+
+                <div
+                    class="text-body ${isLongText ? "text-truncated" : ""}"
+                    id="text-body-${esc(notice.id)}"
+                >${esc(textContent)}</div>
+
+                ${
+                    isLongText
+                        ? `<button class="read-more-btn" onclick="toggleReadMore('${esc(notice.id)}')">Read more</button>`
+                        : ""
+                }
+
+            </div>
+
+
+            ${mediaHtml}
+
+
+            <div class="notice-actions">
+
+                <button class="action-btn" onclick="toggleLike(this)">
+                    <i class="ph ph-heart"></i>
+                    ${Number(notice.likes || 0)}
+                </button>
+
+                <button class="action-btn">
+                    <i class="ph ph-eye"></i>
+                    ${Number(notice.views || 0)}
+                </button>
+
+                <button class="action-btn">
+                    <i class="ph ph-chat-circle"></i>
+                    ${Number(notice.comments || 0)}
+                </button>
+
+                <button class="action-btn">
+                    <i class="ph ph-bookmark-simple"></i>
+                    ${Number(notice.saves || 0)}
+                </button>
+
+            </div>
+
+        </article>
+    `;
+}
+
+
+/* =====================================================
+   READ MORE / READ LESS
+===================================================== */
+
+window.toggleReadMore = function(noticeId) {
+
+    const textBody = $(`text-body-${noticeId}`);
+
+    if (!textBody) return;
+
+    const button = textBody.nextElementSibling;
+
+    if (!button) return;
+
+    if (textBody.classList.contains("text-truncated")) {
+
+        textBody.classList.remove("text-truncated");
+        button.textContent = "Read less";
+
+    } else {
+
+        textBody.classList.add("text-truncated");
+        button.textContent = "Read more";
+
+    }
+};
+
+
+/* =====================================================
+   MAKE FUNCTIONS ACCESSIBLE
+===================================================== */
+
+window.loadNotices = loadNotices;
+window.renderNoticeCard = renderNoticeCard;
+
+
+
+        
 
         /* =====================================================
            8. BADGES & RED DOTS
