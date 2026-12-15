@@ -1104,6 +1104,7 @@ function loadNotices() {
             container.innerHTML = notices
                 .map(notice => renderNoticeCard(notice))
                 .join("");
+            loadNoticeUserActions(notices);
 
             showNoticesDot();
 
@@ -1123,26 +1124,483 @@ function loadNotices() {
         });
 }
 
-
 /* =====================================================
-   RENDER NOTICE CARD
+   7. NOTICES — INTERACTIVE FIRESTORE VERSION
+
+   Collections:
+   notices
+   notices/{noticeId}/likes/{userId}
+   notices/{noticeId}/saves/{userId}
+   notices/{noticeId}/views/{userId}
+   notices/{noticeId}/comments/{commentId}
 ===================================================== */
 
+/* ---------- SHARED STATE ---------- */
+
+let noticeCommentsUnsubscribe = null;
+let activeCommentNoticeId = null;
+let noticeViewerCreated = new Set();
+
+
+/* ---------- CREATE THE VIEWER AND COMMENTS MODALS ---------- */
+
+(function createNoticeOverlays() {
+    if (document.getElementById("noticeMediaViewer")) return;
+
+    const styles = document.createElement("style");
+
+    styles.textContent = `
+        .notice-person-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e5e7eb;
+            border: 1px solid #e5e5e5;
+            flex-shrink: 0;
+        }
+
+        .notice-person-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #334155;
+            background: #e8eef8;
+        }
+
+        .notice-delete-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d32f2f;
+            font-size: 21px;
+            background: transparent;
+        }
+
+        .notice-delete-btn:hover {
+            background: #fff0f0;
+        }
+
+        .notice-action-active {
+            color: #d32f2f !important;
+        }
+
+        .notice-action-active.save-active {
+            color: #1a73e8 !important;
+        }
+
+        .notice-action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 0;
+            padding: 6px 5px;
+            color: #666;
+            font-size: 12px;
+            border-radius: 20px;
+        }
+
+        .notice-action-btn i {
+            font-size: 19px;
+        }
+
+        .notice-action-btn:disabled {
+            opacity: .5;
+        }
+
+        .notice-media img,
+        .notice-media video {
+            cursor: zoom-in;
+        }
+
+        .notice-file a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #1a73e8;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 12px;
+            background: #f5f7fa;
+            border-radius: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .notice-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: rgba(0,0,0,.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .notice-overlay.active {
+            display: flex;
+        }
+
+        .notice-viewer-content {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            max-height: 92vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notice-viewer-content img,
+        .notice-viewer-content video {
+            max-width: 100%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .notice-overlay-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            z-index: 5;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            color: white;
+            background: rgba(255,255,255,.18);
+            font-size: 25px;
+        }
+
+        .notice-comments-panel {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #111;
+        }
+
+        .notice-comments-header {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .notice-comments-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .notice-comments-list {
+            padding: 14px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 120px;
+        }
+
+        .notice-comment {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .notice-comment img,
+        .notice-comment-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .notice-comment-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8eef8;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .notice-comment-body {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 9px 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .notice-comment-name {
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .notice-comment-text {
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .notice-comment-time {
+            color: #777;
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .notice-comment-form {
+            padding: 12px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .notice-comment-form input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            padding: 11px 14px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .notice-comment-form button {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #1a73e8;
+            color: white;
+            font-size: 19px;
+        }
+
+        .notice-comment-empty {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            padding: 25px 10px;
+        }
+
+        @media (max-width: 500px) {
+            .notice-actions {
+                gap: 2px;
+            }
+
+            .notice-action-btn {
+                font-size: 11px;
+                padding: 6px 3px;
+            }
+
+            .notice-action-btn i {
+                font-size: 17px;
+            }
+        }
+    `;
+
+    document.head.appendChild(styles);
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <div class="notice-overlay" id="noticeMediaViewer"
+             onclick="closeNoticeMediaViewer()">
+            <button class="notice-overlay-close"
+                    onclick="closeNoticeMediaViewer()">
+                <i class="ph ph-x"></i>
+            </button>
+            <div class="notice-viewer-content"
+                 id="noticeViewerContent"
+                 onclick="event.stopPropagation()"></div>
+        </div>
+
+        <div class="notice-overlay" id="noticeCommentsOverlay"
+             onclick="closeNoticeComments()"
+             style="background:rgba(0,0,0,.55);">
+            <div class="notice-comments-panel"
+                 onclick="event.stopPropagation()">
+
+                <div class="notice-comments-header">
+                    <h3>Comments</h3>
+                    <button onclick="closeNoticeComments()"
+                            style="font-size:23px;color:#555;">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+
+                <div class="notice-comments-list"
+                     id="noticeCommentsList">
+                    <div class="notice-comment-empty">
+                        Loading comments...
+                    </div>
+                </div>
+
+                <form class="notice-comment-form"
+                      onsubmit="submitNoticeComment(event)">
+                    <input id="noticeCommentInput"
+                           type="text"
+                           maxlength="1000"
+                           placeholder="Write a comment..."
+                           autocomplete="off"
+                           required>
+                    <button type="submit" aria-label="Send comment">
+                        <i class="ph ph-paper-plane-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    `);
+})();
+
+
+/* ---------- PROFILE PHOTO ---------- */
+
+function noticeAvatar(photo, name) {
+    const safeName = esc(name || "User");
+
+    if (photo) {
+        return `
+            <img
+                src="${esc(photo)}"
+                alt="${safeName}"
+                class="notice-person-avatar"
+                onerror="this.outerHTML='<div class=&quot;notice-person-avatar notice-person-fallback&quot;>${esc((name || "U").trim().charAt(0).toUpperCase())}</div>'"
+            >
+        `;
+    }
+
+    const initial = esc((name || "U").trim().charAt(0).toUpperCase());
+
+    return `
+        <div class="notice-person-avatar notice-person-fallback">
+            ${initial}
+        </div>
+    `;
+}
+
+
+/* ---------- LOAD NOTICES ---------- */
+
+function loadNotices() {
+    const container = $("noticesContainer");
+    if (!container) return;
+
+    if (unsubscribeNotices) {
+        unsubscribeNotices();
+        unsubscribeNotices = null;
+    }
+
+    cachedNoticesAll = [];
+
+    if (!activeCommunity || !activeCommunity.id) {
+        renderWelcomeState();
+        return;
+    }
+
+    const communityId = activeCommunity.id;
+    const communityName = activeCommunity.name || "your community";
+
+    container.innerHTML = `
+        <div class="default-message">
+            <i class="ph ph-spinner"></i>
+            <h3>Loading notices...</h3>
+            <p>Getting notices from ${esc(communityName)}.</p>
+        </div>
+    `;
+
+    unsubscribeNotices = db.collection("notices")
+        .where("communityId", "==", communityId)
+        .onSnapshot(async (snapshot) => {
+
+            if (!activeCommunity ||
+                activeCommunity.id !== communityId) return;
+
+            const notices = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            notices.sort((a, b) => {
+                const dateA = toDate(a.createdAt || a.publishedAt);
+                const dateB = toDate(b.createdAt || b.publishedAt);
+
+                return (dateB ? dateB.getTime() : 0) -
+                       (dateA ? dateA.getTime() : 0);
+            });
+
+            cachedNoticesAll = notices;
+
+            if (!notices.length) {
+                container.innerHTML = `
+                    <div class="default-message">
+                        <i class="ph ph-megaphone"></i>
+                        <h3>No notices yet</h3>
+                        <p>Official notices from ${esc(communityName)} will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = notices
+                .map(notice => renderNoticeCard(notice))
+                .join("");
+
+            showNoticesDot();
+
+            /*
+             * Record one view per signed-in user per notice.
+             * The subcollection prevents repeat counting on reloads.
+             */
+            for (const notice of notices) {
+                recordNoticeView(notice.id).catch(err => {
+                    console.warn("View recording failed:", err);
+                });
+            }
+
+        }, (error) => {
+            console.error("Notice listener failed:", error);
+
+            container.innerHTML = `
+                <div class="default-message">
+                    <i class="ph ph-warning-circle"></i>
+                    <h3>Unable to load notices</h3>
+                    <p>${esc(error.message || "Please try again.")}</p>
+                    <button class="btn-join" onclick="loadNotices()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        });
+}
+
+
+/* ---------- RENDER NOTICE CARD ---------- */
+
 function renderNoticeCard(notice) {
+    const authorName = notice.authorName || "Community member";
 
-    const orgName = activeCommunity?.name || "Organisation";
-
-    const orgLogo = activeCommunity?.logoUrl ||
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(orgName)}&background=000&color=fff&rounded=true`;
-
-    const dateStr = fmtDate(notice.createdAt || notice.publishedAt);
-
-    const authorName = notice.authorName || orgName;
+    const authorPhoto =
+        notice.authorPhoto ||
+        notice.authorPhotoURL ||
+        notice.photoURL ||
+        "";
 
     const authorPosition =
         notice.authorPosition ||
         notice.authorRole ||
         "Community member";
+
+    const dateStr = fmtDate(notice.createdAt || notice.publishedAt);
 
     const textContent =
         notice.message ||
@@ -1152,12 +1610,10 @@ function renderNoticeCard(notice) {
 
     const isLongText = textContent.length > 150;
 
-    // New attachment structure
     let attachments = Array.isArray(notice.attachments)
-        ? notice.attachments
+        ? [...notice.attachments]
         : [];
 
-    // Backward compatibility with older notice documents
     if (!attachments.length && notice.imageUrl) {
         attachments.push({
             url: notice.imageUrl,
@@ -1174,16 +1630,13 @@ function renderNoticeCard(notice) {
         });
     }
 
-    // Render attachments
-    const mediaHtml = attachments.map((attachment, index) => {
-
+    const mediaHtml = attachments.map(attachment => {
         if (!attachment.url) return "";
 
         const url = esc(attachment.url);
         const name = esc(attachment.name || "Attachment");
         const type = (attachment.type || "").toLowerCase();
 
-        // Images
         if (type === "image") {
             return `
                 <div class="notice-media">
@@ -1191,13 +1644,12 @@ function renderNoticeCard(notice) {
                         src="${url}"
                         alt="${name}"
                         loading="lazy"
-                        onclick="window.open('${url}', '_blank')"
+                        onclick="openNoticeMediaViewer('image', '${url}')"
                     >
                 </div>
             `;
         }
 
-        // Videos
         if (type === "video") {
             return `
                 <div class="notice-media">
@@ -1206,65 +1658,58 @@ function renderNoticeCard(notice) {
                         controls
                         playsinline
                         preload="metadata"
-                        style="width:100%;display:block;"
+                        onclick="openNoticeMediaViewer('video', '${url}')"
+                        style="width:100%;display:block;cursor:zoom-in;"
                     ></video>
                 </div>
             `;
         }
 
-        // Audio
         if (type === "audio") {
             return `
                 <div class="notice-media">
-                    <audio
-                        src="${url}"
-                        controls
-                        preload="metadata"
-                        style="width:100%;"
-                    ></audio>
+                    <audio src="${url}" controls preload="metadata"
+                           style="width:100%;"></audio>
                 </div>
             `;
         }
 
-        // Other files
         return `
             <div class="notice-file">
-                <a
-                    href="${url}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style="display:flex;align-items:center;gap:8px;color:var(--primary-blue);font-weight:600;font-size:14px;padding:10px;background:var(--off-white);border-radius:8px;"
-                >
-                    <i class="ph ph-download-simple" style="font-size:20px;"></i>
-                    ${name}
+                <a href="${url}"
+                   download="${name}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <i class="ph ph-download-simple"
+                       style="font-size:21px;"></i>
+                    <span>${name}</span>
+                    <span style="margin-left:auto;">Download</span>
                 </a>
             </div>
         `;
-
     }).join("");
 
+    const isOwner =
+        currentUser &&
+        notice.authorId === currentUser.uid;
+
+    const liked = !!notice._liked;
+    const saved = !!notice._saved;
 
     return `
         <article class="notice-card" id="notice-${esc(notice.id)}">
 
             <div class="notice-header-row">
-
                 <div class="org-info">
 
-                    <img
-                        src="${esc(orgLogo)}"
-                        alt="${esc(orgName)}"
-                        class="org-avatar"
-                    >
+                    ${noticeAvatar(authorPhoto, authorName)}
 
                     <div class="org-details">
-
                         <div class="org-name-row">
-                            <span class="org-name">
+                            <span class="org-name"
+                                  style="color:var(--black);">
                                 ${esc(authorName)}
                             </span>
-
-                            <i class="ph-fill ph-seal-check verified-badge"></i>
                         </div>
 
                         <span class="org-position">
@@ -1274,23 +1719,24 @@ function renderNoticeCard(notice) {
                         <span class="org-handle-time">
                             ${esc(dateStr)}
                         </span>
-
                     </div>
-
                 </div>
 
-                <button
-                    class="icon-btn"
-                    onclick="window.location.href='post-options.html?id=${encodeURIComponent(notice.id)}'"
-                >
-                    <i class="ph ph-dots-three"></i>
-                </button>
-
+                ${
+                    isOwner
+                    ? `
+                        <button class="notice-delete-btn"
+                                onclick="deleteNotice('${esc(notice.id)}')"
+                                title="Delete notice"
+                                aria-label="Delete notice">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    `
+                    : ""
+                }
             </div>
 
-
             <div class="notice-content">
-
                 <div class="notice-title">
                     ${esc(notice.title || "Untitled Notice")}
                 </div>
@@ -1302,76 +1748,526 @@ function renderNoticeCard(notice) {
 
                 ${
                     isLongText
-                        ? `<button class="read-more-btn" onclick="toggleReadMore('${esc(notice.id)}')">Read more</button>`
-                        : ""
+                    ? `<button class="read-more-btn"
+                               onclick="toggleReadMore('${esc(notice.id)}')">
+                           Read more
+                       </button>`
+                    : ""
                 }
-
             </div>
-
 
             ${mediaHtml}
 
-
             <div class="notice-actions">
 
-                <button class="action-btn" onclick="toggleLike(this)">
-                    <i class="ph ph-heart"></i>
-                    ${Number(notice.likes || 0)}
+                <button class="notice-action-btn ${liked ? "notice-action-active" : ""}"
+                        onclick="toggleNoticeLike('${esc(notice.id)}')">
+                    <i class="ph ${liked ? "ph-fill" : "ph-heart"}"></i>
+                    <span>${Number(notice.likes || 0)}</span>
                 </button>
 
-                <button class="action-btn">
+                <button class="notice-action-btn"
+                        onclick="showNoticeViews('${esc(notice.id)}')">
                     <i class="ph ph-eye"></i>
-                    ${Number(notice.views || 0)}
+                    <span>${Number(notice.views || 0)}</span>
                 </button>
 
-                <button class="action-btn">
+                <button class="notice-action-btn"
+                        onclick="openNoticeComments('${esc(notice.id)}')">
                     <i class="ph ph-chat-circle"></i>
-                    ${Number(notice.comments || 0)}
+                    <span>${Number(notice.comments || 0)}</span>
                 </button>
 
-                <button class="action-btn">
-                    <i class="ph ph-bookmark-simple"></i>
-                    ${Number(notice.saves || 0)}
+                <button class="notice-action-btn ${saved ? "notice-action-active save-active" : ""}"
+                        onclick="toggleNoticeSave('${esc(notice.id)}')">
+                    <i class="ph ${saved ? "ph-fill ph-bookmark-simple" : "ph-bookmark-simple"}"></i>
+                    <span>${Number(notice.saves || 0)}</span>
                 </button>
 
             </div>
-
         </article>
     `;
 }
 
 
-/* =====================================================
-   READ MORE / READ LESS
-===================================================== */
+/* ---------- READ MORE / READ LESS ---------- */
 
 window.toggleReadMore = function(noticeId) {
-
     const textBody = $(`text-body-${noticeId}`);
-
     if (!textBody) return;
 
     const button = textBody.nextElementSibling;
-
     if (!button) return;
 
-    if (textBody.classList.contains("text-truncated")) {
+    textBody.classList.toggle("text-truncated");
+    button.textContent =
+        textBody.classList.contains("text-truncated")
+            ? "Read more"
+            : "Read less";
+};
 
-        textBody.classList.remove("text-truncated");
-        button.textContent = "Read less";
 
-    } else {
+/* ---------- RE-RENDER A SINGLE NOTICE ---------- */
 
-        textBody.classList.add("text-truncated");
-        button.textContent = "Read more";
+function refreshNoticeCard(noticeId) {
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+    if (!notice) return;
 
+    const card = $(`notice-${noticeId}`);
+    if (!card) return;
+
+    const newCard = document.createElement("div");
+    newCard.innerHTML = renderNoticeCard(notice);
+
+    const replacement = newCard.firstElementChild;
+    if (replacement) card.replaceWith(replacement);
+}
+
+
+/* ---------- RECORD VIEWS ---------- */
+
+async function recordNoticeView(noticeId) {
+    if (!currentUser) return;
+
+    if (noticeViewerCreated.has(noticeId)) return;
+    noticeViewerCreated.add(noticeId);
+
+    const noticeRef = db.collection("notices").doc(noticeId);
+    const viewerRef = noticeRef.collection("views").doc(currentUser.uid);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const viewerSnap = await transaction.get(viewerRef);
+
+            if (viewerSnap.exists) return;
+
+            transaction.set(viewerRef, {
+                userId: currentUser.uid,
+                viewedAt: FV.serverTimestamp()
+            });
+
+            transaction.update(noticeRef, {
+                views: FV.increment(1)
+            });
+        });
+    } catch (error) {
+        noticeViewerCreated.delete(noticeId);
+        console.warn("Could not record notice view:", error);
+    }
+}
+
+
+/* ---------- LIKES ---------- */
+
+window.toggleNoticeLike = async function(noticeId) {
+    if (!currentUser) {
+        alert("Please sign in to like this notice.");
+        return;
+    }
+
+    const noticeRef = db.collection("notices").doc(noticeId);
+    const likeRef = noticeRef.collection("likes").doc(currentUser.uid);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const [noticeSnap, likeSnap] = await Promise.all([
+                transaction.get(noticeRef),
+                transaction.get(likeRef)
+            ]);
+
+            if (!noticeSnap.exists) throw new Error("Notice not found.");
+
+            if (likeSnap.exists) {
+                transaction.delete(likeRef);
+                transaction.update(noticeRef, {
+                    likes: FV.increment(-1)
+                });
+            } else {
+                transaction.set(likeRef, {
+                    userId: currentUser.uid,
+                    createdAt: FV.serverTimestamp()
+                });
+
+                transaction.update(noticeRef, {
+                    likes: FV.increment(1)
+                });
+            }
+        });
+
+        const notice = cachedNoticesAll.find(n => n.id === noticeId);
+        if (notice) notice._liked = !notice._liked;
+
+        refreshNoticeCard(noticeId);
+
+    } catch (error) {
+        console.error("Like failed:", error);
+        alert("Could not update like: " + error.message);
     }
 };
 
 
-/* =====================================================
-   MAKE FUNCTIONS ACCESSIBLE
-===================================================== */
+/* ---------- SAVES ---------- */
+
+window.toggleNoticeSave = async function(noticeId) {
+    if (!currentUser) {
+        alert("Please sign in to save this notice.");
+        return;
+    }
+
+    const noticeRef = db.collection("notices").doc(noticeId);
+    const saveRef = noticeRef.collection("saves").doc(currentUser.uid);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const [noticeSnap, saveSnap] = await Promise.all([
+                transaction.get(noticeRef),
+                transaction.get(saveRef)
+            ]);
+
+            if (!noticeSnap.exists) throw new Error("Notice not found.");
+
+            if (saveSnap.exists) {
+                transaction.delete(saveRef);
+                transaction.update(noticeRef, {
+                    saves: FV.increment(-1)
+                });
+            } else {
+                transaction.set(saveRef, {
+                    userId: currentUser.uid,
+                    createdAt: FV.serverTimestamp()
+                });
+
+                transaction.update(noticeRef, {
+                    saves: FV.increment(1)
+                });
+            }
+        });
+
+        const notice = cachedNoticesAll.find(n => n.id === noticeId);
+        if (notice) notice._saved = !notice._saved;
+
+        refreshNoticeCard(noticeId);
+
+    } catch (error) {
+        console.error("Save failed:", error);
+        alert("Could not update saved notice: " + error.message);
+    }
+};
+
+
+/* ---------- LOAD CURRENT USER'S LIKE/SAVE STATE ---------- */
+
+async function loadNoticeUserActions(notices) {
+    if (!currentUser) return;
+
+    await Promise.all(notices.map(async notice => {
+        try {
+            const noticeRef = db.collection("notices").doc(notice.id);
+
+            const [likeSnap, saveSnap] = await Promise.all([
+                noticeRef.collection("likes").doc(currentUser.uid).get(),
+                noticeRef.collection("saves").doc(currentUser.uid).get()
+            ]);
+
+            notice._liked = likeSnap.exists;
+            notice._saved = saveSnap.exists;
+
+        } catch (error) {
+            console.warn("Could not load notice actions:", error);
+        }
+    }));
+
+    const container = $("noticesContainer");
+
+    if (container && activeCommunity) {
+        container.innerHTML = notices
+            .map(notice => renderNoticeCard(notice))
+            .join("");
+    }
+}
+
+
+/* ---------- EXPAND IMAGE / VIDEO ---------- */
+
+window.openNoticeMediaViewer = function(type, url) {
+    const viewer = $("noticeMediaViewer");
+    const content = $("noticeViewerContent");
+
+    if (!viewer || !content) return;
+
+    const safeUrl = esc(url);
+
+    content.innerHTML = type === "video"
+        ? `<video src="${safeUrl}" controls autoplay playsinline></video>`
+        : `<img src="${safeUrl}" alt="Expanded notice media">`;
+
+    viewer.classList.add("active");
+    document.body.style.overflow = "hidden";
+};
+
+window.closeNoticeMediaViewer = function() {
+    const viewer = $("noticeMediaViewer");
+    const content = $("noticeViewerContent");
+
+    if (!viewer) return;
+
+    const video = content?.querySelector("video");
+    if (video) video.pause();
+
+    if (content) content.innerHTML = "";
+
+    viewer.classList.remove("active");
+    document.body.style.overflow = "";
+};
+
+
+/* ---------- COMMENTS ---------- */
+
+window.openNoticeComments = function(noticeId) {
+    activeCommentNoticeId = noticeId;
+
+    const overlay = $("noticeCommentsOverlay");
+    const list = $("noticeCommentsList");
+
+    if (!overlay || !list) return;
+
+    overlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+
+    if (noticeCommentsUnsubscribe) {
+        noticeCommentsUnsubscribe();
+        noticeCommentsUnsubscribe = null;
+    }
+
+    list.innerHTML = `
+        <div class="notice-comment-empty">Loading comments...</div>
+    `;
+
+    noticeCommentsUnsubscribe = db.collection("notices")
+        .doc(noticeId)
+        .collection("comments")
+        .orderBy("createdAt", "asc")
+        .onSnapshot(snapshot => {
+            if (activeCommentNoticeId !== noticeId) return;
+
+            if (snapshot.empty) {
+                list.innerHTML = `
+                    <div class="notice-comment-empty">
+                        No comments yet. Be the first to comment.
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = snapshot.docs.map(doc => {
+                const comment = doc.data();
+                const name = comment.authorName || "User";
+                const photo = comment.authorPhoto || "";
+
+                return `
+                    <div class="notice-comment">
+                        ${noticeAvatar(photo, name)}
+
+                        <div class="notice-comment-body">
+                            <div class="notice-comment-name">
+                                ${esc(name)}
+                            </div>
+
+                            <div class="notice-comment-text">
+                                ${esc(comment.text || "")}
+                            </div>
+
+                            <div class="notice-comment-time">
+                                ${esc(fmtDate(comment.createdAt))}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            list.scrollTop = list.scrollHeight;
+
+        }, error => {
+            console.error("Comments listener failed:", error);
+            list.innerHTML = `
+                <div class="notice-comment-empty">
+                    Unable to load comments: ${esc(error.message)}
+                </div>
+            `;
+        });
+};
+
+
+window.closeNoticeComments = function() {
+    if (noticeCommentsUnsubscribe) {
+        noticeCommentsUnsubscribe();
+        noticeCommentsUnsubscribe = null;
+    }
+
+    activeCommentNoticeId = null;
+
+    $("noticeCommentsOverlay")?.classList.remove("active");
+    document.body.style.overflow = "";
+};
+
+
+window.submitNoticeComment = async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        alert("Please sign in to comment.");
+        return;
+    }
+
+    const noticeId = activeCommentNoticeId;
+    const input = $("noticeCommentInput");
+
+    if (!noticeId || !input) return;
+
+    const text = input.value.trim();
+    if (!text) return;
+
+    const sendButton = event.submitter;
+    if (sendButton) sendButton.disabled = true;
+
+    try {
+        const noticeRef = db.collection("notices").doc(noticeId);
+        const commentRef = noticeRef.collection("comments").doc();
+
+        const commentData = {
+            userId: currentUser.uid,
+            authorId: currentUser.uid,
+            authorName: userProfile.fullName ||
+                        currentUser.displayName ||
+                        "Community member",
+            authorPhoto:
+                userProfile.photoURL ||
+                userProfile.profilePicture ||
+                userProfile.photoUrl ||
+                userProfile.avatarUrl ||
+                currentUser.photoURL ||
+                "",
+            text: text,
+            createdAt: FV.serverTimestamp()
+        };
+
+        await db.runTransaction(async transaction => {
+            const noticeSnap = await transaction.get(noticeRef);
+
+            if (!noticeSnap.exists) {
+                throw new Error("This notice no longer exists.");
+            }
+
+            transaction.set(commentRef, commentData);
+
+            transaction.update(noticeRef, {
+                comments: FV.increment(1)
+            });
+        });
+
+        input.value = "";
+
+    } catch (error) {
+        console.error("Comment failed:", error);
+        alert("Could not send comment: " + error.message);
+
+    } finally {
+        if (sendButton) sendButton.disabled = false;
+    }
+};
+
+
+/* ---------- SHOW VIEW COUNT ---------- */
+
+window.showNoticeViews = function(noticeId) {
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+    if (!notice) return;
+
+    alert(
+        "This notice has been viewed " +
+        Number(notice.views || 0) +
+        " times."
+    );
+};
+
+
+/* ---------- DELETE NOTICE AND ITS SUBCOLLECTIONS ---------- */
+
+async function deleteNoticeSubcollection(noticeRef, collectionName) {
+    const childRef = noticeRef.collection(collectionName);
+    const snapshot = await childRef.get();
+
+    let batch = db.batch();
+    let count = 0;
+
+    for (const doc of snapshot.docs) {
+        batch.delete(doc.ref);
+        count++;
+
+        if (count === 400) {
+            await batch.commit();
+            batch = db.batch();
+            count = 0;
+        }
+    }
+
+    if (count > 0) {
+        await batch.commit();
+    }
+}
+
+
+window.deleteNotice = async function(noticeId) {
+    if (!currentUser) return;
+
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+
+    if (!notice || notice.authorId !== currentUser.uid) {
+        alert("Only the person who published this notice can delete it.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Delete this notice permanently? Its comments, likes and saves will also be deleted."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const noticeRef = db.collection("notices").doc(noticeId);
+
+        // Confirm ownership again directly from Firestore.
+        const latest = await noticeRef.get();
+
+        if (!latest.exists) {
+            alert("This notice has already been deleted.");
+            return;
+        }
+
+        if (latest.data().authorId !== currentUser.uid) {
+            alert("You are not allowed to delete this notice.");
+            return;
+        }
+
+        await Promise.all([
+            deleteNoticeSubcollection(noticeRef, "likes"),
+            deleteNoticeSubcollection(noticeRef, "saves"),
+            deleteNoticeSubcollection(noticeRef, "views"),
+            deleteNoticeSubcollection(noticeRef, "comments")
+        ]);
+
+        await noticeRef.delete();
+
+        alert("Notice deleted successfully.");
+
+    } catch (error) {
+        console.error("Delete notice failed:", error);
+        alert("Unable to delete notice: " + error.message);
+    }
+};
+
+
+/* ---------- MAKE FUNCTIONS ACCESSIBLE ---------- */
 
 window.loadNotices = loadNotices;
 window.renderNoticeCard = renderNoticeCard;
