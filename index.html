@@ -3,7 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Notice Board | NotifyUsWeChat</title>
+    <meta name="theme-color" content="#101d3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <title>Notify Us We Chat</title>
+
+
+     <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/site.webmanifest">
+
+<!-- PWA SETTINGS -->
+<meta name="theme-color" content="#F9F9F9">
+<meta name="background-color" content="#F9F9F9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,17 +60,71 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--off-white);
-            color: var(--black);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
+       body {
+    font-family: 'Inter', sans-serif;
+    background-color: #F9F9F9;
+    color: var(--black);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
         a { text-decoration: none; color: inherit; }
         button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+   /* --- NOTIFYUS INSTALL BUTTON --- */
+.install-app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    border: 1px solid rgba(26, 115, 232, 0.18);
+    border-radius: 50px;
+    background: #eef4ff;
+    color: #1a73e8;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.install-app-btn i {
+    font-size: 17px;
+}
+
+.install-app-btn:hover {
+    background: #dce9ff;
+    transform: translateY(-1px);
+}
+
+.install-app-btn:active {
+    transform: scale(0.96);
+}
+
+.install-app-btn[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 420px) {
+    .install-app-btn {
+        height: 35px;
+        padding: 0 9px;
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .install-app-btn i {
+        font-size: 16px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+}
 
         /* --- HEADER --- */
         header {
@@ -243,6 +322,8 @@
             position: relative; width: 60px; display: flex;
             justify-content: center; align-items: center; z-index: 101;
         }
+
+   
         .create-btn {
             width: 52px; height: 52px; border-radius: 50%; background-color: var(--primary-blue);
             color: var(--white); display: flex; align-items: center; justify-content: center;
@@ -381,28 +462,71 @@
 <body>
 
     <!-- HEADER -->
-    <header id="topHeader">
-        <div class="brand-container" onclick="window.location.reload()">
-            <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo" class="brand-logo">
-            <div class="brand-text">
-                <h1>Notify Us We Chat</h1>
-                <p>Everything in one app</p>
-            </div>
-        </div>
+<header id="topHeader">
 
-        <div class="header-actions">
-            <button class="icon-btn" onclick="openSearchPopup()" aria-label="Search">
-                <i class="ph ph-magnifying-glass"></i>
-            </button>
-            <a href="notify-ai.html" class="icon-btn ai-header-btn" aria-label="Notify AI" title="Notify AI">
-                <span class="ai-symbol">Ai</span>
-            </a>
-            <button class="icon-btn bell-btn" onclick="window.location.href='notifications.html'" aria-label="Notifications">
-                <i class="ph ph-bell"></i>
-                <span class="badge" id="notifBadge" style="display: none;"></span>
-            </button>
+    <div class="brand-container" onclick="window.location.reload()">
+        <img
+            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+            alt="NotifyUs Logo"
+            class="brand-logo"
+        >
+
+        <div class="brand-text">
+            <h1>Notify Us We Chat</h1>
+            <p>Everything in one app</p>
         </div>
-    </header>
+    </div>
+
+    <div class="header-actions">
+
+        <!-- Search -->
+        <button
+            class="icon-btn"
+            onclick="openSearchPopup()"
+            aria-label="Search"
+        >
+            <i class="ph ph-magnifying-glass"></i>
+        </button>
+
+        <!-- Notify AI -->
+        <a
+            href="notify-ai.html"
+            class="icon-btn ai-header-btn"
+            aria-label="Notify AI"
+            title="Notify AI"
+        >
+            <span class="ai-symbol">Ai</span>
+        </a>
+
+        <!-- Install App -->
+<button
+    type="button"
+    id="installAppBtn"
+    class="install-app-btn"
+    hidden
+    aria-label="Install Notify Us We Chat"
+    title="Install Notify Us We Chat"
+>
+    <i class="ph ph-download-simple"></i>
+    <span>App</span>
+</button>
+
+        <!-- Notifications -->
+        <button
+            class="icon-btn bell-btn"
+            onclick="window.location.href='notifications.html'"
+            aria-label="Notifications"
+        >
+            <i class="ph ph-bell"></i>
+            <span
+                class="badge"
+                id="notifBadge"
+                style="display: none;"
+            ></span>
+        </button>
+
+    </div>
+</header>
 
     <!-- ACTIVE COMMUNITY BAR -->
     <section class="community-bar" id="communityBar">
@@ -1349,5 +1473,7 @@
         window.renderJoinList = renderJoinList;
         window.joinCommunity = joinCommunity;
     </script>
+
+    <script src="./install.js"></script>
 </body>
 </html>

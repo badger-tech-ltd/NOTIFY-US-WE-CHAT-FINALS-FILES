@@ -1,1 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Community Records | NotifyUs</title>
 
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Loader */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer;
+        }
+        .header-title {
+            font-size: 16px; font-weight: 800; flex: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Upload card */
+        .upload-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .upload-card h2 {
+            font-size: 14px; font-weight: 800; margin-bottom: 4px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .upload-card p {
+            font-size: 12px; color: var(--gray); margin-bottom: 12px; line-height: 1.5;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 22px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--off-white);
+        }
+        .upload-zone:hover {
+            border-color: var(--black);
+            background: #f3f4f6;
+        }
+        .upload-zone i {
+            font-size: 36px; color: var(--gray); display: block; margin-bottom: 6px;
+        }
+        .upload-zone strong {
+            display: block; font-size: 13px; font-weight: 700; margin-bottom: 3px;
+        }
+        .upload-zone span {
+            font-size: 11px; color: var(--gray);
+        }
+
+        /* Upload progress */
+        .upload-progress {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #eff6ff;
+            border-left: 3px solid var(--primary-blue);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        .upload-progress.show { display: block; }
+
+        /* Records list */
+        .records-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .records-header h3 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .records-count {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .records-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .record-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .record-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .record-preview {
+            width: 100%;
+            height: 140px;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .record-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .record-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+        }
+        .record-preview .file-icon {
+            font-size: 48px;
+            color: var(--gray);
+        }
+        .record-preview .play-badge {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.65);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            pointer-events: none;
+        }
+
+        .record-body {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+        .record-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--black);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .record-meta {
+            font-size: 10.5px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .record-actions {
+            display: flex;
+            gap: 6px;
+            padding: 0 12px 12px;
+        }
+        .record-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--light-gray);
+            background: var(--white);
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+        }
+        .record-btn:hover {
+            background: var(--off-white);
+        }
+        .record-btn.danger {
+            color: var(--error-red);
+            border-color: #ffcdd2;
+            background: #ffebee;
+        }
+        .record-btn.danger:hover {
+            background: var(--error-red);
+            color: var(--white);
+        }
+
+        /* Empty state */
+        .empty-state {
+            grid-column: 1 / -1;
+            background: var(--white);
+            border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md);
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .empty-state i {
+            font-size: 44px;
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+
+        /* Image viewer modal */
+        .viewer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .viewer-overlay.active {
+            display: flex;
+        }
+        .viewer-overlay img,
+        .viewer-overlay video {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 8px;
+        }
+        .viewer-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        /* Confirm modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 380px;
+            border-radius: var(--radius-lg); padding: 22px;
+            text-align: center; transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-title {
+            font-size: 17px; font-weight: 800; margin-bottom: 8px;
+        }
+        .modal-desc {
+            font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5;
+        }
+        .modal-options {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .modal-opt-btn {
+            width: 100%; padding: 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black); text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .modal-opt-btn:hover { background: var(--off-white); }
+        .modal-opt-btn.danger {
+            color: var(--error-red); border-color: #ffcdd2; background: #ffebee;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: var(--white); padding: 10px 18px;
+            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-lg);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+
+        @media (max-width: 480px) {
+            .records-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .record-preview {
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading community records...</span>
+</div>
+
+<!-- Header -->
+<header>
+    <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
+    <div class="header-title" id="headerTitle">Community Records</div>
+</header>
+
+<!-- Main -->
+<main>
+    <!-- Upload card -->
+    <section class="upload-card">
+        <h2><i class="ph ph-cloud-arrow-up"></i> Upload New Record</h2>
+        <p>Add images, videos, or documents to this community's official records library.</p>
+
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+            <i class="ph ph-upload-simple"></i>
+            <strong>Click to upload</strong>
+            <span>Images, videos, PDFs, Word, Excel, PowerPoint, ZIP, etc.</span>
+        </div>
+
+        <div class="upload-progress" id="uploadProgress">Uploading...</div>
+
+        <input type="file" id="fileInput" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.csv" style="display: none;">
+    </section>
+
+    <!-- Records list -->
+    <section>
+        <div class="records-header">
+            <h3>Records Library</h3>
+            <span class="records-count" id="recordsCount">0 records</span>
+        </div>
+
+        <div class="records-grid" id="recordsGrid">
+            <div class="empty-state">
+                <i class="ph ph-folder-open"></i>
+                Loading records...
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Image/Video Viewer -->
+<div class="viewer-overlay" id="viewerOverlay" onclick="closeViewer()">
+    <button class="viewer-close" onclick="closeViewer()"><i class="ph ph-x"></i></button>
+    <div id="viewerContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-title">Delete Record</div>
+        <div class="modal-desc" id="deleteModalDesc">Are you sure you want to permanently delete this record?</div>
+        <div class="modal-options">
+            <button class="modal-opt-btn danger" onclick="confirmDelete()">
+                <i class="ph ph-trash"></i> Yes, delete
+            </button>
+            <button class="modal-opt-btn" onclick="closeModal('deleteModal')">
+                <i class="ph ph-x"></i> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
+/* =====================================================
+   2. HELPERS & STATE
+===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function formatDate(value) {
+    if (!value) return "";
+    let d;
+    if (value.toDate) d = value.toDate();
+    else if (value.seconds) d = new Date(value.seconds * 1000);
+    else d = new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+function formatFileSize(bytes) {
+    if (!bytes) return "";
+    const units = ["B", "KB", "MB", "GB"];
+    let size = Number(bytes);
+    let i = 0;
+    while (size >= 1024 && i < units.length - 1) {
+        size /= 1024;
+        i++;
+    }
+    return size.toFixed(1) + " " + units[i];
+}
+
+let currentUser = null;
+let userProfile = {};
+let communityId = null;
+let communityData = {};
+let records = [];
+let pendingDeleteId = null;
+let unsubscribeRecords = null;
+
+/* =====================================================
+   3. INITIALIZATION
+===================================================== */
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    const params = new URLSearchParams(location.search);
+    communityId = params.get("id");
+
+    if (!communityId) {
+        try {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
+        } catch (e) {}
+    }
+
+    if (!communityId) {
+        alert("No community selected. Redirecting...");
+        location.href = "index.html";
+        return;
+    }
+
+    $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
+
+    try {
+        const uSnap = await db.collection("users").doc(user.uid).get();
+        if (uSnap.exists) userProfile = uSnap.data();
+
+        const cSnap = await db.collection("organisations").doc(communityId).get();
+        if (!cSnap.exists) throw new Error("Community not found.");
+        communityData = cSnap.data();
+
+        $("headerTitle").textContent = `${communityData.name || "Community"} Records`;
+
+        listenToRecords();
+        $("pageLoader").style.display = "none";
+
+    } catch (err) {
+        console.error("Init error:", err);
+        $("recordsGrid").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                Unable to load records.<br>
+                <small>${esc(err.message)}</small>
+            </div>`;
+        $("pageLoader").style.display = "none";
+    }
+});
+
+/* =====================================================
+   4. REAL-TIME RECORDS LISTENER
+===================================================== */
+function listenToRecords() {
+    if (unsubscribeRecords) unsubscribeRecords();
+
+    const grid = $("recordsGrid");
+
+    unsubscribeRecords = db.collection("communityRecords")
+        .where("communityId", "==", communityId)
+        .orderBy("createdAt", "desc")
+        .limit(200)
+        .onSnapshot(snapshot => {
+            records = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderRecords();
+        }, err => {
+            console.error("Records listener error:", err);
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="ph ph-warning-circle"></i>
+                    Failed to load records.<br>
+                    <small>${esc(err.message)}</small>
+                </div>`;
+        });
+}
+
+/* =====================================================
+   5. RENDER RECORDS
+===================================================== */
+function renderRecords() {
+    const grid = $("recordsGrid");
+    $("recordsCount").textContent = `${records.length} record${records.length === 1 ? "" : "s"}`;
+
+    if (!records.length) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-folder-open"></i>
+                No records uploaded yet.<br>
+                Use the upload area above to add the first record.
+            </div>`;
+        return;
+    }
+
+    grid.innerHTML = records.map(r => renderRecordCard(r)).join("");
+}
+
+function renderRecordCard(record) {
+    const type = record.mediaType || "file";
+    const url = record.mediaUrl || "";
+    const name = record.fileName || "Untitled";
+    const size = formatFileSize(record.fileSize);
+    const date = formatDate(record.createdAt);
+
+    let previewHtml = `<i class="ph ph-file file-icon"></i>`;
+    if (type === "image") {
+        previewHtml = `<img src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.outerHTML='<i class=\\'ph ph-image file-icon\\'></i>'">`;
+    } else if (type === "video") {
+        previewHtml = `
+            <video src="${esc(url)}" preload="metadata" muted></video>
+            <div class="play-badge"><i class="ph ph-play"></i></div>
+        `;
+    }
+
+    return `
+        <div class="record-card">
+            <div class="record-preview" onclick="openViewer('${esc(record.id)}')">
+                ${previewHtml}
+            </div>
+            <div class="record-body">
+                <div class="record-name" title="${esc(name)}">${esc(name)}</div>
+                <div class="record-meta">
+                    <i class="ph ph-calendar-blank"></i> ${esc(date)}
+                    ${size ? `<span>•</span> ${esc(size)}` : ""}
+                </div>
+            </div>
+            <div class="record-actions">
+                <a class="record-btn" href="${esc(url)}" target="_blank" rel="noopener">
+                    <i class="ph ph-download-simple"></i> Open
+                </a>
+                <button class="record-btn danger" onclick="promptDelete('${esc(record.id)}')">
+                    <i class="ph ph-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+/* =====================================================
+   6. FILE UPLOAD
+===================================================== */
+$("fileInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!currentUser || !communityId) {
+        showToast("Not ready. Try again.");
+        return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+        showToast("File is too large. Maximum 50 MB.");
+        e.target.value = "";
+        return;
+    }
+
+    const progress = $("uploadProgress");
+    progress.textContent = `Uploading ${file.name}...`;
+    progress.classList.add("show");
+
+    try {
+        const uploaded = await uploadToCloudinary(file);
+
+        await db.collection("communityRecords").add({
+            communityId: communityId,
+            uploadedBy: currentUser.uid,
+            uploaderName: userProfile.fullName || "User",
+            fileName: uploaded.name,
+            mediaUrl: uploaded.url,
+            mediaType: uploaded.type,
+            fileSize: uploaded.size,
+            createdAt: FV.serverTimestamp()
+        });
+
+        showToast("Record uploaded successfully.");
+    } catch (err) {
+        console.error("Upload error:", err);
+        showToast("Upload failed: " + err.message);
+    } finally {
+        progress.classList.remove("show");
+        e.target.value = "";
+    }
+});
+
+async function uploadToCloudinary(file) {
+    const isVideo = file.type.startsWith("video/");
+    const isAudio = file.type.startsWith("audio/");
+    const isImage = file.type.startsWith("image/");
+
+    const resourceType = isImage ? "image" : (isVideo || isAudio) ? "video" : "raw";
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+    const response = await fetch(endpoint, { method: "POST", body: formData });
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+        throw new Error(result.error?.message || "Cloudinary upload failed.");
+    }
+
+    return {
+        url: result.secure_url,
+        type: isImage ? "image" : isVideo ? "video" : "file",
+        name: file.name,
+        size: file.size
+    };
+}
+
+/* =====================================================
+   7. VIEWER
+===================================================== */
+function openViewer(recordId) {
+    const record = records.find(r => r.id === recordId);
+    if (!record) return;
+
+    const content = $("viewerContent");
+    const type = record.mediaType || "file";
+    const url = record.mediaUrl || "";
+
+    if (type === "image") {
+        content.innerHTML = `<img src="${esc(url)}" alt="${esc(record.fileName)}">`;
+    } else if (type === "video") {
+        content.innerHTML = `<video src="${esc(url)}" controls autoplay playsinline style="max-height:85vh;border-radius:8px;"></video>`;
+    } else {
+        window.open(url, "_blank", "noopener");
+        return;
+    }
+
+    $("viewerOverlay").classList.add("active");
+}
+
+function closeViewer() {
+    $("viewerOverlay").classList.remove("active");
+    $("viewerContent").innerHTML = "";
+}
+
+/* =====================================================
+   8. DELETE RECORD
+===================================================== */
+function promptDelete(recordId) {
+    const record = records.find(r => r.id === recordId);
+    if (!record) return;
+
+    pendingDeleteId = recordId;
+    $("deleteModalDesc").textContent = `Are you sure you want to permanently delete "${record.fileName || "this record"}"?`;
+    $("deleteModal").classList.add("active");
+}
+
+async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    pendingDeleteId = null;
+    closeModal("deleteModal");
+
+    try {
+        await db.collection("communityRecords").doc(id).delete();
+        showToast("Record deleted.");
+    } catch (err) {
+        console.error("Delete error:", err);
+        showToast("Failed to delete record: " + err.message);
+    }
+}
+
+function closeModal(id) {
+    $(id).classList.remove("active");
+}
+
+/* =====================================================
+   9. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+window.promptDelete = promptDelete;
+window.confirmDelete = confirmDelete;
+window.closeModal = closeModal;
+window.openViewer = openViewer;
+window.closeViewer = closeViewer;
+
+window.addEventListener("beforeunload", () => {
+    if (unsubscribeRecords) unsubscribeRecords();
+});
+</script>
+</body>
+</html>

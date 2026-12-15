@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#F9F9F9">
     <title>My Profile | NotifyUs</title>
     
     <!-- Fonts -->
@@ -45,6 +48,66 @@
             flex-direction: column;
             align-items: center;
         }
+
+        /* INSTALL APP SECTION */
+.install-app-row {
+    background: var(--white);
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+}
+
+.install-app-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--black);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.install-app-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.install-app-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.install-app-description {
+    font-size: 12px;
+    color: var(--gray);
+    line-height: 1.5;
+}
+
+.install-app-btn {
+    border: none;
+    background: var(--black);
+    color: var(--white);
+    border-radius: var(--radius-full);
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.install-app-btn:disabled {
+    background: var(--light-gray);
+    color: var(--gray);
+    cursor: default;
+}
 
         /* Loading Overlay */
         .page-loader {
@@ -437,6 +500,9 @@
 
         <!-- Menu List -->
         <section class="menu-section">
+
+                  
+            
             <a href="edit-complete-profile.html" class="menu-item">
                 <i class="ph ph-user-circle"></i>
                 <div class="menu-item-text">Complete Profile Details</div>
@@ -715,5 +781,7 @@
             }
         });
     </script>
+
+    <script src="./install.js"></script>
 </body>
 </html>

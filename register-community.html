@@ -87,52 +87,19 @@
         }
         .blocking-container.active { display: block; }
 
-        .blocking-icon {
-            font-size: 48px;
-            color: var(--error-red);
-            margin-bottom: 15px;
-        }
-        .blocking-title {
-            font-size: 20px;
-            font-weight: 800;
-            margin-bottom: 10px;
-            color: var(--black);
-        }
-        .blocking-text {
-            font-size: 14px;
-            color: var(--gray);
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
+        .blocking-icon { font-size: 48px; color: var(--error-red); margin-bottom: 15px; }
+        .blocking-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: var(--black); }
+        .blocking-text { font-size: 14px; color: var(--gray); margin-bottom: 20px; line-height: 1.6; }
         .missing-list {
-            text-align: left;
-            background: var(--off-white);
-            padding: 15px;
-            border-radius: var(--radius-md);
-            margin-bottom: 20px;
-            border: 1px solid var(--light-gray);
+            text-align: left; background: var(--off-white); padding: 15px;
+            border-radius: var(--radius-md); margin-bottom: 20px; border: 1px solid var(--light-gray);
         }
-        .missing-list li {
-            font-size: 13px;
-            color: var(--black);
-            margin-left: 20px;
-            margin-bottom: 5px;
-            font-weight: 500;
-        }
+        .missing-list li { font-size: 13px; color: var(--black); margin-left: 20px; margin-bottom: 5px; font-weight: 500; }
         .btn-complete-profile {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            background: var(--black);
-            color: var(--white);
-            padding: 14px 24px;
-            border-radius: var(--radius-md);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 15px;
-            width: 100%;
-            transition: background 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--black); color: var(--white); padding: 14px 24px;
+            border-radius: var(--radius-md); text-decoration: none; font-weight: 700;
+            font-size: 15px; width: 100%; transition: background 0.2s;
         }
         .btn-complete-profile:hover { background: var(--dark-gray); }
 
@@ -156,6 +123,62 @@
         }
         .section-title i { color: var(--black); font-size: 20px; }
 
+        /* New Org Type List (Outside Container) */
+        .org-type-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .org-type-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+        .org-type-card:hover {
+            background: var(--off-white);
+            border-color: var(--black);
+            transform: translateY(-2px);
+        }
+        .org-type-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--black);
+            margin-bottom: 4px;
+        }
+        .org-type-card p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        .org-type-card i {
+            font-size: 20px;
+            color: var(--gray);
+        }
+
+        /* Guide Text */
+        .guide-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 480px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+
         .form-group { margin-bottom: 18px; }
         .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray); margin-bottom: 8px; }
 
@@ -172,66 +195,12 @@
             border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
         }
 
-        /* Org Type Selector */
-        .org-search-wrapper {
-            position: relative;
-            margin-bottom: 15px;
-        }
-        .org-search-wrapper i {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--gray);
-            font-size: 20px;
-        }
-        .org-search-wrapper input {
-            padding-left: 45px;
-        }
-
-        .category-list {
-            max-height: 300px;
-            overflow-y: auto;
-            border: 1px solid var(--light-gray);
-            border-radius: var(--radius-md);
-            background: var(--off-white);
-        }
-        .category-item {
-            padding: 15px;
-            border-bottom: 1px solid var(--light-gray);
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .category-item:last-child { border-bottom: none; }
-        .category-item:hover { background: var(--white); }
-        
-        .category-item h4 {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--black);
-            margin-bottom: 4px;
-        }
-        .category-item p {
-            font-size: 12px;
-            color: var(--gray);
-        }
-
         /* Save Button */
         .btn-save {
-            width: 100%;
-            min-height: 52px;
-            border: none;
-            border-radius: var(--radius-md);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            color: var(--white);
-            background: var(--black);
-            transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            width: 100%; min-height: 52px; border: none; border-radius: var(--radius-md);
+            font-size: 16px; font-weight: 700; cursor: pointer; color: var(--white);
+            background: var(--black); transition: background 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
         .btn-save:hover { background: var(--dark-gray); }
         .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -252,7 +221,6 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .helper-text { font-size: 11px; color: var(--gray); margin-top: 4px; display: block; }
     </style>
 </head>
 <body>
@@ -260,7 +228,7 @@
     <!-- Page Loader -->
     <div class="page-loader" id="pageLoader">
         <div class="spinner-dark"></div>
-        <p>Verifying your profile...</p>
+        <p>Loading...</p>
     </div>
 
     <!-- HEADER -->
@@ -268,7 +236,7 @@
         <button class="back-btn" onclick="window.location.href='index.html'">
             <i class="ph ph-arrow-left"></i>
         </button>
-        <div class="header-title">Register Organisation</div>
+        <div class="header-title">Register Organisation/Community</div>
     </header>
 
     <!-- MAIN CONTENT -->
@@ -292,51 +260,153 @@
             </a>
         </div>
 
-        <!-- REGISTRATION FORM (If Profile Complete) -->
+        <!-- REGISTRATION FORM -->
         <div class="registration-form" id="registrationForm">
             
-            <section class="form-section">
-                <div class="section-title"><i class="ph ph-buildings"></i> Organisation Type</div>
+            <!-- Phase 1: Select Type (Now outside a container) -->
+            <div id="typeSelectionSection">
+                <p class="guide-text">What are you creating? Select one to continue.</p>
+                <div class="org-type-list" id="orgTypeList">
+                    <!-- Organisation types injected via JS -->
+                </div>
+            </div>
+
+            <!-- Phase 2: Detailed Form (Hidden until type selected) -->
+            <div id="detailedFormSection" style="display: none; flex-direction: column; gap: 20px;">
                 
-                <div class="form-group">
-                    <label>Search or select what you are creating</label>
-                    <div class="org-search-wrapper">
-                        <i class="ph ph-magnifying-glass"></i>
-                        <input type="text" id="orgSearch" placeholder="Search universities, ministries, NGOs, companies...">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <button type="button" class="back-btn" id="backToTypesBtn" style="margin-right: 0; font-size: 20px;">
+                        <i class="ph ph-arrow-left"></i>
+                    </button>
+                    <span style="font-size: 14px; font-weight: 600; color: var(--gray);" id="selectedTypeDisplay"></span>
+                </div>
+
+                <!-- 1. Identity -->
+                <section class="form-section">
+                    <div class="section-title"><i class="ph ph-info"></i> Organisation Identity</div>
+                    
+                    <div class="form-group">
+                        <label>Official Name</label>
+                        <input type="text" id="orgName" placeholder="e.g. Mountains of the Moon University" required>
                     </div>
-                    <div class="category-list" id="categoryList">
-                        <!-- Categories injected via JS -->
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Acronym / Abbreviation</label>
+                            <input type="text" id="orgAcronym" placeholder="e.g. MMU">
+                        </div>
+                        <div class="form-group">
+                            <label>Year Established</label>
+                            <input type="number" id="orgYear" placeholder="e.g. 2005" min="1800" max="2100">
+                        </div>
                     </div>
-                    <span class="helper-text">You must select an organisation type to proceed.</span>
-                </div>
-            </section>
 
-            <section class="form-section" id="detailsSection" style="display: none;">
-                <div class="section-title"><i class="ph ph-info"></i> Basic Details</div>
-                
-                <div class="form-group">
-                    <label>Organisation Name</label>
-                    <input type="text" id="orgName" placeholder="e.g. Mountains of the Moon University" required>
-                </div>
+                    <div class="form-group">
+                        <label>Short Description / Mission</label>
+                        <textarea id="orgDesc" placeholder="Briefly describe what your organisation does and why it exists..."></textarea>
+                    </div>
 
-                <div class="form-group">
-                    <label>Short Description (Optional)</label>
-                    <textarea id="orgDesc" placeholder="Briefly describe what your organisation does..."></textarea>
-                </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Registration Status</label>
+                            <select id="orgRegStatus">
+                                <option value="registered">Officially Registered</option>
+                                <option value="pending">Registration Pending</option>
+                                <option value="unregistered">Not Registered / Informal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Registration Number (Optional)</label>
+                            <input type="text" id="orgRegNumber" placeholder="e.g. REG-123456">
+                        </div>
+                    </div>
+                </section>
 
-                <div class="form-group">
-                    <label>Country of Operation</label>
-                    <select id="orgCountry">
-                        <option value="">Select Country...</option>
-                        <!-- Populated via JS -->
-                    </select>
-                </div>
+                <!-- 2. Contact & Location -->
+                <section class="form-section">
+                    <div class="section-title"><i class="ph ph-map-pin"></i> Contact & Location</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Country</label>
+                            <select id="orgCountry">
+                                <option value="">Select Country...</option>
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>District / State / Province</label>
+                            <input type="text" id="orgDistrict" placeholder="e.g. Kabarole">
+                        </div>
+                    </div>
 
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City / Town</label>
+                            <input type="text" id="orgCity" placeholder="e.g. Fort Portal">
+                        </div>
+                        <div class="form-group">
+                            <label>Physical Address</label>
+                            <input type="text" id="orgAddress" placeholder="e.g. Plot 5, University Road">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Official Email Address</label>
+                        <input type="email" id="orgEmail" placeholder="info@organisation.com">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Official Phone Number</label>
+                            <input type="tel" id="orgPhone" placeholder="+256 700 000 000">
+                        </div>
+                        <div class="form-group">
+                            <label>Website (Optional)</label>
+                            <input type="url" id="orgWebsite" placeholder="https://organisation.com">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Operations -->
+                <section class="form-section">
+                    <div class="section-title"><i class="ph ph-chart-pie"></i> Operations & Scope</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Organisational Scope</label>
+                            <select id="orgScope">
+                                <option value="local">Local (Village / Neighbourhood)</option>
+                                <option value="district">District / County</option>
+                                <option value="national">National</option>
+                                <option value="regional">Regional (Multiple Countries)</option>
+                                <option value="international">International / Global</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Approximate Size</label>
+                            <select id="orgSize">
+                                <option value="1-50">1 - 50 Members</option>
+                                <option value="51-200">51 - 200 Members</option>
+                                <option value="201-1000">201 - 1,000 Members</option>
+                                <option value="1001-5000">1,001 - 5,000 Members</option>
+                                <option value="5000+">5,000+ Members</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Main Activities / Sectors</label>
+                        <input type="text" id="orgSectors" placeholder="e.g. Education, Research, Community Outreach">
+                    </div>
+                </section>
+
+                <!-- Submit Button -->
                 <button class="btn-save" id="submitBtn">
-                    <i class="ph ph-check-circle"></i> Create Organisation
+                    <i class="ph ph-check-circle"></i> Submit Registration
                 </button>
-            </section>
 
+            </div>
         </div>
     </main>
 
@@ -367,19 +437,19 @@
         const registrationForm = document.getElementById('registrationForm');
         const missingFieldsList = document.getElementById('missingFieldsList');
         
-        const orgSearch = document.getElementById('orgSearch');
-        const categoryList = document.getElementById('categoryList');
-        const detailsSection = document.getElementById('detailsSection');
-        const orgNameInput = document.getElementById('orgName');
-        const orgDescInput = document.getElementById('orgDesc');
-        const orgCountryInput = document.getElementById('orgCountry');
+        const typeSelectionSection = document.getElementById('typeSelectionSection');
+        const detailedFormSection = document.getElementById('detailedFormSection');
+        const orgTypeList = document.getElementById('orgTypeList');
+        const backToTypesBtn = document.getElementById('backToTypesBtn');
+        const selectedTypeDisplay = document.getElementById('selectedTypeDisplay');
+        
         const submitBtn = document.getElementById('submitBtn');
         const formMessage = document.getElementById('formMessage');
 
         let currentUser = null;
         let selectedCategory = null;
 
-        // 1. Organisation Categories Data
+        // 1. Organisation Categories
         const organisationCategories = [
             { id: 'gov', title: 'Government & Public Sector', desc: 'Ministries, agencies, councils, public administration' },
             { id: 'edu', title: 'Education', desc: 'Universities, schools, colleges, training institutes' },
@@ -403,55 +473,44 @@
         const countryData = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"];
 
         function populateCountries() {
+            const select = document.getElementById('orgCountry');
             countryData.forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c;
                 opt.textContent = c;
-                orgCountryInput.appendChild(opt);
+                select.appendChild(opt);
             });
         }
         populateCountries();
 
-        function renderCategories(filter = "") {
-            categoryList.innerHTML = '';
-            const filtered = organisationCategories.filter(c => 
-                c.title.toLowerCase().includes(filter.toLowerCase()) || 
-                c.desc.toLowerCase().includes(filter.toLowerCase())
-            );
-
-            if (filtered.length === 0) {
-                categoryList.innerHTML = '<div style="padding:15px; text-align:center; color:var(--gray);">No results found.</div>';
-                return;
-            }
-
-            filtered.forEach(cat => {
+        function renderOrgTypes() {
+            orgTypeList.innerHTML = '';
+            organisationCategories.forEach(cat => {
                 const div = document.createElement('div');
-                div.className = 'category-item';
+                div.className = 'org-type-card';
                 div.innerHTML = `
-                    <h4>${cat.title}</h4>
-                    <p>${cat.desc}</p>
+                    <div>
+                        <h4>${cat.title}</h4>
+                        <p>${cat.desc}</p>
+                    </div>
+                    <i class="ph ph-caret-right"></i>
                 `;
                 div.onclick = () => {
                     selectedCategory = cat.title;
-                    orgSearch.value = cat.title;
-                    categoryList.style.display = 'none';
-                    detailsSection.style.display = 'block';
+                    selectedTypeDisplay.textContent = "Creating: " + cat.title;
+                    typeSelectionSection.style.display = 'none';
+                    detailedFormSection.style.display = 'flex';
                 };
-                categoryList.appendChild(div);
+                orgTypeList.appendChild(div);
             });
         }
 
-        renderCategories();
+        renderOrgTypes();
 
-        orgSearch.addEventListener('input', (e) => {
-            categoryList.style.display = 'block';
-            renderCategories(e.target.value);
-            detailsSection.style.display = 'none';
+        backToTypesBtn.addEventListener('click', () => {
+            detailedFormSection.style.display = 'none';
+            typeSelectionSection.style.display = 'block';
             selectedCategory = null;
-        });
-
-        orgSearch.addEventListener('focus', () => {
-            categoryList.style.display = 'block';
         });
 
         function showMessage(text, type = 'error') {
@@ -488,7 +547,6 @@
                     pageLoader.classList.add('hidden');
 
                     if (missing.length > 0) {
-                        // Profile is incomplete
                         blockingContainer.classList.add('active');
                         missingFieldsList.innerHTML = '';
                         missing.forEach(m => {
@@ -497,7 +555,6 @@
                             missingFieldsList.querySelector('ul').appendChild(li);
                         });
                     } else {
-                        // Profile is complete
                         registrationForm.classList.add('active');
                     }
 
@@ -517,36 +574,72 @@
                 return;
             }
 
-            const orgName = orgNameInput.value.trim();
-            const orgDesc = orgDescInput.value.trim();
-            const orgCountry = orgCountryInput.value;
+            // Gather all data
+            const orgName = document.getElementById('orgName').value.trim();
+            const orgAcronym = document.getElementById('orgAcronym').value.trim();
+            const orgYear = document.getElementById('orgYear').value.trim();
+            const orgDesc = document.getElementById('orgDesc').value.trim();
+            const orgRegStatus = document.getElementById('orgRegStatus').value;
+            const orgRegNumber = document.getElementById('orgRegNumber').value.trim();
+            
+            const orgCountry = document.getElementById('orgCountry').value;
+            const orgDistrict = document.getElementById('orgDistrict').value.trim();
+            const orgCity = document.getElementById('orgCity').value.trim();
+            const orgAddress = document.getElementById('orgAddress').value.trim();
+            
+            const orgEmail = document.getElementById('orgEmail').value.trim();
+            const orgPhone = document.getElementById('orgPhone').value.trim();
+            const orgWebsite = document.getElementById('orgWebsite').value.trim();
+            
+            const orgScope = document.getElementById('orgScope').value;
+            const orgSize = document.getElementById('orgSize').value;
+            const orgSectors = document.getElementById('orgSectors').value.trim();
 
-            if (!orgName) {
-                showMessage("Please enter the organisation name.");
-                return;
-            }
-
-            if (!orgCountry) {
-                showMessage("Please select a country of operation.");
-                return;
-            }
+            // Basic Validation
+            if (!orgName) { showMessage("Official Organisation Name is required."); return; }
+            if (!orgCountry) { showMessage("Country of Operation is required."); return; }
+            if (!orgEmail) { showMessage("Official Email Address is required."); return; }
+            if (!orgPhone) { showMessage("Official Phone Number is required."); return; }
 
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<div class="spinner"></div> Creating...';
+            submitBtn.innerHTML = '<div class="spinner"></div> Submitting...';
 
             try {
-                // Generate a URL-friendly ID from the name
+                // Generate a URL-friendly ID
                 const orgId = orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(Math.random() * 1000);
 
                 const orgData = {
                     id: orgId,
                     name: orgName,
+                    acronym: orgAcronym,
                     category: selectedCategory,
+                    yearEstablished: orgYear,
                     description: orgDesc,
-                    country: orgCountry,
+                    registrationStatus: orgRegStatus,
+                    registrationNumber: orgRegNumber,
+                    
+                    location: {
+                        country: orgCountry,
+                        district: orgDistrict,
+                        city: orgCity,
+                        address: orgAddress
+                    },
+                    
+                    contact: {
+                        email: orgEmail,
+                        phone: orgPhone,
+                        website: orgWebsite
+                    },
+                    
+                    operations: {
+                        scope: orgScope,
+                        size: orgSize,
+                        sectors: orgSectors
+                    },
+
                     founderId: currentUser.uid,
                     createdAt: serverTimestamp(),
-                    status: "active",
+                    status: "pending_review", // Set to pending until verified/approved by admin
                     membersCount: 1,
                     verified: false
                 };
@@ -564,18 +657,17 @@
                     joinedAt: serverTimestamp()
                 });
 
-                showMessage("Organisation created successfully! Redirecting...", "success");
+                showMessage("Organisation submitted successfully! It is now pending review.", "success");
                 
                 setTimeout(() => {
-                    // Redirect to a dashboard or the organisation's page
                     window.location.href = 'index.html'; 
-                }, 1500);
+                }, 2000);
 
             } catch (error) {
                 console.error("Creation error:", error);
-                showMessage("Failed to create organisation. Please try again.");
+                showMessage("Failed to submit registration. Please try again.");
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="ph ph-check-circle"></i> Create Organisation';
+                submitBtn.innerHTML = '<i class="ph ph-check-circle"></i> Submit Registration';
             }
         });
     </script>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Notify AI | NotifyUs</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-surface: #f5f5f5;
+      --text-primary: #000000;
+      --text-secondary: #666666;
+      --border-color: #e0e0e0;
+      --black: #000000;
+      --white: #ffffff;
+      --primary-blue: #1a73e8; /* Restored Brand Color */
+      --radius-md: 12px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* --- HEADER --- */
+    header {
+      background-color: var(--white);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+      /* Removed grayscale filter to keep brand colors */
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .brand-text h1 span {
+      color: var(--primary-blue); /* Brand Color */
+    }
+
+    .brand-text p {
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .home-btn {
+      color: var(--black);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      transition: all 0.2s;
+    }
+
+    .home-btn:hover {
+      background-color: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    /* --- MAIN CONTENT --- */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Welcome Screen */
+    .welcome-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      flex: 1;
+      animation: fadeIn 0.5s ease;
+    }
+
+    /* Clean Sparkle Icon (Replaced $) */
+    .welcome-icon {
+      width: 64px;
+      height: 64px;
+      background-color: var(--black);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .welcome-icon svg {
+      width: 32px;
+      height: 32px;
+      fill: currentColor;
+    }
+
+    .welcome-screen h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+
+    .welcome-screen p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    /* Chat Box */
+    #chatBox {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+      display: none;
+    }
+
+    #chatBox::-webkit-scrollbar { width: 6px; }
+    #chatBox::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+    .message-row {
+      display: flex;
+      width: 100%;
+      animation: slideUp 0.3s ease;
+    }
+
+    .message-row.user { justify-content: flex-end; }
+    .message-row.ai { justify-content: flex-start; }
+
+    .message {
+      max-width: 85%;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user .message {
+      background-color: var(--black);
+      color: var(--white);
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai .message {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Status */
+    #status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* --- COMPOSER --- */
+    .composer-wrapper {
+      background-color: var(--white);
+      padding: 10px 0 20px 0;
+      position: sticky;
+      bottom: 0;
+      width: 100%;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .composer:focus-within {
+      border-color: var(--black);
+      box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+    }
+
+    #prompt {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 12px 16px;
+      max-height: 150px;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    #prompt::placeholder { color: #999; }
+
+    #sendBtn {
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+
+    #sendBtn:hover:not(:disabled) { transform: scale(1.05); background: #333; }
+    #sendBtn:disabled { background: #cccccc; cursor: not-allowed; }
+    #sendBtn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .bottom-note {
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+      margin-top: 12px;
+    }
+
+    /* --- ANIMATIONS --- */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Loading Dots */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      width: fit-content;
+    }
+
+    .typing-indicator span {
+      width: 6px;
+      height: 6px;
+      background-color: var(--text-secondary);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 600px) {
+      main { padding: 15px; }
+      .message { max-width: 92%; }
+      .welcome-screen h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs logo">
+      <div class="brand-text">
+        <h1>NotifyUs<span>WeChat</span></h1>
+        <p>Notify AI</p>
+      </div>
+    </div>
+    <a href="index.html" class="home-btn">Home</a>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-icon">
+        <!-- Clean Sparkle Icon -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+        </svg>
+      </div>
+      <h1>How can I help you?</h1>
+      <p>Ask questions, explore ideas, or get assistance with your tasks. No account required.</p>
+    </div>
+
+    <!-- Chat Box -->
+    <div id="chatBox" aria-live="polite"></div>
+
+    <!-- Status -->
+    <div id="status">Connecting...</div>
+
+    <!-- Composer -->
+    <div class="composer-wrapper">
+      <form id="chatForm" class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message Notify AI..." required></textarea>
+        <button id="sendBtn" type="submit" disabled>
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </form>
+      <div class="bottom-note">Notify AI can make mistakes. Verify important information.</div>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
+    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+      authDomain: "notify-us-we-chat.firebaseapp.com",
+      databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+      projectId: "notify-us-we-chat",
+      storageBucket: "notify-us-we-chat.firebasestorage.app",
+      messagingSenderId: "791536387032",
+      appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+      measurementId: "G-0PL9C5GG1W"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider("6LdyBUYuAAAAAAm26zKZLzI6G1T-g--wfzqmRN6M"),
+      isTokenAutoRefreshEnabled: true
+    });
+
+    const ai = getAI(app, { backend: new GoogleAIBackend() });
+    const model = getGenerativeModel(ai, {
+      model: "gemini-4-hydrogen",
+      systemInstruction: `
+        You are Notify AI, the intelligent assistant of NotifyUs.
+        Be helpful, accurate, respectful and clear.
+        Explain difficult subjects in simple language.
+        When appropriate, give practical examples.
+        Never claim to have accessed private NotifyUs
+        organisational data unless that data has actually
+        been provided to you through an authorised service.
+      `
+    });
+
+    const chat = model.startChat();
+
+    const chatBox = document.getElementById("chatBox");
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("prompt");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusText = document.getElementById("status");
+
+    let isFirstMessage = true;
+
+    function addMessage(text, sender) {
+      if (isFirstMessage) {
+        welcomeScreen.style.display = "none";
+        chatBox.style.display = "flex";
+        isFirstMessage = false;
+      }
+
+      const row = document.createElement("div");
+      row.className = `message-row ${sender}`;
+      
+      const msg = document.createElement("div");
+      msg.className = "message";
+      msg.textContent = text;
+      
+      row.appendChild(msg);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return msg;
+    }
+
+    function showTypingIndicator() {
+      const row = document.createElement("div");
+      row.className = "message-row ai";
+      row.id = "typingIndicator";
+      
+      const indicator = document.createElement("div");
+      indicator.className = "typing-indicator";
+      indicator.innerHTML = "<span></span><span></span><span></span>";
+      
+      row.appendChild(indicator);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typingIndicator");
+      if (el) el.remove();
+    }
+
+    statusText.textContent = "Notify AI is ready.";
+    statusText.style.display = "block";
+    setTimeout(() => { statusText.style.display = "none"; }, 3000);
+    sendBtn.disabled = false;
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const prompt = promptInput.value.trim();
+      if (!prompt || sendBtn.disabled) return;
+
+      addMessage(prompt, "user");
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      
+      sendBtn.disabled = true;
+      showTypingIndicator();
+
+      try {
+        const result = await chat.sendMessage(prompt);
+        const answer = result.response.text();
+
+        removeTypingIndicator();
+        addMessage(answer || "I couldn't generate a response. Please try again.", "ai");
+
+   } catch (error) {
+  console.error("FULL NOTIFY AI ERROR:", error);
+
+  loadingMessage.textContent =
+    "ERROR CODE: " + (error.code || "Not available") +
+    "\n\nERROR MESSAGE: " + (error.message || String(error));
+
+  statusText.textContent = "AI request failed.";
+
+} finally {
+  sendBtn.disabled = false;
+  promptInput.focus();
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+    });
+
+    promptInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
+    });
+
+  </script>
+</body>
+</html>
