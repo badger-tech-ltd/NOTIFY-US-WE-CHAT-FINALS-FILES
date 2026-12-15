@@ -2087,7 +2087,7 @@ async function publishPoll() {
 
             contestants,
 
-            endTime: FV.Timestamp.fromDate(endDate),
+            endTime: firebase.firestore.Timestamp.fromDate(endDate),
 
             votersMode,
 
