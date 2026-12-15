@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,7 +34,12 @@
             --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -44,20 +50,33 @@
             flex-direction: column;
         }
 
-        /* --- LOADER --- */
+        /* LOADER */
         .loader {
-            position: fixed; inset: 0; background: var(--off-white);
-            display: flex; flex-direction: column; align-items: center;
-            justify-content: center; z-index: 9999; gap: 12px;
+            position: fixed;
+            inset: 0;
+            background: var(--off-white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 12px;
         }
+
         .spinner {
-            width: 28px; height: 28px; border: 3px solid var(--light-gray);
-            border-top-color: var(--black); border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--light-gray);
+            border-top-color: var(--black);
+            border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* --- HEADER --- */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* HEADER */
         header {
             background: var(--white);
             border-bottom: 1px solid var(--light-gray);
@@ -69,15 +88,23 @@
             top: 0;
             z-index: 100;
         }
+
         .back-btn {
-            font-size: 24px; color: var(--black); text-decoration: none;
-            display: flex; align-items: center; cursor: pointer;
-        }
-        .header-title {
-            font-size: 16px; font-weight: 800; flex: 1;
+            font-size: 24px;
+            color: var(--black);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
         }
 
-        /* --- MAIN --- */
+        .header-title {
+            font-size: 16px;
+            font-weight: 800;
+            flex: 1;
+        }
+
+        /* MAIN */
         main {
             flex: 1;
             padding: 16px;
@@ -90,9 +117,10 @@
             padding-bottom: 40px;
         }
 
-        /* --- CHOICE MODAL --- */
+        /* CHOICE MODAL */
         .choice-modal {
-            position: fixed; inset: 0;
+            position: fixed;
+            inset: 0;
             background: rgba(0,0,0,0.5);
             backdrop-filter: blur(4px);
             z-index: 1500;
@@ -103,10 +131,12 @@
             opacity: 1;
             transition: opacity 0.3s;
         }
+
         .choice-modal.hidden {
             opacity: 0;
             pointer-events: none;
         }
+
         .choice-content {
             background: var(--white);
             width: 100%;
@@ -116,15 +146,18 @@
             transform: scale(1);
             transition: transform 0.3s;
         }
+
         .choice-modal.hidden .choice-content {
             transform: scale(0.9);
         }
+
         .choice-title {
             font-size: 20px;
             font-weight: 800;
             text-align: center;
             margin-bottom: 6px;
         }
+
         .choice-sub {
             font-size: 13px;
             color: var(--gray);
@@ -132,11 +165,13 @@
             margin-bottom: 20px;
             line-height: 1.5;
         }
+
         .choice-list {
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
+
         .choice-btn {
             width: 100%;
             padding: 14px;
@@ -151,20 +186,24 @@
             cursor: pointer;
             transition: all 0.2s;
         }
+
         .choice-btn:hover {
             background: var(--off-white);
             border-color: var(--black);
         }
+
         .choice-btn i {
             font-size: 26px;
             color: var(--black);
             flex-shrink: 0;
         }
+
         .choice-btn strong {
             display: block;
             font-size: 14px;
             font-weight: 800;
         }
+
         .choice-btn span {
             display: block;
             font-size: 11px;
@@ -172,6 +211,7 @@
             margin-top: 2px;
             font-weight: 400;
         }
+
         .choice-cancel {
             margin-top: 14px;
             width: 100%;
@@ -184,7 +224,7 @@
             cursor: pointer;
         }
 
-        /* --- FORM CARD --- */
+        /* FORM CARD */
         .form-card {
             background: var(--white);
             border: 1px solid var(--light-gray);
@@ -193,7 +233,10 @@
             box-shadow: var(--shadow-sm);
             display: none;
         }
-        .form-card.active { display: block; }
+
+        .form-card.active {
+            display: block;
+        }
 
         .form-card h2 {
             font-size: 16px;
@@ -203,6 +246,7 @@
             align-items: center;
             gap: 6px;
         }
+
         .form-card > p {
             font-size: 12px;
             color: var(--gray);
@@ -222,9 +266,16 @@
             font-weight: 700;
             margin-bottom: 14px;
         }
-        .community-chip i { font-size: 14px; color: var(--primary-blue); }
 
-        .form-group { margin-bottom: 14px; }
+        .community-chip i {
+            font-size: 14px;
+            color: var(--primary-blue);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
         .form-group label {
             display: block;
             font-size: 12px;
@@ -232,6 +283,7 @@
             color: var(--dark-gray);
             margin-bottom: 5px;
         }
+
         .form-group input,
         .form-group select,
         .form-group textarea {
@@ -245,14 +297,18 @@
             transition: border-color 0.2s;
             background: var(--white);
         }
+
         .form-group textarea {
             resize: vertical;
             min-height: 100px;
             line-height: 1.5;
         }
+
         .form-group input:focus,
         .form-group select:focus,
-        .form-group textarea:focus { border-color: var(--black); }
+        .form-group textarea:focus {
+            border-color: var(--black);
+        }
 
         .helper {
             font-size: 11px;
@@ -261,7 +317,7 @@
             line-height: 1.4;
         }
 
-        /* Attachment zone */
+        /* ATTACHMENT ZONE */
         .attachment-zone {
             border: 2px dashed var(--light-gray);
             border-radius: var(--radius-md);
@@ -271,31 +327,71 @@
             transition: all 0.2s;
             background: var(--off-white);
         }
+
         .attachment-zone:hover {
             border-color: var(--black);
             background: #f3f4f6;
         }
+
         .attachment-zone i {
             font-size: 30px;
             color: var(--gray);
             display: block;
             margin-bottom: 4px;
         }
+
         .attachment-zone strong {
             display: block;
             font-size: 12px;
             font-weight: 700;
         }
+
         .attachment-zone span {
             font-size: 11px;
             color: var(--gray);
         }
+
         .attachment-list {
             display: flex;
             flex-direction: column;
             gap: 6px;
             margin-top: 8px;
         }
+
+        .upload-status {
+            margin-top: 8px;
+            padding: 9px 10px;
+            border-radius: var(--radius-sm);
+            background: #eef4ff;
+            color: var(--dark-gray);
+            font-size: 11px;
+            display: none;
+        }
+
+        .upload-status.show {
+            display: block;
+        }
+
+        .upload-status .track {
+            height: 5px;
+            margin-top: 7px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #d7e3f7;
+        }
+
+        .upload-status .bar {
+            width: 0%;
+            height: 100%;
+            background: var(--primary-blue);
+            transition: width .15s linear;
+        }
+
+        .upload-status.error {
+            background: #fff0f0;
+            color: var(--error-red);
+        }
+
         .attachment-item {
             display: flex;
             align-items: center;
@@ -307,6 +403,7 @@
             border-radius: var(--radius-sm);
             font-size: 12px;
         }
+
         .attachment-item .info {
             display: flex;
             align-items: center;
@@ -314,17 +411,20 @@
             min-width: 0;
             flex: 1;
         }
+
         .attachment-item .info i {
             font-size: 18px;
             color: var(--primary-blue);
             flex-shrink: 0;
         }
+
         .attachment-item .info span {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             font-weight: 600;
         }
+
         .attachment-item .remove {
             border: 0;
             background: transparent;
@@ -334,13 +434,14 @@
             padding: 2px;
         }
 
-        /* Contestant row for poll */
+        /* POLL CONTESTANTS */
         .contestant-row {
             display: flex;
             gap: 8px;
             align-items: center;
             margin-bottom: 8px;
         }
+
         .contestant-row input {
             flex: 1;
             padding: 10px;
@@ -349,7 +450,11 @@
             font-size: 13px;
             outline: none;
         }
-        .contestant-row input:focus { border-color: var(--black); }
+
+        .contestant-row input:focus {
+            border-color: var(--black);
+        }
+
         .contestant-row .remove-row {
             width: 34px;
             height: 34px;
@@ -361,6 +466,7 @@
             font-size: 16px;
             flex-shrink: 0;
         }
+
         .add-row-btn {
             padding: 8px 12px;
             border-radius: var(--radius-sm);
@@ -374,17 +480,19 @@
             align-items: center;
             gap: 4px;
         }
+
         .add-row-btn:hover {
             background: var(--white);
             border-color: var(--black);
         }
 
-        /* Voters mode */
+        /* VOTERS MODE */
         .voters-mode-row {
             display: flex;
             gap: 8px;
             margin-bottom: 8px;
         }
+
         .voters-mode-btn {
             flex: 1;
             padding: 10px;
@@ -396,13 +504,14 @@
             color: var(--gray);
             cursor: pointer;
         }
+
         .voters-mode-btn.active {
             background: var(--black);
             color: var(--white);
             border-color: var(--black);
         }
 
-        /* Submit button */
+        /* SUBMIT BUTTON */
         .btn-primary {
             width: 100%;
             padding: 13px;
@@ -420,133 +529,232 @@
             transition: background 0.2s;
             margin-top: 8px;
         }
-        .btn-primary:hover { background: var(--dark-gray); }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Toast */
-        .toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--black); color: var(--white); padding: 10px 18px;
-            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
-            z-index: 2000; box-shadow: var(--shadow-md);
-            opacity: 0; pointer-events: none; transition: opacity 0.3s;
-            max-width: 90%; text-align: center;
+        .btn-primary:hover {
+            background: var(--dark-gray);
         }
-        .toast.show { opacity: 1; }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--black);
+            color: var(--white);
+            padding: 10px 18px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 2000;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
 
-<!-- Loader -->
+
+    
+<!-- PAGE LOADER -->
 <div class="loader" id="pageLoader">
     <div class="spinner"></div>
     <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading...</span>
 </div>
 
-<!-- Header -->
+<!-- HEADER -->
 <header>
-    <a href="index.html" class="back-btn"><i class="ph ph-arrow-left"></i></a>
+    <a href="index.html" class="back-btn">
+        <i class="ph ph-arrow-left"></i>
+    </a>
     <div class="header-title">Create</div>
 </header>
 
-<!-- Main -->
 <main>
 
     <!-- NOTICE FORM -->
     <section class="form-card" id="noticeForm">
         <h2><i class="ph ph-megaphone"></i> Create Notice (Active Community)</h2>
         <p>Publish an official notice to your active community's notice board.</p>
+
         <div class="community-chip" id="noticeCommunityChip">
-            <i class="ph ph-buildings"></i> <span>Loading community...</span>
+            <i class="ph ph-buildings"></i>
+            <span>Loading community...</span>
         </div>
 
         <div class="form-group">
             <label>Notice Title</label>
-            <input type="text" id="noticeTitle" placeholder="e.g. Meeting on Friday, Office Closure" maxlength="120">
+            <input
+                type="text"
+                id="noticeTitle"
+                placeholder="e.g. Meeting on Friday, Office Closure"
+                maxlength="120"
+            >
         </div>
 
         <div class="form-group">
             <label>Message</label>
-            <textarea id="noticeMessage" placeholder="Write the official notice message..."></textarea>
+            <textarea
+                id="noticeMessage"
+                placeholder="Write the official notice message..."
+            ></textarea>
         </div>
 
         <div class="form-group">
             <label>Attachments (Optional, multiple allowed)</label>
+
             <div class="attachment-zone" onclick="document.getElementById('noticeFileInput').click()">
                 <i class="ph ph-upload-simple"></i>
                 <strong>Click to attach files</strong>
                 <span>Images, PDFs, documents, videos</span>
             </div>
+
             <div class="attachment-list" id="noticeAttachmentList"></div>
-            <input type="file" id="noticeFileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display: none;">
+
+            <div class="upload-status" id="noticeUploadStatus">
+                <span class="status-text">Preparing upload...</span>
+                <div class="track">
+                    <div class="bar"></div>
+                </div>
+            </div>
+
+            <input
+                type="file"
+                id="noticeFileInput"
+                multiple
+                accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
+                style="display: none;"
+            >
         </div>
 
-        <button class="btn-primary" id="noticeSubmitBtn" onclick="publishNotice()">
+        <button
+            type="button"
+            class="btn-primary"
+            id="noticeSubmitBtn"
+            onclick="publishNotice()"
+        >
             <i class="ph ph-check-circle"></i> Publish Notice
         </button>
     </section>
 
-    <!-- POST FORM -->
+    <!-- PUBLIC POST FORM -->
     <section class="form-card" id="postForm">
         <h2><i class="ph ph-globe"></i> Create Public Post</h2>
         <p>Share a public post visible across the platform.</p>
 
         <div class="form-group">
             <label>Post Title (Optional)</label>
-            <input type="text" id="postTitle" placeholder="Give your post a title" maxlength="120">
+            <input
+                type="text"
+                id="postTitle"
+                placeholder="Give your post a title"
+                maxlength="120"
+            >
         </div>
 
         <div class="form-group">
             <label>Content</label>
-            <textarea id="postMessage" placeholder="Write your post content..."></textarea>
+            <textarea
+                id="postMessage"
+                placeholder="Write your post content..."
+            ></textarea>
         </div>
 
         <div class="form-group">
             <label>Attachments (Optional, multiple allowed)</label>
+
             <div class="attachment-zone" onclick="document.getElementById('postFileInput').click()">
                 <i class="ph ph-upload-simple"></i>
                 <strong>Click to attach files</strong>
                 <span>Images, PDFs, documents, videos</span>
             </div>
+
             <div class="attachment-list" id="postAttachmentList"></div>
-            <input type="file" id="postFileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display: none;">
+
+            <div class="upload-status" id="postUploadStatus">
+                <span class="status-text">Preparing upload...</span>
+                <div class="track">
+                    <div class="bar"></div>
+                </div>
+            </div>
+
+            <input
+                type="file"
+                id="postFileInput"
+                multiple
+                accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
+                style="display: none;"
+            >
         </div>
 
-        <button class="btn-primary" id="postSubmitBtn" onclick="publishPost()">
+        <button
+            type="button"
+            class="btn-primary"
+            id="postSubmitBtn"
+            onclick="publishPost()"
+        >
             <i class="ph ph-check-circle"></i> Publish Post
         </button>
     </section>
 
-    <!-- POLL FORM -->
+    <!-- PUBLIC POLL FORM -->
     <section class="form-card" id="pollForm">
         <h2><i class="ph ph-chart-pie-slice"></i> Create Public Poll</h2>
         <p>Create a poll with multiple positions and contestants.</p>
 
         <div class="form-group">
             <label>Poll Title</label>
-            <input type="text" id="pollTitle" placeholder="e.g. 2026 General Elections" maxlength="120">
+            <input
+                type="text"
+                id="pollTitle"
+                placeholder="e.g. 2026 General Elections"
+                maxlength="120"
+            >
         </div>
 
         <div id="pollPositions"></div>
 
-        <button type="button" class="add-row-btn" onclick="addPollPosition()">
+        <button
+            type="button"
+            class="add-row-btn"
+            onclick="addPollPosition()"
+        >
             <i class="ph ph-plus"></i> Add another position
         </button>
 
-        <button class="btn-primary" id="pollSubmitBtn" onclick="publishPoll()">
+        <button
+            type="button"
+            class="btn-primary"
+            id="pollSubmitBtn"
+            onclick="publishPoll()"
+        >
             <i class="ph ph-check-circle"></i> Publish Poll
         </button>
     </section>
 
 </main>
 
-<!-- Choice Modal (Initial) -->
+<!-- CONTENT TYPE CHOICE MODAL -->
 <div class="choice-modal" id="choiceModal">
     <div class="choice-content">
         <div class="choice-title">What would you like to create?</div>
         <div class="choice-sub">Choose a type of content to start creating.</div>
 
         <div class="choice-list">
+
             <button class="choice-btn" onclick="selectChoice('notice')">
                 <i class="ph ph-megaphone"></i>
                 <div>
@@ -570,24 +778,31 @@
                     <span>Voting with multiple positions</span>
                 </div>
             </button>
+
         </div>
 
-        <button class="choice-cancel" onclick="window.location.href='index.html'">Cancel</button>
+        <button
+            class="choice-cancel"
+            onclick="window.location.href='index.html'"
+        >
+            Cancel
+        </button>
     </div>
 </div>
 
-<!-- Toast -->
+<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<!-- Firebase Compat SDKs -->
+<!-- FIREBASE COMPAT SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
 /* =====================================================
-   1. FIREBASE CONFIG
+   1. FIREBASE CONFIGURATION
 ===================================================== */
+
 const firebaseConfig = {
     apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
     authDomain: "notify-us-we-chat.firebaseapp.com",
@@ -599,20 +814,32 @@ const firebaseConfig = {
     measurementId: "G-0PL9C5GG1W"
 };
 
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
 const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
+
+/* CLOUDINARY CONFIGURATION */
 
 const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
 const CLOUDINARY_UPLOAD_PRESET = "unsigned";
 
 /* =====================================================
-   2. HELPERS & STATE
+   2. HELPERS AND STATE
 ===================================================== */
+
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+}[c]));
 
 let currentUser = null;
 let userProfile = {};
@@ -621,52 +848,107 @@ let allCommunities = [];
 
 let noticeAttachments = [];
 let postAttachments = [];
+
 let pollPositionCounter = 0;
+
+const pendingUploads = {
+    notice: 0,
+    post: 0
+};
+
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
+const VIDEO_CHUNK_SIZE = 6 * 1024 * 1024;
 
 /* =====================================================
    3. INITIALIZATION
 ===================================================== */
+
 auth.onAuthStateChanged(async user => {
+
     if (!user) {
         location.replace("login.html");
         return;
     }
+
     currentUser = user;
 
     try {
+
         const uSnap = await db.collection("users").doc(user.uid).get();
-        if (uSnap.exists) userProfile = uSnap.data();
+
+        if (uSnap.exists) {
+            userProfile = uSnap.data();
+        }
 
         // Resolve active community
+
         const activeId = userProfile.activeCommunityId;
+
         if (activeId) {
-            let orgDoc = await db.collection("organisations").doc(activeId).get();
+
+            let orgDoc = await db
+                .collection("organisations")
+                .doc(activeId)
+                .get();
+
             if (!orgDoc.exists) {
-                const q = await db.collection("organisations").where("id", "==", activeId).limit(1).get();
-                if (!q.empty) orgDoc = q.docs[0];
+
+                const q = await db
+                    .collection("organisations")
+                    .where("id", "==", activeId)
+                    .limit(1)
+                    .get();
+
+                if (!q.empty) {
+                    orgDoc = q.docs[0];
+                }
             }
+
             if (orgDoc.exists) {
-                activeCommunity = { id: orgDoc.id, ...orgDoc.data() };
-                $("noticeCommunityChip").innerHTML = `<i class="ph ph-buildings"></i> <span>${esc(activeCommunity.name)}</span>`;
+
+                activeCommunity = {
+                    id: orgDoc.id,
+                    ...orgDoc.data()
+                };
+
+                $("noticeCommunityChip").innerHTML =
+                    `<i class="ph ph-buildings"></i>
+                     <span>${esc(activeCommunity.name)}</span>`;
             }
         }
 
-        // Load all communities for poll voter selection
-        const orgsSnap = await db.collection("organisations").limit(300).get();
-        allCommunities = orgsSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.name);
+        // Load communities for poll voter selection
+
+        const orgsSnap = await db
+            .collection("organisations")
+            .limit(300)
+            .get();
+
+        allCommunities = orgsSnap.docs
+            .map(d => ({
+                id: d.id,
+                ...d.data()
+            }))
+            .filter(c => c.name);
 
         $("pageLoader").style.display = "none";
 
     } catch (err) {
-        console.error("Init error:", err);
+
+        console.error("Initialization error:", err);
+
         $("pageLoader").style.display = "none";
+
+        showToast("Could not load your account information.");
     }
 });
 
 /* =====================================================
-   4. CHOICE MODAL
+   4. CONTENT TYPE SELECTION
 ===================================================== */
+
 function selectChoice(type) {
+
     $("choiceModal").classList.add("hidden");
 
     $("noticeForm").classList.remove("active");
@@ -674,415 +956,1250 @@ function selectChoice(type) {
     $("pollForm").classList.remove("active");
 
     if (type === "notice") {
+
         if (!activeCommunity) {
+
             showToast("You do not have an active community. Please join one first.");
+
             $("choiceModal").classList.remove("hidden");
+
             return;
         }
+
         $("noticeForm").classList.add("active");
+
     } else if (type === "post") {
+
         $("postForm").classList.add("active");
+
     } else if (type === "poll") {
+
         $("pollForm").classList.add("active");
+
         if (!pollPositionCounter) {
             addPollPosition();
         }
     }
 }
+</script>
 
+    
+<script>
 /* =====================================================
-   5. CLOUDINARY UPLOAD
+   5. CLOUDINARY UPLOAD SYSTEM
 ===================================================== */
-async function uploadToCloudinary(file) {
+
+function setUploadStatus(type, message, percent = 0, isError = false) {
+
+    const box = $(type + "UploadStatus");
+
+    if (!box) return;
+
+    box.classList.add("show");
+    box.classList.toggle("error", !!isError);
+
+    box.querySelector(".status-text").textContent = message;
+
+    box.querySelector(".bar").style.width =
+        Math.max(0, Math.min(100, percent)) + "%";
+}
+
+/* UPDATE PUBLISH BUTTONS */
+
+function updateSubmitButtons() {
+
+    const noticeBusy = pendingUploads.notice > 0;
+    const postBusy = pendingUploads.post > 0;
+
+    $("noticeSubmitBtn").disabled = noticeBusy;
+    $("postSubmitBtn").disabled = postBusy;
+
+    if (noticeBusy) {
+
+        $("noticeSubmitBtn").innerHTML =
+            '<i class="ph ph-spinner"></i> Uploading attachments...';
+
+    } else {
+
+        $("noticeSubmitBtn").innerHTML =
+            '<i class="ph ph-check-circle"></i> Publish Notice';
+    }
+
+    if (postBusy) {
+
+        $("postSubmitBtn").innerHTML =
+            '<i class="ph ph-spinner"></i> Uploading attachments...';
+
+    } else {
+
+        $("postSubmitBtn").innerHTML =
+            '<i class="ph ph-check-circle"></i> Publish Post';
+    }
+}
+
+/* CLOUDINARY XHR REQUEST WITH PROGRESS */
+
+function cloudinaryRequest(endpoint, formData, headers = {}, onProgress = null) {
+
+    return new Promise((resolve, reject) => {
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open("POST", endpoint);
+
+        Object.entries(headers).forEach(([key, value]) => {
+            xhr.setRequestHeader(key, value);
+        });
+
+        xhr.upload.onprogress = event => {
+
+            if (event.lengthComputable && onProgress) {
+
+                onProgress(event.loaded / event.total);
+            }
+        };
+
+        xhr.onload = () => {
+
+            let result = {};
+
+            try {
+                result = JSON.parse(xhr.responseText || "{}");
+            } catch (_) {}
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+
+                resolve(result);
+
+            } else {
+
+                reject(
+                    new Error(
+                        result.error?.message ||
+                        `Cloudinary upload failed (HTTP ${xhr.status}).`
+                    )
+                );
+            }
+        };
+
+        xhr.onerror = () => {
+
+            reject(
+                new Error(
+                    "Network error while uploading. Check your internet connection and try again."
+                )
+            );
+        };
+
+        xhr.onabort = () => {
+
+            reject(new Error("Upload was cancelled."));
+        };
+
+        xhr.send(formData);
+    });
+}
+
+/* UPLOAD FILE TO CLOUDINARY */
+
+async function uploadToCloudinary(file, type, fileIndex, totalFiles) {
+
     const isImage = file.type.startsWith("image/");
     const isVideo = file.type.startsWith("video/");
     const isAudio = file.type.startsWith("audio/");
 
-    const resourceType = isImage ? "image" : (isVideo || isAudio) ? "video" : "raw";
+    const resourceType = isImage
+        ? "image"
+        : (isVideo || isAudio)
+            ? "video"
+            : "raw";
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    const endpoint =
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
 
-    const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
-    const response = await fetch(endpoint, { method: "POST", body: formData });
-    const result = await response.json();
+    const baseForm = () => {
 
-    if (!response.ok || !result.secure_url) {
-        throw new Error(result.error?.message || "Upload failed.");
+        const fd = new FormData();
+
+        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        return fd;
+    };
+
+    const update = fraction => {
+
+        const overall =
+            ((fileIndex + fraction) / totalFiles) * 100;
+
+        setUploadStatus(
+            type,
+            `Uploading ${file.name} — ${Math.round(fraction * 100)}%`,
+            overall
+        );
+    };
+
+    let result;
+
+    /*
+       LARGE VIDEO UPLOAD
+
+       Videos larger than 6 MB are uploaded in chunks.
+    */
+
+    if (isVideo && file.size > VIDEO_CHUNK_SIZE) {
+
+        const uploadId = (
+            crypto.randomUUID
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+        ).replace(/-/g, "");
+
+        let start = 0;
+
+        while (start < file.size) {
+
+            const end = Math.min(
+                start + VIDEO_CHUNK_SIZE,
+                file.size
+            );
+
+            const chunk = file.slice(start, end);
+
+            const fd = baseForm();
+
+            fd.append("file", chunk, file.name);
+
+            const headers = {
+                "X-Unique-Upload-Id": uploadId,
+                "Content-Range": `bytes ${start}-${end - 1}/${file.size}`
+            };
+
+            result = await cloudinaryRequest(
+                endpoint,
+                fd,
+                headers,
+                fraction => {
+
+                    update(
+                        (start + fraction * (end - start)) / file.size
+                    );
+                }
+            );
+
+            start = end;
+        }
+
+    } else {
+
+        const fd = baseForm();
+
+        fd.append("file", file);
+
+        result = await cloudinaryRequest(
+            endpoint,
+            fd,
+            {},
+            update
+        );
+    }
+
+    if (!result?.secure_url) {
+
+        throw new Error(
+            "Cloudinary did not return a secure file URL. Check that your unsigned upload preset allows this file type and size."
+        );
     }
 
     return {
+
         url: result.secure_url,
-        type: isImage ? "image" : isVideo ? "video" : isAudio ? "audio" : "file",
+
+        publicId: result.public_id || "",
+
+        resourceType,
+
+        type: isImage
+            ? "image"
+            : isVideo
+                ? "video"
+                : isAudio
+                    ? "audio"
+                    : "file",
+
         name: file.name,
-        size: file.size
+
+        size: file.size,
+
+        format: result.format || ""
     };
 }
 
 /* =====================================================
-   6. ATTACHMENT HANDLING (for notice and post)
+   6. ATTACHMENT HANDLING
 ===================================================== */
-function handleAttachmentSelection(inputId, listId, attachmentsArray) {
+
+function handleAttachmentSelection(
+    inputId,
+    listId,
+    attachmentsArray
+) {
+
     const input = $(inputId);
-    input.addEventListener("change", async (e) => {
-        const files = Array.from(e.target.files || []);
+
+    const type = inputId === "noticeFileInput"
+        ? "notice"
+        : "post";
+
+    input.addEventListener("change", async () => {
+
+        const files = Array.from(input.files || []);
+
         if (!files.length) return;
 
-        for (const file of files) {
-            if (file.size > 50 * 1024 * 1024) {
-                showToast(`"${file.name}" is too large (max 50 MB). Skipped.`);
-                continue;
+        pendingUploads[type] += files.length;
+
+        updateSubmitButtons();
+
+        let completed = 0;
+
+        try {
+
+            for (const file of files) {
+
+                if (file.size > MAX_FILE_SIZE) {
+
+                    showToast(
+                        `"${file.name}" exceeds the 100 MB limit and was skipped.`
+                    );
+
+                    completed++;
+
+                    pendingUploads[type]--;
+
+                    continue;
+                }
+
+                if (
+                    file.type.startsWith("video/") &&
+                    file.size === 0
+                ) {
+
+                    showToast(
+                        `"${file.name}" is empty or unreadable.`
+                    );
+
+                    completed++;
+
+                    pendingUploads[type]--;
+
+                    continue;
+                }
+
+                setUploadStatus(
+                    type,
+                    `Starting ${file.name}...`,
+                    (completed / files.length) * 100
+                );
+
+                try {
+
+                    const uploaded = await uploadToCloudinary(
+                        file,
+                        type,
+                        completed,
+                        files.length
+                    );
+
+                    attachmentsArray.push(uploaded);
+
+                    renderAttachmentList(
+                        listId,
+                        attachmentsArray
+                    );
+
+                    completed++;
+
+                    setUploadStatus(
+                        type,
+                        `Uploaded ${completed} of ${files.length} file(s).`,
+                        (completed / files.length) * 100
+                    );
+
+                } catch (err) {
+
+                    console.error(
+                        "Cloudinary upload error:",
+                        file.name,
+                        err
+                    );
+
+                    completed++;
+
+                    setUploadStatus(
+                        type,
+                        `Could not upload ${file.name}: ${err.message}`,
+                        (completed / files.length) * 100,
+                        true
+                    );
+
+                    showToast(
+                        `Upload failed for ${file.name}: ${err.message}`
+                    );
+
+                } finally {
+
+                    pendingUploads[type]--;
+
+                    updateSubmitButtons();
+                }
             }
-            showToast(`Uploading ${file.name}...`);
-            try {
-                const uploaded = await uploadToCloudinary(file);
-                attachmentsArray.push(uploaded);
-                renderAttachmentList(listId, attachmentsArray);
-            } catch (err) {
-                console.error("Upload error:", err);
-                showToast(`Failed to upload ${file.name}: ${err.message}`);
+
+            if (pendingUploads[type] === 0) {
+
+                const failed = $(
+                    type + "UploadStatus"
+                ).classList.contains("error");
+
+                if (!failed) {
+
+                    setUploadStatus(
+                        type,
+                        "All selected files uploaded successfully.",
+                        100
+                    );
+                }
             }
+
+        } finally {
+
+            input.value = "";
+
+            updateSubmitButtons();
         }
-        e.target.value = "";
     });
 }
 
+/* DISPLAY ATTACHMENTS */
+
 function renderAttachmentList(listId, attachmentsArray) {
+
     const container = $(listId);
+
     container.innerHTML = attachmentsArray.map((att, idx) => {
-        const icon = att.type === "image" ? "ph-image" :
-                     att.type === "video" ? "ph-video-camera" :
-                     att.type === "audio" ? "ph-music-notes" : "ph-file";
+
+        const icon = att.type === "image"
+            ? "ph-image"
+            : att.type === "video"
+                ? "ph-video-camera"
+                : att.type === "audio"
+                    ? "ph-music-notes"
+                    : "ph-file";
+
         return `
             <div class="attachment-item">
+
                 <div class="info">
                     <i class="ph ${icon}"></i>
                     <span>${esc(att.name)}</span>
                 </div>
-                <button type="button" class="remove" onclick="removeAttachment('${listId}', ${idx})">
+
+                <button
+                    type="button"
+                    class="remove"
+                    onclick="removeAttachment('${listId}', ${idx})"
+                >
                     <i class="ph ph-x"></i>
                 </button>
+
             </div>
         `;
+
     }).join("");
 }
 
+/* REMOVE ATTACHMENT */
+
 function removeAttachment(listId, index) {
+
     if (listId === "noticeAttachmentList") {
+
         noticeAttachments.splice(index, 1);
-        renderAttachmentList(listId, noticeAttachments);
+
+        renderAttachmentList(
+            listId,
+            noticeAttachments
+        );
+
     } else if (listId === "postAttachmentList") {
+
         postAttachments.splice(index, 1);
-        renderAttachmentList(listId, postAttachments);
+
+        renderAttachmentList(
+            listId,
+            postAttachments
+        );
     }
 }
 
-// Wire up
-handleAttachmentSelection("noticeFileInput", "noticeAttachmentList", noticeAttachments);
-handleAttachmentSelection("postFileInput", "postAttachmentList", postAttachments);
+/* CONNECT FILE INPUTS */
+
+handleAttachmentSelection(
+    "noticeFileInput",
+    "noticeAttachmentList",
+    noticeAttachments
+);
+
+handleAttachmentSelection(
+    "postFileInput",
+    "postAttachmentList",
+    postAttachments
+);
 
 /* =====================================================
    7. PUBLISH NOTICE
+   FIRESTORE COLLECTION: notices
 ===================================================== */
+
 async function publishNotice() {
+
+    if (!currentUser) {
+
+        showToast("Please sign in again.");
+
+        return;
+    }
+
+    if (pendingUploads.notice > 0) {
+
+        showToast(
+            "Please wait until all notice attachments finish uploading."
+        );
+
+        return;
+    }
+
     if (!activeCommunity) {
+
         showToast("No active community selected.");
+
         return;
     }
 
     const title = $("noticeTitle").value.trim();
+
     const message = $("noticeMessage").value.trim();
 
     if (!title) {
+
         showToast("Enter a notice title.");
+
         return;
     }
+
     if (!message && !noticeAttachments.length) {
-        showToast("Enter a message or attach at least one file.");
+
+        showToast(
+            "Enter a message or attach at least one file."
+        );
+
         return;
     }
 
     const btn = $("noticeSubmitBtn");
+
     btn.disabled = true;
-    btn.innerHTML = `<i class="ph ph-spinner"></i> Publishing...`;
+
+    btn.innerHTML =
+        `<i class="ph ph-spinner"></i> Publishing...`;
 
     try {
+
         await db.collection("notices").add({
+
+            contentType: "notice",
+
             communityId: activeCommunity.id,
+
             title: title,
+
             message: message,
+
             attachments: noticeAttachments,
+
             authorId: currentUser.uid,
-            authorName: userProfile.fullName || "Community member",
-            authorRole: userProfile.role || "member",
+
+            authorName:
+                userProfile.fullName || "Community member",
+
+            authorRole:
+                userProfile.role || "member",
+
             createdAt: FV.serverTimestamp()
         });
 
         showToast("Notice published successfully.");
-        $("noticeTitle").value = "";
-        $("noticeMessage").value = "";
-        noticeAttachments = [];
-        renderAttachmentList("noticeAttachmentList", []);
 
-        setTimeout(() => location.href = "index.html", 900);
+        $("noticeTitle").value = "";
+
+        $("noticeMessage").value = "";
+
+        noticeAttachments = [];
+
+        renderAttachmentList(
+            "noticeAttachmentList",
+            []
+        );
+
+        setTimeout(() => {
+            location.href = "index.html";
+        }, 900);
+
     } catch (err) {
+
         console.error("Publish notice error:", err);
+
         showToast("Failed to publish: " + err.message);
+
     } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="ph ph-check-circle"></i> Publish Notice`;
+
+        btn.disabled = pendingUploads.notice > 0;
+
+        btn.innerHTML = pendingUploads.notice > 0
+            ? `<i class="ph ph-spinner"></i> Uploading attachments...`
+            : `<i class="ph ph-check-circle"></i> Publish Notice`;
     }
 }
 
 /* =====================================================
-   8. PUBLISH POST
+   8. PUBLISH PUBLIC POST
+   FIRESTORE COLLECTION: posts
 ===================================================== */
+
 async function publishPost() {
+
+    if (!currentUser) {
+
+        showToast("Please sign in again.");
+
+        return;
+    }
+
+    if (pendingUploads.post > 0) {
+
+        showToast(
+            "Please wait until all post attachments finish uploading."
+        );
+
+        return;
+    }
+
     const title = $("postTitle").value.trim();
+
     const message = $("postMessage").value.trim();
 
     if (!message && !postAttachments.length) {
-        showToast("Enter post content or attach at least one file.");
+
+        showToast(
+            "Enter post content or attach at least one file."
+        );
+
         return;
     }
 
     const btn = $("postSubmitBtn");
+
     btn.disabled = true;
-    btn.innerHTML = `<i class="ph ph-spinner"></i> Publishing...`;
+
+    btn.innerHTML =
+        `<i class="ph ph-spinner"></i> Publishing...`;
 
     try {
+
         await db.collection("posts").add({
+
+            contentType: "public_post",
+
             title: title,
+
             message: message,
+
             attachments: postAttachments,
+
             authorId: currentUser.uid,
-            authorName: userProfile.fullName || "User",
-            authorPhoto: userProfile.photoURL || "",
+
+            authorName:
+                userProfile.fullName || "User",
+
+            authorPhoto:
+                userProfile.photoURL || "",
+
             createdAt: FV.serverTimestamp()
         });
 
         showToast("Post published successfully.");
-        $("postTitle").value = "";
-        $("postMessage").value = "";
-        postAttachments = [];
-        renderAttachmentList("postAttachmentList", []);
 
-        setTimeout(() => location.href = "posts.html", 900);
+        $("postTitle").value = "";
+
+        $("postMessage").value = "";
+
+        postAttachments = [];
+
+        renderAttachmentList(
+            "postAttachmentList",
+            []
+        );
+
+        setTimeout(() => {
+            location.href = "posts.html";
+        }, 900);
+
     } catch (err) {
+
         console.error("Publish post error:", err);
+
         showToast("Failed to publish: " + err.message);
+
     } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="ph ph-check-circle"></i> Publish Post`;
+
+        btn.disabled = pendingUploads.post > 0;
+
+        btn.innerHTML = pendingUploads.post > 0
+            ? `<i class="ph ph-spinner"></i> Uploading attachments...`
+            : `<i class="ph ph-check-circle"></i> Publish Post`;
     }
 }
+</script>
 
+    
+<script>
 /* =====================================================
    9. POLL BUILDER
 ===================================================== */
+
 function addPollPosition() {
+
     pollPositionCounter++;
+
     const id = "poll_pos_" + pollPositionCounter;
 
     const wrapper = document.createElement("div");
+
     wrapper.id = id;
-    wrapper.style.cssText = "border:1px solid var(--light-gray);border-radius:var(--radius-md);padding:14px;margin-bottom:12px;background:var(--off-white);";
+
+    wrapper.style.cssText =
+        "border:1px solid var(--light-gray);" +
+        "border-radius:var(--radius-md);" +
+        "padding:14px;" +
+        "margin-bottom:12px;" +
+        "background:var(--off-white);";
 
     wrapper.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <h4 style="font-size:13px;font-weight:800;color:var(--dark-gray);">Position #${pollPositionCounter}</h4>
-            <button type="button" onclick="document.getElementById('${id}').remove()" style="border:0;background:transparent;color:var(--error-red);font-size:12px;font-weight:700;cursor:pointer;">Remove</button>
-        </div>
 
-        <div class="form-group">
-            <label>Position Title</label>
-            <input type="text" class="poll-position-title" placeholder="e.g. President, Chairperson" maxlength="80">
-        </div>
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-bottom:10px;
+        ">
 
-        <div class="form-group">
-            <label>Contestants</label>
-            <div class="poll-contestants-list"></div>
-            <button type="button" class="add-row-btn" onclick="addPollContestant('${id}')">
-                <i class="ph ph-plus"></i> Add contestant
+            <h4 style="
+                font-size:13px;
+                font-weight:800;
+                color:var(--dark-gray);
+            ">
+                Position #${pollPositionCounter}
+            </h4>
+
+            <button
+                type="button"
+                onclick="document.getElementById('${id}').remove()"
+                style="
+                    border:0;
+                    background:transparent;
+                    color:var(--error-red);
+                    font-size:12px;
+                    font-weight:700;
+                    cursor:pointer;
+                "
+            >
+                Remove
             </button>
+
         </div>
 
         <div class="form-group">
+
+            <label>Position Title</label>
+
+            <input
+                type="text"
+                class="poll-position-title"
+                placeholder="e.g. President, Chairperson"
+                maxlength="80"
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Contestants</label>
+
+            <div class="poll-contestants-list"></div>
+
+            <button
+                type="button"
+                class="add-row-btn"
+                onclick="addPollContestant('${id}')"
+            >
+                <i class="ph ph-plus"></i>
+                Add contestant
+            </button>
+
+        </div>
+
+        <div class="form-group">
+
             <label>Voting Stops At</label>
-            <input type="datetime-local" class="poll-end-time">
+
+            <input
+                type="datetime-local"
+                class="poll-end-time"
+            >
+
         </div>
 
         <div class="form-group">
+
             <label>Who Can Vote</label>
+
             <div class="voters-mode-row">
-                <button type="button" class="voters-mode-btn active" data-mode="public" onclick="setPollVotersMode('${id}', 'public', this)">Public (Everyone)</button>
-                <button type="button" class="voters-mode-btn" data-mode="communities" onclick="setPollVotersMode('${id}', 'communities', this)">Specific Communities</button>
+
+                <button
+                    type="button"
+                    class="voters-mode-btn active"
+                    data-mode="public"
+                    onclick="setPollVotersMode('${id}', 'public', this)"
+                >
+                    Public (Everyone)
+                </button>
+
+                <button
+                    type="button"
+                    class="voters-mode-btn"
+                    data-mode="communities"
+                    onclick="setPollVotersMode('${id}', 'communities', this)"
+                >
+                    Specific Communities
+                </button>
+
             </div>
-            <div class="poll-communities-selector" style="display:none; margin-top:8px;">
-                <div style="font-size:11px;color:var(--gray);margin-bottom:6px;">Select communities whose members can vote:</div>
-                <div class="poll-communities-list" style="max-height:200px;overflow-y:auto;border:1px solid var(--light-gray);border-radius:var(--radius-sm);background:var(--white);padding:8px;">
-                    ${allCommunities.map(c => `
-                        <label style="display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:12px;cursor:pointer;">
-                            <input type="checkbox" value="${esc(c.id)}" style="width:16px;height:16px;accent-color:var(--black);">
-                            <span>${esc(c.name)}</span>
-                        </label>
-                    `).join("")}
+
+            <div
+                class="poll-communities-selector"
+                style="display:none; margin-top:8px;"
+            >
+
+                <div style="
+                    font-size:11px;
+                    color:var(--gray);
+                    margin-bottom:6px;
+                ">
+                    Select communities whose members can vote:
                 </div>
+
+                <div
+                    class="poll-communities-list"
+                    style="
+                        max-height:200px;
+                        overflow-y:auto;
+                        border:1px solid var(--light-gray);
+                        border-radius:var(--radius-sm);
+                        background:var(--white);
+                        padding:8px;
+                    "
+                >
+
+                    ${allCommunities.map(c => `
+
+                        <label style="
+                            display:flex;
+                            align-items:center;
+                            gap:8px;
+                            padding:6px 4px;
+                            font-size:12px;
+                            cursor:pointer;
+                        ">
+
+                            <input
+                                type="checkbox"
+                                value="${esc(c.id)}"
+                                style="
+                                    width:16px;
+                                    height:16px;
+                                    accent-color:var(--black);
+                                "
+                            >
+
+                            <span>${esc(c.name)}</span>
+
+                        </label>
+
+                    `).join("")}
+
+                </div>
+
             </div>
+
         </div>
     `;
 
     $("pollPositions").appendChild(wrapper);
+
     addPollContestant(id);
 }
 
+/* ADD CONTESTANT */
+
 function addPollContestant(positionId) {
+
     const wrapper = $(positionId);
-    const container = wrapper.querySelector(".poll-contestants-list");
+
+    if (!wrapper) return;
+
+    const container = wrapper.querySelector(
+        ".poll-contestants-list"
+    );
 
     const row = document.createElement("div");
+
     row.className = "contestant-row";
+
     row.innerHTML = `
-        <input type="text" class="contestant-name" placeholder="Contestant full name" maxlength="80">
-        <input type="email" class="contestant-email" placeholder="email@example.com">
-        <button type="button" class="remove-row" onclick="this.parentElement.remove()">
+
+        <input
+            type="text"
+            class="contestant-name"
+            placeholder="Contestant full name"
+            maxlength="80"
+        >
+
+        <input
+            type="email"
+            class="contestant-email"
+            placeholder="email@example.com"
+        >
+
+        <button
+            type="button"
+            class="remove-row"
+            onclick="this.parentElement.remove()"
+        >
             <i class="ph ph-x"></i>
         </button>
+
     `;
+
     container.appendChild(row);
 }
 
+/* SELECT POLL VOTERS */
+
 function setPollVotersMode(positionId, mode, btn) {
+
     const wrapper = $(positionId);
-    wrapper.querySelectorAll(".voters-mode-btn").forEach(b => b.classList.remove("active"));
+
+    wrapper.querySelectorAll(
+        ".voters-mode-btn"
+    ).forEach(b => {
+        b.classList.remove("active");
+    });
+
     btn.classList.add("active");
-    const selector = wrapper.querySelector(".poll-communities-selector");
-    selector.style.display = mode === "communities" ? "block" : "none";
+
+    const selector = wrapper.querySelector(
+        ".poll-communities-selector"
+    );
+
+    selector.style.display =
+        mode === "communities" ? "block" : "none";
 }
 
 /* =====================================================
    10. PUBLISH POLL
+   FIRESTORE COLLECTION: publicPolls
 ===================================================== */
+
 async function publishPoll() {
-    const pollTitle = $("pollTitle").value.trim();
-    if (!pollTitle) {
-        showToast("Enter a poll title.");
+
+    if (!currentUser) {
+
+        showToast("Please sign in again.");
+
         return;
     }
 
-    const blocks = document.querySelectorAll("#pollPositions > div");
+    const pollTitle = $("pollTitle").value.trim();
+
+    if (!pollTitle) {
+
+        showToast("Enter a poll title.");
+
+        return;
+    }
+
+    const blocks = document.querySelectorAll(
+        "#pollPositions > div"
+    );
+
     if (!blocks.length) {
+
         showToast("Add at least one position.");
+
         return;
     }
 
     const positions = [];
+
     for (const block of blocks) {
-        const title = block.querySelector(".poll-position-title").value.trim();
+
+        const title = block.querySelector(
+            ".poll-position-title"
+        ).value.trim();
+
         if (!title) {
+
             showToast("Every position needs a title.");
+
             return;
         }
 
-        const endTimeVal = block.querySelector(".poll-end-time").value;
+        const endTimeVal = block.querySelector(
+            ".poll-end-time"
+        ).value;
+
         if (!endTimeVal) {
+
             showToast("Set an end time for " + title);
-            return;
-        }
-        const endDate = new Date(endTimeVal);
-        if (endDate.getTime() <= Date.now()) {
-            showToast("End time must be in the future for " + title);
+
             return;
         }
 
-        const contestantRows = block.querySelectorAll(".contestant-row");
+        const endDate = new Date(endTimeVal);
+
+        if (endDate.getTime() <= Date.now()) {
+
+            showToast(
+                "End time must be in the future for " + title
+            );
+
+            return;
+        }
+
+        /* COLLECT CONTESTANTS */
+
+        const contestantRows = block.querySelectorAll(
+            ".contestant-row"
+        );
+
         const contestants = [];
+
         for (const row of contestantRows) {
-            const name = row.querySelector(".contestant-name").value.trim();
-            const email = row.querySelector(".contestant-email").value.trim().toLowerCase();
+
+            const name = row.querySelector(
+                ".contestant-name"
+            ).value.trim();
+
+            const email = row.querySelector(
+                ".contestant-email"
+            ).value.trim().toLowerCase();
+
             if (!name) continue;
-            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                showToast("Valid email required for contestant '" + name + "'.");
+
+            if (
+                !email ||
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+            ) {
+
+                showToast(
+                    "Valid email required for contestant '" +
+                    name +
+                    "'."
+                );
+
                 return;
             }
-            contestants.push({ name, email });
+
+            contestants.push({
+                name,
+                email
+            });
         }
+
         if (contestants.length < 2) {
-            showToast("Position '" + title + "' needs at least 2 contestants.");
+
+            showToast(
+                "Position '" + title +
+                "' needs at least 2 contestants."
+            );
+
             return;
         }
 
-        const votersMode = block.querySelector(".voters-mode-btn.active").dataset.mode;
+        /* VOTING PERMISSIONS */
+
+        const votersMode = block.querySelector(
+            ".voters-mode-btn.active"
+        ).dataset.mode;
+
         let allowedCommunityIds = [];
+
         if (votersMode === "communities") {
-            const checked = block.querySelectorAll(".poll-communities-list input:checked");
-            allowedCommunityIds = Array.from(checked).map(cb => cb.value);
+
+            const checked = block.querySelectorAll(
+                ".poll-communities-list input:checked"
+            );
+
+            allowedCommunityIds = Array.from(
+                checked
+            ).map(cb => cb.value);
+
             if (!allowedCommunityIds.length) {
-                showToast("Select at least one community for '" + title + "'.");
+
+                showToast(
+                    "Select at least one community for '" +
+                    title +
+                    "'."
+                );
+
                 return;
             }
         }
 
         positions.push({
-            id: "pos_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+
+            id:
+                "pos_" +
+                Date.now() +
+                "_" +
+                Math.random().toString(36).slice(2, 6),
+
             title,
+
             contestants,
+
             endTime: FV.Timestamp.fromDate(endDate),
+
             votersMode,
+
             allowedCommunityIds
+
         });
     }
 
+    /* SUBMIT POLL */
+
     const btn = $("pollSubmitBtn");
+
     btn.disabled = true;
-    btn.innerHTML = `<i class="ph ph-spinner"></i> Publishing...`;
+
+    btn.innerHTML =
+        `<i class="ph ph-spinner"></i> Publishing...`;
 
     try {
+
         await db.collection("publicPolls").add({
+
+            contentType: "poll",
+
             title: pollTitle,
+
             positions,
+
             createdBy: currentUser.uid,
-            creatorName: userProfile.fullName || "User",
-            creatorEmail: userProfile.email || currentUser.email || "",
+
+            creatorName:
+                userProfile.fullName || "User",
+
+            creatorEmail:
+                userProfile.email ||
+                currentUser.email ||
+                "",
+
             createdAt: FV.serverTimestamp()
+
         });
 
-        showToast("Poll published.");
+        showToast("Poll published successfully.");
+
         $("pollTitle").value = "";
+
         $("pollPositions").innerHTML = "";
+
         pollPositionCounter = 0;
+
         addPollPosition();
 
-        setTimeout(() => location.href = "index.html", 900);
+        setTimeout(() => {
+            location.href = "index.html";
+        }, 900);
+
     } catch (err) {
+
         console.error("Publish poll error:", err);
+
         showToast("Failed to publish: " + err.message);
+
     } finally {
+
         btn.disabled = false;
-        btn.innerHTML = `<i class="ph ph-check-circle"></i> Publish Poll`;
+
+        btn.innerHTML =
+            `<i class="ph ph-check-circle"></i> Publish Poll`;
     }
 }
 
 /* =====================================================
    11. UTILITIES
 ===================================================== */
+
 function showToast(msg) {
+
     const t = $("toast");
+
     t.textContent = msg;
+
     t.classList.add("show");
+
     clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+
+    showToast.timer = setTimeout(() => {
+
+        t.classList.remove("show");
+
+    }, 3200);
 }
 
+/* =====================================================
+   12. GLOBAL FUNCTIONS
+===================================================== */
+
 window.selectChoice = selectChoice;
+
 window.removeAttachment = removeAttachment;
+
 window.publishNotice = publishNotice;
+
 window.publishPost = publishPost;
+
 window.addPollPosition = addPollPosition;
+
 window.addPollContestant = addPollContestant;
+
 window.setPollVotersMode = setPollVotersMode;
+
 window.publishPoll = publishPoll;
+
 </script>
+
 </body>
 </html>
