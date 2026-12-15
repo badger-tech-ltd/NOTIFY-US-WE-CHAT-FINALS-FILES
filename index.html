@@ -204,7 +204,8 @@
         .feed-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
 
         .notice-header {
-            display: flex; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 14px; margin-bottom: 8px; flex-wrap: wrap;
         }
         .page-title {
             font-size: 17px; font-weight: 800; color: var(--black);
@@ -212,17 +213,18 @@
         }
         .raise-concern-btn {
             display: inline-flex; align-items: center; gap: 5px;
-            padding: 6px 11px;
-            border: 1px solid rgba(100, 116, 139, 0.25);
-            border-radius: 8px; background: transparent;
-            color: #64748b; font-size: 11.5px; font-weight: 500;
+            padding: 7px 13px;
+            border: 1px solid rgba(100, 116, 139, 0.28);
+            border-radius: 10px; background: transparent;
+            color: #64748b; font-size: 12px; font-weight: 600;
             text-decoration: none; transition: all 0.2s ease;
+            line-height: 1.2; white-space: nowrap;
         }
         .raise-concern-btn:hover {
             background: rgba(100, 116, 139, 0.08);
             color: #334155; border-color: rgba(100, 116, 139, 0.45);
         }
-        .raise-concern-btn span { font-size: 15px; line-height: 1; }
+        .raise-concern-btn span { font-size: 16px; line-height: 1; }
 
         /* --- NOTICE CARDS --- */
         .notice-card {
@@ -691,6 +693,9 @@
         const db = firebase.firestore();
         const FV = firebase.firestore.FieldValue;
 
+        const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+        const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
         db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
             console.warn("Persistence error:", err.code);
         });
@@ -726,6 +731,9 @@
         let cachedNoticesAll = [];
         let searchTimer = null;
 
+        // Author profile cache: uid -> { photoURL, fullName }
+        const authorProfileCache = {};
+
         /* =====================================================
            3. AUTHENTICATION & BOOT
         ===================================================== */
@@ -741,6 +749,7 @@
                 const snap = await db.collection("users").doc(user.uid).get();
                 if (snap.exists) {
                     userProfile = snap.data();
+                    authorProfileCache[user.uid] = userProfile;
                 } else {
                     userProfile = { fullName: user.displayName || "User", menuPosition: "right" };
                     await db.collection("users").doc(user.uid).set(userProfile, { merge: true });
@@ -843,6 +852,12 @@
             `;
         }
 
+        /* =====================================================
+           WELCOME / DEFAULT STATE
+           - Styled like community notices
+           - NO join/register buttons inside (they are in the bar above)
+           - NO like/view/comment/save action buttons
+        ===================================================== */
         function renderWelcomeState() {
             const container = $("noticesContainer");
             const now = new Date();
@@ -850,17 +865,6 @@
             const t2 = new Date(now.getTime() - 86400000);
 
             container.innerHTML = `
-                <div class="notice-card" style="text-align:center;">
-                    <h3 style="font-size:17px;font-weight:800;">Welcome to NotifyUsWeChat</h3>
-                    <p style="font-size:13.5px;color:var(--gray);line-height:1.6;">
-                        We are glad to have you here. NotifyUs helps you stay informed and connected — at university, at work, in your community, and in your personal life. Join a community to see its official announcements appear right here on your Notice Board.
-                    </p>
-                    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
-                        <button class="btn-join" onclick="openJoinModal()">Join Community</button>
-                        <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
-                    </div>
-                </div>
-
                 <article class="notice-card">
                     <div class="notice-header-row">
                         <div class="org-info">
@@ -876,14 +880,8 @@
                         </div>
                     </div>
                     <div class="notice-content">
-                        <div class="notice-title">You're All Set Up</div>
-                        <div>Your account is ready. Join or create a community to unlock official announcements, chats, polls, and more.</div>
-                    </div>
-                    <div class="notice-actions">
-                        <button class="action-btn"><i class="ph ph-heart"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chart-bar"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chat-circle"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 0</button>
+                        <div class="notice-title">Welcome to Notify Us We Chat</div>
+                        <div>We are glad to have you here. NotifyUs helps you stay informed and connected — at university, at work, in your community, and in your personal life. Join or create a community above to see its official announcements appear right here on your Notice Board.</div>
                     </div>
                 </article>
 
@@ -904,12 +902,6 @@
                     <div class="notice-content">
                         <div class="notice-title">One App, Every Place</div>
                         <div>Whether it's a university, a company, a hospital, a ministry or a village — NotifyUs keeps every community organised, connected, and informed.</div>
-                    </div>
-                    <div class="notice-actions">
-                        <button class="action-btn"><i class="ph ph-heart"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chart-bar"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-chat-circle"></i> 0</button>
-                        <button class="action-btn"><i class="ph ph-bookmark-simple"></i> 0</button>
                     </div>
                 </article>
             `;
@@ -1062,116 +1054,12 @@
 
 /* =====================================================
    7. NOTICES
-   COLLECTION: notices
-   FILTER: communityId === activeCommunity.id
 ===================================================== */
-
-function loadNotices() {
-    const container = $("noticesContainer");
-    if (!container) return;
-
-    // Stop listening to the previous community
-    if (unsubscribeNotices) {
-        unsubscribeNotices();
-        unsubscribeNotices = null;
-    }
-
-    cachedNoticesAll = [];
-
-    // Check active community
-    if (!activeCommunity || !activeCommunity.id) {
-        renderWelcomeState();
-        return;
-    }
-
-    const communityId = activeCommunity.id;
-    const communityName = activeCommunity.name || "your community";
-
-    container.innerHTML = `
-        <div class="default-message">
-            <i class="ph ph-spinner"></i>
-            <h3>Loading notices...</h3>
-            <p>Getting notices from ${esc(communityName)}.</p>
-        </div>
-    `;
-
-    // Listen to notices belonging to the active community
-    unsubscribeNotices = db.collection("notices")
-        .where("communityId", "==", communityId)
-        .onSnapshot((snapshot) => {
-
-            // Prevent an old community listener from updating the page
-            if (!activeCommunity || activeCommunity.id !== communityId) return;
-
-            const notices = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
-
-            // Sort newest notices first
-            notices.sort((a, b) => {
-                const dateA = toDate(a.createdAt || a.publishedAt);
-                const dateB = toDate(b.createdAt || b.publishedAt);
-
-                return (dateB ? dateB.getTime() : 0) -
-                       (dateA ? dateA.getTime() : 0);
-            });
-
-            cachedNoticesAll = notices;
-
-            // No notices
-            if (notices.length === 0) {
-                container.innerHTML = `
-                    <div class="default-message">
-                        <i class="ph ph-megaphone"></i>
-                        <h3>No notices yet</h3>
-                        <p>Official notices from ${esc(communityName)} will appear here.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            // Display notices
-            container.innerHTML = notices
-                .map(notice => renderNoticeCard(notice))
-                .join("");
-            loadNoticeUserActions(notices);
-
-            showNoticesDot();
-
-        }, (error) => {
-            console.error("Notice listener failed:", error);
-
-            container.innerHTML = `
-                <div class="default-message">
-                    <i class="ph ph-warning-circle"></i>
-                    <h3>Unable to load notices</h3>
-                    <p>${esc(error.message || "Please try again.")}</p>
-                    <button class="btn-join" onclick="loadNotices()">
-                        Try Again
-                    </button>
-                </div>
-            `;
-        });
-}
-
-/* =====================================================
-   7. NOTICES — INTERACTIVE FIRESTORE VERSION
-
-   Collections:
-   notices
-   notices/{noticeId}/likes/{userId}
-   notices/{noticeId}/saves/{userId}
-   notices/{noticeId}/views/{userId}
-   notices/{noticeId}/comments/{commentId}
-===================================================== */
-
-/* ---------- SHARED STATE ---------- */
 
 let noticeCommentsUnsubscribe = null;
 let activeCommentNoticeId = null;
 let noticeViewerCreated = new Set();
-
+let pendingCommentAttachment = null; // { url, name, type }
 
 /* ---------- CREATE THE VIEWER AND COMMENTS MODALS ---------- */
 
@@ -1340,10 +1228,16 @@ let noticeViewerCreated = new Set();
             min-height: 120px;
         }
 
+        /* COMMENT LAYOUT FIX:
+           - text sits directly under the author name
+           - avatar on left, name+text stacked on right
+           - comment bubble height fits short or long text
+        */
         .notice-comment {
             display: flex;
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+            align-items: flex-start;
         }
 
         .notice-comment img,
@@ -1365,23 +1259,32 @@ let noticeViewerCreated = new Set();
             font-weight: 800;
         }
 
-        .notice-comment-body {
-            background: #f3f4f6;
-            border-radius: 12px;
-            padding: 9px 12px;
-            min-width: 0;
+        .notice-comment-content {
             flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .notice-comment-name {
             font-size: 12px;
             font-weight: 800;
-            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .notice-comment-body {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 8px 12px;
+            align-self: flex-start;
+            max-width: 100%;
+            width: fit-content;
         }
 
         .notice-comment-text {
             font-size: 13px;
-            line-height: 1.5;
+            line-height: 1.45;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
@@ -1389,17 +1292,51 @@ let noticeViewerCreated = new Set();
         .notice-comment-time {
             color: #777;
             font-size: 10px;
-            margin-top: 5px;
+            margin-top: 4px;
+            padding-left: 3px;
         }
 
+        .notice-comment-attachment {
+            margin-top: 6px;
+            display: block;
+        }
+
+        .notice-comment-attachment img {
+            max-width: 200px;
+            max-height: 220px;
+            border-radius: 10px;
+            cursor: zoom-in;
+            display: block;
+        }
+
+        .notice-comment-attachment a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a73e8;
+            background: #f5f7fa;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        /* Composer */
         .notice-comment-form {
-            padding: 12px;
+            padding: 10px 12px;
             display: flex;
-            gap: 8px;
+            flex-direction: column;
+            gap: 6px;
             border-top: 1px solid #e5e5e5;
         }
 
-        .notice-comment-form input {
+        .notice-comment-form-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .notice-comment-form input[type="text"] {
             flex: 1;
             min-width: 0;
             border: 1px solid #ddd;
@@ -1409,13 +1346,46 @@ let noticeViewerCreated = new Set();
             font-size: 13px;
         }
 
-        .notice-comment-form button {
+        .notice-comment-attach-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .notice-comment-form button[type="submit"] {
             width: 42px;
             height: 42px;
             border-radius: 50%;
             background: #1a73e8;
             color: white;
             font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .notice-comment-attachment-preview {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 10px;
+            background: #eff6ff;
+            border-left: 3px solid #1a73e8;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .notice-comment-attachment-preview.show { display: flex; }
+        .notice-comment-attachment-preview span {
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
+        }
+        .notice-comment-attachment-preview button {
+            color: #d32f2f; font-size: 16px; width: auto; height: auto; background: transparent;
         }
 
         .notice-comment-empty {
@@ -1426,18 +1396,9 @@ let noticeViewerCreated = new Set();
         }
 
         @media (max-width: 500px) {
-            .notice-actions {
-                gap: 2px;
-            }
-
-            .notice-action-btn {
-                font-size: 11px;
-                padding: 6px 3px;
-            }
-
-            .notice-action-btn i {
-                font-size: 17px;
-            }
+            .notice-actions { gap: 2px; }
+            .notice-action-btn { font-size: 11px; padding: 6px 3px; }
+            .notice-action-btn i { font-size: 17px; }
         }
     `;
 
@@ -1478,21 +1439,90 @@ let noticeViewerCreated = new Set();
 
                 <form class="notice-comment-form"
                       onsubmit="submitNoticeComment(event)">
-                    <input id="noticeCommentInput"
-                           type="text"
-                           maxlength="1000"
-                           placeholder="Write a comment..."
-                           autocomplete="off"
-                           required>
-                    <button type="submit" aria-label="Send comment">
-                        <i class="ph ph-paper-plane-right"></i>
-                    </button>
+                    <div class="notice-comment-attachment-preview" id="commentAttachmentPreview">
+                        <span id="commentAttachmentName"></span>
+                        <button type="button" onclick="clearCommentAttachment()" aria-label="Remove attachment">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+                    <div class="notice-comment-form-row">
+                        <button type="button" class="notice-comment-attach-btn"
+                                onclick="document.getElementById('commentFileInput').click()"
+                                title="Attach file">
+                            <i class="ph ph-paperclip"></i>
+                        </button>
+                        <input id="noticeCommentInput"
+                               type="text"
+                               maxlength="1000"
+                               placeholder="Write a comment..."
+                               autocomplete="off">
+                        <button type="submit" aria-label="Send comment">
+                            <i class="ph ph-paper-plane-right"></i>
+                        </button>
+                    </div>
+                    <input type="file" id="commentFileInput"
+                           accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
+                           style="display:none;">
                 </form>
             </div>
         </div>
     `);
+
+    // Wire the comment file input
+    document.getElementById("commentFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.size > 25 * 1024 * 1024) {
+            alert("Attachment too large (max 25 MB).");
+            e.target.value = "";
+            return;
+        }
+        try {
+            const uploaded = await uploadCommentAttachment(file);
+            pendingCommentAttachment = uploaded;
+            document.getElementById("commentAttachmentName").textContent =
+                uploaded.name + " (ready to send)";
+            document.getElementById("commentAttachmentPreview").classList.add("show");
+        } catch (err) {
+            console.error("Comment attachment upload failed:", err);
+            alert("Failed to upload attachment: " + err.message);
+        } finally {
+            e.target.value = "";
+        }
+    });
 })();
 
+/* ---------- CLOUDINARY UPLOAD FOR COMMENT ATTACHMENTS ---------- */
+async function uploadCommentAttachment(file) {
+    const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
+    const isAudio = file.type.startsWith("audio/");
+    const resourceType = isImage ? "image" : (isVideo || isAudio) ? "video" : "raw";
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+    const response = await fetch(endpoint, { method: "POST", body: formData });
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+        throw new Error(result.error?.message || "Upload failed.");
+    }
+
+    return {
+        url: result.secure_url,
+        name: file.name,
+        type: isImage ? "image" : isVideo ? "video" : isAudio ? "audio" : "file"
+    };
+}
+
+window.clearCommentAttachment = function() {
+    pendingCommentAttachment = null;
+    document.getElementById("commentAttachmentPreview").classList.remove("show");
+    document.getElementById("commentAttachmentName").textContent = "";
+};
 
 /* ---------- PROFILE PHOTO ---------- */
 
@@ -1519,6 +1549,42 @@ function noticeAvatar(photo, name) {
     `;
 }
 
+/* ---------- FETCH AUTHOR PROFILE FROM users/{authorId} ---------- */
+async function fetchAuthorProfile(uid) {
+    if (!uid) return null;
+    if (authorProfileCache[uid] !== undefined) return authorProfileCache[uid];
+    try {
+        const snap = await db.collection("users").doc(uid).get();
+        if (snap.exists) {
+            authorProfileCache[uid] = snap.data();
+            return authorProfileCache[uid];
+        }
+    } catch (err) {
+        console.warn("Author profile fetch failed:", uid, err);
+    }
+    authorProfileCache[uid] = null;
+    return null;
+}
+
+/* ---------- DOWNLOAD HANDLER (fixes failing document downloads) ---------- */
+window.downloadNoticeAttachment = async function(url, name) {
+    try {
+        const response = await fetch(url, { mode: "cors" });
+        if (!response.ok) throw new Error("Network error");
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = name || "attachment";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    } catch (err) {
+        console.warn("Blob download failed, falling back to open in new tab:", err);
+        window.open(url, "_blank", "noopener");
+    }
+};
 
 /* ---------- LOAD NOTICES ---------- */
 
@@ -1582,16 +1648,18 @@ function loadNotices() {
                 return;
             }
 
+            // Preload author profiles (photoURL) for all notice authors
+            const uniqueAuthorIds = [...new Set(notices.map(n => n.authorId).filter(Boolean))];
+            await Promise.all(uniqueAuthorIds.map(uid => fetchAuthorProfile(uid)));
+
             container.innerHTML = notices
                 .map(notice => renderNoticeCard(notice))
                 .join("");
 
+            loadNoticeUserActions(notices);
+
             showNoticesDot();
 
-            /*
-             * Record one view per signed-in user per notice.
-             * The subcollection prevents repeat counting on reloads.
-             */
             for (const notice of notices) {
                 recordNoticeView(notice.id).catch(err => {
                     console.warn("View recording failed:", err);
@@ -1614,16 +1682,18 @@ function loadNotices() {
         });
 }
 
-
 /* ---------- RENDER NOTICE CARD ---------- */
 
 function renderNoticeCard(notice) {
     const authorName = notice.authorName || "Community member";
 
+    // Pull photoURL from the users collection cache if not on the notice
+    const cachedAuthor = notice.authorId ? authorProfileCache[notice.authorId] : null;
     const authorPhoto =
         notice.authorPhoto ||
         notice.authorPhotoURL ||
         notice.photoURL ||
+        (cachedAuthor && (cachedAuthor.photoURL || cachedAuthor.profilePicture || cachedAuthor.photoUrl)) ||
         "";
 
     const authorPosition =
@@ -1705,12 +1775,11 @@ function renderNoticeCard(notice) {
             `;
         }
 
+        // Fixed download: use blob download handler
         return `
             <div class="notice-file">
-                <a href="${url}"
-                   download="${name}"
-                   target="_blank"
-                   rel="noopener noreferrer">
+                <a href="javascript:void(0)"
+                   onclick="downloadNoticeAttachment('${url}', '${name}')">
                     <i class="ph ph-download-simple"
                        style="font-size:21px;"></i>
                     <span>${name}</span>
@@ -1820,7 +1889,6 @@ function renderNoticeCard(notice) {
     `;
 }
 
-
 /* ---------- READ MORE / READ LESS ---------- */
 
 window.toggleReadMore = function(noticeId) {
@@ -1837,7 +1905,6 @@ window.toggleReadMore = function(noticeId) {
             : "Read less";
 };
 
-
 /* ---------- RE-RENDER A SINGLE NOTICE ---------- */
 
 function refreshNoticeCard(noticeId) {
@@ -1853,7 +1920,6 @@ function refreshNoticeCard(noticeId) {
     const replacement = newCard.firstElementChild;
     if (replacement) card.replaceWith(replacement);
 }
-
 
 /* ---------- RECORD VIEWS ---------- */
 
@@ -1887,8 +1953,7 @@ async function recordNoticeView(noticeId) {
     }
 }
 
-
-/* ---------- LIKES ---------- */
+/* ---------- LIKES (FIXED) ---------- */
 
 window.toggleNoticeLike = async function(noticeId) {
     if (!currentUser) {
@@ -1900,42 +1965,54 @@ window.toggleNoticeLike = async function(noticeId) {
     const likeRef = noticeRef.collection("likes").doc(currentUser.uid);
 
     try {
-        await db.runTransaction(async transaction => {
-            const [noticeSnap, likeSnap] = await Promise.all([
-                transaction.get(noticeRef),
-                transaction.get(likeRef)
-            ]);
-
+        const result = await db.runTransaction(async transaction => {
+            const noticeSnap = await transaction.get(noticeRef);
             if (!noticeSnap.exists) throw new Error("Notice not found.");
 
+            const likeSnap = await transaction.get(likeRef);
+            const currentLikes = Number(noticeSnap.data().likes || 0);
+
             if (likeSnap.exists) {
+                // Unlike
                 transaction.delete(likeRef);
-                transaction.update(noticeRef, {
-                    likes: FV.increment(-1)
-                });
+                const newCount = Math.max(0, currentLikes - 1);
+                transaction.update(noticeRef, { likes: newCount });
+                return { liked: false, count: newCount };
             } else {
+                // Like
                 transaction.set(likeRef, {
                     userId: currentUser.uid,
                     createdAt: FV.serverTimestamp()
                 });
-
-                transaction.update(noticeRef, {
-                    likes: FV.increment(1)
-                });
+                const newCount = currentLikes + 1;
+                transaction.update(noticeRef, { likes: newCount });
+                return { liked: true, count: newCount };
             }
         });
 
         const notice = cachedNoticesAll.find(n => n.id === noticeId);
-        if (notice) notice._liked = !notice._liked;
+        if (notice) {
+            notice._liked = result.liked;
+            notice.likes = result.count;
+        }
 
-        refreshNoticeCard(noticeId);
+        // Directly update the button in place (keeps red state visible)
+        const btn = document.querySelector(`#notice-${noticeId} .notice-action-btn`);
+        if (btn) {
+            const icon = btn.querySelector("i");
+            const span = btn.querySelector("span");
+            if (icon) icon.className = result.liked ? "ph-fill ph-heart" : "ph ph-heart";
+            if (span) span.textContent = result.count;
+            btn.classList.toggle("notice-action-active", result.liked);
+        } else {
+            refreshNoticeCard(noticeId);
+        }
 
     } catch (error) {
         console.error("Like failed:", error);
         alert("Could not update like: " + error.message);
     }
 };
-
 
 /* ---------- SAVES ---------- */
 
@@ -1949,33 +2026,34 @@ window.toggleNoticeSave = async function(noticeId) {
     const saveRef = noticeRef.collection("saves").doc(currentUser.uid);
 
     try {
-        await db.runTransaction(async transaction => {
-            const [noticeSnap, saveSnap] = await Promise.all([
-                transaction.get(noticeRef),
-                transaction.get(saveRef)
-            ]);
-
+        const result = await db.runTransaction(async transaction => {
+            const noticeSnap = await transaction.get(noticeRef);
             if (!noticeSnap.exists) throw new Error("Notice not found.");
+
+            const saveSnap = await transaction.get(saveRef);
+            const currentSaves = Number(noticeSnap.data().saves || 0);
 
             if (saveSnap.exists) {
                 transaction.delete(saveRef);
-                transaction.update(noticeRef, {
-                    saves: FV.increment(-1)
-                });
+                const newCount = Math.max(0, currentSaves - 1);
+                transaction.update(noticeRef, { saves: newCount });
+                return { saved: false, count: newCount };
             } else {
                 transaction.set(saveRef, {
                     userId: currentUser.uid,
                     createdAt: FV.serverTimestamp()
                 });
-
-                transaction.update(noticeRef, {
-                    saves: FV.increment(1)
-                });
+                const newCount = currentSaves + 1;
+                transaction.update(noticeRef, { saves: newCount });
+                return { saved: true, count: newCount };
             }
         });
 
         const notice = cachedNoticesAll.find(n => n.id === noticeId);
-        if (notice) notice._saved = !notice._saved;
+        if (notice) {
+            notice._saved = result.saved;
+            notice.saves = result.count;
+        }
 
         refreshNoticeCard(noticeId);
 
@@ -1984,7 +2062,6 @@ window.toggleNoticeSave = async function(noticeId) {
         alert("Could not update saved notice: " + error.message);
     }
 };
-
 
 /* ---------- LOAD CURRENT USER'S LIKE/SAVE STATE ---------- */
 
@@ -2008,15 +2085,27 @@ async function loadNoticeUserActions(notices) {
         }
     }));
 
-    const container = $("noticesContainer");
+    // Patch the buttons in place without full re-render (keeps scroll position)
+    notices.forEach(notice => {
+        const card = $(`notice-${notice.id}`);
+        if (!card) return;
+        const btns = card.querySelectorAll(".notice-action-btn");
+        if (btns.length >= 4) {
+            // Like button
+            const likeBtn = btns[0];
+            const likeIcon = likeBtn.querySelector("i");
+            likeBtn.classList.toggle("notice-action-active", !!notice._liked);
+            if (likeIcon) likeIcon.className = notice._liked ? "ph-fill ph-heart" : "ph ph-heart";
 
-    if (container && activeCommunity) {
-        container.innerHTML = notices
-            .map(notice => renderNoticeCard(notice))
-            .join("");
-    }
+            // Save button
+            const saveBtn = btns[3];
+            const saveIcon = saveBtn.querySelector("i");
+            saveBtn.classList.toggle("notice-action-active", !!notice._saved);
+            saveBtn.classList.toggle("save-active", !!notice._saved);
+            if (saveIcon) saveIcon.className = notice._saved ? "ph-fill ph-bookmark-simple" : "ph ph-bookmark-simple";
+        }
+    });
 }
-
 
 /* ---------- EXPAND IMAGE / VIDEO ---------- */
 
@@ -2051,11 +2140,12 @@ window.closeNoticeMediaViewer = function() {
     document.body.style.overflow = "";
 };
 
-
 /* ---------- COMMENTS ---------- */
 
 window.openNoticeComments = function(noticeId) {
     activeCommentNoticeId = noticeId;
+    pendingCommentAttachment = null;
+    window.clearCommentAttachment();
 
     const overlay = $("noticeCommentsOverlay");
     const list = $("noticeCommentsList");
@@ -2095,22 +2185,40 @@ window.openNoticeComments = function(noticeId) {
                 const name = comment.authorName || "User";
                 const photo = comment.authorPhoto || "";
 
+                // Attachment
+                let attachmentHtml = "";
+                if (comment.attachment && comment.attachment.url) {
+                    const att = comment.attachment;
+                    if ((att.type || "").toLowerCase() === "image") {
+                        attachmentHtml = `
+                            <div class="notice-comment-attachment">
+                                <img src="${esc(att.url)}" alt="${esc(att.name || "")}"
+                                     onclick="openNoticeMediaViewer('image', '${esc(att.url)}')">
+                            </div>
+                        `;
+                    } else {
+                        attachmentHtml = `
+                            <div class="notice-comment-attachment">
+                                <a href="javascript:void(0)"
+                                   onclick="downloadNoticeAttachment('${esc(att.url)}', '${esc(att.name || "attachment")}')">
+                                    <i class="ph ph-file"></i> ${esc(att.name || "Attachment")}
+                                </a>
+                            </div>
+                        `;
+                    }
+                }
+
                 return `
                     <div class="notice-comment">
                         ${noticeAvatar(photo, name)}
 
-                        <div class="notice-comment-body">
-                            <div class="notice-comment-name">
-                                ${esc(name)}
+                        <div class="notice-comment-content">
+                            <div class="notice-comment-name">${esc(name)}</div>
+                            <div class="notice-comment-body">
+                                ${comment.text ? `<div class="notice-comment-text">${esc(comment.text)}</div>` : ""}
+                                ${attachmentHtml}
                             </div>
-
-                            <div class="notice-comment-text">
-                                ${esc(comment.text || "")}
-                            </div>
-
-                            <div class="notice-comment-time">
-                                ${esc(fmtDate(comment.createdAt))}
-                            </div>
+                            <div class="notice-comment-time">${esc(fmtDate(comment.createdAt))}</div>
                         </div>
                     </div>
                 `;
@@ -2128,7 +2236,6 @@ window.openNoticeComments = function(noticeId) {
         });
 };
 
-
 window.closeNoticeComments = function() {
     if (noticeCommentsUnsubscribe) {
         noticeCommentsUnsubscribe();
@@ -2136,11 +2243,11 @@ window.closeNoticeComments = function() {
     }
 
     activeCommentNoticeId = null;
+    pendingCommentAttachment = null;
 
     $("noticeCommentsOverlay")?.classList.remove("active");
     document.body.style.overflow = "";
 };
-
 
 window.submitNoticeComment = async function(event) {
     event.preventDefault();
@@ -2156,10 +2263,10 @@ window.submitNoticeComment = async function(event) {
     if (!noticeId || !input) return;
 
     const text = input.value.trim();
-    if (!text) return;
+    if (!text && !pendingCommentAttachment) return;
 
-    const sendButton = event.submitter;
-    if (sendButton) sendButton.disabled = true;
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
         const noticeRef = db.collection("notices").doc(noticeId);
@@ -2168,9 +2275,7 @@ window.submitNoticeComment = async function(event) {
         const commentData = {
             userId: currentUser.uid,
             authorId: currentUser.uid,
-            authorName: userProfile.fullName ||
-                        currentUser.displayName ||
-                        "Community member",
+            authorName: userProfile.fullName || currentUser.displayName || "Community member",
             authorPhoto:
                 userProfile.photoURL ||
                 userProfile.profilePicture ||
@@ -2181,6 +2286,10 @@ window.submitNoticeComment = async function(event) {
             text: text,
             createdAt: FV.serverTimestamp()
         };
+
+        if (pendingCommentAttachment) {
+            commentData.attachment = pendingCommentAttachment;
+        }
 
         await db.runTransaction(async transaction => {
             const noticeSnap = await transaction.get(noticeRef);
@@ -2197,16 +2306,17 @@ window.submitNoticeComment = async function(event) {
         });
 
         input.value = "";
+        pendingCommentAttachment = null;
+        window.clearCommentAttachment();
 
     } catch (error) {
         console.error("Comment failed:", error);
         alert("Could not send comment: " + error.message);
 
     } finally {
-        if (sendButton) sendButton.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
     }
 };
-
 
 /* ---------- SHOW VIEW COUNT ---------- */
 
@@ -2220,7 +2330,6 @@ window.showNoticeViews = function(noticeId) {
         " times."
     );
 };
-
 
 /* ---------- DELETE NOTICE AND ITS SUBCOLLECTIONS ---------- */
 
@@ -2247,7 +2356,6 @@ async function deleteNoticeSubcollection(noticeRef, collectionName) {
     }
 }
 
-
 window.deleteNotice = async function(noticeId) {
     if (!currentUser) return;
 
@@ -2267,7 +2375,6 @@ window.deleteNotice = async function(noticeId) {
     try {
         const noticeRef = db.collection("notices").doc(noticeId);
 
-        // Confirm ownership again directly from Firestore.
         const latest = await noticeRef.get();
 
         if (!latest.exists) {
@@ -2297,15 +2404,8 @@ window.deleteNotice = async function(noticeId) {
     }
 };
 
-
-/* ---------- MAKE FUNCTIONS ACCESSIBLE ---------- */
-
 window.loadNotices = loadNotices;
 window.renderNoticeCard = renderNoticeCard;
-
-
-
-        
 
         /* =====================================================
            8. BADGES & RED DOTS
@@ -2318,14 +2418,14 @@ window.renderNoticeCard = renderNoticeCard;
                     .get();
 
                 const notifBadge = $("notifBadge");
-                if (notifSnap.size > 0) {
-                    notifBadge.textContent = notifSnap.size > 9 ? "9+" : notifSnap.size;
+                const count = notifSnap.size;
+                if (count > 0) {
+                    notifBadge.textContent = count > 9 ? "9+" : count;
                     notifBadge.style.display = "flex";
                 } else {
                     notifBadge.style.display = "none";
                 }
 
-                // Total unopened messages for chat badge (cap 100+)
                 const convSnap = await db.collection("conversations")
                     .where("participants", "array-contains", currentUser.uid)
                     .limit(100).get();
@@ -2350,7 +2450,6 @@ window.renderNoticeCard = renderNoticeCard;
             }
         }
 
-        // Red dots for Posts & Notices (based on last seen timestamp)
         async function loadSideBadges() {
             try {
                 const lastPostsSeenKey = "lastPostsSeen_" + currentUser.uid;
@@ -2385,7 +2484,6 @@ window.renderNoticeCard = renderNoticeCard;
         function showNoticesDot() {
             const key = "lastNoticesSeen_" + currentUser.uid + "_" + (activeCommunity?.id || "none");
             const last = Number(localStorage.getItem(key) || 0);
-            const now = Date.now();
             if (cachedNoticesAll.some(n => {
                 const t = n.publishedAt?.toDate ? n.publishedAt.toDate().getTime() : (n.createdAt?.toDate ? n.createdAt.toDate().getTime() : 0);
                 return t > last;
@@ -2394,7 +2492,6 @@ window.renderNoticeCard = renderNoticeCard;
             }
         }
 
-        // Clear dot when user interacts/scolls on notices page
         function clearNoticesDot() {
             if (!currentUser) return;
             const key = "lastNoticesSeen_" + currentUser.uid + "_" + (activeCommunity?.id || "none");
@@ -2402,13 +2499,11 @@ window.renderNoticeCard = renderNoticeCard;
             $("noticesDot").classList.remove("show");
         }
 
-        // Clear Posts dot when they navigate (they clicked the posts button)
         $("navPosts").addEventListener("click", () => {
             if (currentUser) localStorage.setItem("lastPostsSeen_" + currentUser.uid, Date.now());
             $("postsDot").classList.remove("show");
         });
 
-        // Clear Notices dot on scroll or after 2s on page
         window.addEventListener("scroll", () => {
             if ($("noticesDot").classList.contains("show")) clearNoticesDot();
         }, { passive: true });
@@ -2454,7 +2549,6 @@ window.renderNoticeCard = renderNoticeCard;
 
                 let html = "";
 
-                // People
                 const peopleResults = cachedUsers.filter(u => {
                     const name = (u.fullName || u.nickname || "").toLowerCase();
                     const email = (u.email || "").toLowerCase();
@@ -2480,7 +2574,6 @@ window.renderNoticeCard = renderNoticeCard;
                     }).join("");
                 }
 
-                // Communities
                 const commResults = allCommunities.filter(c => {
                     const name = (c.name || "").toLowerCase();
                     return name.includes(term);
@@ -2504,7 +2597,6 @@ window.renderNoticeCard = renderNoticeCard;
                     }).join("");
                 }
 
-                // Posts
                 const postResults = cachedPosts.filter(p => {
                     const text = (p.title || "") + " " + (p.message || "");
                     return text.toLowerCase().includes(term);
@@ -2523,7 +2615,6 @@ window.renderNoticeCard = renderNoticeCard;
                     `).join("");
                 }
 
-                // Notices
                 const noticeResults = cachedNoticesAll.filter(n => {
                     const text = (n.title || "") + " " + (n.body || n.summary || n.message || "");
                     return text.toLowerCase().includes(term);
@@ -2542,7 +2633,6 @@ window.renderNoticeCard = renderNoticeCard;
                     `).join("");
                 }
 
-                // Features
                 const features = [
                     { label: "Create Notice", icon: "ph-megaphone", url: "create.html" },
                     { label: "Community Leadership", icon: "ph-crown", url: activeCommunity ? `community-leadership.html?id=${activeCommunity.id}` : "index.html" },
