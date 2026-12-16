@@ -197,16 +197,48 @@ main {
     font-weight:800;
 }
 
-.verified-badge {
-    width:18px;
-    height:18px;
-    border-radius:50%;
-    background:#d5a900;
-    color:white;
-    display:inline-grid;
-    place-items:center;
-    font-size:11px;
-    font-weight:900;
+/* OFFICIAL NOTIFYUS VERIFICATION BADGE */
+/* Same design used in profile.html */
+
+.verification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    width: 18px;
+    height: 18px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1;
+    border: none;
+
+    clip-path: polygon(
+        50% 0%,61% 7%,74% 3%,82% 14%,
+        95% 18%,93% 32%,100% 43%,94% 55%,
+        98% 69%,86% 77%,82% 91%,68% 90%,
+        57% 100%,45% 92%,31% 98%,22% 86%,
+        8% 82%,10% 68%,0 57%,7% 44%,
+        3% 30%,16% 22%,20% 9%,35% 11%
+    );
+}
+
+.verification-badge.blue {
+    background: #2196E8;
+}
+
+.verification-badge.yellow {
+    background: #E6B800;
+}
+
+.verification-badge.red {
+    background: #D62828;
+}
+
+.verification-badge.visible {
+    display: inline-flex;
 }
 
 .account-handle {
@@ -477,12 +509,12 @@ main {
                         Notify Us We Chat
                     </span>
 
-                    <span
-                        class="verified-badge"
-                        title="Yellow verified account"
-                    >
-                        <i class="ph ph-check"></i>
-                    </span>
+                   <span
+    class="verification-badge yellow visible"
+    title="Yellow verification · Level 2 · Approved by NotifyUs"
+    aria-label="Yellow verified account"
+>✓</span>
+                    
                 </div>
 
                 <div class="account-handle">@notify</div>
