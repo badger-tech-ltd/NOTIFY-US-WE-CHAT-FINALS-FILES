@@ -1,0 +1,882 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Support | NotifyUs We Chat</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+:root {
+    --blue:#2563eb;
+    --navy:#111827;
+    --green:#16a34a;
+    --gray:#6b7280;
+    --border:#e5e7eb;
+    --bg:#f7f8fa;
+    --white:#fff;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    font-family:Inter,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--navy);
+    min-height:100vh;
+    padding-bottom:30px;
+}
+
+button,a {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+    border:0;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+/* HEADER */
+
+.header {
+    position:sticky;
+    top:0;
+    z-index:20;
+    height:64px;
+    background:#ffffffed;
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:0 17px;
+}
+
+.back-btn {
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:#f1f3f5;
+    display:grid;
+    place-items:center;
+    font-size:21px;
+    color:var(--navy);
+}
+
+.header-title {
+    font-size:17px;
+    font-weight:800;
+}
+
+.header-subtitle {
+    font-size:10px;
+    color:var(--gray);
+    margin-top:3px;
+}
+
+/* MAIN */
+
+main {
+    max-width:650px;
+    margin:auto;
+    padding:20px 15px 40px;
+}
+
+.hero {
+    text-align:center;
+    padding:28px 15px 25px;
+}
+
+.hero-icon {
+    width:75px;
+    height:75px;
+    border-radius:25px;
+    margin:0 auto 16px;
+    display:grid;
+    place-items:center;
+    background:#eaf1ff;
+    color:var(--blue);
+    font-size:38px;
+}
+
+.hero h1 {
+    font-size:25px;
+    font-weight:800;
+    letter-spacing:-.7px;
+}
+
+.hero p {
+    font-size:13px;
+    color:var(--gray);
+    line-height:1.7;
+    margin:10px auto 0;
+    max-width:420px;
+}
+
+/* OFFICIAL ACCOUNT */
+
+.section-title {
+    font-size:12px;
+    font-weight:800;
+    color:var(--gray);
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    margin:12px 3px;
+}
+
+.support-card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:17px;
+    margin-bottom:14px;
+}
+
+.account-row {
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.avatar-wrap {
+    width:62px;
+    height:62px;
+    flex-shrink:0;
+    position:relative;
+}
+
+.avatar {
+    width:62px;
+    height:62px;
+    border-radius:50%;
+    object-fit:cover;
+    background:#e5e7eb;
+    border:2px solid #f1f5f9;
+}
+
+.online-dot {
+    position:absolute;
+    right:1px;
+    bottom:2px;
+    width:14px;
+    height:14px;
+    background:var(--green);
+    border:2px solid white;
+    border-radius:50%;
+}
+
+.account-info {
+    min-width:0;
+    flex:1;
+}
+
+.account-name-row {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.account-name {
+    font-size:15px;
+    font-weight:800;
+}
+
+.verified-badge {
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:#d5a900;
+    color:white;
+    display:inline-grid;
+    place-items:center;
+    font-size:11px;
+    font-weight:900;
+}
+
+.account-handle {
+    color:var(--gray);
+    font-size:12px;
+    margin-top:5px;
+}
+
+.account-description {
+    color:var(--gray);
+    font-size:11px;
+    line-height:1.5;
+    margin-top:6px;
+}
+
+.account-status {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:10px;
+    color:#15803d;
+    background:#ecfdf3;
+    padding:5px 9px;
+    border-radius:20px;
+    margin-top:9px;
+    font-weight:700;
+}
+
+.account-status span {
+    width:6px;
+    height:6px;
+    background:#16a34a;
+    border-radius:50%;
+}
+
+/* CHAT BUTTON */
+
+.chat-button {
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:9px;
+    padding:14px;
+    border-radius:12px;
+    background:var(--blue);
+    color:white;
+    font-size:13px;
+    font-weight:800;
+    margin-top:18px;
+    transition:.2s;
+}
+
+.chat-button:hover {
+    background:#1d4ed8;
+}
+
+.chat-button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.chat-button i {
+    font-size:20px;
+}
+
+/* EMAIL */
+
+.email-card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:14px;
+}
+
+.email-heading {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.email-icon {
+    width:45px;
+    height:45px;
+    flex-shrink:0;
+    border-radius:13px;
+    display:grid;
+    place-items:center;
+    background:#eef4ff;
+    color:var(--blue);
+    font-size:23px;
+}
+
+.email-heading strong {
+    font-size:14px;
+}
+
+.email-heading p {
+    font-size:11px;
+    color:var(--gray);
+    margin-top:4px;
+}
+
+.email-address {
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:13px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:16px;
+}
+
+.email-address span {
+    font-size:12px;
+    font-weight:700;
+    overflow-wrap:anywhere;
+}
+
+.copy-button {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 10px;
+    color:var(--blue);
+    font-size:11px;
+    font-weight:800;
+    flex-shrink:0;
+}
+
+.email-button {
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    padding:13px;
+    border-radius:11px;
+    background:#111827;
+    color:white;
+    font-size:13px;
+    font-weight:800;
+    margin-top:12px;
+}
+
+/* HELP INFORMATION */
+
+.info-card {
+    background:#eff6ff;
+    border:1px solid #dbeafe;
+    border-radius:15px;
+    padding:16px;
+    margin-top:20px;
+}
+
+.info-heading {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#1d4ed8;
+    font-size:13px;
+    font-weight:800;
+}
+
+.info-card p {
+    color:#475569;
+    font-size:12px;
+    line-height:1.7;
+    margin-top:8px;
+}
+
+.footer {
+    text-align:center;
+    color:var(--gray);
+    font-size:10px;
+    line-height:1.7;
+    padding:20px 10px;
+}
+
+/* LOADING AND TOAST */
+
+.loading {
+    text-align:center;
+    padding:15px;
+    font-size:12px;
+    color:var(--gray);
+}
+
+.toast {
+    position:fixed;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#111827;
+    color:white;
+    padding:12px 17px;
+    border-radius:10px;
+    font-size:12px;
+    z-index:100;
+    display:none;
+    max-width:90%;
+    text-align:center;
+}
+
+.toast.show {
+    display:block;
+}
+
+@media(min-width:700px) {
+    main {
+        padding-top:28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <button class="back-btn" onclick="history.back()" aria-label="Go back">
+        <i class="ph ph-arrow-left"></i>
+    </button>
+
+    <div>
+        <div class="header-title">Help & Support</div>
+        <div class="header-subtitle">NotifyUs We Chat</div>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-icon">
+            <i class="ph ph-headset"></i>
+        </div>
+
+        <h1>How can we help?</h1>
+
+        <p>
+            Have a question, need assistance, or encountered a problem?
+            Contact the NotifyUs support team through chat or email.
+        </p>
+    </section>
+
+    <div class="section-title">Official support account</div>
+
+    <section class="support-card">
+
+        <div class="account-row">
+
+            <div class="avatar-wrap">
+                <img
+                    id="supportPhoto"
+                    class="avatar"
+                    src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1797400209/cytdlmcu2byquccoojmp.jpg"
+                    alt="NotifyUs support profile"
+                >
+                <span class="online-dot"></span>
+            </div>
+
+            <div class="account-info">
+
+                <div class="account-name-row">
+                    <span class="account-name" id="supportName">
+                        Notify Us We Chat
+                    </span>
+
+                    <span
+                        class="verified-badge"
+                        title="Yellow verified account"
+                    >
+                        <i class="ph ph-check"></i>
+                    </span>
+                </div>
+
+                <div class="account-handle">@notify</div>
+
+                <div class="account-description">
+                    Made to solve generational human problems.
+                </div>
+
+                <div class="account-status">
+                    <span></span>
+                    Official account
+                </div>
+
+            </div>
+        </div>
+
+        <button
+            class="chat-button"
+            id="chatSupportButton"
+            onclick="chatWithSupport()"
+        >
+            <i class="ph ph-chat-circle-dots"></i>
+            Chat with support team
+        </button>
+
+        <div id="chatStatus" class="loading" style="display:none;">
+            Preparing your conversation...
+        </div>
+
+    </section>
+
+    <div class="section-title">Email support</div>
+
+    <section class="email-card">
+
+        <div class="email-heading">
+
+            <div class="email-icon">
+                <i class="ph ph-envelope-simple"></i>
+            </div>
+
+            <div>
+                <strong>Send us an email</strong>
+                <p>For questions, complaints and technical assistance.</p>
+            </div>
+
+        </div>
+
+        <div class="email-address">
+            <span id="supportEmail">notifyuswechat@gmail.com</span>
+
+            <button
+                class="copy-button"
+                onclick="copySupportEmail()"
+            >
+                <i class="ph ph-copy"></i>
+                Copy
+            </button>
+        </div>
+
+        <a
+            class="email-button"
+            id="emailButton"
+            href="mailto:notifyuswechat@gmail.com?subject=NotifyUs%20Support"
+        >
+            <i class="ph ph-paper-plane-tilt"></i>
+            Send an email
+        </a>
+
+    </section>
+
+    <section class="info-card">
+
+        <div class="info-heading">
+            <i class="ph ph-shield-check" style="font-size:20px;"></i>
+            Official NotifyUs support
+        </div>
+
+        <p>
+            Always contact the official account shown on this page.
+            Never share your password, verification codes or sensitive
+            account credentials with anyone claiming to be support staff.
+        </p>
+
+    </section>
+
+    <div class="footer">
+        NotifyUs We Chat<br>
+        Everything in one app.
+    </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE COMPAT SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+
+/* =========================================
+   1. FIREBASE CONFIGURATION
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+
+/* =========================================
+   2. OFFICIAL SUPPORT ACCOUNT
+========================================= */
+
+const SUPPORT_ACCOUNT = {
+    uid: "a0eS4ckPY3Q6vp3p3EYwxbzDV9e2",
+    email: "notifyuswechat@gmail.com",
+    nickname: "notify",
+    fullName: "Notify Us We Chat",
+    photoURL: "https://res.cloudinary.com/dp81zzxlh/image/upload/v1797400209/cytdlmcu2byquccoojmp.jpg",
+    verificationLevel: "yellow",
+    accountStatus: "active"
+};
+
+let currentUser = null;
+let supportProfile = null;
+
+
+/* =========================================
+   3. HELPERS
+========================================= */
+
+function showToast(message) {
+
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+
+/* =========================================
+   4. AUTHENTICATION
+========================================= */
+
+auth.onAuthStateChanged(async user => {
+
+    if (!user) {
+        currentUser = null;
+
+        showToast("Please sign in to contact support.");
+
+        setTimeout(() => {
+            location.href = "login.html";
+        }, 1200);
+
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+
+        await loadSupportAccount();
+
+    } catch(error) {
+
+        console.error("Support account loading error:", error);
+
+        showToast("Unable to verify the support account. Please try again.");
+
+    }
+
+});
+
+
+/* =========================================
+   5. LOAD OFFICIAL ACCOUNT FROM FIRESTORE
+========================================= */
+
+async function loadSupportAccount() {
+
+    const button = document.getElementById("chatSupportButton");
+
+    button.disabled = true;
+
+    const snap = await db.collection("users")
+        .doc(SUPPORT_ACCOUNT.uid)
+        .get();
+
+    if (!snap.exists) {
+        throw new Error("Official support account was not found.");
+    }
+
+    const data = snap.data();
+
+    // Verify the expected official account identity.
+    if (
+        data.uid !== SUPPORT_ACCOUNT.uid ||
+        data.nicknameLower !== SUPPORT_ACCOUNT.nickname ||
+        data.email !== SUPPORT_ACCOUNT.email ||
+        data.accountStatus !== "active" ||
+        data.emailVerified !== true
+    ) {
+        throw new Error("The support account identity could not be verified.");
+    }
+
+    supportProfile = data;
+
+    document.getElementById("supportName").textContent =
+        data.fullName || SUPPORT_ACCOUNT.fullName;
+
+    document.getElementById("supportPhoto").src =
+        data.photoURL || SUPPORT_ACCOUNT.photoURL;
+
+    button.disabled = false;
+}
+
+
+/* =========================================
+   6. CHAT WITH SUPPORT
+========================================= */
+
+async function chatWithSupport() {
+
+    if (!currentUser) {
+        showToast("Please sign in first.");
+        return;
+    }
+
+    if (currentUser.uid === SUPPORT_ACCOUNT.uid) {
+        showToast("You are signed in as the support account.");
+        return;
+    }
+
+    const button = document.getElementById("chatSupportButton");
+    const status = document.getElementById("chatStatus");
+
+    button.disabled = true;
+    status.style.display = "block";
+    status.textContent = "Preparing your conversation...";
+
+    try {
+
+        // Confirm that the support account still exists and is active.
+        const supportSnap = await db.collection("users")
+            .doc(SUPPORT_ACCOUNT.uid)
+            .get();
+
+        if (!supportSnap.exists) {
+            throw new Error("Support account is unavailable.");
+        }
+
+        const support = supportSnap.data();
+
+        if (
+            support.uid !== SUPPORT_ACCOUNT.uid ||
+            support.accountStatus !== "active" ||
+            support.emailVerified !== true ||
+            support.nicknameLower !== SUPPORT_ACCOUNT.nickname
+        ) {
+            throw new Error("The official support account is not available.");
+        }
+
+        // Use the same deterministic direct-chat ID
+        // used by your existing chats.html.
+        const conversationId = [
+            currentUser.uid,
+            SUPPORT_ACCOUNT.uid
+        ].sort().join("_");
+
+        const conversationRef = db.collection("conversations")
+            .doc(conversationId);
+
+        const existing = await conversationRef.get();
+
+        if (!existing.exists) {
+
+            await conversationRef.set({
+
+                type: "direct",
+
+                participants: [
+                    currentUser.uid,
+                    SUPPORT_ACCOUNT.uid
+                ],
+
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp(),
+
+                lastMessage: null
+
+            });
+
+        } else {
+
+            const conversation = existing.data();
+
+            const participants = conversation.participants || [];
+
+            if (
+                !participants.includes(currentUser.uid) ||
+                !participants.includes(SUPPORT_ACCOUNT.uid) ||
+                participants.length !== 2
+            ) {
+                throw new Error(
+                    "This conversation has unexpected participants."
+                );
+            }
+
+        }
+
+        // Open the existing NotifyUs conversation interface.
+        location.href =
+            "inbox.html?type=direct&id=" +
+            encodeURIComponent(conversationId);
+
+    } catch(error) {
+
+        console.error("Support chat error:", error);
+
+        showToast(
+            error.message || "Unable to open support conversation."
+        );
+
+        button.disabled = false;
+        status.style.display = "none";
+
+    }
+
+}
+
+
+/* =========================================
+   7. COPY SUPPORT EMAIL
+========================================= */
+
+async function copySupportEmail() {
+
+    const email = SUPPORT_ACCOUNT.email;
+
+    try {
+
+        await navigator.clipboard.writeText(email);
+
+        showToast("Support email copied.");
+
+    } catch(error) {
+
+        // Fallback for browsers without clipboard access.
+        const textarea = document.createElement("textarea");
+
+        textarea.value = email;
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        try {
+            document.execCommand("copy");
+            showToast("Support email copied.");
+        } catch(copyError) {
+            showToast("Unable to copy email. Please select it manually.");
+        }
+
+        textarea.remove();
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
