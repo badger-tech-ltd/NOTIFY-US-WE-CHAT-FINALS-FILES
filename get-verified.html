@@ -7,217 +7,252 @@
 <title>Get Verified | NotifyUs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
 <style>
-:root {
+:root{
+    --black:#000;
+    --gray:#666;
+    --light:#e5e5e5;
+    --off:#f9f9f9;
+    --white:#fff;
     --blue:#2196E8;
     --yellow:#E6B800;
     --red:#D62828;
-    --black:#111827;
-    --gray:#687386;
-    --line:#e8ebf0;
-    --bg:#f6f7f9;
-    --white:#fff;
-    --radius:17px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
     font-family:Inter,sans-serif;
-    background:var(--bg);
+    background:var(--off);
     color:var(--black);
     min-height:100vh;
 }
-button,input,select,textarea{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 header{
-    height:65px;background:#fff;border-bottom:1px solid var(--line);
-    display:flex;align-items:center;padding:0 18px;gap:14px;
-    position:sticky;top:0;z-index:20;
+    background:white;
+    border-bottom:1px solid var(--light);
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:15px 18px;
+    position:sticky;
+    top:0;
+    z-index:20;
 }
-.back{
-    border:0;background:none;font-size:23px;
-    display:flex;align-items:center;
+.back-btn{
+    background:none;border:0;font-size:23px;
+    display:flex;align-items:center;color:#000;
 }
-.header-title{font-weight:800;font-size:17px}
-main{max-width:760px;margin:auto;padding:20px 15px 100px}
+.header-title{font-size:17px;font-weight:800}
+main{
+    max-width:620px;
+    padding:18px 15px 100px;
+    margin:auto;
+}
 .card{
-    background:#fff;border:1px solid var(--line);
-    border-radius:var(--radius);padding:19px;margin-bottom:16px;
+    background:white;
+    border:1px solid var(--light);
+    border-radius:18px;
+    padding:19px;
+    margin-bottom:15px;
 }
 .hero{
-    background:#101a35;color:white;border-radius:22px;
-    padding:24px 20px;margin-bottom:17px;
+    background:#101a35;
+    color:white;
+    border-radius:20px;
+    padding:22px;
+    margin-bottom:16px;
 }
-.hero h1{font-size:24px;margin-bottom:8px}
-.hero p{font-size:13px;line-height:1.7;color:#d6dcec}
 .hero-logo{
-    width:48px;height:48px;border-radius:15px;
-    background:#fff;display:flex;align-items:center;
-    justify-content:center;margin-bottom:17px;
+    width:48px;height:48px;
+    border-radius:14px;background:white;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:15px;
 }
-.hero-logo img{width:42px;height:42px;object-fit:contain}
-.section-heading{
-    font-size:16px;font-weight:800;margin-bottom:14px;
+.hero-logo img{width:43px;height:43px;object-fit:contain}
+.hero h1{font-size:23px;margin-bottom:8px}
+.hero p{font-size:12px;line-height:1.7;color:#dce3f3}
+.heading{
+    font-size:15px;font-weight:800;
     display:flex;align-items:center;gap:8px;
+    margin-bottom:13px;
 }
-.muted{font-size:12px;color:var(--gray);line-height:1.65}
-.profile-status{
-    display:flex;align-items:center;gap:12px;
-}
+.muted{font-size:12px;color:var(--gray);line-height:1.7}
+.profile-row{display:flex;align-items:center;gap:12px}
 .avatar{
-    width:48px;height:48px;border-radius:50%;
-    background:#eaf2ff;display:grid;place-items:center;
-    font-weight:800;color:#1769aa;overflow:hidden;
+    width:45px;height:45px;border-radius:50%;
+    background:#eee;display:flex;align-items:center;
+    justify-content:center;overflow:hidden;font-weight:800;
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
 .profile-info{flex:1;min-width:0}
-.profile-info strong{display:block;font-size:14px}
-.profile-info small{color:var(--gray);font-size:12px}
-.status-pill{
-    padding:6px 10px;border-radius:20px;
-    background:#fff4d8;color:#8c6500;font-size:10px;font-weight:800;
+.profile-info strong{font-size:13px;display:block}
+.profile-info small{font-size:11px;color:var(--gray)}
+.status{
+    font-size:10px;font-weight:800;
+    padding:6px 9px;border-radius:20px;
+    background:#fff1d0;color:#795500;
 }
-.status-pill.complete{background:#e6f7ed;color:#16753d}
-.progress-track{
-    height:8px;border-radius:20px;background:#edf0f4;
-    overflow:hidden;margin:13px 0 8px;
+.status.complete{background:#e5f6eb;color:#16743a}
+.track{
+    height:7px;background:#eee;border-radius:20px;
+    overflow:hidden;margin:14px 0 8px;
 }
-.progress-fill{height:100%;width:0;background:var(--blue);transition:.3s}
-.checklist{display:grid;gap:9px;margin-top:14px}
-.check-item{
-    display:flex;align-items:center;gap:9px;
-    font-size:12px;color:var(--gray);
-}
-.check-item i{font-size:17px}
+.fill{height:100%;width:0;background:var(--blue)}
+.checklist{display:grid;gap:9px;margin-top:13px}
+.check-item{font-size:12px;color:var(--gray);display:flex;gap:8px;align-items:center}
 .check-item.done{color:#16834b}
+.check-item i{font-size:17px}
 .primary,.secondary{
-    width:100%;border:0;border-radius:12px;
-    padding:14px;font-weight:800;font-size:13px;
+    width:100%;padding:14px;border:0;
+    border-radius:12px;font-size:13px;font-weight:800;
 }
-.primary{background:#111827;color:#fff}
-.secondary{background:#edf3fa;color:#173d65}
+.primary{background:#000;color:#fff}
+.secondary{background:#eee;color:#000}
 button:disabled{opacity:.45;cursor:not-allowed}
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .level{
-    border:2px solid var(--line);border-radius:15px;
-    padding:13px 8px;text-align:center;background:#fff;
-    transition:.2s;min-width:0;
+    background:white;border:1.5px solid var(--light);
+    border-radius:13px;padding:13px 5px;text-align:center;
 }
-.level.selected{border-color:#222;background:#f8faff}
-.level-name{font-size:12px;font-weight:800;margin-top:9px}
-.level-price{font-size:16px;font-weight:800;margin-top:7px}
-.level-ref{font-size:11px;color:var(--gray);margin-top:5px}
-.level-note{font-size:10px;color:var(--gray);margin-top:7px}
-.badge-preview{
-    display:flex;align-items:center;gap:13px;
-    padding:14px;background:#f7f8fa;border-radius:13px;
-    margin-top:14px;
-}
+.level.selected{border:2px solid #111;background:#f8f8f8}
+.level-name{font-size:11px;font-weight:800;margin-top:8px}
+.level-note{font-size:10px;color:var(--gray);margin-top:5px}
 .seal{
-    width:36px;height:36px;flex-shrink:0;
-    display:grid;place-items:center;color:white;
-    font-size:22px;background:var(--blue);
+    width:32px;height:32px;display:grid;
+    place-items:center;color:white;font-size:19px;
     clip-path:polygon(50% 0%,61% 7%,74% 3%,82% 14%,95% 18%,93% 32%,100% 43%,94% 55%,98% 69%,86% 77%,82% 91%,68% 90%,57% 100%,45% 92%,31% 98%,22% 86%,8% 82%,10% 68%,0 57%,7% 44%,3% 30%,16% 22%,20% 9%,35% 11%);
 }
-.preview-name{font-size:14px;font-weight:800}
-.preview-sub{font-size:11px;color:var(--gray);margin-top:4px}
-.level-color-blue{background:var(--blue)}
-.level-color-yellow{background:var(--yellow)}
-.level-color-red{background:var(--red)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tab{
-    border:1px solid var(--line);background:#fff;
-    border-radius:11px;padding:12px 7px;font-size:12px;
-    font-weight:700;color:var(--gray);
+.blue{background:var(--blue)}
+.yellow{background:var(--yellow)}
+.red{background:var(--red)}
+.preview{
+    display:flex;align-items:center;gap:10px;
+    padding:14px;background:#f7f7f7;
+    border-radius:12px;margin-top:15px;
 }
-.tab.active{border-color:#111827;color:#111827;background:#f4f6fa}
-.panel{display:none;margin-top:16px}
-.panel.active{display:block}
-.field{margin-bottom:14px}
-.field label{
-    display:block;font-size:12px;font-weight:700;
-    margin-bottom:7px;
+.preview-logo{
+    width:37px;height:37px;border-radius:50%;
+    object-fit:cover;background:#eee;
 }
-.field input,.field select,.field textarea{
-    width:100%;border:1px solid #dfe3e9;
-    border-radius:11px;padding:13px;font-size:13px;
-    background:#fff;outline:none;
+.preview-name{
+    display:flex;align-items:center;gap:5px;
+    flex-wrap:wrap;font-size:13px;font-weight:800;
 }
-.field textarea{min-height:90px;resize:vertical}
-.field input:focus,.field textarea:focus,.field select:focus{
-    border-color:var(--blue);
+.mini-seal{
+    width:13px;height:13px;display:inline-flex;
+    align-items:center;justify-content:center;
+    color:white;font-size:8px;flex-shrink:0;
+    clip-path:polygon(50% 0%,61% 7%,74% 3%,82% 14%,95% 18%,93% 32%,100% 43%,94% 55%,98% 69%,86% 77%,82% 91%,68% 90%,57% 100%,45% 92%,31% 98%,22% 86%,8% 82%,10% 68%,0 57%,7% 44%,3% 30%,16% 22%,20% 9%,35% 11%);
 }
-.helper{font-size:11px;color:var(--gray);margin-top:6px;line-height:1.5}
-.referral-link{
-    padding:13px;border-radius:11px;background:#f2f5f9;
-    font-size:12px;overflow-wrap:anywhere;line-height:1.7;
+.preview-handle{font-size:10px;color:var(--gray);margin-top:4px}
+.method-choice{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.method{
+    background:#fff;border:1.5px solid var(--light);
+    border-radius:12px;padding:13px 8px;
+    text-align:center;font-size:12px;font-weight:800;
 }
-.ref-stats{
-    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0;
+.method.selected{border-color:#111;background:#f7f7f7}
+.method i{font-size:21px;display:block;margin-bottom:6px}
+.method-description{
+    background:#f6f6f6;border-radius:11px;
+    padding:12px;margin-top:12px;
+    font-size:11px;line-height:1.65;color:#555;
 }
-.stat{
-    background:#f6f8fb;border-radius:12px;padding:14px;
+.method-panel{display:none;margin-top:16px}
+.method-panel.active{display:block}
+.field{margin-bottom:13px}
+.field label{font-size:12px;font-weight:700;display:block;margin-bottom:7px}
+.field input,.field textarea{
+    width:100%;border:1px solid #ddd;
+    border-radius:11px;padding:13px;
+    outline:none;font-size:13px;background:white;
 }
-.stat strong{display:block;font-size:22px}
-.stat small{color:var(--gray);font-size:11px}
-.notice{
-    padding:12px;border-radius:11px;
-    background:#eef6ff;color:#23537d;
-    font-size:11px;line-height:1.65;margin:12px 0;
+.field input:focus,.field textarea:focus{border-color:#111}
+.field textarea{min-height:85px;resize:vertical}
+.helper{font-size:10px;color:var(--gray);line-height:1.6;margin-top:6px}
+.link-box{
+    background:#f5f5f5;border-radius:11px;
+    padding:13px;font-size:12px;overflow-wrap:anywhere;
+    line-height:1.7;
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.stat{background:#f6f6f6;border-radius:11px;padding:13px}
+.stat strong{font-size:21px;display:block}
+.stat small{font-size:10px;color:var(--gray)}
+.info{
+    padding:12px;background:#eef6ff;
+    color:#24537c;border-radius:11px;
+    font-size:11px;line-height:1.7;margin:12px 0;
 }
 .warning{
-    padding:12px;border-radius:11px;
-    background:#fff4df;color:#795300;
-    font-size:11px;line-height:1.65;margin:12px 0;
+    padding:12px;background:#fff4df;
+    color:#795300;border-radius:11px;
+    font-size:11px;line-height:1.7;margin:12px 0;
 }
+.message{
+    display:none;padding:12px;border-radius:11px;
+    font-size:12px;line-height:1.6;margin-bottom:14px;
+}
+.message.show{display:block}
+.message.error{background:#ffebee;color:#a11}
+.message.success{background:#e8f7ed;color:#176c39}
+.message.info{background:#eef6ff;color:#24537c}
 .history-item{
-    padding:13px 0;border-bottom:1px solid var(--line);
-    display:flex;justify-content:space-between;gap:12px;
+    padding:12px 0;border-bottom:1px solid #eee;
+    display:flex;justify-content:space-between;gap:10px;
     font-size:12px;
 }
 .history-item:last-child{border:0}
-.history-item small{display:block;color:var(--gray);margin-top:5px}
-.pending{color:#9a6b00;font-weight:800}
-.approved{color:#18834a;font-weight:800}
+.history-item small{display:block;color:#777;margin-top:5px}
+.pending{color:#987000;font-weight:800}
+.approved{color:#16834b;font-weight:800}
 .rejected{color:#c62828;font-weight:800}
-.message{
-    display:none;padding:12px;border-radius:11px;
-    font-size:12px;line-height:1.6;margin-bottom:13px;
-}
-.message.show{display:block}
-.message.error{background:#ffeded;color:#a11}
-.message.success{background:#e8f8ee;color:#176c39}
-.message.info{background:#edf5ff;color:#24537c}
 .loader{
-    position:fixed;inset:0;background:#ffffffed;
+    position:fixed;inset:0;background:#fff;
     display:flex;align-items:center;justify-content:center;
     flex-direction:column;gap:12px;z-index:100;
 }
 .loader.hidden{display:none}
 .spinner{
-    width:30px;height:30px;border:3px solid #ddd;
+    width:29px;height:29px;border:3px solid #ddd;
     border-top-color:#111;border-radius:50%;
     animation:spin .8s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
-.bottom-space{height:15px}
-@media(max-width:390px){
-    .levels{gap:6px}
-    .level{padding:11px 4px}
-    .level-price{font-size:14px}
-    .level-ref{font-size:10px}
+
+/* Payment phone modal */
+.modal{
+    position:fixed;inset:0;background:#0008;
+    display:none;align-items:center;justify-content:center;
+    padding:18px;z-index:200;
+}
+.modal.show{display:flex}
+.modal-content{
+    background:#fff;border-radius:18px;
+    padding:22px;width:100%;max-width:390px;
+}
+.modal-content h3{font-size:17px;margin-bottom:8px}
+.modal-content p{font-size:12px;color:#666;line-height:1.6;margin-bottom:16px}
+.modal-actions{display:flex;gap:9px;margin-top:12px}
+.modal-actions button{flex:1}
+@media(max-width:360px){
+    .levels{gap:5px}
+    .level{padding:11px 3px}
 }
 </style>
 </head>
+
 <body>
 
 <div class="loader" id="loader">
     <div class="spinner"></div>
-    <span style="font-size:12px;color:#687386">Loading verification centre...</span>
+    <span style="font-size:12px;color:#666">Loading verification centre...</span>
 </div>
 
 <header>
-    <button class="back" onclick="history.back()">
+    <button class="back-btn" onclick="location.href='profile.html'">
         <i class="ph ph-arrow-left"></i>
     </button>
     <div class="header-title">Get Verified</div>
@@ -229,335 +264,284 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="hero-logo">
         <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs">
     </div>
-    <h1>Get your NotifyUs badge</h1>
-    <p>Build trust and establish your identity on NotifyUs. Choose a verification level and qualify through our invitation programme or payment application.</p>
+    <h1>Get your verification badge</h1>
+    <p>Choose your preferred qualification route and apply for your NotifyUs verification badge.</p>
 </section>
 
 <div id="pageMessage" class="message"></div>
 
+<!-- PROFILE COMPLETION -->
 <section class="card">
-    <div class="section-heading">
-        <i class="ph ph-user-circle"></i> Profile completion
-    </div>
-    <div class="profile-status">
+    <div class="heading"><i class="ph ph-user-circle"></i> Profile completion</div>
+
+    <div class="profile-row">
         <div class="avatar" id="avatar">U</div>
         <div class="profile-info">
             <strong id="profileName">Loading...</strong>
             <small id="profileNickname">@username</small>
         </div>
-        <span class="status-pill" id="profileStatus">Checking</span>
+        <span class="status" id="profileStatus">Checking</span>
     </div>
-    <div class="progress-track">
-        <div class="progress-fill" id="profileProgress"></div>
-    </div>
-    <div class="muted" id="progressText">Checking your profile...</div>
+
+    <div class="track"><div class="fill" id="profileProgress"></div></div>
+    <div class="muted" id="progressText">Checking profile...</div>
     <div class="checklist" id="profileChecklist"></div>
-    <button class="secondary" id="completeProfileBtn" style="margin-top:15px" onclick="location.href='edit-profile.html'">
-        Complete / Edit Profile
+
+    <button class="secondary" id="completeProfileBtn"
+            style="margin-top:15px"
+            onclick="location.href='edit-complete-profile.html'">
+        Complete Profile
     </button>
 </section>
 
+<!-- BADGE LEVELS -->
 <section class="card">
-    <div class="section-heading">
-        <i class="ph ph-seal-check"></i> Choose your badge
-    </div>
-    <p class="muted" style="margin-bottom:15px">
-        Select the verification level you want to apply for.
+    <div class="heading"><i class="ph ph-seal-check"></i> Select verification level</div>
+    <p class="muted" style="margin-bottom:14px">
+        Select the level you wish to apply for. You will qualify through one of the available routes below.
     </p>
 
     <div class="levels">
         <button class="level selected" data-level="blue" onclick="selectLevel('blue')">
-            <div class="seal level-color-blue" style="margin:auto">✓</div>
+            <div class="seal blue" style="margin:auto">✓</div>
             <div class="level-name">BLUE</div>
-            <div class="level-price">$3</div>
-            <div class="level-ref">100 referrals</div>
+            <div class="level-note">Level 1</div>
         </button>
 
         <button class="level" data-level="yellow" onclick="selectLevel('yellow')">
-            <div class="seal level-color-yellow" style="margin:auto">✓</div>
+            <div class="seal yellow" style="margin:auto">✓</div>
             <div class="level-name">YELLOW</div>
-            <div class="level-price">$15</div>
-            <div class="level-ref">500 referrals</div>
+            <div class="level-note">Level 2</div>
         </button>
 
         <button class="level" data-level="red" onclick="selectLevel('red')">
-            <div class="seal level-color-red" style="margin:auto">✓</div>
+            <div class="seal red" style="margin:auto">✓</div>
             <div class="level-name">RED</div>
-            <div class="level-price">$30</div>
-            <div class="level-ref">1,000 referrals</div>
+            <div class="level-note">Level 3</div>
         </button>
     </div>
 
-    <div class="badge-preview">
-        <div class="seal level-color-blue" id="previewSeal">✓</div>
+    <div class="preview">
+        <img class="preview-logo" src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs">
         <div>
             <div class="preview-name">
                 <span id="previewName">Your Name</span>
-                <span style="color:#999;font-size:11px">@<span id="previewNickname">username</span></span>
+                <span class="mini-seal blue" id="previewBadge">✓</span>
             </div>
-            <div class="preview-sub" id="previewDescription">Blue verification badge preview</div>
+            <div class="preview-handle" id="previewHandle">@username</div>
         </div>
     </div>
-    <p class="helper" style="margin-top:10px">
-        This is a preview of how the badge will appear beside your name. A preview does not mean your account is verified.
-    </p>
+    <p class="helper">This is an example of how the badge will appear immediately after your name.</p>
 </section>
 
+<!-- QUALIFICATION ROUTES -->
 <section class="card">
-    <div class="section-heading">
-        <i class="ph ph-gift"></i> Ways to qualify
-    </div>
-    <div class="tabs">
-        <button class="tab active" id="referralTab" onclick="switchMethod('referral')">
-            <i class="ph ph-users"></i> Invitation programme
+    <div class="heading"><i class="ph ph-check-circle"></i> Choose how to qualify</div>
+    <p class="muted">You only need to use one of the following qualification routes.</p>
+
+    <div class="method-choice" style="margin-top:14px">
+        <button class="method selected" id="referralMethod" onclick="chooseMethod('referral')">
+            <i class="ph ph-users"></i>
+            Invitation programme
         </button>
-        <button class="tab" id="paymentTab" onclick="switchMethod('payment')">
-            <i class="ph ph-wallet"></i> Payment application
+        <button class="method" id="paymentMethod" onclick="chooseMethod('payment')">
+            <i class="ph ph-wallet"></i>
+            Payment application
         </button>
     </div>
 
-    <!-- INVITATION PROGRAMME -->
-    <div class="panel active" id="referralPanel">
-        <h3 style="font-size:14px;margin-bottom:7px">Invite people to NotifyUs</h3>
-        <p class="muted">Share your personal invitation link. Eligible registrations are attributed to your account.</p>
+    <!-- REFERRAL ROUTE -->
+    <div class="method-panel active" id="referralPanel">
+        <div class="method-description">
+            Invite people to join NotifyUs using your personal invitation link. Your qualification progress will be displayed here.
+        </div>
 
-        <div style="margin-top:15px;font-size:12px;font-weight:700;margin-bottom:7px">Your personal invitation link</div>
-        <div class="referral-link" id="referralLink">Loading your invitation link...</div>
-        <button class="secondary" style="margin-top:10px" onclick="copyReferralLink()">
+        <div style="font-size:12px;font-weight:800;margin:15px 0 7px">
+            Your personal invitation link
+        </div>
+        <div class="link-box" id="referralLink">Loading...</div>
+
+        <button class="secondary" style="margin-top:9px" onclick="copyReferralLink()">
             <i class="ph ph-copy"></i> Copy invitation link
         </button>
 
-        <div class="ref-stats">
+        <div class="stats">
             <div class="stat">
                 <strong id="referralCount">0</strong>
                 <small>Qualified invitations</small>
             </div>
             <div class="stat">
                 <strong id="referralTarget">100</strong>
-                <small>Required for selected level</small>
+                <small>Invitations required for this level</small>
             </div>
         </div>
 
-        <div class="progress-track">
-            <div class="progress-fill" id="referralProgress"></div>
-        </div>
-        <div class="muted" id="referralProgressText">0 of 100 qualified invitations</div>
+        <div class="track"><div class="fill" id="referralProgress"></div></div>
+        <p class="muted" id="referralProgressText">0 of 100 invitations</p>
 
-        <div class="notice">
-            Only genuine eligible registrations count. Creating duplicate accounts, self-referrals or manipulated registrations may result in disqualification.
-        </div>
-
-        <button class="primary" id="referralApplyBtn" onclick="applyByReferral()" disabled>
+        <button class="primary" id="referralApplyBtn"
+                style="margin-top:15px"
+                onclick="applyByReferral()" disabled>
             Verify my account
         </button>
-        <p class="helper">This button becomes available when you reach the selected invitation tier and your profile is complete.</p>
     </div>
 
-    <!-- PAYMENT APPLICATION -->
-    <div class="panel" id="paymentPanel">
-        <h3 style="font-size:14px;margin-bottom:7px">Apply through payment</h3>
-        <p class="muted">Choose this route if you prefer to apply without meeting the invitation target.</p>
-
-        <div class="notice">
-            Application fees are processing fees. Payment does not guarantee approval. Every applicant must pass identity review.
+    <!-- PAYMENT ROUTE -->
+    <div class="method-panel" id="paymentPanel">
+        <div class="method-description">
+            Apply through the payment route instead of the invitation programme. Your application will be reviewed after payment confirmation and identity review.
         </div>
 
-        <div class="field" id="countryField">
-            <label>Country</label>
-            <select id="paymentCountry">
-                <option value="">Select your country</option>
-                <option value="Uganda">Uganda</option>
-                <option value="DR Congo">DR Congo</option>
-                <option value="Ghana">Ghana</option>
-                <option value="Tanzania">Tanzania</option>
-                <option value="Cameroon">Cameroon</option>
-                <option value="Senegal">Senegal</option>
-                <option value="Zambia">Zambia</option>
-                <option value="Other">Other country</option>
-            </select>
+        <div class="info" id="feeInformation">
+            <strong>Blue level payment application</strong><br>
+            Application fee: $3
         </div>
 
-        <div class="field" id="paymentCurrencyField" style="display:none">
-            <label>Payment currency</label>
-            <select id="paymentCurrency">
-                <option value="UGX">UGX - Ugandan Shilling</option>
-                <option value="CDF">CDF - Congolese Franc</option>
-                <option value="GHS">GHS - Ghanaian Cedi</option>
-                <option value="TZS">TZS - Tanzanian Shilling</option>
-                <option value="XAF">XAF - Central African CFA Franc</option>
-                <option value="XOF">XOF - West African CFA Franc</option>
-                <option value="ZMW">ZMW - Zambian Kwacha</option>
-            </select>
-        </div>
-
-        <div id="ugandaPayment" style="display:none">
-            <div class="field">
-                <label>Phone number you intend to use for payment</label>
-                <input type="tel" id="payerPhone" placeholder="e.g. 0771234567">
-                <div class="helper">Enter your MTN or Airtel number. We use this to match your payment.</div>
-            </div>
-
-            <div class="notice">
-                <strong>Payment through Eversend</strong><br>
-                You will be redirected to the NotifyUs Eversend collection page. Select UGX, enter the fee equivalent shown by Eversend, enter your payer details and complete the payment.
-            </div>
-
-            <button class="primary" onclick="openEversend()">
-                <i class="ph ph-arrow-square-out"></i> Continue to Eversend
+        <div id="ugandaPayment">
+            <button class="primary" onclick="showPhoneModal()">
+                Continue to Eversend
             </button>
+            <p class="helper">
+                You will first enter the phone number you intend to use for payment.
+            </p>
         </div>
 
         <div id="otherCountryPayment" style="display:none">
-            <div class="field">
+            <div class="field" style="margin-top:15px">
                 <label>Preferred payment method</label>
-                <textarea id="preferredPayment" placeholder="Tell us the most suitable payment method available in your country. Include the provider and how you can pay."></textarea>
+                <textarea id="preferredPayment"
+                    placeholder="Tell us the most suitable payment method available in your country."></textarea>
             </div>
             <button class="primary" onclick="submitPaymentPreference()">
                 Submit preferred payment method
             </button>
-            <p class="helper">NotifyUs will review your suggested payment method and provide payment instructions.</p>
-        </div>
-
-        <div id="ugandaTransaction" style="display:none;margin-top:18px">
-            <div class="field">
-                <label>Phone number used to pay</label>
-                <input type="tel" id="paidPhone" placeholder="Enter payer phone number">
-            </div>
-            <div class="field">
-                <label>Amount paid</label>
-                <input type="number" id="paidAmount" min="1" placeholder="Amount paid">
-            </div>
-            <div class="field">
-                <label>Transaction reference / ID</label>
-                <input type="text" id="transactionReference" placeholder="Enter transaction ID">
-            </div>
-            <button class="primary" onclick="submitUgandaPayment()">
-                Submit payment details
-            </button>
         </div>
     </div>
 </section>
 
-<section class="card">
-    <div class="section-heading">
-        <i class="ph ph-identification-card"></i> Identity verification
+<!-- PAYMENT CONFIRMATION -->
+<section class="card" id="paymentConfirmation" style="display:none">
+    <div class="heading"><i class="ph ph-receipt"></i> Submit payment details</div>
+    <p class="muted">After completing payment on Eversend, enter the transaction details below.</p>
+
+    <div class="field" style="margin-top:14px">
+        <label>Phone number used to pay</label>
+        <input type="tel" id="paidPhone" placeholder="Payment phone number">
     </div>
-    <p class="muted">
-        Whether you qualify through invitations or payment, you must provide identity evidence when requested by the verification team.
-    </p>
-    <div class="notice">
-        Your application will enter administrative review. Our target is to complete review within 24 hours. Complex cases may take longer.
+
+    <div class="field">
+        <label>Amount paid</label>
+        <input type="number" id="paidAmount" min="1" placeholder="Amount paid">
     </div>
-    <div id="applicationStatus" class="muted">No verification application submitted yet.</div>
+
+    <div class="field">
+        <label>Transaction reference / ID</label>
+        <input type="text" id="transactionReference" placeholder="Enter transaction ID">
+    </div>
+
+    <button class="primary" onclick="submitUgandaPayment()">
+        Submit payment details
+    </button>
 </section>
 
+<!-- APPLICATION STATUS -->
 <section class="card">
-    <div class="section-heading">
-        <i class="ph ph-clock-counter-clockwise"></i> My applications
-    </div>
-    <div id="applicationHistory" class="muted">Loading application history...</div>
+    <div class="heading"><i class="ph ph-clock-counter-clockwise"></i> Verification applications</div>
+    <div id="applicationStatus" class="muted">No application submitted yet.</div>
+    <div id="applicationHistory" style="margin-top:10px" class="muted">Loading...</div>
 </section>
 
 </main>
 
+<!-- PHONE ENTRY MODAL -->
+<div class="modal" id="phoneModal">
+    <div class="modal-content">
+        <h3>Payment phone number</h3>
+        <p>Enter the phone number you intend to use to pay through Eversend.</p>
+
+        <div class="field">
+            <label>Phone number</label>
+            <input type="tel" id="eversendPhone" placeholder="e.g. 0771234567">
+        </div>
+
+        <div class="modal-actions">
+            <button class="secondary" onclick="closePhoneModal()">Cancel</button>
+            <button class="primary" id="continueEversendBtn" onclick="continueToEversend()">
+                Continue
+            </button>
+        </div>
+    </div>
+</div>
+
 <script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {initializeApp,getApps}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {getAuth,onAuthStateChanged}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
 import {
-    getAuth,
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import {
-    getFirestore,
-    doc,
-    getDoc,
-    getDocs,
-    collection,
-    query,
-    where,
-    addDoc,
-    serverTimestamp,
-    orderBy,
-    limit
+    getFirestore,doc,getDoc,getDocs,collection,
+    query,where,addDoc,serverTimestamp,orderBy,limit,updateDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-    authDomain: "notify-us-we-chat.firebaseapp.com",
-    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-    projectId: "notify-us-we-chat",
-    storageBucket: "notify-us-we-chat.firebasestorage.app",
-    messagingSenderId: "791536387032",
-    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-    measurementId: "G-0PL9C5GG1W"
+const firebaseConfig={
+    apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain:"notify-us-we-chat.firebaseapp.com",
+    databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId:"notify-us-we-chat",
+    storageBucket:"notify-us-we-chat.firebasestorage.app",
+    messagingSenderId:"791536387032",
+    appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId:"G-0PL9C5GG1W"
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const EVERSEND_LINK = "https://eversend.me/collections";
+const EVERSEND_LINK="https://eversend.me/collections";
 
-const LEVELS = {
-    blue: {
-        name: "Blue",
-        referrals: 100,
-        feeUSD: 3,
-        color: "#2196E8"
-    },
-    yellow: {
-        name: "Yellow",
-        referrals: 500,
-        feeUSD: 15,
-        color: "#E6B800"
-    },
-    red: {
-        name: "Red",
-        referrals: 1000,
-        feeUSD: 30,
-        color: "#D62828"
-    }
+const LEVELS={
+    blue:{name:"Blue",referrals:100,fee:3,color:"#2196E8"},
+    yellow:{name:"Yellow",referrals:500,fee:15,color:"#E6B800"},
+    red:{name:"Red",referrals:1000,fee:30,color:"#D62828"}
 };
 
-let currentUser = null;
-let userData = {};
-let selectedLevel = "blue";
-let referralCount = 0;
-let profileComplete = false;
-let submittedApplications = [];
+let currentUser=null;
+let userData={};
+let selectedLevel="blue";
+let selectedMethod="referral";
+let referralCount=0;
+let profileComplete=false;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-function showMessage(message, type = "info") {
-    const box = $("pageMessage");
-    box.textContent = message;
-    box.className = "message show " + type;
+function message(text,type="info"){
+    const box=$("pageMessage");
+    box.textContent=text;
+    box.className="message show "+type;
     window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function escapeHTML(value="") {
-    return String(value).replace(/[&<>"']/g, c => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+function safe(value=""){
+    return String(value).replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",
+        '"':"&quot;","'":"&#039;"
     }[c]));
 }
 
-function getReferralLink(nickname) {
-    return `${location.origin}/signup.html?ref=${encodeURIComponent(nickname)}`;
+function isUganda(){
+    return String(userData.country||"").trim().toLowerCase()==="uganda";
 }
 
-window.copyReferralLink = async function() {
-    const nickname = userData.nickname;
-    if (!nickname) return showMessage("Your nickname is missing.", "error");
+function referralURL(){
+    const nickname=userData.nickname;
+    return `${location.origin}/signup.html?r=${encodeURIComponent(nickname)}`;
+}
 
-    try {
-        await navigator.clipboard.writeText(getReferralLink(nickname));
-        showMessage("Your invitation link has been copied.", "success");
-    } catch {
-        showMessage("Unable to copy. Please copy the link manually.", "error");
-    }
-};
-
-function checkProfile() {
-    const checks = [
+function checkProfile(){
+    const checks=[
         {name:"Full name",ok:!!userData.fullName?.trim()},
         {name:"Nickname",ok:!!userData.nickname?.trim()},
         {name:"Country",ok:!!userData.country?.trim()},
@@ -565,268 +549,303 @@ function checkProfile() {
         {name:"Profile photo",ok:!!userData.photoURL?.trim()}
     ];
 
-    const completed = checks.filter(x=>x.ok).length;
-    profileComplete = completed === checks.length;
+    const done=checks.filter(x=>x.ok).length;
+    profileComplete=done===checks.length;
 
-    $("profileProgress").style.width = (completed/checks.length*100)+"%";
-    $("progressText").textContent = `${completed} of ${checks.length} profile requirements completed.`;
-    $("profileStatus").textContent = profileComplete ? "Complete" : "Incomplete";
-    $("profileStatus").className = "status-pill " + (profileComplete ? "complete" : "");
+    $("profileProgress").style.width=(done/checks.length*100)+"%";
+    $("progressText").textContent=`${done} of ${checks.length} profile requirements completed.`;
+    $("profileStatus").textContent=profileComplete?"Complete":"Incomplete";
+    $("profileStatus").className="status "+(profileComplete?"complete":"");
 
-    $("profileChecklist").innerHTML = checks.map(item => `
+    $("profileChecklist").innerHTML=checks.map(item=>`
         <div class="check-item ${item.ok?"done":""}">
             <i class="ph ${item.ok?"ph-check-circle":"ph-circle"}"></i>
-            ${escapeHTML(item.name)}
+            ${safe(item.name)}
         </div>
     `).join("");
 
-    $("completeProfileBtn").style.display = profileComplete ? "none" : "block";
+    $("completeProfileBtn").style.display=profileComplete?"none":"block";
 }
 
-function renderProfile() {
-    const name = userData.fullName || currentUser.displayName || "NotifyUs User";
-    const nickname = userData.nickname || "username";
+function renderProfile(){
+    const name=userData.fullName||currentUser.displayName||"NotifyUs User";
+    const nickname=userData.nickname||"username";
 
-    $("profileName").textContent = name;
-    $("profileNickname").textContent = "@"+nickname;
-    $("previewName").textContent = name;
-    $("previewNickname").textContent = nickname;
+    $("profileName").textContent=name;
+    $("profileNickname").textContent="@"+nickname;
+    $("previewName").textContent=name;
+    $("previewHandle").textContent="@"+nickname;
 
-    if (userData.photoURL) {
-        $("avatar").innerHTML = `<img src="${escapeHTML(userData.photoURL)}" alt="">`;
-    } else {
-        $("avatar").textContent = name.charAt(0).toUpperCase();
+    if(userData.photoURL){
+        $("avatar").innerHTML=`<img src="${safe(userData.photoURL)}" alt="">`;
+    }else{
+        $("avatar").textContent=name.charAt(0).toUpperCase();
     }
 
-    $("referralLink").textContent = getReferralLink(nickname);
+    $("referralLink").textContent=referralURL();
     checkProfile();
+
+    $("ugandaPayment").style.display=isUganda()?"block":"none";
+    $("otherCountryPayment").style.display=isUganda()?"none":"block";
 }
 
-window.selectLevel = function(level) {
-    if (!LEVELS[level]) return;
-    selectedLevel = level;
+window.selectLevel=function(level){
+    if(!LEVELS[level])return;
+    selectedLevel=level;
 
-    document.querySelectorAll(".level").forEach(button => {
+    document.querySelectorAll(".level").forEach(button=>{
         button.classList.toggle("selected",button.dataset.level===level);
     });
 
-    const details = LEVELS[level];
-    $("previewSeal").style.background = details.color;
-    $("previewDescription").textContent = details.name+" verification badge preview";
-    $("referralTarget").textContent = details.referrals;
+    const details=LEVELS[level];
+
+    $("previewBadge").className="mini-seal "+level;
+    $("feeInformation").innerHTML=`
+        <strong>${details.name} level payment application</strong><br>
+        Application fee: $${details.fee}
+    `;
 
     updateReferralProgress();
 };
 
-window.switchMethod = function(method) {
-    const referral = method === "referral";
-    $("referralTab").classList.toggle("active",referral);
-    $("paymentTab").classList.toggle("active",!referral);
+window.chooseMethod=function(method){
+    selectedMethod=method;
+    const referral=method==="referral";
+
+    $("referralMethod").classList.toggle("selected",referral);
+    $("paymentMethod").classList.toggle("selected",!referral);
     $("referralPanel").classList.toggle("active",referral);
     $("paymentPanel").classList.toggle("active",!referral);
 };
 
-function updateReferralProgress() {
-    const target = LEVELS[selectedLevel].referrals;
-    const progress = Math.min(100,referralCount/target*100);
+window.copyReferralLink=async function(){
+    try{
+        await navigator.clipboard.writeText(referralURL());
+        message("Your invitation link has been copied.","success");
+    }catch{
+        message("Unable to copy the link. Please copy it manually.","error");
+    }
+};
 
-    $("referralCount").textContent = referralCount;
-    $("referralTarget").textContent = target;
-    $("referralProgress").style.width = progress+"%";
-    $("referralProgressText").textContent =
-        `${referralCount} of ${target} qualified invitations`;
-
-    const eligible = referralCount >= target && profileComplete;
-    $("referralApplyBtn").disabled = !eligible;
-}
-
-async function loadReferrals() {
-    const q = query(
+async function loadReferrals(){
+    const q=query(
         collection(db,"referral-verification"),
         where("referrerUID","==",currentUser.uid),
         where("status","==","qualified")
     );
 
-    const snapshot = await getDocs(q);
-    referralCount = snapshot.size;
+    const snap=await getDocs(q);
+    referralCount=snap.size;
     updateReferralProgress();
 }
 
-async function loadApplications() {
-    const q = query(
+function updateReferralProgress(){
+    const target=LEVELS[selectedLevel].referrals;
+    const percent=Math.min(100,referralCount/target*100);
+
+    $("referralCount").textContent=referralCount;
+    $("referralTarget").textContent=target;
+    $("referralProgress").style.width=percent+"%";
+    $("referralProgressText").textContent=`${referralCount} of ${target} invitations`;
+
+    $("referralApplyBtn").disabled=!(profileComplete&&referralCount>=target);
+}
+
+async function checkPendingApplication(){
+    const q=query(
+        collection(db,"verificationApplications"),
+        where("userUID","==",currentUser.uid),
+        where("status","in",[
+            "pending","pending_payment","payment_review",
+            "under_review","payment_method_review"
+        ])
+    );
+    const snap=await getDocs(q);
+    return !snap.empty;
+}
+
+async function loadApplications(){
+    const q=query(
         collection(db,"verificationApplications"),
         where("userUID","==",currentUser.uid),
         orderBy("createdAt","desc"),
         limit(10)
     );
 
-    const snapshot = await getDocs(q);
-    submittedApplications = snapshot.docs.map(d=>({
-        id:d.id,...d.data()
-    }));
+    const snap=await getDocs(q);
 
-    if (!submittedApplications.length) {
-        $("applicationHistory").textContent = "No applications submitted yet.";
-        $("applicationStatus").textContent = "No verification application submitted yet.";
+    if(snap.empty){
+        $("applicationHistory").textContent="No applications submitted yet.";
+        $("applicationStatus").textContent="No application submitted yet.";
         return;
     }
 
-    const latest = submittedApplications[0];
+    const items=snap.docs.map(d=>d.data());
+    const latest=items[0];
 
-    $("applicationStatus").textContent =
-        "Latest application: "+(latest.status || "pending");
+    $("applicationStatus").textContent=
+        "Latest application status: "+(latest.status||"pending");
 
-    $("applicationHistory").innerHTML = submittedApplications.map(item=>`
-        <div class="history-item">
-            <div>
-                <strong>${escapeHTML(LEVELS[item.requestedLevel]?.name || item.requestedLevel || "Verification")} verification</strong>
-                <small>${escapeHTML(item.method || "Application")} · ${item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString() : "Recently submitted"}</small>
+    $("applicationHistory").innerHTML=items.map(item=>{
+        const level=LEVELS[item.requestedLevel]?.name||item.requestedLevel||"";
+        const status=item.status||"pending";
+        const cls=status==="approved"?"approved":
+                   status==="rejected"?"rejected":"pending";
+
+        return `
+            <div class="history-item">
+                <div>
+                    <strong>${safe(level)} verification</strong>
+                    <small>${safe(item.method||"Application")}</small>
+                </div>
+                <span class="${cls}">${safe(status)}</span>
             </div>
-            <span class="${item.status==="approved"?"approved":item.status==="rejected"?"rejected":"pending"}">
-                ${escapeHTML(item.status || "pending")}
-            </span>
-        </div>
-    `).join("");
+        `;
+    }).join("");
 }
 
-async function ensureNoPendingApplication() {
-    const q = query(
-        collection(db,"verificationApplications"),
-        where("userUID","==",currentUser.uid),
-        where("status","in",["pending","pending_payment","payment_review","under_review"])
-    );
-
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
-        showMessage("You already have an application awaiting review.", "info");
-        return false;
-    }
-    return true;
-}
-
-window.applyByReferral = async function() {
-    if (!profileComplete) {
-        showMessage("Complete your profile before applying.", "error");
+window.applyByReferral=async function(){
+    if(!profileComplete){
+        message("Please complete your profile first.","error");
         return;
     }
 
-    if (referralCount < LEVELS[selectedLevel].referrals) {
-        showMessage("You have not reached the required invitation target.", "error");
+    if(referralCount<LEVELS[selectedLevel].referrals){
+        message("You have not yet reached the invitation target for this level.","error");
         return;
     }
 
-    if (!await ensureNoPendingApplication()) return;
+    if(await checkPendingApplication()){
+        message("You already have an application awaiting review.","info");
+        return;
+    }
 
-    const button = $("referralApplyBtn");
-    button.disabled = true;
-    button.textContent = "Submitting...";
+    const button=$("referralApplyBtn");
+    button.disabled=true;
+    button.textContent="Submitting...";
 
-    try {
+    try{
         await addDoc(collection(db,"verificationApplications"),{
             userUID:currentUser.uid,
-            email:currentUser.email || "",
-            fullName:userData.fullName || currentUser.displayName || "",
-            nickname:userData.nickname || "",
+            email:currentUser.email||"",
+            fullName:userData.fullName||"",
+            nickname:userData.nickname||"",
             requestedLevel:selectedLevel,
             method:"referral",
             referralCountSnapshot:referralCount,
             requiredReferrals:LEVELS[selectedLevel].referrals,
             status:"under_review",
-            reviewTargetHours:24,
             createdAt:serverTimestamp()
         });
 
-        showMessage("Your application has been submitted for administrative review.", "success");
+        message("Your verification application has been submitted for review.","success");
         await loadApplications();
-    } catch(error) {
+    }catch(error){
         console.error(error);
-        showMessage("Could not submit your application. Check your Firestore rules.", "error");
-    } finally {
-        button.disabled = false;
-        button.textContent = "Verify my account";
+        message("Unable to submit your application. Please try again.","error");
+    }finally{
+        button.textContent="Verify my account";
         updateReferralProgress();
     }
 };
 
-$("paymentCountry").addEventListener("change",()=>{
-    const country = $("paymentCountry").value;
-    const uganda = country === "Uganda";
+/* Eversend phone-number prompt */
+window.showPhoneModal=function(){
+    if(!profileComplete){
+        message("Please complete your profile first.","error");
+        return;
+    }
+    $("phoneModal").classList.add("show");
+    $("eversendPhone").focus();
+};
 
-    $("ugandaPayment").style.display = uganda ? "block" : "none";
-    $("ugandaTransaction").style.display = "none";
-    $("otherCountryPayment").style.display = country && !uganda ? "block" : "none";
-    $("paymentCurrencyField").style.display = country ? "block" : "none";
+window.closePhoneModal=function(){
+    $("phoneModal").classList.remove("show");
+};
 
-    if (uganda) $("paymentCurrency").value = "UGX";
-});
+window.continueToEversend=async function(){
+    const phone=$("eversendPhone").value.trim();
 
-window.openEversend = async function() {
-    if (!profileComplete) {
-        showMessage("Complete your profile before applying.", "error");
+    if(!phone){
+        message("Enter the phone number you intend to use for payment.","error");
         return;
     }
 
-    const phone = $("payerPhone").value.trim();
-    if (!phone) return showMessage("Enter the phone number you intend to use for payment.", "error");
+    if(await checkPendingApplication()){
+        closePhoneModal();
+        message("You already have an application awaiting review.","info");
+        return;
+    }
 
-    if (!await ensureNoPendingApplication()) return;
+    const button=$("continueEversendBtn");
+    button.disabled=true;
+    button.textContent="Please wait...";
 
-    try {
-        const ref = await addDoc(collection(db,"verificationApplications"),{
-            userUID:currentUser.uid,
-            email:currentUser.email || "",
-            fullName:userData.fullName || "",
-            nickname:userData.nickname || "",
-            requestedLevel:selectedLevel,
-            method:"eversend",
-            country:"Uganda",
-            currency:"UGX",
-            feeUSD:LEVELS[selectedLevel].feeUSD,
-            payerPhone:phone,
-            status:"pending_payment",
-            createdAt:serverTimestamp()
-        });
+    try{
+        const application=await addDoc(
+            collection(db,"verificationApplications"),{
+                userUID:currentUser.uid,
+                email:currentUser.email||"",
+                fullName:userData.fullName||"",
+                nickname:userData.nickname||"",
+                country:userData.country||"",
+                requestedLevel:selectedLevel,
+                method:"eversend",
+                payerPhone:phone,
+                feeUSD:LEVELS[selectedLevel].fee,
+                status:"pending_payment",
+                createdAt:serverTimestamp()
+            }
+        );
 
-        sessionStorage.setItem("notifyusVerificationApplication",ref.id);
+        sessionStorage.setItem("notifyusVerificationApplication",application.id);
+        $("paidPhone").value=phone;
+        $("paymentConfirmation").style.display="block";
 
-        $("ugandaTransaction").style.display = "block";
-        $("paidPhone").value = phone;
+        closePhoneModal();
 
         window.open(EVERSEND_LINK,"_blank","noopener,noreferrer");
 
-        showMessage(
-            "Eversend has opened in a new tab. Complete your payment there, then return here and enter the transaction details.",
-            "info"
+        message(
+            "Eversend has opened. Complete your payment, then return to NotifyUs and submit your transaction details.",
+            "success"
         );
 
-        $("ugandaTransaction").scrollIntoView({behavior:"smooth"});
-    } catch(error) {
+        $("paymentConfirmation").scrollIntoView({behavior:"smooth"});
+        await loadApplications();
+
+    }catch(error){
         console.error(error);
-        showMessage("Could not create your payment application.", "error");
+        message("Unable to start your payment application.","error");
+    }finally{
+        button.disabled=false;
+        button.textContent="Continue";
     }
 };
 
-window.submitUgandaPayment = async function() {
-    const applicationId = sessionStorage.getItem("notifyusVerificationApplication");
-    const phone = $("paidPhone").value.trim();
-    const amount = Number($("paidAmount").value);
-    const transactionID = $("transactionReference").value.trim();
+window.submitUgandaPayment=async function(){
+    const applicationId=sessionStorage.getItem("notifyusVerificationApplication");
+    const phone=$("paidPhone").value.trim();
+    const amount=Number($("paidAmount").value);
+    const transactionID=$("transactionReference").value.trim();
 
-    if (!applicationId) return showMessage("Start the Eversend payment process first.", "error");
-    if (!phone || !amount || !transactionID) {
-        return showMessage("Complete all payment fields.", "error");
+    if(!applicationId){
+        message("Please start your Eversend application first.","error");
+        return;
     }
 
-    try {
-        const ref = doc(db,"verificationApplications",applicationId);
-        const existing = await getDoc(ref);
+    if(!phone||!amount||!transactionID){
+        message("Please complete all payment details.","error");
+        return;
+    }
 
-        if (!existing.exists() || existing.data().userUID !== currentUser.uid) {
+    try{
+        const ref=doc(db,"verificationApplications",applicationId);
+        const existing=await getDoc(ref);
+
+        if(!existing.exists()||existing.data().userUID!==currentUser.uid){
             throw new Error("Application not found.");
         }
-
-        // User submits a claim. Only an authorised admin may confirm payment.
-        const { updateDoc } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js");
 
         await updateDoc(ref,{
             payerPhone:phone,
@@ -838,70 +857,78 @@ window.submitUgandaPayment = async function() {
         });
 
         sessionStorage.removeItem("notifyusVerificationApplication");
+        $("paymentConfirmation").style.display="none";
 
-        showMessage("Payment details submitted. Your payment is awaiting confirmation.", "success");
-        $("ugandaTransaction").style.display = "none";
+        message("Your payment details have been submitted for confirmation.","success");
         await loadApplications();
-    } catch(error) {
+
+    }catch(error){
         console.error(error);
-        showMessage("Unable to submit payment details.", "error");
+        message("Unable to submit payment details.","error");
     }
 };
 
-window.submitPaymentPreference = async function() {
-    if (!profileComplete) {
-        showMessage("Complete your profile first.", "error");
+window.submitPaymentPreference=async function(){
+    if(!profileComplete){
+        message("Please complete your profile first.","error");
         return;
     }
 
-    const country = $("paymentCountry").value;
-    const currency = $("paymentCurrency").value;
-    const preference = $("preferredPayment").value.trim();
+    const preference=$("preferredPayment").value.trim();
 
-    if (!country || country==="Uganda" || !preference) {
-        return showMessage("Select your country and describe your preferred payment method.", "error");
+    if(!preference){
+        message("Please enter your preferred payment method.","error");
+        return;
     }
 
-    if (!await ensureNoPendingApplication()) return;
+    if(await checkPendingApplication()){
+        message("You already have an application awaiting review.","info");
+        return;
+    }
 
-    try {
+    try{
         await addDoc(collection(db,"verificationApplications"),{
             userUID:currentUser.uid,
-            email:currentUser.email || "",
-            fullName:userData.fullName || "",
-            nickname:userData.nickname || "",
+            email:currentUser.email||"",
+            fullName:userData.fullName||"",
+            nickname:userData.nickname||"",
+            country:userData.country||"",
             requestedLevel:selectedLevel,
             method:"alternative_payment_request",
-            country,
-            currency,
-            feeUSD:LEVELS[selectedLevel].feeUSD,
             preferredPayment:preference,
+            feeUSD:LEVELS[selectedLevel].fee,
             status:"payment_method_review",
             createdAt:serverTimestamp()
         });
 
-        showMessage("Your preferred payment method has been submitted for review. NotifyUs will provide instructions.", "success");
-        $("preferredPayment").value = "";
+        $("preferredPayment").value="";
+        message("Your preferred payment method has been submitted for review.","success");
         await loadApplications();
-    } catch(error) {
+
+    }catch(error){
         console.error(error);
-        showMessage("Unable to submit your request.", "error");
+        message("Unable to submit your payment preference.","error");
     }
 };
 
-async function initialise(user) {
-    currentUser = user;
+onAuthStateChanged(auth,async user=>{
+    if(!user){
+        location.replace("login.html");
+        return;
+    }
 
-    try {
-        const profileSnapshot = await getDoc(doc(db,"users",user.uid));
+    currentUser=user;
 
-        if (!profileSnapshot.exists()) {
-            showMessage("Your profile was not found. Please complete your profile.", "error");
+    try{
+        const snap=await getDoc(doc(db,"users",user.uid));
+
+        if(!snap.exists()){
+            message("Your account profile could not be found.","error");
             $("loader").classList.add("hidden");
             return;
         }
 
-        userData = profileSnapshot.data();
+        userData=snap.data();
 
         renderProfile();
         await loadReferrals();
@@ -909,18 +936,11 @@ async function initialise(user) {
         selectLevel("blue");
 
         $("loader").classList.add("hidden");
-    } catch(error) {
+
+    }catch(error){
         console.error(error);
         $("loader").classList.add("hidden");
-        showMessage("Unable to load verification information. Check your internet connection and Firestore permissions.", "error");
-    }
-}
-
-onAuthStateChanged(auth,user=>{
-    if (user) {
-        initialise(user);
-    } else {
-        location.replace("login.html");
+        message("Unable to load your verification information. Please refresh.","error");
     }
 });
 </script>
