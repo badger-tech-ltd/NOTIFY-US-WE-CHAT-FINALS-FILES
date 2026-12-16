@@ -557,6 +557,15 @@
       signOut
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 
     // FIREBASE CONFIGURATION
     const firebaseConfig = {
@@ -574,6 +583,14 @@
     // INITIALIZE FIREBASE
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // REFERRAL NICKNAME FROM signup.html?r=nickname
+    // This is captured silently; no referral information is shown to the visitor.
+    const referralNickname = (new URLSearchParams(window.location.search).get("r") || "")
+      .trim()
+      .replace(/^@/, "")
+      .toLowerCase();
 
 
     // ELEMENTS
@@ -715,6 +732,43 @@
     }
 
 
+    // SAVE REFERRAL RECORD BEFORE CONTINUING THE NORMAL SIGNUP PROCESS
+    // usernames documents are keyed by the lowercase nickname and contain { uid, nickname }.
+    async function saveReferralRecord(newUser) {
+      if (!referralNickname) return;
+
+      try {
+        const usernameSnapshot = await getDoc(
+          doc(db, "usernames", referralNickname)
+        );
+
+        if (!usernameSnapshot.exists()) {
+          console.info("Referral nickname was not found; continuing signup without referral.");
+          return;
+        }
+
+        const referrerData = usernameSnapshot.data() || {};
+        const referrerUID = String(referrerData.uid || "").trim();
+        const storedNickname = String(referrerData.nickname || referralNickname).trim();
+
+        // Do not create an incomplete or self-referral record.
+        if (!referrerUID || referrerUID === newUser.uid) return;
+
+        await addDoc(collection(db, "referral-verification"), {
+          referrerUID,
+          referrerNickname: storedNickname,
+          refereeUID: newUser.uid,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+      } catch (error) {
+        // Referral capture is best-effort and must not block ordinary registration.
+        console.error("Referral record could not be saved:", error);
+      }
+    }
+
+
     // REGISTRATION
     form.addEventListener("submit", async (event) => {
 
@@ -770,22 +824,26 @@
 
         createdUser = credential.user;
 
+        // 2. CAPTURE THE REFERRER, IF A VALID REFERRAL NICKNAME WAS PROVIDED
+        // This happens during signup, not during login. It does not change the signup UI.
+        await saveReferralRecord(createdUser);
 
-        // 2. SAVE FULL NAME TO FIREBASE AUTHENTICATION
+
+        // 3. SAVE FULL NAME TO FIREBASE AUTHENTICATION
         await updateProfile(createdUser, {
           displayName: fullName
         });
 
 
-        // 3. SEND EMAIL VERIFICATION
+        // 4. SEND EMAIL VERIFICATION
         await sendEmailVerification(createdUser);
 
 
-        // 4. SIGN OUT UNTIL EMAIL IS VERIFIED
+        // 5. SIGN OUT UNTIL EMAIL IS VERIFIED
         await signOut(auth);
 
 
-        // 5. SUCCESS
+        // 6. SUCCESS
         showMessage(
           "Your account has been created successfully! We have sent a verification link to " +
           email +
