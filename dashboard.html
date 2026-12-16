@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Leaders Dashboard | NotifyUs</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+            --navy: #101d3a;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- LOADER --- */
+        .loader {
+            position: fixed; inset: 0; background: var(--off-white);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999; gap: 12px;
+        }
+        .spinner {
+            width: 28px; height: 28px; border: 3px solid var(--light-gray);
+            border-top-color: var(--black); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .back-btn {
+            font-size: 24px; color: var(--black); text-decoration: none;
+            display: flex; align-items: center; cursor: pointer; flex-shrink: 0;
+        }
+        .header-title {
+            font-size: 15px; font-weight: 800;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .header-sub {
+            font-size: 11px; color: var(--gray);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--black); font-size: 20px;
+        }
+        .icon-btn:hover { background: var(--off-white); }
+
+        /* --- TOP NAVIGATION --- */
+        .top-nav {
+            display: flex; gap: 6px; padding: 8px 12px;
+            background: var(--white); border-bottom: 1px solid var(--light-gray);
+            overflow-x: auto; flex-shrink: 0;
+        }
+        .top-nav::-webkit-scrollbar { display: none; }
+        .top-nav-btn {
+            padding: 9px 14px; border-radius: var(--radius-md);
+            font-size: 12px; font-weight: 700;
+            white-space: nowrap; cursor: pointer;
+            border: 1px solid var(--light-gray);
+            background: var(--off-white); color: var(--gray);
+            display: inline-flex; align-items: center; gap: 5px;
+            transition: all 0.2s;
+        }
+        .top-nav-btn.active {
+            background: var(--navy); color: var(--white); border-color: var(--navy);
+        }
+        .top-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .top-nav-btn .badge {
+            background: var(--error-red); color: white;
+            font-size: 9px; font-weight: 800; min-width: 16px; height: 16px;
+            border-radius: 10px; padding: 0 4px;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .workspace {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .workspace-inner {
+            max-width: 900px; margin: 0 auto;
+            display: flex; flex-direction: column; gap: 14px;
+        }
+
+        /* --- PANELS --- */
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .panel-heading {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px; gap: 10px;
+        }
+        .panel-heading h2 {
+            font-size: 15px; font-weight: 800;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .panel-heading p {
+            font-size: 12px; color: var(--gray);
+        }
+
+        /* --- COMMUNITY PICKER --- */
+        .community-picker {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .community-picker h1 {
+            font-size: 20px; font-weight: 800; margin-bottom: 6px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .community-picker p {
+            font-size: 13px; color: var(--gray); line-height: 1.5;
+            margin-bottom: 18px;
+        }
+        .community-pick-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); margin-bottom: 10px;
+            cursor: pointer; transition: all 0.2s;
+            background: var(--off-white);
+        }
+        .community-pick-item:hover {
+            border-color: var(--black); background: var(--white);
+        }
+        .community-pick-logo {
+            width: 42px; height: 42px; border-radius: 10px;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 14px; overflow: hidden; flex-shrink: 0;
+        }
+        .community-pick-logo img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .community-pick-info { flex: 1; min-width: 0; }
+        .community-pick-name {
+            font-size: 14px; font-weight: 800;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .community-pick-role {
+            font-size: 11px; color: var(--gray);
+            margin-top: 2px;
+        }
+        .community-pick-arrow { color: var(--gray); font-size: 20px; }
+
+        /* --- CONCERNS --- */
+        .concerns-filters {
+            display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+        }
+        .filter-chip {
+            padding: 6px 12px; border-radius: var(--radius-full);
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray);
+            background: var(--off-white); color: var(--gray);
+        }
+        .filter-chip.active {
+            background: var(--navy); color: var(--white); border-color: var(--navy);
+        }
+
+        .concern-card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .concern-card:hover { box-shadow: var(--shadow-md); border-color: var(--black); }
+        .concern-card-top {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 10px; margin-bottom: 6px;
+        }
+        .concern-ref {
+            font-size: 11px; font-weight: 800; color: var(--navy);
+            font-family: 'Courier New', monospace;
+        }
+        .concern-status {
+            padding: 3px 8px; border-radius: var(--radius-full);
+            font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .status-submitted { background: #eff6ff; color: #1e40af; }
+        .status-review { background: #fef3c7; color: #92400e; }
+        .status-awaiting { background: #fed7aa; color: #9a3412; }
+        .status-resolved { background: #e8f7ee; color: #146a3c; }
+        .status-contested { background: #ffebee; color: #b71c1c; }
+        .status-closed { background: #e5e7eb; color: #374151; }
+        .status-rejected { background: #f3f4f6; color: #6b7280; }
+        .status-default { background: #eee; color: #555; }
+
+        .concern-title {
+            font-size: 14px; font-weight: 800; margin-bottom: 4px; line-height: 1.35;
+        }
+        .concern-meta {
+            font-size: 11px; color: var(--gray);
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+        }
+        .concern-meta span {
+            display: inline-flex; align-items: center; gap: 3px;
+        }
+        .concern-actions {
+            display: flex; gap: 6px; flex-wrap: wrap;
+        }
+        .btn-sm {
+            padding: 6px 10px; border-radius: var(--radius-sm);
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray);
+            background: var(--white); color: var(--black);
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-sm.primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
+        .btn-sm.danger { color: var(--error-red); border-color: #ffcdd2; background: #ffebee; }
+        .btn-sm.success { background: #e8f7ee; color: #146a3c; border-color: #b8e0c4; }
+        .btn-sm:hover { opacity: 0.85; }
+
+        /* --- BOARD ROOM (chat) --- */
+        .board-room-wrapper {
+            display: flex; flex-direction: column;
+            height: calc(100vh - 65px - 55px - 32px);
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .board-room-header {
+            padding: 12px 16px; border-bottom: 1px solid var(--light-gray);
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--white); flex-shrink: 0;
+        }
+        .board-room-header h3 {
+            font-size: 14px; font-weight: 800;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .board-room-sub {
+            font-size: 11px; color: var(--gray);
+        }
+        .board-messages {
+            flex: 1; overflow-y: auto; padding: 14px;
+            background: #efeae2;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .board-msg {
+            display: flex; gap: 8px; max-width: 85%;
+        }
+        .board-msg.outgoing {
+            align-self: flex-end; flex-direction: row-reverse;
+        }
+        .board-msg-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 12px; overflow: hidden; flex-shrink: 0;
+        }
+        .board-msg-avatar img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .board-msg-body {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 8px 12px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+        .board-msg.outgoing .board-msg-body {
+            background: var(--navy); color: var(--white);
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 4px;
+        }
+        .board-msg-sender {
+            font-size: 11px; font-weight: 800; color: var(--primary-blue);
+            margin-bottom: 2px;
+        }
+        .board-msg.outgoing .board-msg-sender { color: #93c5fd; }
+        .board-msg-text {
+            font-size: 13.5px; line-height: 1.4;
+            word-wrap: break-word; white-space: pre-wrap;
+        }
+        .board-msg-time {
+            font-size: 10px; color: var(--gray);
+            margin-top: 3px; text-align: right;
+        }
+        .board-msg.outgoing .board-msg-time { color: #cbd5e1; }
+
+        .board-composer {
+            padding: 10px 12px;
+            border-top: 1px solid var(--light-gray);
+            background: var(--white);
+            display: flex; gap: 6px; align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .board-composer textarea {
+            flex: 1; min-width: 0; max-height: 100px; min-height: 38px;
+            resize: none; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); padding: 9px 12px;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        .board-composer textarea:focus { border-color: var(--black); }
+        .board-composer button {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: var(--navy); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+        }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1500;
+            display: flex; align-items: flex-end; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-sheet {
+            background: var(--white); width: 100%; max-width: 700px;
+            max-height: 90vh; overflow-y: auto;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            padding: 20px; display: flex; flex-direction: column; gap: 12px;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 10px; border-bottom: 1px solid var(--light-gray); padding-bottom: 12px;
+        }
+        .modal-header h3 {
+            font-size: 16px; font-weight: 800; line-height: 1.3;
+        }
+        .close-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--light-gray); display: flex; align-items: center;
+            justify-content: center; font-size: 18px; flex-shrink: 0;
+        }
+
+        .detail-block {
+            background: var(--off-white); border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); padding: 12px 14px;
+        }
+        .detail-lbl {
+            font-size: 10px; font-weight: 800; color: var(--gray);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+        }
+        .detail-val {
+            font-size: 13px; line-height: 1.5; word-break: break-word;
+        }
+        .detail-val.pre { white-space: pre-wrap; }
+
+        /* Timeline */
+        .timeline { display: flex; flex-direction: column; gap: 8px; }
+        .tl-entry {
+            display: flex; gap: 10px; padding: 10px 12px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            background: var(--off-white);
+        }
+        .tl-icon {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: var(--navy); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; flex-shrink: 0;
+        }
+        .tl-body { flex: 1; min-width: 0; }
+        .tl-action { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
+        .tl-meta { font-size: 10.5px; color: var(--gray); margin-bottom: 4px; }
+        .tl-comment { font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+
+        /* Action buttons inside case detail */
+        .action-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+        }
+        .action-btn {
+            padding: 10px 12px; border-radius: var(--radius-md);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--black); display: flex; align-items: center; gap: 6px;
+            justify-content: center;
+        }
+        .action-btn:hover { background: var(--off-white); }
+        .action-btn.primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
+        .action-btn.success { background: #e8f7ee; color: #146a3c; border-color: #b8e0c4; }
+        .action-btn.danger { background: #ffebee; color: var(--error-red); border-color: #ffcdd2; }
+        .action-btn.full { grid-column: 1 / -1; }
+
+        .composer-inline {
+            display: flex; gap: 6px; margin-top: 6px;
+        }
+        .composer-inline textarea {
+            flex: 1; min-height: 40px; max-height: 120px;
+            padding: 10px 12px; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); font-family: inherit;
+            font-size: 13px; outline: none; resize: vertical;
+        }
+        .composer-inline button {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--navy); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px; flex-shrink: 0;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center; padding: 34px 18px; color: var(--gray);
+            background: var(--white); border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md); font-size: 13px; line-height: 1.6;
+        }
+        .empty-state i {
+            font-size: 38px; display: block; margin-bottom: 8px; color: #9ca3af;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--navy); color: var(--white);
+            padding: 10px 18px; border-radius: var(--radius-full);
+            font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-lg);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Permission notice */
+        .perm-notice {
+            padding: 10px 14px; border-radius: var(--radius-md);
+            background: #fff7e6; border-left: 3px solid #b45309;
+            color: #92400e; font-size: 12.5px; line-height: 1.5;
+        }
+
+        @media (min-width: 700px) {
+            .modal-overlay { align-items: center; }
+            .modal-sheet { border-radius: var(--radius-lg); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Opening Dashboard...</span>
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader" style="display: none;">
+    <div class="header-left">
+        <a href="index.html" class="back-btn"><i class="ph ph-arrow-left"></i></a>
+        <div>
+            <div class="header-title" id="headerTitle">Leaders Dashboard</div>
+            <div class="header-sub" id="headerSub">Select a community to continue</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="icon-btn" id="switchCommunityBtn" title="Switch community" onclick="openCommunityPicker()">
+            <i class="ph ph-arrows-left-right"></i>
+        </button>
+        <button class="icon-btn" title="Refresh" onclick="refreshCurrentTab()">
+            <i class="ph ph-arrow-clockwise"></i>
+        </button>
+    </div>
+</header>
+
+<!-- TOP NAV (hidden until a community is selected) -->
+<div class="top-nav" id="topNav" style="display: none;">
+    <button class="top-nav-btn active" data-tab="concerns" onclick="switchTab('concerns')">
+        <i class="ph ph-flag"></i> Concerns
+    </button>
+    <button class="top-nav-btn" data-tab="board" onclick="switchTab('board')">
+        <i class="ph ph-chats-teardrop"></i> Board Room
+    </button>
+    <button class="top-nav-btn" data-tab="members" onclick="switchTab('members')">
+        <i class="ph ph-users"></i> Members
+    </button>
+    <button class="top-nav-btn" data-tab="notices" onclick="switchTab('notices')">
+        <i class="ph ph-megaphone"></i> Notices
+    </button>
+    <button class="top-nav-btn" data-tab="leadership" onclick="openExternalPage('community-leadership.html')">
+        <i class="ph ph-crown"></i> Leadership
+    </button>
+    <button class="top-nav-btn" data-tab="structure" onclick="openExternalPage('community-structure.html')">
+        <i class="ph ph-tree-structure"></i> Structure
+    </button>
+    <button class="top-nav-btn" data-tab="polls" onclick="openExternalPage('community-polls.html')">
+        <i class="ph ph-chart-pie-slice"></i> Polls
+    </button>
+    <button class="top-nav-btn" data-tab="records" onclick="openExternalPage('community-records.html')">
+        <i class="ph ph-folder-open"></i> Records
+    </button>
+    <button class="top-nav-btn" data-tab="policies" onclick="openExternalPage('community-policies.html')">
+        <i class="ph ph-file-text"></i> Policies
+    </button>
+    <button class="top-nav-btn" data-tab="links" onclick="openExternalPage('community-links.html')">
+        <i class="ph ph-link"></i> Links
+    </button>
+</div>
+
+<!-- MAIN WORKSPACE -->
+<div class="workspace" id="workspace">
+    <!-- Community picker shown first -->
+    <div class="community-picker" id="communityPicker">
+        <h1><i class="ph ph-shield-check"></i> Leaders Dashboard</h1>
+        <p>Choose the community where you are a recognised leader or staff member. You can only access the dashboard for communities where you hold a position.</p>
+        <div id="communityPickerList">
+            <div class="empty-state">Loading communities...</div>
+        </div>
+    </div>
+
+    <!-- Tab content rendered here -->
+    <div class="workspace-inner" id="tabContent" style="display: none;"></div>
+</div>
+
+<!-- CASE DETAIL MODAL -->
+<div class="modal-overlay" id="caseModal" onclick="closeCaseModal()">
+    <div class="modal-sheet" onclick="event.stopPropagation()" id="caseModalSheet"></div>
+</div>
+
+<!-- GENERAL MODAL (for simple dialogs) -->
+<div class="modal-overlay" id="simpleModal" onclick="closeSimpleModal()">
+    <div class="modal-sheet" onclick="event.stopPropagation()" id="simpleModalSheet" style="max-width:420px;"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIG
+===================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+function fmtDate(v) {
+    if (!v) return "";
+    const d = v.toDate ? v.toDate() : new Date(v);
+    if (isNaN(d)) return "";
+    return d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function timeAgo(v) {
+    if (!v) return "";
+    const d = v.toDate ? v.toDate() : new Date(v);
+    if (isNaN(d)) return "";
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000 / 60);
+    if (diff < 1) return "just now";
+    if (diff < 60) return diff + "m ago";
+    if (diff < 1440) return Math.floor(diff / 60) + "h ago";
+    return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+/* =====================================================
+   2. STATE
+===================================================== */
+let currentUser = null;
+let userProfile = {};
+let leaderCommunities = []; // [{ id, name, ..., role, position, permissions: Set }]
+let activeCommunity = null;
+let activeRole = null;       // role object { title, occupantName, occupantEmail, permissions:[] }
+let activePermissions = new Set(); // Set of permission ids
+let activeTabName = "concerns";
+
+let allConcerns = [];
+let concernsUnsubscribe = null;
+let boardRoomUnsubscribe = null;
+
+let currentCaseId = null;
+let activeCaseListener = null;
+
+let communityMembers = []; // cached members
+
+/* =====================================================
+   3. AUTH & BOOT
+===================================================== */
+auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+    currentUser = user;
+
+    try {
+        const snap = await db.collection("users").doc(user.uid).get();
+        if (snap.exists) userProfile = snap.data();
+    } catch (e) { console.warn(e); }
+
+    await loadLeaderCommunities();
+
+    $("pageLoader").style.display = "none";
+    $("mainHeader").style.display = "flex";
+
+    // Show the community picker if not yet chosen
+    if (!leaderCommunities.length) {
+        renderNoAccess();
+    } else if (leaderCommunities.length === 1) {
+        // Auto-open the only one
+        enterCommunity(leaderCommunities[0].id);
+    } else {
+        openCommunityPicker();
+    }
+});
+
+/* =====================================================
+   4. FIND COMMUNITIES WHERE USER IS A LEADER
+===================================================== */
+async function loadLeaderCommunities() {
+    leaderCommunities = [];
+    const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
+
+    try {
+        const orgsSnap = await db.collection("organisations").limit(300).get();
+        orgsSnap.forEach(doc => {
+            const org = { id: doc.id, ...doc.data() };
+            const structure = Array.isArray(org.leadershipStructure) ? org.leadershipStructure : [];
+            let matched = null;
+
+            // Match by occupantEmail in leadership structure
+            for (let lvl = 0; lvl < structure.length; lvl++) {
+                const level = structure[lvl];
+                if (!Array.isArray(level)) continue;
+                for (const office of level) {
+                    if (!office || !office.occupantEmail) continue;
+                    if (office.occupantEmail.toLowerCase() === userEmail) {
+                        matched = {
+                            title: office.title || "Leader",
+                            occupantName: office.occupantName || userProfile.fullName || "Leader",
+                            occupantEmail: office.occupantEmail,
+                            permissions: Array.isArray(office.permissions) ? office.permissions : [],
+                            level: lvl + 1,
+                            isFounder: org.founderId === currentUser.uid
+                        };
+                        break;
+                    }
+                }
+                if (matched) break;
+            }
+
+            // If founder, they're always a leader with full permissions
+            if (!matched && org.founderId === currentUser.uid) {
+                matched = {
+                    title: "Founder",
+                    occupantName: userProfile.fullName || "Founder",
+                    occupantEmail: userEmail,
+                    permissions: [
+                        'manage_members','edit_structure','edit_policies','manage_groups',
+                        'post_notices','public_posts','manage_finance','edit_details',
+                        'remove_structure'
+                    ],
+                    level: 0,
+                    isFounder: true
+                };
+            }
+
+            if (matched) {
+                leaderCommunities.push({
+                    id: doc.id,
+                    name: org.name || "Community",
+                    logoUrl: org.logoUrl || "",
+                    category: org.category || "Organisation",
+                    role: matched
+                });
+            }
+        });
+    } catch (err) {
+        console.error("Load leader communities error:", err);
+    }
+}
+
+function renderNoAccess() {
+    $("communityPickerList").innerHTML = `
+        <div class="empty-state">
+            <i class="ph ph-lock-key"></i>
+            You are not a recognised leader or staff member in any community.<br>
+            Ask a community founder to add you to the leadership structure in <strong>Community Leadership</strong>.
+        </div>
+    `;
+    $("headerSub").textContent = "Access restricted";
+}
+
+/* =====================================================
+   5. COMMUNITY PICKER
+===================================================== */
+function openCommunityPicker() {
+    $("communityPicker").style.display = "block";
+    $("tabContent").style.display = "none";
+    $("topNav").style.display = "none";
+    $("headerTitle").textContent = "Leaders Dashboard";
+    $("headerSub").textContent = "Select a community to continue";
+
+    const list = $("communityPickerList");
+    if (!leaderCommunities.length) {
+        renderNoAccess();
+        return;
+    }
+
+    list.innerHTML = leaderCommunities.map(c => {
+        const logo = c.logoUrl
+            ? `<img src="${esc(c.logoUrl)}" alt="">`
+            : initials(c.name);
+        return `
+            <div class="community-pick-item" onclick="enterCommunity('${esc(c.id)}')">
+                <div class="community-pick-logo">${logo}</div>
+                <div class="community-pick-info">
+                    <div class="community-pick-name">${esc(c.name)}</div>
+                    <div class="community-pick-role">${esc(c.role.title)}${c.role.isFounder ? " • Founder" : ""}</div>
+                </div>
+                <i class="ph ph-caret-right community-pick-arrow"></i>
+            </div>
+        `;
+    }).join("");
+}
+
+window.enterCommunity = async function(orgId) {
+    const found = leaderCommunities.find(c => c.id === orgId);
+    if (!found) {
+        showToast("You are not authorised to enter this community's dashboard.");
+        return;
+    }
+
+    activeCommunity = found;
+    activeRole = found.role;
+    activePermissions = new Set(activeRole.permissions || []);
+
+    // If founder, grant all permissions
+    if (activeRole.isFounder) {
+        ['manage_members','edit_structure','edit_policies','manage_groups',
+         'post_notices','public_posts','manage_finance','edit_details',
+         'remove_structure'].forEach(p => activePermissions.add(p));
+    }
+
+    $("communityPicker").style.display = "none";
+    $("tabContent").style.display = "flex";
+    $("topNav").style.display = "flex";
+
+    $("headerTitle").textContent = activeCommunity.name;
+    $("headerSub").textContent = activeRole.title + (activeRole.isFounder ? " • Founder" : "");
+
+    // Load members cache
+    await loadMembersCache();
+
+    // Update tab availability
+    updateTabPermissions();
+
+    // Default to Concerns
+    switchTab("concerns");
+};
+
+function updateTabPermissions() {
+    const canManageMembers = activePermissions.has('manage_members');
+    const canPostNotices = activePermissions.has('post_notices') || activePermissions.has('public_posts');
+    const canEditStructure = activePermissions.has('edit_structure');
+
+    document.querySelectorAll('.top-nav-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (tab === 'members') btn.disabled = !canManageMembers;
+        if (tab === 'notices') btn.disabled = !canPostNotices;
+        if (tab === 'leadership' || tab === 'structure') btn.disabled = !canEditStructure;
+    });
+}
+
+function openExternalPage(page) {
+    if (!activeCommunity) return;
+    location.href = `${page}?id=${encodeURIComponent(activeCommunity.id)}`;
+}
+
+/* =====================================================
+   6. TAB SWITCHING
+===================================================== */
+window.switchTab = function(tab) {
+    if (!activeCommunity) return;
+
+    // Permission check
+    if (tab === 'members' && !activePermissions.has('manage_members')) {
+        showToast("You do not have permission to manage members.");
+        return;
+    }
+    if (tab === 'notices' && !(activePermissions.has('post_notices') || activePermissions.has('public_posts'))) {
+        showToast("You do not have permission to publish notices.");
+        return;
+    }
+
+    activeTabName = tab;
+    document.querySelectorAll('.top-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+    });
+
+    const container = $("tabContent");
+    container.innerHTML = `<div class="empty-state">Loading...</div>`;
+
+    if (tab === 'concerns') loadConcernsTab();
+    else if (tab === 'board') loadBoardRoomTab();
+    else if (tab === 'members') loadMembersTab();
+    else if (tab === 'notices') loadNoticesTab();
+};
+
+window.refreshCurrentTab = function() {
+    if (activeCommunity) switchTab(activeTabName);
+};
+
+/* =====================================================
+   7. CONCERNS TAB
+===================================================== */
+let activeConcernFilter = "all";
+
+async function loadConcernsTab() {
+    const container = $("tabContent");
+    container.innerHTML = `
+        <div class="panel">
+            <div class="panel-heading">
+                <h2><i class="ph ph-flag"></i> Community Concerns</h2>
+                <p id="concernsCountLabel">Loading...</p>
+            </div>
+            <div class="concerns-filters" id="concernsFilters">
+                <button class="filter-chip active" data-filter="all" onclick="setConcernFilter('all')">All</button>
+                <button class="filter-chip" data-filter="Submitted" onclick="setConcernFilter('Submitted')">Submitted</button>
+                <button class="filter-chip" data-filter="Under Review" onclick="setConcernFilter('Under Review')">Under Review</button>
+                <button class="filter-chip" data-filter="Awaiting Clarification" onclick="setConcernFilter('Awaiting Clarification')">Awaiting</button>
+                <button class="filter-chip" data-filter="Resolved" onclick="setConcernFilter('Resolved')">Resolved</button>
+                <button class="filter-chip" data-filter="Contested / Appealed" onclick="setConcernFilter('Contested / Appealed')">Contested</button>
+                <button class="filter-chip" data-filter="Closed" onclick="setConcernFilter('Closed')">Closed</button>
+            </div>
+            <div id="concernsList">
+                <div class="empty-state">Loading concerns...</div>
+            </div>
+        </div>
+    `;
+
+    if (concernsUnsubscribe) concernsUnsubscribe();
+
+    concernsUnsubscribe = db.collection("concerns")
+        .where("communityId", "==", activeCommunity.id)
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .onSnapshot(snapshot => {
+            allConcerns = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderConcernsList();
+        }, err => {
+            console.error("Concerns listener error:", err);
+            $("concernsList").innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+        });
+}
+
+window.setConcernFilter = function(filter) {
+    activeConcernFilter = filter;
+    document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.filter === filter);
+    });
+    renderConcernsList();
+};
+
+function concernStatusClass(status) {
+    const s = (status || "").toLowerCase();
+    if (s.includes("submitted")) return "status-submitted";
+    if (s.includes("review") || s.includes("progress") || s.includes("forward") || s.includes("assign") || s.includes("reopen")) return "status-review";
+    if (s.includes("awaiting") || s.includes("clarification") || s.includes("external")) return "status-awaiting";
+    if (s.includes("resolved")) return "status-resolved";
+    if (s.includes("contest") || s.includes("appeal")) return "status-contested";
+    if (s.includes("closed")) return "status-closed";
+    if (s.includes("rejected")) return "status-rejected";
+    return "status-default";
+}
+
+function renderConcernsList() {
+    const container = $("concernsList");
+    const filtered = allConcerns.filter(c => {
+        if (activeConcernFilter === "all") return true;
+        return c.status === activeConcernFilter;
+    });
+
+    $("concernsCountLabel").textContent = `${filtered.length} of ${allConcerns.length} concerns`;
+
+    if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state"><i class="ph ph-inbox"></i>No concerns matching this filter.</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map(c => {
+        const ref = c.referenceNumber || "—";
+        const status = c.status || "Submitted";
+        const cls = concernStatusClass(status);
+        const senderLabel = c.identity === "anonymous" ? "Anonymous" : (c.senderName || "Community member");
+        const priority = c.priority || "normal";
+        const priorityColor = priority === "emergency" ? "#d32f2f"
+            : priority === "high" ? "#b45309"
+            : priority === "low" ? "#666" : "var(--gray)";
+
+        return `
+            <div class="concern-card" onclick="openCaseDetail('${esc(c.id)}')">
+                <div class="concern-card-top">
+                    <div>
+                        <div class="concern-ref">${esc(ref)}</div>
+                        <div class="concern-title">${esc(c.title || "Untitled Concern")}</div>
+                    </div>
+                    <div class="concern-status ${cls}">${esc(status)}</div>
+                </div>
+                <div class="concern-meta">
+                    <span><i class="ph ph-user"></i> ${esc(senderLabel)}</span>
+                    <span><i class="ph ph-tag"></i> ${esc(c.category || "General")}</span>
+                    <span style="color:${priorityColor}; font-weight:700;"><i class="ph ph-warning"></i> ${esc(priority)}</span>
+                    <span><i class="ph ph-calendar"></i> ${timeAgo(c.createdAt)}</span>
+                </div>
+                <div class="concern-actions">
+                    <button class="btn-sm primary" onclick="event.stopPropagation(); openCaseDetail('${esc(c.id)}')">
+                        <i class="ph ph-eye"></i> Open Case
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+/* =====================================================
+   8. OPEN CASE DETAIL (LEADER VIEW)
+===================================================== */
+window.openCaseDetail = async function(caseId) {
+    currentCaseId = caseId;
+    $("caseModalSheet").innerHTML = `<div class="empty-state">Loading case...</div>`;
+    $("caseModal").classList.add("active");
+
+    try {
+        const snap = await db.collection("concerns").doc(caseId).get();
+        if (!snap.exists) {
+            showToast("Case not found.");
+            closeCaseModal();
+            return;
+        }
+        const data = { id: snap.id, ...snap.data() };
+
+        const senderName = data.internalSenderName || data.senderName || "Member";
+        const senderEmail = data.internalSenderEmail || data.senderEmail || "";
+        const senderPhone = data.internalSenderPhone || data.senderPhone || "";
+
+        const recipientsHtml = (data.recipients || []).map(r => `
+            <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;background:var(--off-white);border:1px solid var(--light-gray);font-size:11px;font-weight:700;margin:0 6px 6px 0;">
+                <i class="ph ph-user"></i> ${esc(r.fullName || r.position || "Leader")}
+            </span>
+        `).join("") || `<span style="font-size:12px;color:var(--gray);">No recipients recorded.</span>`;
+
+        const attachmentHtml = (data.attachments || []).map(a => `
+            <a href="${esc(a.url)}" target="_blank" rel="noopener"
+               style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;background:#eff6ff;font-size:11px;font-weight:600;color:var(--primary-blue);text-decoration:none;margin:0 6px 6px 0;">
+                <i class="ph ph-paperclip"></i> ${esc(a.name || "file")}
+            </a>
+        `).join("");
+
+        const status = data.status || "Submitted";
+        const cls = concernStatusClass(status);
+
+        $("caseModalSheet").innerHTML = `
+            <div class="modal-header">
+                <div>
+                    <div class="concern-ref" style="margin-bottom:4px;">${esc(data.referenceNumber || "—")}</div>
+                    <h3>${esc(data.title || "Untitled Concern")}</h3>
+                </div>
+                <button class="close-btn" onclick="closeCaseModal()"><i class="ph ph-x"></i></button>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="concern-status ${cls}">${esc(status)}</span>
+                <span style="font-size:11px;color:var(--gray);padding:3px 8px;border-radius:9999px;background:var(--off-white);border:1px solid var(--light-gray);text-transform:capitalize;">
+                    ${esc(data.visibility || "private")} • ${esc(data.identity || "identified")}
+                </span>
+            </div>
+
+            <div class="detail-block">
+                <div class="detail-lbl">Sender (Internal View)</div>
+                <div class="detail-val">
+                    <strong>${esc(senderName)}</strong><br>
+                    ${senderEmail ? `📧 ${esc(senderEmail)}<br>` : ""}
+                    ${senderPhone ? `📞 ${esc(senderPhone)}<br>` : ""}
+                    ${data.identity === "anonymous" ? `<span style="color:var(--error-red);font-size:11px;">Sender chose to remain anonymous to recipients. As a leader you can see who submitted.</span>` : ""}
+                </div>
+            </div>
+
+            <div class="detail-block">
+                <div class="detail-lbl">Category</div>
+                <div class="detail-val">${esc(data.category || "—")}${data.subcategory ? " → " + esc(data.subcategory) : ""}</div>
+            </div>
+
+            <div class="detail-block">
+                <div class="detail-lbl">Description</div>
+                <div class="detail-val pre">${esc(data.description || "")}</div>
+            </div>
+
+            ${data.location ? `<div class="detail-block"><div class="detail-lbl">Location</div><div class="detail-val">${esc(data.location)}</div></div>` : ""}
+            ${data.when ? `<div class="detail-block"><div class="detail-lbl">When</div><div class="detail-val">${esc(data.when)}</div></div>` : ""}
+            ${data.officeInvolved ? `<div class="detail-block"><div class="detail-lbl">Office Involved</div><div class="detail-val">${esc(data.officeInvolved)}</div></div>` : ""}
+            ${data.expectedAction ? `<div class="detail-block"><div class="detail-lbl">Requested Action</div><div class="detail-val pre">${esc(data.expectedAction)}</div></div>` : ""}
+
+            <div class="detail-block">
+                <div class="detail-lbl">Original Recipients</div>
+                <div class="detail-val">${recipientsHtml}</div>
+            </div>
+
+            ${attachmentHtml ? `<div class="detail-block"><div class="detail-lbl">Attachments</div><div class="detail-val">${attachmentHtml}</div></div>` : ""}
+
+            <div class="detail-block">
+                <div class="detail-lbl">Timeline</div>
+                <div class="timeline" id="caseTimeline">
+                    <div class="empty-state" style="border:none;padding:14px;">Loading timeline...</div>
+                </div>
+            </div>
+
+            <div class="detail-block">
+                <div class="detail-lbl">Leader Actions</div>
+                <div class="action-grid">
+                    <button class="action-btn primary" onclick="updateCaseStatus('Under Review')">
+                        <i class="ph ph-magnifying-glass"></i> Mark Under Review
+                    </button>
+                    <button class="action-btn" onclick="requestClarification()">
+                        <i class="ph ph-question"></i> Request Clarification
+                    </button>
+                    <button class="action-btn success" onclick="updateCaseStatus('Resolved')">
+                        <i class="ph ph-check-circle"></i> Mark Resolved
+                    </button>
+                    <button class="action-btn danger" onclick="updateCaseStatus('Rejected')">
+                        <i class="ph ph-x-circle"></i> Reject
+                    </button>
+                    <button class="action-btn full" onclick="updateCaseStatus('Closed')">
+                        <i class="ph ph-archive"></i> Close Case
+                    </button>
+                </div>
+
+                <div class="detail-lbl" style="margin-top:12px;">Post a Leader Response / Internal Note</div>
+                <div class="composer-inline">
+                    <textarea id="leaderResponseInput" placeholder="Type your response or internal note..."></textarea>
+                    <button onclick="postLeaderNote()" title="Send"><i class="ph ph-paper-plane-right"></i></button>
+                </div>
+            </div>
+        `;
+
+        loadCaseTimeline(caseId);
+
+    } catch (err) {
+        console.error(err);
+        $("caseModalSheet").innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+    }
+};
+
+function loadCaseTimeline(caseId) {
+    if (activeCaseListener) activeCaseListener();
+    const container = $("caseTimeline");
+    if (!container) return;
+
+    activeCaseListener = db.collection("concerns").doc(caseId)
+        .collection("activity")
+        .orderBy("createdAt", "asc")
+        .onSnapshot(snap => {
+            if (snap.empty) {
+                container.innerHTML = `<div class="empty-state" style="border:none;padding:14px;">No timeline entries yet.</div>`;
+                return;
+            }
+            container.innerHTML = snap.docs.map(doc => {
+                const a = doc.data();
+                const isInternal = a.visibility === "internal";
+                const icon = (a.action || "").toLowerCase().includes("resolv") ? "ph-check-circle"
+                    : (a.action || "").toLowerCase().includes("clarif") ? "ph-question"
+                    : (a.action || "").toLowerCase().includes("forward") ? "ph-arrow-right"
+                    : (a.action || "").toLowerCase().includes("assign") ? "ph-user-plus"
+                    : (a.action || "").toLowerCase().includes("appeal") ? "ph-flag"
+                    : "ph-chat-circle";
+
+                return `
+                    <div class="tl-entry">
+                        <div class="tl-icon"><i class="ph ${icon}"></i></div>
+                        <div class="tl-body">
+                            <div class="tl-action">
+                                ${esc(a.action || "Activity")}
+                                ${isInternal ? `<span style="display:inline-block;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;background:#fff7e6;color:#b45309;text-transform:uppercase;letter-spacing:0.4px;margin-left:6px;">Internal</span>` : ""}
+                            </div>
+                            <div class="tl-meta">
+                                ${esc(a.actorName || "System")}${a.actorRole ? ` • ${esc(a.actorRole)}` : ""} • ${fmtDate(a.createdAt)}
+                            </div>
+                            ${a.comment ? `<div class="tl-comment">${esc(a.comment)}</div>` : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }, err => {
+            console.error("Timeline error:", err);
+            container.innerHTML = `<div class="empty-state" style="border:none;padding:14px;">Failed to load timeline.</div>`;
+        });
+}
+
+window.closeCaseModal = function() {
+    $("caseModal").classList.remove("active");
+    if (activeCaseListener) { activeCaseListener(); activeCaseListener = null; }
+    currentCaseId = null;
+};
+
+/* =====================================================
+   9. LEADER CASE ACTIONS
+===================================================== */
+window.updateCaseStatus = async function(newStatus) {
+    if (!currentCaseId) return;
+    if (!confirm(`Mark this case as "${newStatus}"?`)) return;
+
+    try {
+        await db.collection("concerns").doc(currentCaseId).update({
+            status: newStatus,
+            lastActivityAt: FV.serverTimestamp(),
+            updatedAt: FV.serverTimestamp(),
+            pendingUserAction: newStatus === "Awaiting Clarification"
+        });
+
+        await db.collection("concerns").doc(currentCaseId).collection("activity").add({
+            action: `Status changed to ${newStatus}`,
+            actorUid: currentUser.uid,
+            actorName: userProfile.fullName || "Leader",
+            actorRole: activeRole.title,
+            comment: `Case marked as ${newStatus}.`,
+            visibility: "private",
+            createdAt: FV.serverTimestamp()
+        });
+
+        showToast(`Case ${newStatus}.`);
+    } catch (err) {
+        console.error(err);
+        alert("Failed to update status: " + err.message);
+    }
+};
+
+window.requestClarification = async function() {
+    const question = prompt("What clarification do you need from the sender?");
+    if (!question || !question.trim()) return;
+
+    if (!currentCaseId) return;
+
+    try {
+        await db.collection("concerns").doc(currentCaseId).update({
+            status: "Awaiting Clarification",
+            pendingUserAction: true,
+            lastActivityAt: FV.serverTimestamp(),
+            updatedAt: FV.serverTimestamp()
+        });
+
+        await db.collection("concerns").doc(currentCaseId).collection("activity").add({
+            action: "Clarification Requested",
+            actorUid: currentUser.uid,
+            actorName: userProfile.fullName || "Leader",
+            actorRole: activeRole.title,
+            comment: question.trim(),
+            visibility: "private",
+            createdAt: FV.serverTimestamp()
+        });
+
+        showToast("Clarification requested.");
+    } catch (err) {
+        console.error(err);
+        alert("Failed: " + err.message);
+    }
+};
+
+window.postLeaderNote = async function() {
+    const input = $("leaderResponseInput");
+    const text = input.value.trim();
+    if (!text || !currentCaseId) return;
+
+    try {
+        await db.collection("concerns").doc(currentCaseId).collection("activity").add({
+            action: "Leader Response",
+            actorUid: currentUser.uid,
+            actorName: userProfile.fullName || "Leader",
+            actorRole: activeRole.title,
+            comment: text,
+            visibility: "private",
+            createdAt: FV.serverTimestamp()
+        });
+
+        await db.collection("concerns").doc(currentCaseId).update({
+            lastActivityAt: FV.serverTimestamp(),
+            updatedAt: FV.serverTimestamp(),
+            interactionsCount: FV.increment(1)
+        });
+
+        input.value = "";
+        showToast("Response posted.");
+    } catch (err) {
+        console.error(err);
+        alert("Failed: " + err.message);
+    }
+};
+
+/* =====================================================
+   10. BOARD ROOM (Leaders-only chat)
+===================================================== */
+let boardMembersCache = [];
+
+async function loadBoardRoomTab() {
+    const container = $("tabContent");
+    container.innerHTML = `
+        <div class="board-room-wrapper">
+            <div class="board-room-header">
+                <div>
+                    <h3><i class="ph ph-chats-teardrop"></i> Board Room</h3>
+                    <div class="board-room-sub" id="boardRoomSub">Private leaders-only discussion for ${esc(activeCommunity.name)}</div>
+                </div>
+            </div>
+            <div class="board-messages" id="boardMessages">
+                <div class="empty-state" style="border:none;">Loading messages...</div>
+            </div>
+            <div class="board-composer">
+                <textarea id="boardInput" placeholder="Message the board room..." rows="1"></textarea>
+                <button onclick="sendBoardMessage()"><i class="ph ph-paper-plane-right"></i></button>
+            </div>
+        </div>
+    `;
+
+    // Board room channel is stored as a group doc with type=boardroom, linked to community
+    // We'll use a deterministic doc: boardRoom_{communityId}
+    const boardRoomId = `boardRoom_${activeCommunity.id}`;
+
+    // Ensure it exists
+    try {
+        const ref = db.collection("groups").doc(boardRoomId);
+        const snap = await ref.get();
+        if (!snap.exists) {
+            await ref.set({
+                id: boardRoomId,
+                name: `${activeCommunity.name} Board Room`,
+                type: "boardroom",
+                organisationId: activeCommunity.id,
+                hidden: true,
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp()
+            });
+        }
+    } catch (e) { console.warn("Board room init:", e); }
+
+    // Listen to messages
+    if (boardRoomUnsubscribe) boardRoomUnsubscribe();
+    const msgContainer = $("boardMessages");
+
+    boardRoomUnsubscribe = db.collection("groups").doc(boardRoomId)
+        .collection("messages")
+        .orderBy("createdAt", "asc")
+        .limit(200)
+        .onSnapshot(snap => {
+            if (snap.empty) {
+                msgContainer.innerHTML = `<div class="empty-state" style="border:none;">No messages yet. Start the conversation.</div>`;
+                return;
+            }
+            msgContainer.innerHTML = snap.docs.map(doc => {
+                const m = doc.data();
+                const outgoing = m.senderId === currentUser.uid;
+                const avatar = m.senderPhoto
+                    ? `<img src="${esc(m.senderPhoto)}" alt="">`
+                    : initials(m.senderName || "L");
+                return `
+                    <div class="board-msg ${outgoing ? 'outgoing' : ''}">
+                        <div class="board-msg-avatar">${avatar}</div>
+                        <div class="board-msg-body">
+                            ${!outgoing ? `<div class="board-msg-sender">${esc(m.senderName || "Leader")}${m.senderRole ? ' • ' + esc(m.senderRole) : ''}</div>` : ""}
+                            <div class="board-msg-text">${esc(m.text || "")}</div>
+                            <div class="board-msg-time">${timeAgo(m.createdAt)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        }, err => {
+            console.error("Board room listener:", err);
+            msgContainer.innerHTML = `<div class="empty-state" style="border:none;">Failed to load messages: ${esc(err.message)}</div>`;
+        });
+
+    // Enter key sends
+    $("boardInput").addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendBoardMessage();
+        }
+    });
+}
+
+window.sendBoardMessage = async function() {
+    const input = $("boardInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const boardRoomId = `boardRoom_${activeCommunity.id}`;
+
+    try {
+        await db.collection("groups").doc(boardRoomId).collection("messages").add({
+            text: text,
+            senderId: currentUser.uid,
+            senderName: userProfile.fullName || "Leader",
+            senderRole: activeRole.title,
+            senderPhoto: userProfile.photoURL || "",
+            createdAt: FV.serverTimestamp()
+        });
+
+        await db.collection("groups").doc(boardRoomId).update({
+            lastMessage: text,
+            lastMessageAt: FV.serverTimestamp(),
+            updatedAt: FV.serverTimestamp()
+        });
+
+        input.value = "";
+    } catch (err) {
+        console.error("Send board msg error:", err);
+        alert("Failed to send: " + err.message);
+    }
+};
+
+/* =====================================================
+   11. MEMBERS TAB
+===================================================== */
+async function loadMembersCache() {
+    communityMembers = [];
+    try {
+        const snap = await db.collection("memberships")
+            .where("organisationId", "==", activeCommunity.id)
+            .limit(500).get();
+
+        const promises = snap.docs.map(async d => {
+            const uid = d.data().userId;
+            if (!uid) return null;
+            try {
+                const uDoc = await db.collection("users").doc(uid).get();
+                if (!uDoc.exists) return null;
+                return {
+                    uid,
+                    ...uDoc.data(),
+                    membershipRole: d.data().role || "member",
+                    position: d.data().position || "Member",
+                    joinedAt: d.data().joinedAt
+                };
+            } catch { return null; }
+        });
+        communityMembers = (await Promise.all(promises)).filter(Boolean);
+    } catch (e) { console.warn("Members load:", e); }
+}
+
+async function loadMembersTab() {
+    const container = $("tabContent");
+    container.innerHTML = `
+        <div class="panel">
+            <div class="panel-heading">
+                <h2><i class="ph ph-users"></i> Manage Members</h2>
+                <p id="membersCountLabel">${communityMembers.length} members</p>
+            </div>
+            <div style="margin-bottom:12px;">
+                <input type="text" id="memberSearchInput" placeholder="Search members by name, email, phone..."
+                       style="width:100%;padding:11px 12px;border:1px solid var(--light-gray);border-radius:var(--radius-md);font-family:inherit;font-size:13px;outline:none;"
+                       oninput="renderMembersList()">
+            </div>
+            <div id="membersList">
+                ${renderMembersListHtml(communityMembers)}
+            </div>
+        </div>
+    `;
+}
+
+function renderMembersListHtml(members) {
+    if (!members.length) {
+        return `<div class="empty-state">No members found.</div>`;
+    }
+    return members.map(m => {
+        const avatar = m.photoURL
+            ? `<img src="${esc(m.photoURL)}" alt="">`
+            : initials(m.fullName || "U");
+        const status = (m.accountStatus || "active").toLowerCase();
+        return `
+            <div class="concern-card" style="cursor:default;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:40px;height:40px;border-radius:50%;background:var(--black);color:var(--white);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;overflow:hidden;flex-shrink:0;">${avatar}</div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.fullName || "Unknown")}</div>
+                        <div style="font-size:11px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.email || "—")}</div>
+                        <div style="font-size:11px;color:var(--gray);">${esc(m.phoneNumber || "No phone")} · ${esc(m.position || "Member")} · ${esc(status)}</div>
+                    </div>
+                </div>
+                <div class="concern-actions" style="margin-top:8px;">
+                    <button class="btn-sm danger" onclick="removeMember('${esc(m.uid)}', '${esc(m.fullName || "this member")}')">
+                        <i class="ph ph-user-minus"></i> Remove
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+window.renderMembersList = function() {
+    const term = ($("memberSearchInput").value || "").trim().toLowerCase();
+    const filtered = communityMembers.filter(m => {
+        const name = (m.fullName || "").toLowerCase();
+        const email = (m.email || "").toLowerCase();
+        const phone = (m.phoneNumber || "").toLowerCase();
+        return !term || name.includes(term) || email.includes(term) || phone.includes(term);
+    });
+    $("membersList").innerHTML = renderMembersListHtml(filtered);
+};
+
+window.removeMember = async function(uid, name) {
+    if (!activePermissions.has('manage_members')) {
+        showToast("You do not have permission to remove members.");
+        return;
+    }
+    if (!confirm(`Remove ${name} from ${activeCommunity.name}?`)) return;
+
+    try {
+        // Delete membership
+        const q = await db.collection("memberships")
+            .where("userId", "==", uid)
+            .where("organisationId", "==", activeCommunity.id)
+            .get();
+        const batch = db.batch();
+        q.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+
+        // Decrement count
+        await db.collection("organisations").doc(activeCommunity.id)
+            .update({ membersCount: FV.increment(-1) }).catch(() => {});
+
+        showToast(`${name} removed from ${activeCommunity.name}.`);
+        await loadMembersCache();
+        loadMembersTab();
+    } catch (err) {
+        console.error(err);
+        alert("Failed to remove member: " + err.message);
+    }
+};
+
+/* =====================================================
+   12. NOTICES TAB (quick publish)
+===================================================== */
+async function loadNoticesTab() {
+    const container = $("tabContent");
+    container.innerHTML = `
+        <div class="panel">
+            <div class="panel-heading">
+                <h2><i class="ph ph-megaphone"></i> Publish Notice</h2>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <input type="text" id="dashNoticeTitle" placeholder="Notice title" maxlength="120"
+                       style="padding:11px 12px;border:1px solid var(--light-gray);border-radius:var(--radius-md);font-family:inherit;font-size:13px;outline:none;">
+                <textarea id="dashNoticeMessage" placeholder="Write the notice message..." rows="4"
+                          style="padding:11px 12px;border:1px solid var(--light-gray);border-radius:var(--radius-md);font-family:inherit;font-size:13px;outline:none;resize:vertical;"></textarea>
+                <button class="action-btn primary full" onclick="publishNoticeFromDash()" style="grid-column:auto;">
+                    <i class="ph ph-paper-plane-right"></i> Publish Notice to ${esc(activeCommunity.name)}
+                </button>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-heading">
+                <h2><i class="ph ph-list-bullets"></i> Recent Notices</h2>
+            </div>
+            <div id="dashNoticesList">
+                <div class="empty-state">Loading notices...</div>
+            </div>
+        </div>
+    `;
+
+    try {
+        const snap = await db.collection("notices")
+            .where("communityId", "==", activeCommunity.id)
+            .orderBy("createdAt", "desc")
+            .limit(30)
+            .get();
+        const notices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!notices.length) {
+            $("dashNoticesList").innerHTML = `<div class="empty-state">No notices published yet.</div>`;
+            return;
+        }
+        $("dashNoticesList").innerHTML = notices.map(n => `
+            <div class="concern-card" style="cursor:default;">
+                <div class="concern-card-top">
+                    <div>
+                        <div class="concern-title">${esc(n.title || "Untitled Notice")}</div>
+                        <div class="concern-meta">
+                            <span><i class="ph ph-user"></i> ${esc(n.authorName || "Leader")}</span>
+                            <span><i class="ph ph-calendar"></i> ${timeAgo(n.createdAt)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-size:12.5px; color:var(--dark-gray); line-height:1.5; white-space:pre-wrap;">${esc(n.message || n.body || "")}</div>
+            </div>
+        `).join("");
+    } catch (err) {
+        $("dashNoticesList").innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+    }
+}
+
+window.publishNoticeFromDash = async function() {
+    const title = $("dashNoticeTitle").value.trim();
+    const message = $("dashNoticeMessage").value.trim();
+
+    if (!title || !message) {
+        showToast("Title and message are required.");
+        return;
+    }
+
+    try {
+        await db.collection("notices").add({
+            communityId: activeCommunity.id,
+            communityName: activeCommunity.name,
+            title,
+            message,
+            authorId: currentUser.uid,
+            authorName: userProfile.fullName || "Leader",
+            authorRole: activeRole.title,
+            authorPhoto: userProfile.photoURL || "",
+            createdAt: FV.serverTimestamp()
+        });
+
+        showToast("Notice published.");
+        $("dashNoticeTitle").value = "";
+        $("dashNoticeMessage").value = "";
+        loadNoticesTab();
+    } catch (err) {
+        console.error(err);
+        alert("Failed to publish: " + err.message);
+    }
+};
+
+/* =====================================================
+   13. SIMPLE MODAL (for prompts)
+===================================================== */
+window.closeSimpleModal = function() {
+    $("simpleModal").classList.remove("active");
+};
+
+/* =====================================================
+   14. UTILITIES
+===================================================== */
+function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+window.openCommunityPicker = openCommunityPicker;
+window.switchTab = switchTab;
+window.enterCommunity = enterCommunity;
+window.openCaseDetail = openCaseDetail;
+window.closeCaseModal = closeCaseModal;
+window.setConcernFilter = setConcernFilter;
+window.updateCaseStatus = updateCaseStatus;
+window.requestClarification = requestClarification;
+window.postLeaderNote = postLeaderNote;
+window.sendBoardMessage = sendBoardMessage;
+window.renderMembersList = renderMembersList;
+window.removeMember = removeMember;
+window.publishNoticeFromDash = publishNoticeFromDash;
+window.refreshCurrentTab = refreshCurrentTab;
+window.openExternalPage = openExternalPage;
+
+window.addEventListener("beforeunload", () => {
+    if (concernsUnsubscribe) concernsUnsubscribe();
+    if (boardRoomUnsubscribe) boardRoomUnsubscribe();
+    if (activeCaseListener) activeCaseListener();
+});
+</script>
+</body>
+</html>
