@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#F9F9F9">
+    <title>Raise Concern | Notify Us We Chat</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --dark-gray: #222222;
+            --navy: #101d3a;
+            --gray: #666666;
+            --light-gray: #E5E5E5;
+            --off-white: #F9F9F9;
+            --white: #FFFFFF;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --primary-blue: #1a73e8;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+            --header-height: 65px;
+            --bottom-nav-height: 65px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F9F9F9;
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        /* HEADER */
+        header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--header-height);
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; z-index: 100; border-bottom: 1px solid var(--light-gray);
+        }
+        .brand-container { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .brand-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+        .brand-text h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; color: var(--primary-blue); }
+        .brand-text p { font-size: 10px; color: var(--gray); font-weight: 500; margin-top: 1px; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .icon-btn {
+            display: flex; align-items: center; justify-content: center;
+            color: var(--black); font-size: 22px; padding: 4px; position: relative;
+        }
+
+        /* MAIN */
+        main {
+            flex: 1; padding: 16px;
+            margin-top: var(--header-height);
+            margin-bottom: var(--bottom-nav-height);
+            display: flex; justify-content: center; width: 100%;
+        }
+        .page-wrap { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 16px; }
+
+        /* COMMUNITY BAR */
+        .community-bar {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px;
+        }
+        .active-community { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .community-logo {
+            width: 34px; height: 34px; border-radius: 8px;
+            background: var(--off-white); display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 13px; border: 1px solid var(--light-gray);
+            flex-shrink: 0; overflow: hidden;
+        }
+        .community-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .community-meta { min-width: 0; }
+        .community-meta small { font-size: 10px; color: var(--gray); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+        .community-meta strong { display: block; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .switch-btn {
+            padding: 7px 12px; border-radius: var(--radius-full);
+            border: 1px solid var(--light-gray); background: var(--off-white);
+            font-size: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+        }
+        .tab {
+            padding: 10px 14px; border-radius: var(--radius-md);
+            font-size: 12.5px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            color: var(--gray); white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px;
+            position: relative;
+        }
+        .tab.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+        .tab .badge {
+            background: var(--error-red); color: white;
+            font-size: 9px; font-weight: 800; min-width: 16px; height: 16px;
+            border-radius: 10px; display: inline-flex; align-items: center;
+            justify-content: center; padding: 0 4px;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .card p.sub { font-size: 12px; color: var(--gray); margin-bottom: 14px; line-height: 1.5; }
+
+        .section-label {
+            font-size: 11px; font-weight: 800; color: var(--gray);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+        }
+
+        /* FORM */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: var(--dark-gray); margin-bottom: 5px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 11px 12px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            font-family: inherit; font-size: 13px; outline: none;
+            background: var(--white); color: var(--black);
+        }
+        .form-group textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--navy);
+        }
+        .helper { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+        .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .chip {
+            padding: 6px 10px; border-radius: var(--radius-full);
+            border: 1px solid var(--light-gray); background: var(--off-white);
+            font-size: 11px; font-weight: 600; cursor: pointer;
+            color: var(--dark-gray);
+        }
+        .chip:hover { background: var(--light-gray); }
+
+        /* Type pills */
+        .type-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .type-pill {
+            padding: 8px 12px; border-radius: var(--radius-full);
+            border: 1px solid var(--light-gray); background: var(--white);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .type-pill.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+        /* Recipient search */
+        .recipient-search-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .recipient-search-row input {
+            flex: 1; padding: 11px 12px;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        .recipient-result-list {
+            max-height: 240px; overflow-y: auto;
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            background: var(--white);
+        }
+        .recipient-result {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-bottom: 1px solid var(--light-gray);
+            cursor: pointer;
+        }
+        .recipient-result:last-child { border-bottom: none; }
+        .recipient-result:hover { background: var(--off-white); }
+        .recipient-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--black); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 12px; overflow: hidden; flex-shrink: 0;
+        }
+        .recipient-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .recipient-info { flex: 1; min-width: 0; }
+        .recipient-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .recipient-pos { font-size: 11px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .badge-internal { background: #e8f7ee; color: #146a3c; }
+        .badge-external { background: #fff7e6; color: #b45309; }
+        .recipient-badge {
+            padding: 3px 8px; border-radius: var(--radius-full);
+            font-size: 9px; font-weight: 800; text-transform: uppercase;
+        }
+
+        .selected-recipients {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+            min-height: 32px;
+        }
+        .selected-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 10px; border-radius: var(--radius-full);
+            background: var(--navy); color: var(--white);
+            font-size: 12px; font-weight: 700;
+        }
+        .selected-chip button {
+            color: white; background: transparent; font-size: 14px;
+            display: inline-flex; align-items: center;
+        }
+
+        /* Attachments */
+        .attachment-zone {
+            border: 2px dashed var(--light-gray); border-radius: var(--radius-md);
+            padding: 18px 14px; text-align: center; cursor: pointer;
+            background: var(--off-white); transition: all 0.2s;
+        }
+        .attachment-zone:hover { border-color: var(--navy); background: var(--white); }
+        .attachment-zone i { font-size: 28px; color: var(--gray); display: block; margin-bottom: 4px; }
+        .attachment-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+        .attachment-item {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 8px 10px;
+            background: #eff6ff; border-left: 3px solid var(--primary-blue);
+            border-radius: var(--radius-sm); font-size: 12px;
+        }
+        .attachment-item .info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+        .attachment-item .info i { font-size: 18px; color: var(--primary-blue); }
+        .attachment-item .info span {
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+        }
+        .attachment-item .remove { color: var(--error-red); font-size: 16px; cursor: pointer; }
+
+        /* Privacy block */
+        .privacy-block {
+            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
+            padding: 14px; background: var(--off-white); margin-bottom: 12px;
+        }
+        .privacy-block h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .privacy-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .privacy-option {
+            padding: 10px; border-radius: var(--radius-md);
+            border: 1px solid var(--light-gray); background: var(--white);
+            cursor: pointer; text-align: center;
+        }
+        .privacy-option.active { border-color: var(--navy); background: var(--navy); color: var(--white); }
+        .privacy-option strong { display: block; font-size: 12.5px; font-weight: 800; }
+        .privacy-option span { font-size: 10.5px; display: block; margin-top: 2px; opacity: 0.8; }
+        .privacy-option.active span { opacity: 0.85; }
+
+        .privacy-warning {
+            margin-top: 10px; padding: 8px 10px;
+            background: #fff7e6; border-left: 3px solid #b45309;
+            border-radius: var(--radius-sm);
+            font-size: 11.5px; color: #92400e; line-height: 1.45;
+        }
+        .privacy-warning.danger { background: #ffebee; border-color: var(--error-red); color: #b71c1c; }
+        .privacy-warning.ok { background: #e8f7ee; border-color: var(--success-green); color: #146a3c; }
+
+        /* Priority */
+        .priority-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .priority-option {
+            padding: 8px 12px; border-radius: var(--radius-full);
+            border: 1px solid var(--light-gray); background: var(--white);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .priority-option.active { background: var(--navy); color: white; border-color: var(--navy); }
+        .priority-option.emergency.active { background: var(--error-red); border-color: var(--error-red); }
+        .priority-option.high.active { background: #b45309; border-color: #b45309; }
+
+        /* Submit */
+        .btn {
+            padding: 12px 16px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            border: 1px solid transparent;
+        }
+        .btn-primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
+        .btn-primary:hover { background: var(--black); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: var(--white); color: var(--black); border-color: var(--light-gray); }
+        .btn-secondary:hover { background: var(--off-white); }
+        .btn-danger { background: #ffebee; color: var(--error-red); border-color: #ffcdd2; }
+        .btn-full { width: 100%; }
+
+        /* Case cards */
+        .case-card {
+            background: var(--white); border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px;
+        }
+        .case-card-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 8px; margin-bottom: 6px;
+        }
+        .case-ref {
+            font-size: 11px; font-weight: 800; color: var(--navy);
+            font-family: 'Courier New', monospace; letter-spacing: 0.5px;
+        }
+        .case-status {
+            padding: 3px 8px; border-radius: var(--radius-full);
+            font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .status-draft { background: #eee; color: #555; }
+        .status-submitted { background: #eff6ff; color: #1e40af; }
+        .status-received { background: #eef2ff; color: #3730a3; }
+        .status-review { background: #fef3c7; color: #92400e; }
+        .status-awaiting { background: #fed7aa; color: #9a3412; }
+        .status-resolved { background: #e8f7ee; color: #146a3c; }
+        .status-contested { background: #ffebee; color: #b71c1c; }
+        .status-closed { background: #e5e7eb; color: #374151; }
+        .status-rejected { background: #f3f4f6; color: #6b7280; }
+
+        .case-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; line-height: 1.35; }
+        .case-meta { font-size: 11px; color: var(--gray); display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .case-meta span { display: inline-flex; align-items: center; gap: 3px; }
+        .case-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .case-action-btn {
+            padding: 6px 10px; border-radius: var(--radius-sm);
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white); color: var(--black);
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .case-action-btn.primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
+        .case-action-btn.danger { color: var(--error-red); border-color: #ffcdd2; background: #ffebee; }
+        .case-action-btn:hover { opacity: 0.9; }
+
+        .empty-state {
+            text-align: center; padding: 34px 18px; color: var(--gray);
+            background: var(--white); border: 1px dashed #d1d5db;
+            border-radius: var(--radius-md); font-size: 13px; line-height: 1.6;
+        }
+        .empty-state i { font-size: 38px; display: block; margin-bottom: 8px; color: #9ca3af; }
+
+        /* Case detail overlay */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px); z-index: 1000;
+            display: none; justify-content: center; align-items: flex-end;
+        }
+        .overlay.active { display: flex; }
+        .sheet {
+            background: var(--white); width: 100%; max-width: 700px;
+            max-height: 92vh; overflow-y: auto;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            padding: 20px 20px 30px;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .sheet-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 10px; border-bottom: 1px solid var(--light-gray); padding-bottom: 12px;
+        }
+        .sheet-header h3 { font-size: 16px; font-weight: 800; line-height: 1.3; }
+        .sheet-header .close-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--light-gray); display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+
+        .timeline { display: flex; flex-direction: column; gap: 8px; }
+        .tl-entry {
+            display: flex; gap: 10px;
+            padding: 10px 12px; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); background: var(--off-white);
+        }
+        .tl-icon {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: var(--navy); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; flex-shrink: 0;
+        }
+        .tl-icon.internal { background: #b45309; }
+        .tl-body { flex: 1; min-width: 0; }
+        .tl-action { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
+        .tl-meta { font-size: 10.5px; color: var(--gray); margin-bottom: 4px; }
+        .tl-comment { font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+        .tl-attachments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .tl-attach {
+            padding: 4px 8px; border-radius: 6px;
+            background: #eff6ff; font-size: 11px; font-weight: 600; color: var(--primary-blue);
+            text-decoration: none;
+        }
+
+        .internal-note-tag {
+            display: inline-block; font-size: 9px; font-weight: 800;
+            padding: 2px 6px; border-radius: 4px;
+            background: #fff7e6; color: #b45309;
+            text-transform: uppercase; letter-spacing: 0.4px;
+            margin-left: 6px;
+        }
+
+        /* Message composer inside sheet */
+        .sheet-composer {
+            display: flex; gap: 6px; align-items: flex-end;
+            border-top: 1px solid var(--light-gray); padding-top: 10px;
+        }
+        .sheet-composer textarea {
+            flex: 1; min-height: 40px; max-height: 120px;
+            padding: 10px 12px; border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); font-family: inherit;
+            font-size: 13px; outline: none; resize: vertical;
+        }
+        .sheet-composer button {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--navy); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px; flex-shrink: 0;
+        }
+
+        .clarity-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .clarity-btn {
+            padding: 8px 12px; border-radius: var(--radius-md);
+            font-size: 11.5px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--light-gray); background: var(--white);
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .clarity-btn.primary { background: var(--navy); color: white; border-color: var(--navy); }
+        .clarity-btn.danger { color: var(--error-red); border-color: #ffcdd2; background: #ffebee; }
+
+        /* Confirmation summary */
+        .summary-block {
+            background: var(--off-white); border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 10px;
+        }
+        .summary-block .lbl {
+            font-size: 10px; font-weight: 800; color: var(--gray);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+        }
+        .summary-block .val { font-size: 13px; line-height: 1.5; word-break: break-word; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: calc(var(--bottom-nav-height) + 20px);
+            left: 50%; transform: translateX(-50%);
+            background: var(--navy); color: var(--white);
+            padding: 10px 18px; border-radius: var(--radius-full);
+            font-size: 12px; font-weight: 600;
+            z-index: 2000; box-shadow: var(--shadow-lg);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Bottom nav (matches index) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-nav-height);
+            background: rgba(255,255,255,0.98); backdrop-filter: blur(12px);
+            border-top: 1px solid var(--light-gray);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 0 8px; z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--gray); font-size: 22px; flex: 1; max-width: 70px;
+            position: relative;
+        }
+        .nav-item span.nav-label { font-size: 10px; font-weight: 600; }
+        .nav-item.active { color: var(--black); }
+        .nav-item.active i { font-weight: bold; }
+        .create-btn-container { position: relative; width: 60px; display: flex; justify-content: center; align-items: center; z-index: 101; }
+        .create-btn {
+            width: 52px; height: 52px; border-radius: 50%; background: var(--primary-blue);
+            color: var(--white); display: flex; align-items: center; justify-content: center;
+            font-size: 28px; box-shadow: 0 4px 12px rgba(26,115,232,0.35);
+            margin-top: -20px;
+        }
+
+        @media (min-width: 700px) {
+            .overlay { align-items: center; }
+            .sheet { border-radius: var(--radius-lg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER (matches index) -->
+    <header>
+        <div class="brand-container" onclick="location.href='index.html'">
+            <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+                 alt="NotifyUs" class="brand-logo">
+            <div class="brand-text">
+                <h1>Notify Us We Chat</h1>
+                <p>Everything in one app</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="index.html" class="icon-btn" title="Back to Home">
+                <i class="ph ph-house"></i>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-wrap">
+
+            <!-- Active community bar -->
+            <div class="community-bar" id="communityBar">
+                <div class="active-community">
+                    <div class="community-logo" id="commLogo">C</div>
+                    <div class="community-meta">
+                        <small>Active Community</small>
+                        <strong id="commName">Loading...</strong>
+                    </div>
+                </div>
+                <button class="switch-btn" onclick="openSwitchModal()">
+                    <i class="ph ph-arrows-left-right"></i> Switch
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" data-tab="new" onclick="switchTab('new')">
+                    <i class="ph ph-plus-circle"></i> New Case
+                </button>
+                <button class="tab" data-tab="active" onclick="switchTab('active')">
+                    <i class="ph ph-folder-open"></i> Active Cases <span class="badge" id="badgeActive" style="display:none;">0</span>
+                </button>
+                <button class="tab" data-tab="history" onclick="switchTab('history')">
+                    <i class="ph ph-clock-counter-clockwise"></i> History
+                </button>
+                <button class="tab" data-tab="appeals" onclick="switchTab('appeals')">
+                    <i class="ph ph-arrow-u-up-right"></i> Appeals
+                </button>
+                <button class="tab" data-tab="public" onclick="switchTab('public')">
+                    <i class="ph ph-globe"></i> Public
+                </button>
+            </div>
+
+            <!-- NEW CASE TAB -->
+            <div id="tabNew" class="tab-panel">
+
+                <div class="card">
+                    <h2><i class="ph ph-flag"></i> Raise a Concern or Inquiry</h2>
+                    <p class="sub">This will be recorded permanently and routed to the leaders you choose. You can track progress and communicate with leaders throughout the process.</p>
+
+                    <!-- Type selector -->
+                    <div class="section-label">What do you want to do?</div>
+                    <div class="type-pills" id="typePills">
+                        <div class="type-pill active" data-type="concern">Concern / Complaint</div>
+                        <div class="type-pill" data-type="inquiry">Inquiry / Question</div>
+                        <div class="type-pill" data-type="request">Request for Action</div>
+                        <div class="type-pill" data-type="grievance">Grievance</div>
+                        <div class="type-pill" data-type="incident">Incident Report</div>
+                        <div class="type-pill" data-type="suggestion">Suggestion</div>
+                        <div class="type-pill" data-type="appeal">Appeal / Review</div>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label>Subject / Title <span style="color:var(--error-red);">*</span></label>
+                        <input type="text" id="concernTitle" maxlength="150"
+                               placeholder="e.g. Delayed release of examination results">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label>Category <span style="color:var(--error-red);">*</span></label>
+                        <select id="concernCategory" onchange="updateSubcategories()">
+                            <option value="">Select a category...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Subcategory</label>
+                        <select id="concernSubcategory">
+                            <option value="">Select subcategory (optional)</option>
+                        </select>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label>Detailed Description <span style="color:var(--error-red);">*</span></label>
+                        <textarea id="concernDescription"
+                                  placeholder="Explain what happened, where, when, who is involved, and what action you would like taken."></textarea>
+                        <div class="helper">Provide as much detail as possible — this helps leaders act faster.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Where did it happen?</label>
+                        <input type="text" id="concernLocation" placeholder="e.g. Faculty of Health Sciences, Block B">
+                    </div>
+
+                    <div class="form-group">
+                        <label>When did it happen?</label>
+                        <input type="date" id="concernWhen">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Who or which office is involved? (optional)</label>
+                        <input type="text" id="concernOfficeInvolved" placeholder="e.g. Finance Office, Registrar">
+                    </div>
+
+                    <div class="form-group">
+                        <label>What action would you like taken?</label>
+                        <textarea id="concernExpectedAction" placeholder="e.g. Investigate the delay and publish a new date for results"></textarea>
+                    </div>
+
+                    <!-- Attachments -->
+                    <div class="form-group">
+                        <label>Evidence / Attachments (optional, multiple)</label>
+                        <div class="attachment-zone" onclick="document.getElementById('fileInput').click()">
+                            <i class="ph ph-upload-simple"></i>
+                            <strong>Click to attach files</strong>
+                            <div class="helper">Photos, videos, PDFs, documents. Max 25 MB per file.</div>
+                        </div>
+                        <div class="attachment-list" id="attachmentList"></div>
+                        <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none;">
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="form-group">
+                        <label>Priority / Urgency</label>
+                        <div class="priority-row">
+                            <button type="button" class="priority-option" data-priority="low">Low</button>
+                            <button type="button" class="priority-option active" data-priority="normal">Normal</button>
+                            <button type="button" class="priority-option high" data-priority="high">High</button>
+                            <button type="button" class="priority-option emergency" data-priority="emergency">Emergency</button>
+                        </div>
+                        <div class="helper" id="priorityWarning" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <!-- Recipients -->
+                <div class="card">
+                    <h2><i class="ph ph-users"></i> Who Should Receive This?</h2>
+                    <p class="sub">Select one or more leaders or offices. Search leaders within this community or outside where applicable.</p>
+
+                    <div class="recipient-search-row">
+                        <input type="text" id="recipientSearch" placeholder="Search leaders by name or position..." oninput="searchRecipients()">
+                    </div>
+                    <div class="recipient-result-list" id="recipientResults">
+                        <div class="empty-state" style="border:none; padding:20px;">Start typing to find leaders.</div>
+                    </div>
+
+                    <div class="section-label" style="margin-top:14px;">Selected Recipients</div>
+                    <div class="selected-recipients" id="selectedRecipients">
+                        <span style="font-size:11.5px; color:var(--gray);">No recipients selected yet.</span>
+                    </div>
+                    <div class="helper">At least one recipient is required.</div>
+                </div>
+
+                <!-- Privacy -->
+                <div class="card">
+                    <h2><i class="ph ph-lock-key"></i> Privacy & Identity</h2>
+                    <p class="sub">Two independent choices — who can see your concern, and whether your identity is revealed.</p>
+
+                    <div class="privacy-block">
+                        <h4>Who can see this concern?</h4>
+                        <div class="privacy-options">
+                            <div class="privacy-option active" data-visibility="private" onclick="selectVisibility('private')">
+                                <strong>Private</strong>
+                                <span>Only selected recipients and administrators</span>
+                            </div>
+                            <div class="privacy-option" data-visibility="public" onclick="selectVisibility('public')">
+                                <strong>Public</strong>
+                                <span>Visible to members of this community</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="privacy-block">
+                        <h4>Should your identity be revealed?</h4>
+                        <div class="privacy-options">
+                            <div class="privacy-option active" data-identity="identified" onclick="selectIdentity('identified')">
+                                <strong>Identified</strong>
+                                <span>Recipients see your name and profile</span>
+                            </div>
+                            <div class="privacy-option" data-identity="anonymous" onclick="selectIdentity('anonymous')">
+                                <strong>Anonymous</strong>
+                                <span>Your name is hidden from recipients and viewers</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="privacy-warning" id="privacyWarning">
+                        <strong>Note:</strong> Even in anonymous mode, Notify Us retains your account ID for accountability and case ownership. Authorised platform administrators may access it under strict policy.
+                    </div>
+
+                    <div class="privacy-warning ok" id="publicPreviewNote" style="display:none;">
+                        <strong>Public preview:</strong> Your concern will appear on the Public Concerns board for community members. You can still be anonymous.
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="submitConcern()">
+                    <i class="ph ph-paper-plane-right"></i> Review & Submit
+                </button>
+
+            </div>
+
+            <!-- ACTIVE CASES TAB -->
+            <div id="tabActive" class="tab-panel" style="display:none;">
+                <div id="activeCasesList">
+                    <div class="empty-state">Loading active cases...</div>
+                </div>
+            </div>
+
+            <!-- HISTORY TAB -->
+            <div id="tabHistory" class="tab-panel" style="display:none;">
+                <div id="historyCasesList">
+                    <div class="empty-state">Loading history...</div>
+                </div>
+            </div>
+
+            <!-- APPEALS TAB -->
+            <div id="tabAppeals" class="tab-panel" style="display:none;">
+                <div id="appealsCasesList">
+                    <div class="empty-state">Loading appeals...</div>
+                </div>
+            </div>
+
+            <!-- PUBLIC TAB -->
+            <div id="tabPublic" class="tab-panel" style="display:none;">
+                <div id="publicCasesList">
+                    <div class="empty-state">Loading public concerns...</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Case detail overlay -->
+    <div class="overlay" id="caseOverlay" onclick="closeCaseOverlay()">
+        <div class="sheet" id="caseSheet" onclick="event.stopPropagation()">
+            <!-- Injected via JS -->
+        </div>
+    </div>
+
+    <!-- Review & Submit overlay -->
+    <div class="overlay" id="reviewOverlay" onclick="closeReviewOverlay()">
+        <div class="sheet" id="reviewSheet" onclick="event.stopPropagation()">
+            <!-- Injected via JS -->
+        </div>
+    </div>
+
+    <!-- Switch community overlay -->
+    <div class="overlay" id="switchOverlay" onclick="closeSwitchModal()">
+        <div class="sheet" onclick="event.stopPropagation()" style="max-width:500px;">
+            <div class="sheet-header">
+                <h3>Switch Community</h3>
+                <button class="close-btn" onclick="closeSwitchModal()"><i class="ph ph-x"></i></button>
+            </div>
+            <div id="switchList"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Bottom navigation (matches index) -->
+    <nav class="bottom-nav">
+        <button class="nav-item" onclick="location.href='index.html'">
+            <i class="ph ph-house"></i>
+            <span class="nav-label">Notices</span>
+        </button>
+        <button class="nav-item" onclick="location.href='chats.html'">
+            <i class="ph ph-chat-circle"></i>
+            <span class="nav-label">Chats</span>
+        </button>
+        <div class="create-btn-container">
+            <button class="create-btn" onclick="location.href='create.html'">
+                <i class="ph ph-plus"></i>
+            </button>
+        </div>
+        <button class="nav-item" onclick="location.href='posts.html'">
+            <i class="ph ph-file-text"></i>
+            <span class="nav-label">Posts</span>
+        </button>
+        <button class="nav-item" onclick="location.href='profile.html'">
+            <i class="ph ph-user"></i>
+            <span class="nav-label">Profile</span>
+        </button>
+    </nav>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        /* =====================================================
+           1. FIREBASE CONFIG
+        ===================================================== */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+            authDomain: "notify-us-we-chat.firebaseapp.com",
+            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+            projectId: "notify-us-we-chat",
+            storageBucket: "notify-us-we-chat.firebasestorage.app",
+            messagingSenderId: "791536387032",
+            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+            measurementId: "G-0PL9C5GG1W"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const FV = firebase.firestore.FieldValue;
+
+        const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+        const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        const initials = n => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+        function fmtDate(v) {
+            if (!v) return "";
+            const d = v.toDate ? v.toDate() : new Date(v);
+            if (isNaN(d)) return "";
+            return d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        }
+        function fmtDateShort(v) {
+            if (!v) return "";
+            const d = v.toDate ? v.toDate() : new Date(v);
+            if (isNaN(d)) return "";
+            return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+        }
+
+        /* =====================================================
+           2. CATEGORY LIBRARY
+        ===================================================== */
+        const CATEGORIES = {
+            "Leadership and Governance": [
+                "Abuse of office","Abuse of authority","Misuse of power","Leadership misconduct",
+                "Failure to perform duties","Poor leadership","Unfair decisions","Lack of accountability",
+                "Conflict of interest","Mismanagement","Constitutional violations",
+                "Failure to follow institutional procedures","Unfair appointment or dismissal",
+                "Discrimination in leadership decisions"
+            ],
+            "Administration and Management": [
+                "Administrative delays","Poor service delivery","Negligence","Inefficiency",
+                "Missing documentation","Unanswered applications","Poor communication",
+                "Unfair administrative decisions","Office accessibility","Improper handling of records"
+            ],
+            "Finance and Resources": [
+                "Financial mismanagement","Suspected fraud","Unauthorised expenditure","Missing funds",
+                "Unfair charges","Unclear fees","Unpaid allowances","Unpaid salaries",
+                "Procurement irregularities","Misuse of organisational resources",
+                "Budget transparency","Financial accountability"
+            ],
+            "Human Rights, Equality and Fairness": [
+                "Discrimination","Harassment","Bullying","Intimidation","Victimisation",
+                "Unfair treatment","Violation of privacy","Denial of rights",
+                "Gender-based discrimination","Disability discrimination","Unfair disciplinary action"
+            ],
+            "Safety and Security": [
+                "Physical safety concerns","Threats","Violence","Theft","Property damage",
+                "Unsafe facilities","Fire hazards","Emergency preparedness",
+                "Cybersecurity concerns","Data breaches","Security personnel misconduct"
+            ],
+            "Education and Academic Affairs": [
+                "Unfair examination practices","Examination irregularities","Missing marks",
+                "Delayed results","Lecturer misconduct","Unfair grading","Academic discrimination",
+                "Timetable problems","Missing academic resources","Poor teaching quality",
+                "Research misconduct","Student welfare concerns"
+            ],
+            "Health and Healthcare Services": [
+                "Poor healthcare services","Medical negligence allegations","Unprofessional conduct",
+                "Delayed treatment","Medicine availability","Patient confidentiality",
+                "Unsafe healthcare environments","Discrimination in healthcare",
+                "Health facility management","Public health concerns"
+            ],
+            "Employment and Human Resources": [
+                "Workplace harassment","Unfair dismissal","Unfair recruitment",
+                "Delayed remuneration","Poor working conditions","Contract disputes",
+                "Workplace discrimination","Staff welfare","Leave disputes",
+                "Unfair promotion decisions"
+            ],
+            "Infrastructure and Facilities": [
+                "Water supply","Electricity","Roads","Buildings","Sanitation","Toilets",
+                "Drainage","Waste management","Internet connectivity","Equipment maintenance",
+                "Accessibility","Housing and accommodation"
+            ],
+            "Communication and Technology": [
+                "Poor communication","Unanswered messages","System failures","Website problems",
+                "Account access","Data protection","Unauthorised access","Technology misuse",
+                "Digital service delivery"
+            ],
+            "Community and Social Welfare": [
+                "Community disputes","Land-related concerns","Environmental degradation",
+                "Public service concerns","Community development","Vulnerable persons' welfare",
+                "Social exclusion","Cultural conflicts","Public resource management"
+            ],
+            "Membership and Organisational Affairs": [
+                "Membership disputes","Unfair suspension","Unfair removal","Registration problems",
+                "Election irregularities","Voting disputes","Representation",
+                "Membership rights","Unfair access to opportunities"
+            ],
+            "Ethics and Professional Conduct": [
+                "Conflict of interest","Professional misconduct","Breach of ethical standards",
+                "Corruption allegations","Unprofessional behaviour",
+                "Abuse of confidential information","False representation"
+            ],
+            "General": ["Other concern","General inquiry","Unclassified issue"]
+        };
+
+        /* =====================================================
+           3. STATE
+        ===================================================== */
+        let currentUser = null;
+        let userProfile = {};
+        let activeCommunity = null;
+        let userCommunities = [];
+        let allUsers = [];
+        let concernCounter = 0; // For reference number generation
+
+        let concernType = "concern";
+        let priority = "normal";
+        let visibility = "private";   // 'private' | 'public'
+        let identity = "identified";  // 'identified' | 'anonymous'
+
+        let attachments = [];
+        let selectedRecipients = [];
+
+        let activeCaseListener = null;
+        let activeCaseId = null;
+
+        // Cache community leaders
+        let communityLeaders = []; // [{ uid, fullName, email, position, photoURL, level, office, isExternal }]
+
+        /* =====================================================
+           4. INIT
+        ===================================================== */
+        auth.onAuthStateChanged(async user => {
+            if (!user) {
+                location.replace("login.html");
+                return;
+            }
+            currentUser = user;
+
+            try {
+                const snap = await db.collection("users").doc(user.uid).get();
+                if (snap.exists) userProfile = snap.data();
+            } catch (e) { console.warn(e); }
+
+            await loadUserCommunities();
+            populateCategories();
+            bindTypePills();
+            bindPriority();
+            bindAttachmentInput();
+            renderSelectedRecipients();
+            bindReviewDraft();
+
+            // Load active cases badge count
+            refreshCaseBadges();
+        });
+
+        /* =====================================================
+           5. LOAD COMMUNITIES
+        ===================================================== */
+        async function loadUserCommunities() {
+            try {
+                const msSnap = await db.collection("memberships").where("userId","==",currentUser.uid).get();
+                if (msSnap.empty) {
+                    $("commName").textContent = "No Community Joined";
+                    $("commLogo").textContent = "?";
+                    return;
+                }
+
+                const orgIds = [...new Set(msSnap.docs.map(d => d.data().organisationId).filter(Boolean))];
+                const resolved = await Promise.all(orgIds.map(async id => {
+                    let doc = await db.collection("organisations").doc(id).get();
+                    if (!doc.exists) {
+                        const q = await db.collection("organisations").where("id","==",id).limit(1).get();
+                        if (!q.empty) doc = q.docs[0];
+                    }
+                    return doc.exists ? { id: doc.id, ...doc.data() } : null;
+                }));
+
+                userCommunities = resolved.filter(Boolean);
+
+                if (!userCommunities.length) {
+                    $("commName").textContent = "No Community Joined";
+                    $("commLogo").textContent = "?";
+                    return;
+                }
+
+                let targetId = userProfile.activeCommunityId;
+                let active = userCommunities.find(c => c.id === targetId || c.id.includes?.(targetId));
+                if (!active) active = userCommunities[0];
+                activeCommunity = active;
+
+                if (userProfile.activeCommunityId !== activeCommunity.id) {
+                    await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: activeCommunity.id });
+                    userProfile.activeCommunityId = activeCommunity.id;
+                }
+
+                renderCommunityBar();
+                await loadCommunityLeaders();
+
+            } catch (err) {
+                console.error("load communities:", err);
+            }
+        }
+
+        function renderCommunityBar() {
+            if (!activeCommunity) return;
+            $("commName").textContent = activeCommunity.name || "Community";
+            $("commLogo").innerHTML = activeCommunity.logoUrl
+                ? `<img src="${esc(activeCommunity.logoUrl)}" alt="">`
+                : initials(activeCommunity.name);
+        }
+
+        window.openSwitchModal = function() {
+            const list = $("switchList");
+            if (!userCommunities.length) {
+                list.innerHTML = `<div class="empty-state" style="border:none;">You have not joined any communities yet.</div>`;
+            } else {
+                list.innerHTML = userCommunities.map(c => {
+                    const logo = c.logoUrl
+                        ? `<img src="${esc(c.logoUrl)}" alt="">`
+                        : initials(c.name);
+                    const active = activeCommunity && c.id === activeCommunity.id;
+                    return `
+                        <div class="recipient-result" onclick="switchCommunity('${esc(c.id)}')">
+                            <div class="recipient-avatar" style="border-radius:8px;">${logo}</div>
+                            <div class="recipient-info">
+                                <div class="recipient-name">${esc(c.name)}</div>
+                                <div class="recipient-pos">${esc(c.category || "Organisation")}</div>
+                            </div>
+                            ${active ? '<i class="ph ph-check-circle" style="font-size:20px; color:var(--navy);"></i>' : ''}
+                        </div>
+                    `;
+                }).join("");
+            }
+            $("switchOverlay").classList.add("active");
+        };
+
+        window.closeSwitchModal = function() {
+            $("switchOverlay").classList.remove("active");
+        };
+
+        window.switchCommunity = async function(orgId) {
+            const selected = userCommunities.find(c => c.id === orgId);
+            if (!selected) return;
+            activeCommunity = selected;
+            userProfile.activeCommunityId = orgId;
+
+            await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: orgId });
+            renderCommunityBar();
+            await loadCommunityLeaders();
+
+            closeSwitchModal();
+            showToast("Switched to " + (activeCommunity.name || "community"));
+        };
+
+        /* =====================================================
+           6. LOAD LEADERS (from leadershipStructure + structureTree)
+        ===================================================== */
+        async function loadCommunityLeaders() {
+            communityLeaders = [];
+            if (!activeCommunity) return;
+
+            try {
+                // leadershipStructure: array of levels, each with office objects { title, occupantName, occupantEmail, ... }
+                const structure = Array.isArray(activeCommunity.leadershipStructure)
+                    ? activeCommunity.leadershipStructure : [];
+
+                const promises = [];
+                structure.forEach((level, lvlIndex) => {
+                    if (!Array.isArray(level)) return;
+                    level.forEach(office => {
+                        if (!office) return;
+                        promises.push((async () => {
+                            const email = (office.occupantEmail || "").trim().toLowerCase();
+                            let uid = null;
+                            let photoURL = "";
+                            let phone = "";
+
+                            if (email) {
+                                // Find user by email to attach UID & photo
+                                try {
+                                    const q = await db.collection("users").where("email","==",email).limit(1).get();
+                                    if (!q.empty) {
+                                        const u = q.docs[0];
+                                        uid = u.id;
+                                        photoURL = u.data().photoURL || "";
+                                        phone = u.data().phoneNumber || "";
+                                    }
+                                } catch (err) {}
+                            }
+
+                            communityLeaders.push({
+                                uid: uid,
+                                fullName: office.occupantName || office.title || "Leader",
+                                email: email,
+                                position: office.title || "Leader",
+                                photoURL: photoURL,
+                                phone: phone,
+                                level: lvlIndex + 1,
+                                office: office.title || "",
+                                isExternal: false,
+                                source: "leadershipStructure"
+                            });
+                        })());
+                    });
+                });
+
+                await Promise.all(promises);
+            } catch (err) {
+                console.error("load leaders:", err);
+            }
+        }
+
+        function searchRecipients() {
+            const term = $("recipientSearch").value.trim().toLowerCase();
+            const container = $("recipientResults");
+
+            const pool = communityLeaders.filter(l => l.fullName || l.position);
+
+            const filtered = pool.filter(l => {
+                const name = (l.fullName || "").toLowerCase();
+                const pos = (l.position || "").toLowerCase();
+                const email = (l.email || "").toLowerCase();
+                return !term || name.includes(term) || pos.includes(term) || email.includes(term);
+            });
+
+            // Add external option to search outside the community
+            if (term && term.length >= 2) {
+                filtered.push({
+                    uid: null, fullName: "Search external leaders for '" + term + "'",
+                    position: "Use admin lookup", email: "", isExternal: true, action: true
+                });
+            }
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="empty-state" style="border:none; padding:20px;">No leaders match your search.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((l, i) => {
+                const av = l.photoURL
+                    ? `<img src="${esc(l.photoURL)}" alt="">`
+                    : initials(l.fullName);
+                const badge = l.isExternal
+                    ? `<span class="recipient-badge badge-external">External</span>`
+                    : `<span class="recipient-badge badge-internal">Community</span>`;
+                const isSelected = selectedRecipients.some(r => r.uid && r.uid === l.uid);
+                return `
+                    <div class="recipient-result" onclick="addRecipientByIndex(${i})">
+                        <div class="recipient-avatar">${av}</div>
+                        <div class="recipient-info">
+                            <div class="recipient-name">${esc(l.fullName || "Leader")}</div>
+                            <div class="recipient-pos">${esc(l.position || "")} ${l.email ? "· " + esc(l.email) : ""}</div>
+                        </div>
+                        ${badge}
+                        ${isSelected ? '<i class="ph ph-check-circle" style="color:var(--navy); font-size:20px;"></i>' : ''}
+                    </div>
+                `;
+            }).join("");
+
+            window._lastSearchResults = filtered;
+        }
+
+        window.addRecipientByIndex = function(i) {
+            const l = window._lastSearchResults?.[i];
+            if (!l) return;
+
+            if (l.action) {
+                showToast("External leader lookup requires an administrator.");
+                return;
+            }
+
+            // prevent duplicate
+            const key = l.uid || (l.email + "|" + l.position);
+            if (selectedRecipients.some(r => (r.uid || (r.email + "|" + r.position)) === key)) {
+                showToast("Already selected.");
+                return;
+            }
+
+            selectedRecipients.push({ ...l });
+            renderSelectedRecipients();
+            searchRecipients();
+        };
+
+        window.removeRecipient = function(index) {
+            selectedRecipients.splice(index, 1);
+            renderSelectedRecipients();
+            searchRecipients();
+        };
+
+        function renderSelectedRecipients() {
+            const container = $("selectedRecipients");
+            if (!selectedRecipients.length) {
+                container.innerHTML = `<span style="font-size:11.5px; color:var(--gray);">No recipients selected yet.</span>`;
+                return;
+            }
+            container.innerHTML = selectedRecipients.map((r, i) => `
+                <span class="selected-chip">
+                    ${esc(r.fullName || r.position || "Leader")}
+                    <button onclick="removeRecipient(${i})" aria-label="Remove"><i class="ph ph-x"></i></button>
+                </span>
+            `).join("");
+        }
+
+        /* =====================================================
+           7. CATEGORIES
+        ===================================================== */
+        function populateCategories() {
+            const sel = $("concernCategory");
+            Object.keys(CATEGORIES).forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.textContent = cat;
+                sel.appendChild(opt);
+            });
+        }
+
+        window.updateSubcategories = function() {
+            const cat = $("concernCategory").value;
+            const sub = $("concernSubcategory");
+            sub.innerHTML = `<option value="">Select subcategory (optional)</option>`;
+            if (!cat || !CATEGORIES[cat]) return;
+            CATEGORIES[cat].forEach(s => {
+                const opt = document.createElement("option");
+                opt.value = s;
+                opt.textContent = s;
+                sub.appendChild(opt);
+            });
+        };
+
+        /* =====================================================
+           8. TYPE / PRIORITY / PRIVACY
+        ===================================================== */
+        function bindTypePills() {
+            document.querySelectorAll(".type-pill").forEach(el => {
+                el.addEventListener("click", () => {
+                    document.querySelectorAll(".type-pill").forEach(x => x.classList.remove("active"));
+                    el.classList.add("active");
+                    concernType = el.dataset.type;
+                });
+            });
+        }
+
+        function bindPriority() {
+            document.querySelectorAll(".priority-option").forEach(el => {
+                el.addEventListener("click", () => {
+                    document.querySelectorAll(".priority-option").forEach(x => x.classList.remove("active"));
+                    el.classList.add("active");
+                    priority = el.dataset.priority;
+                    const warn = $("priorityWarning");
+                    if (priority === "emergency") {
+                        warn.style.display = "block";
+                        warn.innerHTML = "<strong>Emergency notice:</strong> Submitting a concern is not a substitute for emergency services, police or immediate medical assistance. Please call the relevant emergency line.";
+                    } else {
+                        warn.style.display = "none";
+                    }
+                });
+            });
+        }
+
+        window.selectVisibility = function(v) {
+            visibility = v;
+            document.querySelectorAll("[data-visibility]").forEach(el => {
+                el.classList.toggle("active", el.dataset.visibility === v);
+            });
+            $("publicPreviewNote").style.display = v === "public" ? "block" : "none";
+        };
+
+        window.selectIdentity = function(id) {
+            identity = id;
+            document.querySelectorAll("[data-identity]").forEach(el => {
+                el.classList.toggle("active", el.dataset.identity === id);
+            });
+        };
+
+        /* =====================================================
+           9. ATTACHMENTS
+        ===================================================== */
+        function bindAttachmentInput() {
+            $("fileInput").addEventListener("change", async (e) => {
+                const files = Array.from(e.target.files || []);
+                for (const file of files) {
+                    if (file.size > 25 * 1024 * 1024) {
+                        showToast(`"${file.name}" is too large (max 25 MB). Skipped.`);
+                        continue;
+                    }
+                    showToast(`Uploading ${file.name}...`);
+                    try {
+                        const uploaded = await uploadToCloudinary(file);
+                        attachments.push(uploaded);
+                        renderAttachments();
+                    } catch (err) {
+                        console.error("Upload error:", err);
+                        showToast(`Failed to upload ${file.name}: ${err.message}`);
+                    }
+                }
+                e.target.value = "";
+            });
+        }
+
+        async function uploadToCloudinary(file) {
+            const isImage = file.type.startsWith("image/");
+            const isVideo = file.type.startsWith("video/");
+            const isAudio = file.type.startsWith("audio/");
+            const resourceType = isImage ? "image" : (isVideo || isAudio) ? "video" : "raw";
+
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+            const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+            const response = await fetch(endpoint, { method: "POST", body: formData });
+            const result = await response.json();
+            if (!response.ok || !result.secure_url) {
+                throw new Error(result.error?.message || "Upload failed");
+            }
+            return {
+                url: result.secure_url,
+                name: file.name,
+                size: file.size,
+                type: isImage ? "image" : isVideo ? "video" : isAudio ? "audio" : "file"
+            };
+        }
+
+        function renderAttachments() {
+            const list = $("attachmentList");
+            list.innerHTML = attachments.map((att, idx) => {
+                const icon = att.type === "image" ? "ph-image"
+                    : att.type === "video" ? "ph-video-camera"
+                    : att.type === "audio" ? "ph-music-notes" : "ph-file";
+                return `
+                    <div class="attachment-item">
+                        <div class="info">
+                            <i class="ph ${icon}"></i>
+                            <span>${esc(att.name)}</span>
+                        </div>
+                        <button type="button" class="remove" onclick="removeAttachment(${idx})">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.removeAttachment = function(i) {
+            attachments.splice(i, 1);
+            renderAttachments();
+        };
+
+        /* =====================================================
+           10. REFERENCE NUMBER GENERATION
+        ===================================================== */
+        function deriveCommunityAbbrev(org) {
+            if (!org) return "GEN";
+            if (org.acronym) return String(org.acronym).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "GEN";
+            const name = (org.name || "").trim();
+            if (!name) return "GEN";
+            // First word initials: "Mountains of the Moon University" -> M
+            const firstWord = name.split(/\s+/)[0] || "G";
+            return firstWord.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "GEN";
+        }
+
+        async function generateCaseReference() {
+            const year = new Date().getFullYear();
+            const abbrev = deriveCommunityAbbrev(activeCommunity);
+            // Count existing concerns in this community
+            try {
+                const snap = await db.collection("concerns")
+                    .where("communityId","==",activeCommunity?.id || "none")
+                    .get();
+                const seq = (snap.size + 1).toString().padStart(5, "0");
+                return `${abbrev}-${year}-${seq}`;
+            } catch (err) {
+                // Fallback
+                const seq = Math.floor(Math.random() * 99999).toString().padStart(5, "0");
+                return `${abbrev}-${year}-${seq}`;
+            }
+        }
+
+        /* =====================================================
+           11. SUBMIT FLOW
+        ===================================================== */
+        window.submitConcern = function() {
+            // Validate
+            const title = $("concernTitle").value.trim();
+            const desc = $("concernDescription").value.trim();
+            if (!title) { showToast("Subject/Title is required."); return; }
+            if (!desc) { showToast("Detailed description is required."); return; }
+            if (!$("concernCategory").value) { showToast("Please select a category."); return; }
+            if (!selectedRecipients.length) { showToast("Please select at least one recipient."); return; }
+
+            // Build review summary
+            openReviewOverlay();
+        };
+
+        function openReviewOverlay() {
+            const recipientsHtml = selectedRecipients.map(r => `
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+                    <div class="recipient-avatar" style="width:28px; height:28px; font-size:10px;">
+                        ${r.photoURL ? `<img src="${esc(r.photoURL)}" alt="">` : initials(r.fullName)}
+                    </div>
+                    <div>
+                        <div style="font-size:12.5px; font-weight:700;">${esc(r.fullName || "Leader")}</div>
+                        <div style="font-size:11px; color:var(--gray);">${esc(r.position || "")}</div>
+                    </div>
+                </div>
+            `).join("");
+
+            const attHtml = attachments.length
+                ? attachments.map(a => `<div style="font-size:11.5px; color:var(--primary-blue);">• ${esc(a.name)}</div>`).join("")
+                : `<div style="font-size:11.5px; color:var(--gray);">No attachments.</div>`;
+
+            const privacyLabel = `${visibility === "public" ? "Public" : "Private"} • ${identity === "anonymous" ? "Anonymous" : "Identified"}`;
+
+            $("reviewSheet").innerHTML = `
+                <div class="sheet-header">
+                    <h3>Review & Confirm</h3>
+                    <button class="close-btn" onclick="closeReviewOverlay()"><i class="ph ph-x"></i></button>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Subject</div>
+                    <div class="val">${esc($("concernTitle").value.trim())}</div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Category</div>
+                    <div class="val">
+                        ${esc($("concernCategory").value)}
+                        ${$("concernSubcategory").value ? " → " + esc($("concernSubcategory").value) : ""}
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Active Community</div>
+                    <div class="val">${esc(activeCommunity?.name || "Unknown")}</div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Description</div>
+                    <div class="val">${esc($("concernDescription").value.trim())}</div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Recipients</div>
+                    <div class="val">${recipientsHtml || "None"}</div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Attachments</div>
+                    <div class="val">${attHtml}</div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Priority</div>
+                    <div class="val" style="text-transform:capitalize;">${esc(priority)}</div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="lbl">Privacy & Identity</div>
+                    <div class="val">${esc(privacyLabel)}</div>
+                </div>
+
+                <div class="privacy-warning">
+                    By submitting, this concern will be permanently recorded and cannot be deleted. You can later add comments, respond to clarifications, contest resolutions or appeal.
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="confirmSubmit()" id="confirmSubmitBtn">
+                    <i class="ph ph-check-circle"></i> Confirm & Submit
+                </button>
+            `;
+            $("reviewOverlay").classList.add("active");
+        }
+
+        window.closeReviewOverlay = function() {
+            $("reviewOverlay").classList.remove("active");
+        };
+
+        window.confirmSubmit = async function() {
+            const btn = $("confirmSubmitBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ph ph-spinner"></i> Submitting...`;
+
+            try {
+                const ref = await generateCaseReference();
+                const senderName = userProfile.fullName || currentUser.displayName || "Anonymous";
+                const senderPhoto = userProfile.photoURL || "";
+                const senderEmail = userProfile.email || currentUser.email || "";
+                const senderPhone = userProfile.phoneNumber || "";
+
+                // Leader recipient payload
+                const recipientPayload = selectedRecipients.map(r => ({
+                    uid: r.uid || null,
+                    fullName: r.fullName || "",
+                    email: r.email || "",
+                    position: r.position || "",
+                    photoURL: r.photoURL || "",
+                    isExternal: !!r.isExternal
+                }));
+
+                const concernData = {
+                    referenceNumber: ref,
+                    type: concernType,
+                    title: $("concernTitle").value.trim(),
+                    category: $("concernCategory").value,
+                    subcategory: $("concernSubcategory").value || "",
+                    description: $("concernDescription").value.trim(),
+                    location: $("concernLocation").value.trim(),
+                    when: $("concernWhen").value || "",
+                    officeInvolved: $("concernOfficeInvolved").value.trim(),
+                    expectedAction: $("concernExpectedAction").value.trim(),
+                    priority: priority,
+
+                    // Privacy / identity
+                    visibility: visibility,
+                    identity: identity,
+
+                    // Sender — always stored internally; UI hides if anonymous
+                    senderUid: currentUser.uid,
+                    senderName: identity === "identified" ? senderName : "Anonymous",
+                    senderEmail: identity === "identified" ? senderEmail : "",
+                    senderPhone: identity === "identified" ? senderPhone : "",
+                    senderPhoto: identity === "identified" ? senderPhoto : "",
+                    internalSenderName: senderName,
+                    internalSenderEmail: senderEmail,
+                    internalSenderPhoto: senderPhoto,
+
+                    // Community
+                    communityId: activeCommunity?.id || null,
+                    communityName: activeCommunity?.name || "Community",
+                    communityAbbrev: deriveCommunityAbbrev(activeCommunity),
+
+                    // Recipients
+                    recipients: recipientPayload,
+                    recipientUids: recipientPayload.map(r => r.uid).filter(Boolean),
+                    recipientEmails: recipientPayload.map(r => r.email).filter(Boolean),
+
+                    // Attachments
+                    attachments: attachments,
+
+                    // Status
+                    status: "Submitted",
+                    createdAt: FV.serverTimestamp(),
+                    updatedAt: FV.serverTimestamp(),
+                    lastActivityAt: FV.serverTimestamp(),
+                    interactionsCount: 1,
+                    pendingUserAction: false
+                };
+
+                const docRef = await db.collection("concerns").add(concernData);
+
+                // Record initial activity (immutable)
+                await db.collection("concerns").doc(docRef.id).collection("activity").add({
+                    action: "Concern Submitted",
+                    actorUid: currentUser.uid,
+                    actorName: senderName,
+                    actorRole: "sender",
+                    comment: "Case opened.",
+                    visibility: visibility === "public" ? "public" : "private",
+                    createdAt: FV.serverTimestamp()
+                });
+
+                showToast(`Submitted successfully. Reference: ${ref}`);
+
+                // Reset form
+                resetNewConcernForm();
+                closeReviewOverlay();
+
+                // Refresh active cases
+                refreshCaseBadges();
+                switchTab("active");
+
+            } catch (err) {
+                console.error("Submit error:", err);
+                alert("Failed to submit: " + err.message);
+                btn.disabled = false;
+                btn.innerHTML = `<i class="ph ph-check-circle"></i> Confirm & Submit`;
+            }
+        };
+
+        function resetNewConcernForm() {
+            $("concernTitle").value = "";
+            $("concernCategory").value = "";
+            $("concernSubcategory").innerHTML = `<option value="">Select subcategory (optional)</option>`;
+            $("concernDescription").value = "";
+            $("concernLocation").value = "";
+            $("concernWhen").value = "";
+            $("concernOfficeInvolved").value = "";
+            $("concernExpectedAction").value = "";
+            attachments = [];
+            renderAttachments();
+            selectedRecipients = [];
+            renderSelectedRecipients();
+            priority = "normal";
+            visibility = "private";
+            identity = "identified";
+            document.querySelectorAll(".priority-option").forEach(el => el.classList.toggle("active", el.dataset.priority === "normal"));
+            document.querySelectorAll("[data-visibility]").forEach(el => el.classList.toggle("active", el.dataset.visibility === "private"));
+            document.querySelectorAll("[data-identity]").forEach(el => el.classList.toggle("active", el.dataset.identity === "identified"));
+            $("publicPreviewNote").style.display = "none";
+        }
+
+        /* =====================================================
+           12. TABS
+        ===================================================== */
+        window.switchTab = function(tab) {
+            document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+            document.querySelectorAll(".tab-panel").forEach(p => p.style.display = "none");
+
+            if (tab === "new") $("tabNew").style.display = "block";
+            if (tab === "active") { $("tabActive").style.display = "block"; loadActiveCases(); }
+            if (tab === "history") { $("tabHistory").style.display = "block"; loadHistoryCases(); }
+            if (tab === "appeals") { $("tabAppeals").style.display = "block"; loadAppealsCases(); }
+            if (tab === "public") { $("tabPublic").style.display = "block"; loadPublicCases(); }
+        };
+
+        /* =====================================================
+           13. LOAD CASES
+        ===================================================== */
+        async function loadActiveCases() {
+            const container = $("activeCasesList");
+            container.innerHTML = `<div class="empty-state">Loading active cases...</div>`;
+
+            try {
+                const snap = await db.collection("concerns")
+                    .where("senderUid", "==", currentUser.uid)
+                    .orderBy("createdAt", "desc")
+                    .limit(50)
+                    .get();
+
+                const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const activeStatuses = ["Submitted","Received","Under Review","Awaiting Clarification",
+                    "Clarification Submitted","Forwarded","Assigned","In Progress",
+                    "Pending External Action","Reopened"];
+                const active = all.filter(c => activeStatuses.includes(c.status));
+
+                renderCaseList(container, active, "No active cases yet.");
+            } catch (err) {
+                console.error("load active:", err);
+                container.innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+            }
+        }
+
+        async function loadHistoryCases() {
+            const container = $("historyCasesList");
+            container.innerHTML = `<div class="empty-state">Loading history...</div>`;
+
+            try {
+                const snap = await db.collection("concerns")
+                    .where("senderUid", "==", currentUser.uid)
+                    .orderBy("createdAt", "desc")
+                    .limit(50)
+                    .get();
+                const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const doneStatuses = ["Resolved","Closed","Rejected"];
+                const done = all.filter(c => doneStatuses.includes(c.status));
+                renderCaseList(container, done, "No completed cases yet.");
+            } catch (err) {
+                container.innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+            }
+        }
+
+        async function loadAppealsCases() {
+            const container = $("appealsCasesList");
+            container.innerHTML = `<div class="empty-state">Loading appeals...</div>`;
+
+            try {
+                const snap = await db.collection("concerns")
+                    .where("senderUid", "==", currentUser.uid)
+                    .orderBy("createdAt", "desc")
+                    .limit(50)
+                    .get();
+                const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const contested = all.filter(c => c.status === "Contested / Appealed" || c.appealed);
+                renderCaseList(container, contested, "No contested cases.");
+            } catch (err) {
+                container.innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+            }
+        }
+
+        async function loadPublicCases() {
+            const container = $("publicCasesList");
+            container.innerHTML = `<div class="empty-state">Loading public concerns...</div>`;
+
+            try {
+                const snap = await db.collection("concerns")
+                    .where("visibility", "==", "public")
+                    .orderBy("createdAt", "desc")
+                    .limit(50)
+                    .get();
+                const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderCaseList(container, all, "No public concerns yet.", true);
+            } catch (err) {
+                container.innerHTML = `<div class="empty-state">Failed to load: ${esc(err.message)}</div>`;
+            }
+        }
+
+        function statusClass(status) {
+            const map = {
+                "Draft": "status-draft",
+                "Submitted": "status-submitted",
+                "Received": "status-received",
+                "Under Review": "status-review",
+                "Awaiting Clarification": "status-awaiting",
+                "Clarification Submitted": "status-awaiting",
+                "Forwarded": "status-review",
+                "Assigned": "status-review",
+                "In Progress": "status-review",
+                "Pending External Action": "status-awaiting",
+                "Resolved": "status-resolved",
+                "Contested / Appealed": "status-contested",
+                "Reopened": "status-review",
+                "Closed": "status-closed",
+                "Rejected": "status-rejected"
+            };
+            return map[status] || "status-draft";
+        }
+
+        function renderCaseList(container, cases, emptyMsg, isPublicView = false) {
+            if (!cases.length) {
+                container.innerHTML = `<div class="empty-state"><i class="ph ph-folder-open"></i>${esc(emptyMsg)}</div>`;
+                return;
+            }
+            container.innerHTML = cases.map(c => {
+                const ref = c.referenceNumber || "—";
+                const status = c.status || "Submitted";
+                const cls = statusClass(status);
+                const isOwn = c.senderUid === currentUser.uid;
+
+                const senderLabel = isPublicView
+                    ? (c.identity === "anonymous" ? "Anonymous" : esc(c.senderName || "Member"))
+                    : "";
+
+                return `
+                    <div class="case-card" onclick="openCaseDetail('${esc(c.id)}')">
+                        <div class="case-card-header">
+                            <div>
+                                <div class="case-ref">${esc(ref)}</div>
+                                <div class="case-title">${esc(c.title || "Untitled Concern")}</div>
+                            </div>
+                            <div class="case-status ${cls}">${esc(status)}</div>
+                        </div>
+                        <div class="case-meta">
+                            <span><i class="ph ph-tag"></i> ${esc(c.category || "General")}</span>
+                            <span><i class="ph ph-calendar"></i> ${fmtDate(c.createdAt)}</span>
+                            <span><i class="ph ph-users"></i> ${(c.recipients || []).length} recipient${(c.recipients || []).length === 1 ? "" : "s"}</span>
+                            ${isPublicView ? `<span><i class="ph ph-user"></i> ${senderLabel}</span>` : ""}
+                        </div>
+                        ${c.pendingUserAction && isOwn ? `<div style="font-size:11.5px; color:var(--error-red); font-weight:700; margin-bottom:6px;"><i class="ph ph-warning-circle"></i> Action required from you</div>` : ""}
+                        <div class="case-actions">
+                            <button class="case-action-btn primary" onclick="event.stopPropagation(); openCaseDetail('${esc(c.id)}')">
+                                <i class="ph ph-eye"></i> View & Track
+                            </button>
+                            ${isOwn && status === "Resolved" ? `
+                                <button class="case-action-btn danger" onclick="event.stopPropagation(); openContestPrompt('${esc(c.id)}')">
+                                    <i class="ph ph-flag"></i> Contest Resolution
+                                </button>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* =====================================================
+           14. CASE DETAIL
+        ===================================================== */
+        window.openCaseDetail = async function(caseId) {
+            activeCaseId = caseId;
+            $("caseSheet").innerHTML = `<div class="empty-state" style="border:none;">Loading case...</div>`;
+            $("caseOverlay").classList.add("active");
+
+            try {
+                const docRef = db.collection("concerns").doc(caseId);
+                const snap = await docRef.get();
+                if (!snap.exists) { showToast("Case not found."); closeCaseOverlay(); return; }
+                const data = { id: snap.id, ...snap.data() };
+
+                const isOwn = data.senderUid === currentUser.uid;
+                const recipientsHtml = (data.recipients || []).map(r => `
+                    <div style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:9999px; background:var(--off-white); border:1px solid var(--light-gray); font-size:11px; font-weight:700; margin:0 6px 6px 0;">
+                        <i class="ph ph-user"></i> ${esc(r.fullName || r.position || "Leader")}
+                    </div>
+                `).join("") || `<span style="font-size:12px;color:var(--gray);">No recipients recorded.</span>`;
+
+                const attachmentHtml = (data.attachments || []).map(a => `
+                    <a class="tl-attach" href="${esc(a.url)}" target="_blank" rel="noopener">
+                        <i class="ph ph-paperclip"></i> ${esc(a.name || "attachment")}
+                    </a>
+                `).join("");
+
+                const canRespond = isOwn && (data.status === "Awaiting Clarification" || data.status === "Pending External Action");
+                const canContest = isOwn && data.status === "Resolved" && !data.appealed;
+
+                $("caseSheet").innerHTML = `
+                    <div class="sheet-header">
+                        <div>
+                            <div class="case-ref" style="margin-bottom:4px;">${esc(data.referenceNumber || "—")}</div>
+                            <h3>${esc(data.title || "Untitled Concern")}</h3>
+                        </div>
+                        <button class="close-btn" onclick="closeCaseOverlay()"><i class="ph ph-x"></i></button>
+                    </div>
+
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                        <span class="case-status ${statusClass(data.status || "Submitted")}">${esc(data.status || "Submitted")}</span>
+                        <span style="font-size:11px; color:var(--gray); padding:3px 8px; border-radius:9999px; background:var(--off-white); border:1px solid var(--light-gray); text-transform:capitalize;">
+                            ${esc(data.visibility || "private")} • ${esc(data.identity || "identified")}
+                        </span>
+                    </div>
+
+                    <div class="summary-block">
+                        <div class="lbl">Category</div>
+                        <div class="val">${esc(data.category || "—")}${data.subcategory ? " → " + esc(data.subcategory) : ""}</div>
+                    </div>
+
+                    <div class="summary-block">
+                        <div class="lbl">Description</div>
+                        <div class="val" style="white-space:pre-wrap;">${esc(data.description || "")}</div>
+                    </div>
+
+                    <div class="summary-block">
+                        <div class="lbl">Sent to</div>
+                        <div class="val">${recipientsHtml}</div>
+                    </div>
+
+                    ${attachmentHtml ? `<div class="summary-block"><div class="lbl">Attachments</div><div class="val">${attachmentHtml}</div></div>` : ""}
+
+                    <div class="section-label" style="margin-top:10px;">Activity Timeline</div>
+                    <div class="timeline" id="caseTimeline">
+                        <div class="empty-state" style="border:none; padding:14px;">Loading timeline...</div>
+                    </div>
+
+                    ${canRespond ? `
+                        <div class="sheet-composer">
+                            <textarea id="clarificationInput" placeholder="Type your response or clarification..."></textarea>
+                            <button onclick="submitClarification('${esc(data.id)}')"><i class="ph ph-paper-plane-right"></i></button>
+                        </div>
+                    ` : ""}
+
+                    ${canContest ? `
+                        <div class="clarity-row">
+                            <button class="clarity-btn danger" onclick="openContestPrompt('${esc(data.id)}')">
+                                <i class="ph ph-flag"></i> Contest This Resolution
+                            </button>
+                        </div>
+                    ` : ""}
+                `;
+
+                // Load timeline listener
+                loadCaseTimeline(caseId);
+
+            } catch (err) {
+                console.error(err);
+                $("caseSheet").innerHTML = `<div class="empty-state" style="border:none;">Failed to load case: ${esc(err.message)}</div>`;
+            }
+        };
+
+        function loadCaseTimeline(caseId) {
+            if (activeCaseListener) activeCaseListener();
+
+            const container = $("caseTimeline");
+            activeCaseListener = db.collection("concerns").doc(caseId)
+                .collection("activity")
+                .orderBy("createdAt", "asc")
+                .onSnapshot(snapshot => {
+                    if (snapshot.empty) {
+                        container.innerHTML = `<div class="empty-state" style="border:none; padding:14px;">No timeline entries yet.</div>`;
+                        return;
+                    }
+                    container.innerHTML = snapshot.docs.map(doc => {
+                        const a = doc.data();
+                        const isInternal = a.visibility === "internal";
+
+                        // Internal notes hidden from non-administrators (we assume sender here)
+                        if (isInternal) return "";
+
+                        const icon = a.action?.toLowerCase().includes("resolv") ? "ph-check-circle"
+                            : a.action?.toLowerCase().includes("clarif") ? "ph-question"
+                            : a.action?.toLowerCase().includes("forward") ? "ph-arrow-right"
+                            : a.action?.toLowerCase().includes("assign") ? "ph-user-plus"
+                            : a.action?.toLowerCase().includes("appeal") ? "ph-flag"
+                            : "ph-chat-circle";
+
+                        const attachHtml = (a.attachments || []).map(at => `
+                            <a class="tl-attach" href="${esc(at.url)}" target="_blank" rel="noopener">
+                                <i class="ph ph-paperclip"></i> ${esc(at.name || "file")}
+                            </a>
+                        `).join("");
+
+                        return `
+                            <div class="tl-entry">
+                                <div class="tl-icon"><i class="ph ${icon}"></i></div>
+                                <div class="tl-body">
+                                    <div class="tl-action">
+                                        ${esc(a.action || "Activity")}
+                                        ${isInternal ? `<span class="internal-note-tag">Internal</span>` : ""}
+                                    </div>
+                                    <div class="tl-meta">
+                                        ${esc(a.actorName || "System")}
+                                        ${a.actorRole ? ` • ${esc(a.actorRole)}` : ""}
+                                        • ${fmtDate(a.createdAt)}
+                                    </div>
+                                    ${a.comment ? `<div class="tl-comment">${esc(a.comment)}</div>` : ""}
+                                    ${attachHtml ? `<div class="tl-attachments">${attachHtml}</div>` : ""}
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }, err => {
+                    console.error("timeline error:", err);
+                    container.innerHTML = `<div class="empty-state" style="border:none; padding:14px;">Failed to load timeline.</div>`;
+                });
+        }
+
+        window.closeCaseOverlay = function() {
+            $("caseOverlay").classList.remove("active");
+            if (activeCaseListener) { activeCaseListener(); activeCaseListener = null; }
+            activeCaseId = null;
+        };
+
+        /* =====================================================
+           15. CLARIFICATION RESPONSE
+        ===================================================== */
+        window.submitClarification = async function(caseId) {
+            const input = $("clarificationInput");
+            const text = input.value.trim();
+            if (!text) { showToast("Type a response before sending."); return; }
+
+            try {
+                await db.collection("concerns").doc(caseId).collection("activity").add({
+                    action: "Clarification Submitted",
+                    actorUid: currentUser.uid,
+                    actorName: userProfile.fullName || currentUser.displayName || "User",
+                    actorRole: "sender",
+                    comment: text,
+                    visibility: "private",
+                    createdAt: FV.serverTimestamp()
+                });
+
+                await db.collection("concerns").doc(caseId).update({
+                    status: "Clarification Submitted",
+                    pendingUserAction: false,
+                    lastActivityAt: FV.serverTimestamp(),
+                    updatedAt: FV.serverTimestamp(),
+                    interactionsCount: FV.increment(1)
+                });
+
+                input.value = "";
+                showToast("Clarification submitted.");
+            } catch (err) {
+                console.error(err);
+                alert("Failed to submit: " + err.message);
+            }
+        };
+
+        /* =====================================================
+           16. CONTEST / APPEAL
+        ===================================================== */
+        window.openContestPrompt = async function(caseId) {
+            const reason = prompt("Why are you contesting this resolution? (Required)");
+            if (!reason || !reason.trim()) return;
+
+            try {
+                await db.collection("concerns").doc(caseId).collection("activity").add({
+                    action: "Resolution Contested",
+                    actorUid: currentUser.uid,
+                    actorName: userProfile.fullName || currentUser.displayName || "User",
+                    actorRole: "sender",
+                    comment: reason.trim(),
+                    visibility: "private",
+                    createdAt: FV.serverTimestamp()
+                });
+
+                await db.collection("concerns").doc(caseId).update({
+                    status: "Contested / Appealed",
+                    appealed: true,
+                    appealedAt: FV.serverTimestamp(),
+                    lastActivityAt: FV.serverTimestamp(),
+                    updatedAt: FV.serverTimestamp(),
+                    interactionsCount: FV.increment(1)
+                });
+
+                showToast("Contest recorded. A new leader will review the appeal.");
+                closeCaseOverlay();
+                loadAppealsCases();
+            } catch (err) {
+                console.error(err);
+                alert("Failed to contest: " + err.message);
+            }
+        };
+
+        /* =====================================================
+           17. BADGE COUNTS
+        ===================================================== */
+        async function refreshCaseBadges() {
+            try {
+                const snap = await db.collection("concerns")
+                    .where("senderUid", "==", currentUser.uid)
+                    .where("pendingUserAction", "==", true)
+                    .get();
+                const count = snap.size;
+                const badge = $("badgeActive");
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = "inline-flex";
+                } else {
+                    badge.style.display = "none";
+                }
+            } catch (err) {
+                console.warn(err);
+            }
+        }
+
+        /* =====================================================
+           18. DRAFT AUTOSAVE (Lightweight localStorage)
+        ===================================================== */
+        function bindReviewDraft() {
+            const ids = ["concernTitle","concernCategory","concernSubcategory","concernDescription",
+                         "concernLocation","concernWhen","concernOfficeInvolved","concernExpectedAction"];
+            ids.forEach(id => {
+                const el = $(id);
+                if (!el) return;
+                el.addEventListener("input", () => {
+                    const draft = {};
+                    ids.forEach(k => draft[k] = $(k)?.value || "");
+                    try {
+                        localStorage.setItem("concernDraft_" + currentUser.uid, JSON.stringify(draft));
+                    } catch {}
+                });
+            });
+
+            // Restore if available
+            try {
+                const raw = localStorage.getItem("concernDraft_" + currentUser.uid);
+                if (raw) {
+                    const draft = JSON.parse(raw);
+                    ids.forEach(k => { if (draft[k] && $(k)) $(k).value = draft[k]; });
+                    if (draft.concernCategory) updateSubcategories();
+                    if (draft.concernSubcategory && $("concernSubcategory")) $("concernSubcategory").value = draft.concernSubcategory;
+                }
+            } catch {}
+        }
+
+        /* =====================================================
+           19. TOAST
+        ===================================================== */
+        function showToast(msg) {
+            const t = $("toast");
+            t.textContent = msg;
+            t.classList.add("show");
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+        }
+
+        /* =====================================================
+           20. GLOBAL EXPORTS
+        ===================================================== */
+        window.searchRecipients = searchRecipients;
+        window.showToast = showToast;
+    </script>
+</body>
+</html>
