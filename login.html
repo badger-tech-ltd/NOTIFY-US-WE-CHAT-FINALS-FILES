@@ -516,9 +516,7 @@
 
   <script type="module">
 
-    import {
-      initializeApp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
     import {
       getAuth,
@@ -534,7 +532,13 @@
       doc,
       getDoc,
       setDoc,
-      serverTimestamp
+      serverTimestamp,
+      collection,
+      query,
+      where,
+      getDocs,
+      runTransaction,
+      writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
@@ -551,8 +555,8 @@
     };
 
 
-    // INITIALIZE FIREBASE
-    const app = initializeApp(firebaseConfig);
+    // INITIALIZE FIREBASE WITHOUT DUPLICATING THE APP
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -561,18 +565,13 @@
     const form = document.getElementById("loginForm");
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
-
     const submitBtn = document.getElementById("submitBtn");
     const messageBox = document.getElementById("formMessage");
     const resendArea = document.getElementById("resendArea");
-
     const resendButton = document.getElementById("resendVerification");
 
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
+    document.getElementById("year").textContent = new Date().getFullYear();
 
-
-    // CURRENT UNVERIFIED USER
     let unverifiedUser = null;
 
 
@@ -587,11 +586,8 @@
       messageBox.className = "message";
     }
 
-
-    // LOADING
     function setLoading(loading) {
       submitBtn.disabled = loading;
-
       submitBtn.innerHTML = loading
         ? '<span class="spinner"></span>Please wait...'
         : "Sign In";
@@ -600,18 +596,12 @@
 
     // PASSWORD VISIBILITY
     document.getElementById("togglePassword").addEventListener("click", () => {
-
       const button = document.getElementById("togglePassword");
       const show = passwordInput.type === "password";
 
       passwordInput.type = show ? "text" : "password";
-
       button.setAttribute("aria-pressed", String(show));
-
-      button.setAttribute(
-        "aria-label",
-        show ? "Hide password" : "Show password"
-      );
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
 
       button.innerHTML = show
         ? `<svg viewBox="0 0 24 24">
@@ -623,90 +613,238 @@
              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
              <circle cx="12" cy="12" r="3"/>
            </svg>`;
-
     });
 
 
     // FIREBASE ERROR MESSAGES
     function getErrorMessage(error) {
-
       const errors = {
-
-        "auth/invalid-email":
-          "Please enter a valid email address.",
-
-        "auth/invalid-credential":
-          "Incorrect email or password. Please check your details.",
-
-        "auth/user-not-found":
-          "No account was found with this email address.",
-
-        "auth/wrong-password":
-          "Incorrect email or password. Please try again.",
-
-        "auth/too-many-requests":
-          "Too many login attempts. Please wait and try again.",
-
-        "auth/network-request-failed":
-          "Network error. Please check your internet connection.",
-
-        "auth/user-disabled":
-          "This account has been disabled. Please contact support.",
-
-        "auth/invalid-api-key":
-          "There is a Firebase configuration problem.",
-
-        "auth/unauthorized-domain":
-          "This website domain is not authorised in Firebase."
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/invalid-credential": "Incorrect email or password. Please check your details.",
+        "auth/user-not-found": "No account was found with this email address.",
+        "auth/wrong-password": "Incorrect email or password. Please try again.",
+        "auth/too-many-requests": "Too many login attempts. Please wait and try again.",
+        "auth/network-request-failed": "Network error. Please check your internet connection.",
+        "auth/user-disabled": "This account has been disabled. Please contact support.",
+        "auth/invalid-api-key": "There is a Firebase configuration problem.",
+        "auth/unauthorized-domain": "This website domain is not authorised in Firebase."
       };
-
-      return errors[error.code] ||
-        "Unable to sign in. Please try again.";
+      return errors[error.code] || "Unable to sign in. Please try again.";
     }
 
 
-    // CREATE OR UPDATE BASIC FIRESTORE PROFILE
+    // CREATE OR UPDATE THE USER DOCUMENT ONLY AFTER EMAIL VERIFICATION.
+    // Merge preserves profile details saved elsewhere in the application.
     async function initialiseUserDocument(user) {
+      if (!user || !user.uid || !user.emailVerified) {
+        throw new Error("A verified Firebase account is required.");
+      }
 
       const userRef = doc(db, "users", user.uid);
       const snapshot = await getDoc(userRef);
+      const existing = snapshot.exists() ? snapshot.data() : {};
+
+      // Do not silently overwrite a conflicting email/UID identity record.
+      if (existing.uid && existing.uid !== user.uid) {
+        throw new Error("The account identity record does not match.");
+      }
+
+      if (
+        existing.email &&
+        user.email &&
+        existing.email.toLowerCase() !== user.email.toLowerCase()
+      ) {
+        throw new Error("The account email does not match its saved profile.");
+      }
 
       const userData = {
-
         uid: user.uid,
-
-        fullName: user.displayName || "",
-
-        email: user.email || "",
-
-        emailVerified: user.emailVerified,
-
-        role: "user",
-
-        accountStatus: "active",
-
-        authProvider: "password",
-
+        fullName: existing.fullName || user.displayName || "",
+        email: (user.email || "").toLowerCase(),
+        emailVerified: true,
+        role: existing.role || "user",
+        accountStatus: existing.accountStatus || "active",
+        authProvider: existing.authProvider || "password",
         lastLoginAt: serverTimestamp()
-
       };
 
-      // Only add createdAt when creating a new document.
       if (!snapshot.exists()) {
         userData.createdAt = serverTimestamp();
       }
 
-      // Merge preserves other profile fields already saved.
       await setDoc(userRef, userData, { merge: true });
+    }
 
+
+    // PROCESS REFERRAL ONLY AFTER THE REFEREE HAS VERIFIED THEIR EMAIL.
+    // Signup creates the initial pending record. This function validates and
+    // qualifies that existing record; it never creates a second referral.
+    async function processVerifiedReferral(user) {
+      if (!user || !user.emailVerified) {
+        throw new Error("Referral processing requires a verified email.");
+      }
+
+      const referralQuery = query(
+        collection(db, "referral-verification"),
+        where("refereeUID", "==", user.uid)
+      );
+
+      const referralSnapshot = await getDocs(referralQuery);
+
+      // No referral link was used, or signup could not resolve it.
+      if (referralSnapshot.empty) {
+        return { processed: false, reason: "no_referral" };
+      }
+
+      // The same new account must never qualify multiple referrers.
+      const records = referralSnapshot.docs;
+      const usableRecords = records.filter(snapshot => {
+        const data = snapshot.data() || {};
+        return (
+          data.refereeUID === user.uid &&
+          typeof data.referrerUID === "string" &&
+          data.referrerUID.trim() &&
+          data.referrerUID !== user.uid
+        );
+      });
+
+      if (!usableRecords.length) {
+        return { processed: false, reason: "invalid_referral_record" };
+      }
+
+      // If historical/retried signup writes created duplicates, retain one
+      // valid record and mark the others as duplicates.
+      const chosen = usableRecords[0];
+
+      if (records.length > 1) {
+        const batch = writeBatch(db);
+        records.filter(snapshot => snapshot.id !== chosen.id).forEach(snapshot => {
+          batch.update(snapshot.ref, {
+            status: "duplicate",
+            duplicateOf: chosen.id,
+            reviewedAt: serverTimestamp()
+          });
+        });
+        await batch.commit();
+      }
+
+      const referralData = chosen.data();
+      const referrerUID = String(referralData.referrerUID || "").trim();
+      const referrerNickname = String(referralData.referrerNickname || "")
+        .trim()
+        .replace(/^@/, "");
+
+      if (!referrerNickname || !referrerUID || referrerUID === user.uid) {
+        await runTransaction(db, async transaction => {
+          const fresh = await transaction.get(chosen.ref);
+          if (fresh.exists() && fresh.data().refereeUID === user.uid) {
+            transaction.update(chosen.ref, {
+              status: "invalid",
+              reviewedAt: serverTimestamp()
+            });
+          }
+        });
+        return { processed: false, reason: "invalid_referral_record" };
+      }
+
+      // Re-check that the nickname still belongs to the same referrer.
+      const usernameRef = doc(db, "usernames", referrerNickname.toLowerCase());
+      const usernameSnapshot = await getDoc(usernameRef);
+
+      if (
+        !usernameSnapshot.exists() ||
+        String(usernameSnapshot.data().uid || "") !== referrerUID
+      ) {
+        await runTransaction(db, async transaction => {
+          const fresh = await transaction.get(chosen.ref);
+          if (fresh.exists() && fresh.data().refereeUID === user.uid) {
+            transaction.update(chosen.ref, {
+              status: "invalid",
+              qualificationNote: "referrer_identity_check_failed",
+              reviewedAt: serverTimestamp()
+            });
+          }
+        });
+        return { processed: false, reason: "referrer_identity_check_failed" };
+      }
+
+      // The referring account must also have a valid NotifyUs user profile.
+      const referrerUserRef = doc(db, "users", referrerUID);
+      const referrerUserSnapshot = await getDoc(referrerUserRef);
+
+      if (!referrerUserSnapshot.exists()) {
+        return { processed: false, reason: "referrer_profile_not_ready" };
+      }
+
+      const referrerUser = referrerUserSnapshot.data() || {};
+      if (
+        referrerUser.uid !== referrerUID ||
+        referrerUser.emailVerified !== true ||
+        ["disabled", "suspended", "deleted", "blocked"].includes(
+          String(referrerUser.accountStatus || "").toLowerCase()
+        )
+      ) {
+        await runTransaction(db, async transaction => {
+          const fresh = await transaction.get(chosen.ref);
+          if (fresh.exists() && fresh.data().refereeUID === user.uid) {
+            transaction.update(chosen.ref, {
+              status: "invalid",
+              qualificationNote: "referrer_account_not_eligible",
+              reviewedAt: serverTimestamp()
+            });
+          }
+        });
+        return { processed: false, reason: "referrer_account_not_eligible" };
+      }
+
+      // A transaction makes qualification idempotent: repeated logins cannot
+      // create another record or repeatedly change an already-qualified one.
+      await runTransaction(db, async transaction => {
+        const fresh = await transaction.get(chosen.ref);
+
+        if (!fresh.exists()) {
+          throw new Error("Referral record no longer exists.");
+        }
+
+        const freshData = fresh.data();
+
+        if (
+          freshData.refereeUID !== user.uid ||
+          freshData.referrerUID !== referrerUID
+        ) {
+          throw new Error("Referral identity validation failed.");
+        }
+
+        if (freshData.status === "qualified") {
+          return;
+        }
+
+        if (["duplicate", "invalid", "rejected"].includes(
+          String(freshData.status || "").toLowerCase()
+        )) {
+          return;
+        }
+
+        transaction.update(chosen.ref, {
+          referrerUID,
+          referrerNickname,
+          refereeUID: user.uid,
+          refereeEmail: (user.email || "").toLowerCase(),
+          refereeEmailVerified: true,
+          status: "qualified",
+          qualificationReason: "referee_email_verified",
+          qualifiedAt: serverTimestamp(),
+          reviewedAt: serverTimestamp()
+        });
+      });
+
+      return { processed: true, reason: "verified_referral" };
     }
 
 
     // LOGIN
     form.addEventListener("submit", async (event) => {
-
       event.preventDefault();
-
       clearMessage();
       resendArea.classList.remove("show");
       unverifiedUser = null;
@@ -722,77 +860,46 @@
       setLoading(true);
 
       try {
-
-        // 1. AUTHENTICATE USER
-        const credential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
+        // 1. AUTHENTICATE
+        const credential = await signInWithEmailAndPassword(auth, email, password);
         const user = credential.user;
 
-        // 2. REFRESH EMAIL VERIFICATION STATUS
+        // 2. REFRESH EMAIL VERIFICATION FROM FIREBASE AUTH.
         await reload(user);
-
         const verifiedUser = auth.currentUser;
 
-        if (!verifiedUser.emailVerified) {
-
+        if (!verifiedUser || !verifiedUser.emailVerified) {
           unverifiedUser = verifiedUser;
 
-          // Do not allow unverified accounts into the app.
+          // Unverified accounts do not receive a users profile or qualified referral.
           await signOut(auth);
-
           setLoading(false);
 
           showMessage(
             "Your email address has not yet been verified. Please open the verification email, click the link, then return here and sign in again.",
             "error"
           );
-
           resendArea.classList.add("show");
-
           return;
         }
 
+        // 3. CREATE/UPDATE THE USER PROFILE AFTER VERIFIED EMAIL.
+        await initialiseUserDocument(verifiedUser);
 
-        // 3. INITIALISE OR UPDATE BASIC FIRESTORE USER DOCUMENT
+        // 4. PROCESS ANY REFERRAL ONLY AFTER VERIFIED EMAIL.
+        // Referral errors are logged separately and do not block ordinary login.
         try {
-
-          await initialiseUserDocument(verifiedUser);
-
-        } catch (firestoreError) {
-
-          console.error(
-            "Firestore profile initialisation error:",
-            firestoreError
-          );
-
-          // Authentication succeeded, but profile saving failed.
-          // Keep the user signed in and explain the issue.
-          showMessage(
-            "You are signed in, but we could not initialise your Firestore profile. Some features may not work until your profile is saved. Please contact support.",
-            "info"
-          );
-
-          setLoading(false);
-
-          return;
+          await processVerifiedReferral(verifiedUser);
+        } catch (referralError) {
+          console.error("Verified referral processing error:", referralError);
+          // Keep the verified user signed in; a later login can safely retry.
         }
 
-
-        // 4. LOGIN SUCCESSFUL
-        showMessage(
-          "Login successful. Welcome to NotifyUs!",
-          "success"
-        );
-
+        // 5. NORMAL LOGIN CONTINUES.
+        showMessage("Login successful. Welcome to NotifyUs!", "success");
         window.location.href = "index.html";
 
-
       } catch (error) {
-
         console.error("NotifyUs login error:", error);
 
         if (auth.currentUser) {
@@ -803,81 +910,58 @@
           }
         }
 
-        showMessage(getErrorMessage(error));
+        showMessage(
+          error.message === "The account identity record does not match." ||
+          error.message === "The account email does not match its saved profile."
+            ? "We could not safely match this account to its saved profile. Please contact NotifyUs support."
+            : getErrorMessage(error)
+        );
 
         setLoading(false);
-
       }
-
     });
 
 
     // RESEND EMAIL VERIFICATION
     resendButton.addEventListener("click", async () => {
-
       clearMessage();
 
       const email = emailInput.value.trim().toLowerCase();
       const password = passwordInput.value;
 
       if (!email || !password) {
-        showMessage(
-          "Enter your email and password first so we can identify your account."
-        );
+        showMessage("Enter your email and password first so we can identify your account.");
         return;
       }
 
       resendButton.disabled = true;
       resendButton.textContent = "Sending...";
 
-      let temporaryUser = null;
-
       try {
-
-        // Authenticate again to obtain permission to send verification.
-        const credential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        temporaryUser = credential.user;
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        const temporaryUser = credential.user;
 
         await reload(temporaryUser);
 
-        if (temporaryUser.emailVerified) {
-
+        if (auth.currentUser && auth.currentUser.emailVerified) {
           await signOut(auth);
-
           unverifiedUser = null;
           resendArea.classList.remove("show");
-
-          showMessage(
-            "Your email is already verified. You can now sign in.",
-            "success"
-          );
-
-          resendButton.disabled = false;
-          resendButton.textContent = "Resend verification email";
-
+          showMessage("Your email is already verified. You can now sign in.", "success");
           return;
         }
 
         await sendEmailVerification(temporaryUser);
-
         await signOut(auth);
-
         unverifiedUser = null;
 
         showMessage(
-          "A new verification email has been sent to " +
-          email +
+          "A new verification email has been sent to " + email +
           ". Check your inbox or Spam/Junk folder, click the link, and return here to sign in.",
           "success"
         );
 
       } catch (error) {
-
         console.error("Verification resend error:", error);
 
         if (auth.currentUser) {
@@ -891,53 +975,36 @@
         showMessage(getErrorMessage(error));
 
       } finally {
-
         resendButton.disabled = false;
         resendButton.textContent = "Resend verification email";
-
       }
-
     });
 
 
     // FORGOT PASSWORD
-    document.getElementById("forgotPassword").addEventListener(
-      "click",
-      async (event) => {
+    document.getElementById("forgotPassword").addEventListener("click", async (event) => {
+      event.preventDefault();
+      clearMessage();
 
-        event.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
 
-        clearMessage();
-
-        const email = emailInput.value.trim().toLowerCase();
-
-        if (!email) {
-          showMessage(
-            "Please enter your email address first, then select Forgot password."
-          );
-          emailInput.focus();
-          return;
-        }
-
-        try {
-
-          await sendPasswordResetEmail(auth, email);
-
-          showMessage(
-            "If an account exists for this email, a password reset link has been sent. Check your inbox and Spam/Junk folder.",
-            "success"
-          );
-
-        } catch (error) {
-
-          console.error("Password reset error:", error);
-
-          showMessage(getErrorMessage(error));
-
-        }
-
+      if (!email) {
+        showMessage("Please enter your email address first, then select Forgot password.");
+        emailInput.focus();
+        return;
       }
-    );
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage(
+          "If an account exists for this email, a password reset link has been sent. Check your inbox and Spam/Junk folder.",
+          "success"
+        );
+      } catch (error) {
+        console.error("Password reset error:", error);
+        showMessage(getErrorMessage(error));
+      }
+    });
 
   </script>
 
