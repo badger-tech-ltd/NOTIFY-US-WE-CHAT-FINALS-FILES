@@ -1,0 +1,1496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F9F9F9">
+<title>App Permissions | NotifyUs</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+:root {
+    --black:#000;
+    --dark:#222;
+    --gray:#666;
+    --light:#e5e5e5;
+    --background:#f9f9f9;
+    --white:#fff;
+    --green:#16834a;
+    --red:#d32f2f;
+    --blue:#2457d6;
+    --radius:18px;
+    --shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    font-family:Inter,sans-serif;
+    background:var(--background);
+    color:var(--black);
+    min-height:100vh;
+}
+
+button {
+    font:inherit;
+    cursor:pointer;
+}
+
+header {
+    height:64px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:0 18px;
+    background:#fff;
+    border-bottom:1px solid var(--light);
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.back-btn {
+    border:0;
+    background:transparent;
+    font-size:25px;
+    display:flex;
+    align-items:center;
+}
+
+.header-title {
+    font-size:17px;
+    font-weight:750;
+}
+
+main {
+    width:100%;
+    max-width:650px;
+    margin:auto;
+    padding:22px 17px 50px;
+}
+
+.intro {
+    margin-bottom:23px;
+}
+
+.intro h1 {
+    font-size:25px;
+    font-weight:800;
+    margin-bottom:8px;
+}
+
+.intro p {
+    color:var(--gray);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.permission-card {
+    background:#fff;
+    border:1px solid var(--light);
+    border-radius:var(--radius);
+    padding:19px;
+    margin-bottom:15px;
+    box-shadow:var(--shadow);
+}
+
+.card-top {
+    display:flex;
+    align-items:flex-start;
+    gap:13px;
+}
+
+.permission-icon {
+    width:45px;
+    height:45px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:14px;
+    background:#f2f2f2;
+    font-size:23px;
+}
+
+.permission-info {
+    flex:1;
+    min-width:0;
+}
+
+.permission-info h2 {
+    font-size:15px;
+    font-weight:750;
+    margin:2px 0 6px;
+}
+
+.permission-info p {
+    font-size:12px;
+    color:var(--gray);
+    line-height:1.6;
+}
+
+.status {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:11px;
+    font-weight:700;
+    margin-top:10px;
+    color:var(--gray);
+}
+
+.status.granted {
+    color:var(--green);
+}
+
+.status.denied {
+    color:var(--red);
+}
+
+.status.pending {
+    color:#9a6700;
+}
+
+.permission-action {
+    width:100%;
+    min-height:45px;
+    border:0;
+    border-radius:25px;
+    background:var(--black);
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    margin-top:17px;
+    padding:10px 15px;
+}
+
+.permission-action:disabled {
+    opacity:.55;
+    cursor:wait;
+}
+
+.permission-action.secondary {
+    color:var(--black);
+    background:#f0f0f0;
+}
+
+.permission-action:active {
+    transform:scale(.99);
+}
+
+.permission-note {
+    font-size:11px;
+    line-height:1.6;
+    color:var(--gray);
+    margin-top:10px;
+}
+
+.section-title {
+    font-size:15px;
+    font-weight:800;
+    margin:25px 0 12px;
+}
+
+.contact-summary {
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+}
+
+.summary-box {
+    flex:1;
+    padding:13px;
+    background:#f7f7f7;
+    border-radius:12px;
+    text-align:center;
+}
+
+.summary-box strong {
+    display:block;
+    font-size:20px;
+    margin-bottom:4px;
+}
+
+.summary-box span {
+    font-size:10px;
+    color:var(--gray);
+}
+
+.contact-list {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-top:15px;
+}
+
+.contact-item {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:11px;
+    border:1px solid var(--light);
+    border-radius:12px;
+    background:#fff;
+}
+
+.contact-avatar {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#ededed;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    flex-shrink:0;
+    overflow:hidden;
+}
+
+.contact-avatar img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.contact-details {
+    flex:1;
+    min-width:0;
+}
+
+.contact-details strong {
+    display:block;
+    font-size:12px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.contact-details small {
+    display:block;
+    color:var(--gray);
+    font-size:10px;
+    margin-top:4px;
+}
+
+.contact-action {
+    border:0;
+    border-radius:20px;
+    padding:9px 12px;
+    background:#111;
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    flex-shrink:0;
+}
+
+.contact-action.invite {
+    color:#111;
+    background:#eee;
+}
+
+.empty-state {
+    text-align:center;
+    padding:22px 10px;
+    color:var(--gray);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.message {
+    display:none;
+    padding:12px 14px;
+    margin-bottom:15px;
+    border-radius:12px;
+    background:#ededed;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.message.show {
+    display:block;
+}
+
+.message.error {
+    color:#a32121;
+    background:#fff0f0;
+}
+
+.message.success {
+    color:#126b3b;
+    background:#eaf8ef;
+}
+
+.footer-note {
+    color:var(--gray);
+    font-size:11px;
+    line-height:1.7;
+    margin-top:22px;
+    text-align:center;
+}
+
+.loader {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:#f9f9f9;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:12px;
+}
+
+.spinner {
+    width:29px;
+    height:29px;
+    border:3px solid #ddd;
+    border-top-color:#111;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {transform:rotate(360deg)}
+}
+
+[hidden] {
+    display:none !important;
+}
+
+@media(min-width:600px) {
+    main {
+        padding-top:30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="loader" id="pageLoader">
+    <div class="spinner"></div>
+    <p style="font-size:12px;color:#666">Loading permissions...</p>
+</div>
+
+<header>
+    <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='profile.html'" aria-label="Go back">
+        <i class="ph ph-arrow-left"></i>
+    </button>
+    <div class="header-title">App Permissions</div>
+</header>
+
+<main id="pageContent" hidden>
+
+    <section class="intro">
+        <h1>Your permissions</h1>
+        <p>
+            Choose what NotifyUs can access on your phone.
+            These permissions help you connect with people,
+            discover nearby communities and receive important updates.
+            You remain in control and can change your choices later.
+        </p>
+    </section>
+
+    <div class="message" id="pageMessage"></div>
+
+    <!-- LOCATION -->
+    <section class="permission-card">
+
+        <div class="card-top">
+            <div class="permission-icon">
+                <i class="ph ph-map-pin"></i>
+            </div>
+
+            <div class="permission-info">
+                <h2>Phone location</h2>
+                <p>
+                    Allows NotifyUs to identify your approximate current
+                    location so you can discover nearby people, communities,
+                    services and activities.
+                </p>
+
+                <div class="status pending" id="locationStatus">
+                    <i class="ph ph-clock"></i> Checking status...
+                </div>
+            </div>
+        </div>
+
+        <button class="permission-action" id="locationBtn">
+            Allow location access
+        </button>
+
+        <p class="permission-note">
+            Your location is saved in your private phone-locations record.
+            It is not automatically displayed to other users.
+        </p>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="permission-card">
+
+        <div class="card-top">
+            <div class="permission-icon">
+                <i class="ph ph-address-book"></i>
+            </div>
+
+            <div class="permission-info">
+                <h2>Phone contacts</h2>
+                <p>
+                    Select contacts from your phone to discover which
+                    people are already using NotifyUs and connect with them.
+                </p>
+
+                <div class="status pending" id="contactsStatus">
+                    <i class="ph ph-clock"></i> Not synchronised
+                </div>
+            </div>
+        </div>
+
+        <button class="permission-action" id="contactsBtn">
+            Select and synchronise contacts
+        </button>
+
+        <div class="contact-summary">
+            <div class="summary-box">
+                <strong id="totalContacts">0</strong>
+                <span>Selected contacts</span>
+            </div>
+
+            <div class="summary-box">
+                <strong id="registeredContacts">0</strong>
+                <span>On NotifyUs</span>
+            </div>
+
+            <div class="summary-box">
+                <strong id="unregisteredContacts">0</strong>
+                <span>Not registered</span>
+            </div>
+        </div>
+
+        <div class="contact-list" id="contactList">
+            <div class="empty-state">
+                Your selected contacts will appear here.
+            </div>
+        </div>
+
+        <p class="permission-note">
+            Your selected contact names and phone numbers are stored
+            in your account's private contacts records. NotifyUs checks
+            registered users again whenever you open this page.
+            You can stop synchronising by revoking access through your
+            account settings or clearing these records.
+        </p>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="permission-card">
+
+        <div class="card-top">
+            <div class="permission-icon">
+                <i class="ph ph-bell-ringing"></i>
+            </div>
+
+            <div class="permission-info">
+                <h2>Notifications</h2>
+                <p>
+                    Allows NotifyUs to alert you about new messages,
+                    announcements, invitations, events and important
+                    community updates.
+                </p>
+
+                <div class="status pending" id="notificationStatus">
+                    <i class="ph ph-clock"></i> Checking status...
+                </div>
+            </div>
+        </div>
+
+        <button class="permission-action" id="notificationBtn">
+            Allow notifications
+        </button>
+
+        <p class="permission-note">
+            Your permission choice is recorded in your account.
+            Actual background push delivery also requires the NotifyUs
+            push-notification service to be configured.
+        </p>
+    </section>
+
+    <p class="footer-note">
+        You can deny a permission and reconsider it later.
+        NotifyUs will check the current permission status whenever
+        you revisit this page.
+    </p>
+
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    collection,
+    getDocs,
+    query,
+    where,
+    serverTimestamp,
+    writeBatch
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+
+/* =========================================
+   1. FIREBASE CONFIGURATION
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+/* =========================================
+   2. ELEMENTS AND STATE
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let contactRecords = [];
+let isSynchronising = false;
+
+const loader = $("pageLoader");
+const pageContent = $("pageContent");
+
+function showMessage(message, type = "") {
+    const box = $("pageMessage");
+
+    box.textContent = message;
+    box.className = "message show " + type;
+}
+
+function hideMessage() {
+    $("pageMessage").className = "message";
+}
+
+function setStatus(id, text, type = "pending") {
+    const element = $(id);
+
+    element.className = "status " + type;
+
+    const icon = type === "granted"
+        ? "ph-check-circle"
+        : type === "denied"
+        ? "ph-x-circle"
+        : "ph-clock";
+
+    element.innerHTML =
+        `<i class="ph ${icon}"></i> ${text}`;
+}
+
+function setButton(id, text, disabled = false) {
+    $(id).textContent = text;
+    $(id).disabled = disabled;
+}
+
+function normalisePhone(value) {
+    if (!value) return "";
+
+    let phone = String(value).trim();
+
+    // Keep international numbers in E.164-style form.
+    phone = phone.replace(/[^\d+]/g, "");
+
+    if (phone.startsWith("00")) {
+        phone = "+" + phone.substring(2);
+    }
+
+    if (!phone.startsWith("+")) {
+        return "";
+    }
+
+    const digits = phone.replace(/\D/g, "");
+
+    if (digits.length < 7 || digits.length > 15) {
+        return "";
+    }
+
+    return "+" + digits;
+}
+
+function hashPhone(phone) {
+    // Deterministic document ID; this is not encryption.
+    let hash = 2166136261;
+
+    for (let i = 0; i < phone.length; i++) {
+        hash ^= phone.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+
+    return "contact_" + (hash >>> 0).toString(16);
+}
+
+function getInitials(name) {
+    return String(name || "?")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0] || "")
+        .join("")
+        .toUpperCase();
+}
+
+
+/* =========================================
+   3. CREATE PERMISSION RECORDS ON PAGE LOAD
+========================================= */
+
+async function initialisePermissionRecords() {
+
+    const permissionRef = doc(
+        db,
+        "users",
+        currentUser.uid,
+        "appPermissions",
+        "current"
+    );
+
+    const existing = await getDoc(permissionRef);
+
+    if (!existing.exists()) {
+        await setDoc(permissionRef, {
+            location: {
+                status: "not_requested",
+                updatedAt: serverTimestamp()
+            },
+            contacts: {
+                status: "not_requested",
+                updatedAt: serverTimestamp()
+            },
+            notifications: {
+                status: "not_requested",
+                updatedAt: serverTimestamp()
+            },
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+    }
+
+    // Create the phone-locations collection record automatically.
+    // A Firestore collection becomes visible once its first document exists.
+    const locationRef = doc(
+        db,
+        "phone-locations",
+        currentUser.uid
+    );
+
+    const locationSnap = await getDoc(locationRef);
+
+    if (!locationSnap.exists()) {
+        await setDoc(locationRef, {
+            userId: currentUser.uid,
+            permissionStatus: "not_requested",
+            latitude: null,
+            longitude: null,
+            accuracy: null,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+    }
+
+    await refreshPermissionStatuses();
+}
+
+
+async function savePermissionStatus(permission, status, extra = {}) {
+
+    const permissionRef = doc(
+        db,
+        "users",
+        currentUser.uid,
+        "appPermissions",
+        "current"
+    );
+
+    await setDoc(permissionRef, {
+        [permission]: {
+            status,
+            updatedAt: serverTimestamp(),
+            ...extra
+        },
+        updatedAt: serverTimestamp()
+    }, { merge: true });
+}
+
+
+/* =========================================
+   4. REFRESH BROWSER PERMISSION STATUSES
+========================================= */
+
+async function refreshPermissionStatuses() {
+
+    // Location
+    if (!navigator.geolocation) {
+        setStatus("locationStatus", "Not supported by this browser", "denied");
+    } else if (navigator.permissions?.query) {
+        try {
+            const permission = await navigator.permissions.query({
+                name: "geolocation"
+            });
+
+            updateLocationUI(permission.state);
+
+            permission.onchange = () => {
+                updateLocationUI(permission.state);
+            };
+
+        } catch {
+            setStatus("locationStatus", "Permission status unavailable");
+        }
+    } else {
+        setStatus("locationStatus", "Permission status unavailable");
+    }
+
+    // Notifications
+    if (!("Notification" in window)) {
+        setStatus("notificationStatus", "Not supported by this browser", "denied");
+        setButton("notificationBtn", "Notifications unavailable", true);
+    } else {
+        updateNotificationUI(Notification.permission);
+    }
+
+    // Contacts Picker is not a persistent browser permission.
+    if (!("contacts" in navigator) ||
+        typeof navigator.contacts?.select !== "function") {
+
+        setStatus(
+            "contactsStatus",
+            "Contact picker unavailable on this browser",
+            "denied"
+        );
+
+        setButton(
+            "contactsBtn",
+            "Contact picker unavailable",
+            true
+        );
+
+    } else {
+        setStatus("contactsStatus", "Available when you select contacts");
+        setButton("contactsBtn", "Select and synchronise contacts");
+    }
+
+    await loadSavedContactsAndRefreshMatches();
+}
+
+
+function updateLocationUI(state) {
+    if (state === "granted") {
+        setStatus("locationStatus", "Permission granted", "granted");
+        setButton("locationBtn", "Update my location");
+    } else if (state === "denied") {
+        setStatus("locationStatus", "Permission denied", "denied");
+        setButton("locationBtn", "Try location permission again");
+    } else {
+        setStatus("locationStatus", "Permission not yet granted");
+        setButton("locationBtn", "Allow location access");
+    }
+}
+
+
+function updateNotificationUI(state) {
+    if (state === "granted") {
+        setStatus("notificationStatus", "Permission granted", "granted");
+        setButton("notificationBtn", "Notifications enabled");
+    } else if (state === "denied") {
+        setStatus("notificationStatus", "Permission denied", "denied");
+        setButton("notificationBtn", "Review notification permission");
+    } else {
+        setStatus("notificationStatus", "Permission not yet granted");
+        setButton("notificationBtn", "Allow notifications");
+    }
+}
+
+
+/* =========================================
+   5. LOCATION
+========================================= */
+
+$("locationBtn").addEventListener("click", async () => {
+
+    hideMessage();
+
+    if (!navigator.geolocation) {
+        showMessage("Your browser does not support location access.", "error");
+        return;
+    }
+
+    setButton("locationBtn", "Requesting location...", true);
+
+    navigator.geolocation.getCurrentPosition(
+        async position => {
+
+            try {
+                const locationData = {
+                    userId: currentUser.uid,
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                    accuracy: position.coords.accuracy,
+                    permissionStatus: "granted",
+                    capturedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                };
+
+                await setDoc(
+                    doc(db, "phone-locations", currentUser.uid),
+                    locationData,
+                    { merge: true }
+                );
+
+                await savePermissionStatus("location", "granted", {
+                    capturedAt: serverTimestamp()
+                });
+
+                updateLocationUI("granted");
+
+                showMessage(
+                    "Your location has been saved successfully.",
+                    "success"
+                );
+
+            } catch (error) {
+                console.error(error);
+                showMessage("Location was obtained but could not be saved. Check your connection and Firestore rules.", "error");
+                setButton("locationBtn", "Try again");
+            }
+        },
+
+        async error => {
+
+            let status = "unavailable";
+            let message = "Unable to obtain your location.";
+
+            if (error.code === error.PERMISSION_DENIED) {
+                status = "denied";
+                message = "Location permission was denied. You can change it in your browser or phone settings and try again.";
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                message = "Your phone could not determine its current location.";
+            } else if (error.code === error.TIMEOUT) {
+                message = "Location request timed out. Please try again.";
+            }
+
+            try {
+                await setDoc(
+                    doc(db, "phone-locations", currentUser.uid),
+                    {
+                        userId: currentUser.uid,
+                        permissionStatus: status,
+                        lastAttemptAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    },
+                    { merge: true }
+                );
+
+                await savePermissionStatus("location", status);
+
+            } catch (saveError) {
+                console.error(saveError);
+            }
+
+            setStatus(
+                "locationStatus",
+                status === "denied" ? "Permission denied" : "Location unavailable",
+                status === "denied" ? "denied" : "pending"
+            );
+
+            setButton("locationBtn", "Try location permission again");
+            showMessage(message, "error");
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 20000,
+            maximumAge: 60000
+        }
+    );
+});
+
+
+/* =========================================
+   6. CONTACT PICKER AND SYNCHRONISATION
+========================================= */
+
+$("contactsBtn").addEventListener("click", async () => {
+
+    hideMessage();
+
+    if (!navigator.contacts?.select) {
+        showMessage(
+            "Your current browser does not support the Contacts Picker. Try a supported Android browser over HTTPS.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+        setButton("contactsBtn", "Opening phone contacts...", true);
+
+        const selected = await navigator.contacts.select(
+            ["name", "tel"],
+            { multiple: true }
+        );
+
+        if (!selected || selected.length === 0) {
+            setButton("contactsBtn", "Select and synchronise contacts");
+            showMessage("No contacts were selected.");
+            return;
+        }
+
+        await saveSelectedContacts(selected);
+
+    } catch (error) {
+        console.error("Contacts picker:", error);
+
+        setButton("contactsBtn", "Select and synchronise contacts");
+
+        showMessage(
+            error.name === "AbortError"
+                ? "Contact selection was cancelled."
+                : "Unable to access selected contacts. Please try again.",
+            "error"
+        );
+    }
+});
+
+
+async function saveSelectedContacts(selected) {
+
+    if (isSynchronising) return;
+
+    isSynchronising = true;
+    setButton("contactsBtn", "Synchronising contacts...", true);
+
+    try {
+
+        const batch = writeBatch(db);
+        let count = 0;
+
+        for (const contact of selected) {
+
+            const name = contact.name?.[0] || "Unknown contact";
+            const rawPhones = contact.tel || [];
+
+            for (const rawPhone of rawPhones) {
+
+                const phoneNumber = normalisePhone(rawPhone);
+
+                if (!phoneNumber) continue;
+
+                const contactId = hashPhone(phoneNumber);
+
+                const contactRef = doc(
+                    db,
+                    "users",
+                    currentUser.uid,
+                    "syncedContacts",
+                    contactId
+                );
+
+                batch.set(contactRef, {
+                    ownerUserId: currentUser.uid,
+                    contactName: name,
+                    phoneNumber,
+                    isNotifyUsUser: false,
+                    matchedUserId: null,
+                    lastCheckedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                count++;
+            }
+        }
+
+        if (count === 0) {
+            throw new Error(
+                "No valid international phone numbers were found in the selected contacts."
+            );
+        }
+
+        await batch.commit();
+
+        await savePermissionStatus("contacts", "granted", {
+            lastSyncAt: serverTimestamp(),
+            selectedCount: count
+        });
+
+        setStatus("contactsStatus", "Contacts synchronised", "granted");
+
+        await loadSavedContactsAndRefreshMatches();
+
+        showMessage(
+            `${count} phone number(s) were synchronised and checked against NotifyUs users.`,
+            "success"
+        );
+
+    } catch (error) {
+        console.error(error);
+        showMessage(error.message || "Could not synchronise contacts.", "error");
+    } finally {
+        isSynchronising = false;
+        setButton("contactsBtn", "Select and synchronise contacts");
+    }
+}
+
+
+/* =========================================
+   7. LOAD CONTACTS AND RECHECK USER STATUS
+   EVERY TIME THIS PAGE IS OPENED
+========================================= */
+
+async function loadSavedContactsAndRefreshMatches() {
+
+    const contactsRef = collection(
+        db,
+        "users",
+        currentUser.uid,
+        "syncedContacts"
+    );
+
+    const savedSnap = await getDocs(contactsRef);
+
+    const savedContacts = savedSnap.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+    }));
+
+    if (!savedContacts.length) {
+        contactRecords = [];
+        renderContacts();
+        return;
+    }
+
+    // Check whether saved numbers are registered users.
+    // Firestore "in" queries support up to 30 values per query.
+    const phoneToUser = new Map();
+
+    const numbers = [
+        ...new Set(
+            savedContacts
+                .map(contact => normalisePhone(contact.phoneNumber))
+                .filter(Boolean)
+        )
+    ];
+
+    for (let i = 0; i < numbers.length; i += 30) {
+
+        const chunk = numbers.slice(i, i + 30);
+
+        const usersQuery = query(
+            collection(db, "users"),
+            where("phoneNumber", "in", chunk)
+        );
+
+        const usersSnap = await getDocs(usersQuery);
+
+        usersSnap.forEach(userDoc => {
+            const userData = userDoc.data();
+
+            const phone = normalisePhone(userData.phoneNumber);
+
+            if (phone) {
+                phoneToUser.set(phone, {
+                    uid: userDoc.id,
+                    fullName: userData.fullName || userData.name || userData.nickname || "NotifyUs user",
+                    photoURL: userData.photoURL || userData.profilePicture || ""
+                });
+            }
+        });
+    }
+
+    // Persist updated registration status.
+    const updateBatch = writeBatch(db);
+
+    contactRecords = savedContacts.map(contact => {
+
+        const phone = normalisePhone(contact.phoneNumber);
+        const match = phoneToUser.get(phone) || null;
+
+        const updated = {
+            ...contact,
+            phoneNumber: phone,
+            isNotifyUsUser: Boolean(match),
+            matchedUserId: match?.uid || null,
+            matchedName: match?.fullName || null,
+            matchedPhotoURL: match?.photoURL || null
+        };
+
+        updateBatch.set(
+            doc(
+                db,
+                "users",
+                currentUser.uid,
+                "syncedContacts",
+                contact.id
+            ),
+            {
+                isNotifyUsUser: updated.isNotifyUsUser,
+                matchedUserId: updated.matchedUserId,
+                matchedName: updated.matchedName,
+                lastCheckedAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            },
+            { merge: true }
+        );
+
+        return updated;
+    });
+
+    await updateBatch.commit();
+
+    // Update the page-level permission record.
+    await savePermissionStatus("contacts", "synchronised", {
+        lastCheckedAt: serverTimestamp(),
+        selectedCount: contactRecords.length,
+        registeredCount: contactRecords.filter(c => c.isNotifyUsUser).length
+    });
+
+    renderContacts();
+}
+
+
+/* =========================================
+   8. DISPLAY CONTACTS
+========================================= */
+
+function renderContacts() {
+
+    const registered = contactRecords.filter(c => c.isNotifyUsUser);
+    const unregistered = contactRecords.filter(c => !c.isNotifyUsUser);
+
+    $("totalContacts").textContent = contactRecords.length;
+    $("registeredContacts").textContent = registered.length;
+    $("unregisteredContacts").textContent = unregistered.length;
+
+    const list = $("contactList");
+
+    if (!contactRecords.length) {
+        list.innerHTML = `
+            <div class="empty-state">
+                No contacts have been synchronised yet.
+                Select contacts above to find people already using NotifyUs.
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = contactRecords.map(contact => {
+
+        const name = escapeHTML(contact.contactName || "Unknown contact");
+        const phone = escapeHTML(contact.phoneNumber || "");
+
+        if (contact.isNotifyUsUser) {
+
+            const photo = contact.matchedPhotoURL
+                ? `<img src="${escapeHTML(contact.matchedPhotoURL)}" alt="">`
+                : escapeHTML(getInitials(contact.matchedName));
+
+            return `
+                <div class="contact-item">
+                    <div class="contact-avatar">${photo}</div>
+
+                    <div class="contact-details">
+                        <strong>${escapeHTML(contact.matchedName || name)}</strong>
+                        <small>${phone} · NotifyUs user</small>
+                    </div>
+
+                    <button
+                        class="contact-action"
+                        data-open-user="${escapeHTML(contact.matchedUserId)}">
+                        Message
+                    </button>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="contact-item">
+                <div class="contact-avatar">
+                    ${escapeHTML(getInitials(contact.contactName))}
+                </div>
+
+                <div class="contact-details">
+                    <strong>${name}</strong>
+                    <small>${phone} · Not registered</small>
+                </div>
+
+                <button
+                    class="contact-action invite"
+                    data-invite="${escapeHTML(contact.id)}">
+                    Invite
+                </button>
+            </div>
+        `;
+
+    }).join("");
+
+    // Message registered users.
+    list.querySelectorAll("[data-open-user]").forEach(button => {
+        button.addEventListener("click", async () => {
+            await openUserInbox(button.dataset.openUser);
+        });
+    });
+
+    // SMS integration is not connected yet.
+    list.querySelectorAll("[data-invite]").forEach(button => {
+        button.addEventListener("click", () => {
+            alert(
+                "NotifyUs invitations are coming soon. Phone SMS integration has not yet been connected."
+            );
+        });
+    });
+}
+
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+
+/* =========================================
+   9. OPEN EXISTING DIRECT INBOX
+========================================= */
+
+async function openUserInbox(otherUserId) {
+
+    if (!otherUserId || otherUserId === currentUser.uid) {
+        showMessage("This contact cannot be opened.", "error");
+        return;
+    }
+
+    try {
+
+        showMessage("Opening conversation...");
+
+        // Find an existing direct conversation with both users.
+        const conversationsQuery = query(
+            collection(db, "conversations"),
+            where("participants", "array-contains", currentUser.uid)
+        );
+
+        const conversationsSnap = await getDocs(conversationsQuery);
+
+        let conversationId = null;
+
+        conversationsSnap.forEach(conversationDoc => {
+            const participants = conversationDoc.data().participants || [];
+
+            if (
+                participants.length === 2 &&
+                participants.includes(otherUserId)
+            ) {
+                conversationId = conversationDoc.id;
+            }
+        });
+
+        // Create a conversation if one does not exist.
+        if (!conversationId) {
+
+            const sortedIds = [
+                currentUser.uid,
+                otherUserId
+            ].sort();
+
+            conversationId = sortedIds.join("_");
+
+            await setDoc(
+                doc(db, "conversations", conversationId),
+                {
+                    participants: sortedIds,
+                    type: "direct",
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    lastMessage: "",
+                    lastMessageAt: serverTimestamp(),
+                    unreadCount: {
+                        [currentUser.uid]: 0,
+                        [otherUserId]: 0
+                    }
+                },
+                { merge: true }
+            );
+        }
+
+        // This matches the query parameters used by your supplied inbox.
+        window.location.href =
+            `inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`;
+
+    } catch (error) {
+        console.error("Opening inbox:", error);
+        showMessage(
+            "Unable to open this conversation. Check your Firestore permissions and conversation setup.",
+            "error"
+        );
+    }
+}
+
+
+/* =========================================
+   10. NOTIFICATION PERMISSION
+========================================= */
+
+$("notificationBtn").addEventListener("click", async () => {
+
+    hideMessage();
+
+    if (!("Notification" in window)) {
+        showMessage(
+            "This browser does not support web notifications.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+
+        if (Notification.permission === "granted") {
+
+            await savePermissionStatus("notifications", "granted", {
+                lastCheckedAt: serverTimestamp()
+            });
+
+            updateNotificationUI("granted");
+
+            showMessage(
+                "Notifications are already permitted. Push delivery still requires the NotifyUs push service.",
+                "success"
+            );
+
+            return;
+        }
+
+        if (Notification.permission === "denied") {
+
+            await savePermissionStatus("notifications", "denied");
+
+            updateNotificationUI("denied");
+
+            showMessage(
+                "Notifications are blocked by your browser. Open your browser or phone site settings, allow notifications for NotifyUs, then revisit this page.",
+                "error"
+            );
+
+            return;
+        }
+
+        setButton("notificationBtn", "Requesting permission...", true);
+
+        const result = await Notification.requestPermission();
+
+        await savePermissionStatus("notifications", result, {
+            lastRequestedAt: serverTimestamp()
+        });
+
+        updateNotificationUI(result);
+
+        if (result === "granted") {
+            showMessage(
+                "Notification permission granted. NotifyUs can now request browser notifications. Background push delivery needs the push service integration.",
+                "success"
+            );
+        } else {
+            showMessage(
+                "Notification permission was not granted. You can reconsider this later in your browser settings.",
+                "error"
+            );
+        }
+
+    } catch (error) {
+        console.error(error);
+        showMessage("Unable to request notification permission.", "error");
+    } finally {
+        if (Notification.permission !== "granted") {
+            setButton(
+                "notificationBtn",
+                Notification.permission === "denied"
+                    ? "Review notification permission"
+                    : "Allow notifications"
+            );
+        }
+    }
+});
+
+
+/* =========================================
+   11. AUTHENTICATION AND PAGE STARTUP
+========================================= */
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+
+        await initialisePermissionRecords();
+
+        pageContent.hidden = false;
+        loader.hidden = true;
+
+    } catch (error) {
+
+        console.error("Permissions page startup:", error);
+
+        loader.innerHTML = `
+            <div style="text-align:center;padding:25px">
+                <p style="font-weight:700;margin-bottom:8px">
+                    Unable to load permissions
+                </p>
+                <p style="font-size:12px;color:#666;line-height:1.6">
+                    ${escapeHTML(error.message || "Please refresh the page.")}
+                </p>
+            </div>
+        `;
+    }
+});
+
+</script>
+</body>
+</html>
