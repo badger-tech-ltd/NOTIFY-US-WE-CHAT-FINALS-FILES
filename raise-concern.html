@@ -653,7 +653,7 @@
 
                     <div class="section-label" style="margin-top:14px;">Selected Recipients</div>
                     <div class="selected-recipients" id="selectedRecipients">
-                        <span style="font-size:11.5px; color:var(--gray);">No recipients selected yet.</span>
+                        <span style="font-size:11.5px; color:var(--gray);">No recipients selected yet.please also ask your leaders or staff if they have already added COMMUNITY LEADERSHIP of your active community</span>
                     </div>
                     <div class="helper">At least one recipient is required.</div>
                 </div>
@@ -1396,7 +1396,7 @@
             if (!title) { showToast("Subject/Title is required."); return; }
             if (!desc) { showToast("Detailed description is required."); return; }
             if (!$("concernCategory").value) { showToast("Please select a category."); return; }
-            if (!selectedRecipients.length) { showToast("Please select at least one recipient."); return; }
+            if (!selectedRecipients.length) { showToast("Please select at least one recipient ask your community leaders/staff to add leadership structure"); return; }
 
             // Build review summary
             openReviewOverlay();
