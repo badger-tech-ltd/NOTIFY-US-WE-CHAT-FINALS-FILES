@@ -544,19 +544,30 @@
     <i class="ph ph-download-simple"></i>
 </button>
 
-        <!-- Notifications -->
-        <button
-            class="icon-btn bell-btn"
-            onclick="window.location.href='notifications.html'"
-            aria-label="Notifications"
-        >
-            <i class="ph ph-bell"></i>
-            <span
-                class="badge"
-                id="notifBadge"
-                style="display: none;"
-            ></span>
-        </button>
+       <!-- Enable Push Notifications -->
+<button
+    type="button"
+    id="enablePushNotifications"
+    class="icon-btn"
+    aria-label="Enable notifications"
+    title="Enable NotifyUs notifications"
+>
+    <i class="ph ph-bell-ringing"></i>
+</button>
+
+<!-- Notifications -->
+<button
+    class="icon-btn bell-btn"
+    onclick="window.location.href='notifications.html'"
+    aria-label="Notifications"
+>
+    <i class="ph ph-bell"></i>
+    <span
+        class="badge"
+        id="notifBadge"
+        style="display: none;"
+    ></span>
+</button>
 
     </div>
 </header>
@@ -672,49 +683,356 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+    
 
-    <script>
-        /* =====================================================
-           1. FIREBASE CONFIG
-        ===================================================== */
-        const firebaseConfig = {
-            apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-            authDomain: "notify-us-we-chat.firebaseapp.com",
-            databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-            projectId: "notify-us-we-chat",
-            storageBucket: "notify-us-we-chat.firebasestorage.app",
-            messagingSenderId: "791536387032",
-            appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-            measurementId: "G-0PL9C5GG1W"
-        };
+<script>
+    /* =====================================================
+       1. FIREBASE CONFIGURATION
+    ===================================================== */
 
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-        const FV = firebase.firestore.FieldValue;
+    const firebaseConfig = {
+        apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+        authDomain: "notify-us-we-chat.firebaseapp.com",
+        databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+        projectId: "notify-us-we-chat",
+        storageBucket: "notify-us-we-chat.firebasestorage.app",
+        messagingSenderId: "791536387032",
+        appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+        measurementId: "G-0PL9C5GG1W"
+    };
 
-        const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
-        const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
 
-        db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const FV = firebase.firestore.FieldValue;
+
+
+    /* =====================================================
+       2. CLOUDINARY CONFIGURATION
+    ===================================================== */
+
+    const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+    const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
+
+    /* =====================================================
+       3. FIRESTORE OFFLINE PERSISTENCE
+    ===================================================== */
+
+    db.enablePersistence({ synchronizeTabs: true })
+        .catch((err) => {
             console.warn("Persistence error:", err.code);
         });
 
-        const $ = id => document.getElementById(id);
-        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-        const toDate = v => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
-        const fmtDate = v => {
-            const d = toDate(v);
-            if (!d || isNaN(d)) return "";
-            const now = new Date();
-            const diff = Math.floor((now - d) / 1000 / 60);
-            if (diff < 60) return `${diff}m ago`;
-            if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
-            return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-        };
-        const initials = n => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
-        const NOTIFY_LOGO = "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+    /* =====================================================
+       4. GENERAL APPLICATION UTILITIES
+    ===================================================== */
+
+    const $ = id => document.getElementById(id);
+
+    const esc = s => String(s ?? "").replace(
+        /[&<>"']/g,
+        c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c])
+    );
+
+    const toDate = v =>
+        (v?.toDate ? v.toDate() : v ? new Date(v) : null);
+
+    const fmtDate = v => {
+        const d = toDate(v);
+
+        if (!d || isNaN(d)) return "";
+
+        const now = new Date();
+        const diff = Math.floor(
+            (now - d) / 1000 / 60
+        );
+
+        if (diff < 60) return `${diff}m ago`;
+
+        if (diff < 1440) {
+            return `${Math.floor(diff / 60)}h ago`;
+        }
+
+        return d.toLocaleDateString(undefined, {
+            day: "numeric",
+            month: "short"
+        });
+    };
+
+    const initials = n =>
+        (n || "?")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(w => w[0])
+            .join("")
+            .toUpperCase();
+
+
+    /* =====================================================
+       5. NOTIFYUS BRANDING
+    ===================================================== */
+
+    const NOTIFY_LOGO =
+        "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+
+
+    /* =====================================================
+       6. NOTIFYUS PUSH NOTIFICATIONS
+       Firebase Cloud Messaging
+    ===================================================== */
+
+    const NOTIFYUS_VAPID_KEY =
+        "BB84ku7cN8MtFjq0qqXe6XUKaoMmBv2VPQi4wnahRrizyyQNEyPEs1QHX3-UBo2RlndTb1BqFNHWvE_5avfTje8";
+
+    let notifyUsServiceWorkerRegistration = null;
+
+    const pushNotificationButton =
+        $("enablePushNotifications");
+
+
+    // Register the existing PWA service worker.
+    async function registerNotifyUsServiceWorker() {
+
+        if (!("serviceWorker" in navigator)) {
+            throw new Error(
+                "Your browser does not support service workers."
+            );
+        }
+
+        notifyUsServiceWorkerRegistration =
+            await navigator.serviceWorker.register(
+                "/service-worker.js",
+                { scope: "/" }
+            );
+
+        await navigator.serviceWorker.ready;
+
+        console.log(
+            "NotifyUs service worker registered."
+        );
+
+        return notifyUsServiceWorkerRegistration;
+    }
+
+
+    // Check whether Firebase Messaging is supported.
+    async function checkNotifyUsMessagingSupport() {
+
+        if (!firebase.messaging) {
+            throw new Error(
+                "Firebase Messaging SDK is missing. Check its script import."
+            );
+        }
+
+        const supported =
+            await firebase.messaging.isSupported();
+
+        if (!supported) {
+            throw new Error(
+                "Push notifications are not supported in this browser."
+            );
+        }
+
+        return true;
+    }
+
+
+    // Update the notification button.
+    function updatePushNotificationButton(status, message) {
+
+        if (!pushNotificationButton) return;
+
+        const icon =
+            pushNotificationButton.querySelector("i");
+
+        if (status === "enabled") {
+
+            if (icon) {
+                icon.className = "ph ph-bell-ringing";
+            }
+
+            pushNotificationButton.title =
+                "NotifyUs notifications are enabled";
+
+            pushNotificationButton.classList.add(
+                "push-notifications-enabled"
+            );
+
+        } else {
+
+            if (icon) {
+                icon.className = "ph ph-bell";
+            }
+
+            pushNotificationButton.title =
+                message || "Enable NotifyUs notifications";
+
+            pushNotificationButton.classList.remove(
+                "push-notifications-enabled"
+            );
+        }
+    }
+
+
+    // Save FCM token for the authenticated user.
+    async function saveNotifyUsFCMToken(token) {
+
+        if (!currentUser) {
+            throw new Error(
+                "Please log in before enabling notifications."
+            );
+        }
+
+        await db
+            .collection("users")
+            .doc(currentUser.uid)
+            .collection("fcmTokens")
+            .doc(token)
+            .set({
+                token: token,
+                platform: "web",
+                userAgent: navigator.userAgent,
+                createdAt: FV.serverTimestamp(),
+                updatedAt: FV.serverTimestamp()
+            }, { merge: true });
+
+        console.log(
+            "NotifyUs device token saved successfully."
+        );
+    }
+
+
+    // Enable push notifications.
+    async function enableNotifyUsPushNotifications() {
+
+        if (!currentUser) {
+            alert("Please log in first.");
+            return;
+        }
+
+        if (!pushNotificationButton) return;
+
+        const originalHTML =
+            pushNotificationButton.innerHTML;
+
+        pushNotificationButton.disabled = true;
+
+        pushNotificationButton.innerHTML =
+            '<i class="ph ph-spinner-gap"></i>';
+
+        try {
+
+            await checkNotifyUsMessagingSupport();
+
+            const registration =
+                await registerNotifyUsServiceWorker();
+
+            let permission = Notification.permission;
+
+            if (permission === "default") {
+                permission =
+                    await Notification.requestPermission();
+            }
+
+            if (permission !== "granted") {
+                throw new Error(
+                    "Notification permission was not granted. " +
+                    "Enable notifications in your browser settings."
+                );
+            }
+
+            const messaging = firebase.messaging();
+
+            const token = await messaging.getToken({
+                vapidKey: NOTIFYUS_VAPID_KEY,
+                serviceWorkerRegistration: registration
+            });
+
+            if (!token) {
+                throw new Error(
+                    "Firebase did not generate a notification token."
+                );
+            }
+
+            await saveNotifyUsFCMToken(token);
+
+            updatePushNotificationButton("enabled");
+
+            alert(
+                "NotifyUs notifications have been enabled on this device."
+            );
+
+        } catch (error) {
+
+            console.error(
+                "NotifyUs notification error:",
+                error
+            );
+
+            alert(
+                error.message ||
+                "Unable to enable notifications. Please try again."
+            );
+
+            pushNotificationButton.innerHTML =
+                originalHTML;
+
+        } finally {
+
+            pushNotificationButton.disabled = false;
+        }
+    }
+
+
+    // Attach click event to the button.
+    if (pushNotificationButton) {
+
+        pushNotificationButton.addEventListener(
+            "click",
+            enableNotifyUsPushNotifications
+        );
+    }
+
+
+    // Register service worker without requesting permission.
+    registerNotifyUsServiceWorker().catch(error => {
+
+        console.error(
+            "NotifyUs service worker registration error:",
+            error
+        );
+    });
+
+
+    // Display the correct button state.
+    if (
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+        updatePushNotificationButton("enabled");
+    }
+
+
+    /* =====================================================
+       7. END OF FIREBASE AND NOTIFICATION INITIALIZATION
+       Your existing application code continues below.
+    ===================================================== */
+
+</script>
+
 
         /* =====================================================
            2. STATE
