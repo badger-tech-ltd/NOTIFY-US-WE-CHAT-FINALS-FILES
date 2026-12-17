@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>Shared Content | NotifyUs</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 16px 6%;
+            border-bottom: 1px solid #e8ecf2;
+            font-size: 19px;
+            font-weight: 750;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 0 16px 50px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e8ecf2;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        h1 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .muted {
+            color: #788397;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .preview {
+            margin-top: 22px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #f5f7fb;
+            overflow-wrap: anywhere;
+        }
+
+        .preview h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .shared-text {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .shared-link {
+            display: block;
+            color: #2463eb;
+            margin-top: 12px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f5f7fb;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .file-icon {
+            font-size: 23px;
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .file-size {
+            font-size: 11px;
+            color: #788397;
+            margin-top: 4px;
+        }
+
+        .file-item img,
+        .file-item video {
+            max-width: 90px;
+            max-height: 75px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .download {
+            color: #2463eb;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        button, .home-link {
+            border: none;
+            border-radius: 10px;
+            padding: 13px 17px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: #2463eb;
+            color: white;
+        }
+
+        .secondary {
+            background: #eff3fa;
+            color: #172033;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 15px;
+        }
+
+        .empty h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        #status {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #788397;
+        }
+
+        @media(max-width: 480px) {
+            main {
+                margin-top: 20px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .actions button,
+            .actions a {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>Notify Us We Chat</header>
+
+<main>
+    <section class="card" id="content">
+        <h1>Receiving shared content...</h1>
+        <p class="muted">
+            Please wait while NotifyUs prepares your shared content.
+        </p>
+        <p id="status">Loading...</p>
+    </section>
+</main>
+
+<script>
+const DB_NAME = "notifyus-share-target";
+const STORE_NAME = "shares";
+const params = new URLSearchParams(location.search);
+const shareId = params.get("shareId");
+
+let currentShare = null;
+let objectUrls = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024)
+        return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function openDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function getShare(id) {
+    const database = await openDatabase();
+
+    try {
+        return await new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readonly"
+            );
+
+            const request = transaction.objectStore(STORE_NAME).get(id);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    } finally {
+        database.close();
+    }
+}
+
+async function deleteShare(id) {
+    const database = await openDatabase();
+
+    try {
+        await new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            transaction.objectStore(STORE_NAME).delete(id);
+
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error);
+        });
+    } finally {
+        database.close();
+    }
+}
+
+function renderFile(file, index) {
+    const url = URL.createObjectURL(file);
+    objectUrls.push(url);
+
+    let preview = `<span class="file-icon">📎</span>`;
+
+    if (file.type.startsWith("image/")) {
+        preview = `<img src="${url}" alt="Shared image">`;
+    } else if (file.type.startsWith("video/")) {
+        preview = `<video src="${url}" controls></video>`;
+    }
+
+    return `
+        <div class="file-item">
+            ${preview}
+
+            <div class="file-info">
+                <div class="file-name">
+                    ${escapeHTML(file.name || "Shared file")}
+                </div>
+                <div class="file-size">
+                    ${escapeHTML(formatSize(file.size))}
+                </div>
+            </div>
+
+            <a class="download"
+               href="${url}"
+               download="${escapeHTML(file.name || "shared-file")}">
+                Download
+            </a>
+        </div>
+    `;
+}
+
+async function copySharedContent() {
+    const text = [
+        currentShare.title,
+        currentShare.text,
+        currentShare.url
+    ].filter(Boolean).join("\n\n");
+
+    if (!text) {
+        alert("There is no text or link to copy.");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(text);
+        alert("Shared content copied.");
+    } catch (error) {
+        alert("Could not copy the content.");
+    }
+}
+
+async function initialize() {
+    const container = document.getElementById("content");
+
+    if (params.get("shareError")) {
+        container.innerHTML = `
+            <div class="empty">
+                <h2>Sharing could not be completed</h2>
+                <p class="muted">
+                    Please try sharing the content again.
+                </p>
+                <a class="home-link secondary" href="/index.html">
+                    Open NotifyUs
+                </a>
+            </div>
+        `;
+        return;
+    }
+
+    if (!shareId) {
+        container.innerHTML = `
+            <div class="empty">
+                <h2>No shared content found</h2>
+                <p class="muted">
+                    Share something from another application
+                    to see it here.
+                </p>
+                <a class="home-link secondary" href="/index.html">
+                    Open NotifyUs
+                </a>
+            </div>
+        `;
+        return;
+    }
+
+    try {
+        currentShare = await getShare(shareId);
+
+        if (!currentShare) {
+            throw new Error("Shared content not found.");
+        }
+
+        const files = currentShare.files || [];
+
+        container.innerHTML = `
+            <h1>Content received!</h1>
+
+            <p class="muted">
+                NotifyUs has received content from another application.
+                Review it below.
+            </p>
+
+            <div class="preview">
+                <h3>Shared content</h3>
+
+                ${
+                    currentShare.title
+                    ? `<p><strong>${escapeHTML(currentShare.title)}</strong></p>`
+                    : ""
+                }
+
+                ${
+                    currentShare.text
+                    ? `<p class="shared-text">${escapeHTML(currentShare.text)}</p>`
+                    : ""
+                }
+
+                ${
+                    currentShare.url
+                    ? `<a class="shared-link"
+                         href="${escapeHTML(currentShare.url)}"
+                         target="_blank"
+                         rel="noopener noreferrer">
+                         ${escapeHTML(currentShare.url)}
+                       </a>`
+                    : ""
+                }
+
+                ${
+                    !currentShare.title &&
+                    !currentShare.text &&
+                    !currentShare.url &&
+                    !files.length
+                    ? `<p class="muted">No text or files were received.</p>`
+                    : ""
+                }
+            </div>
+
+            ${
+                files.length
+                ? `
+                    <div style="margin-top:22px">
+                        <h3>Attached files (${files.length})</h3>
+                        ${files.map(renderFile).join("")}
+                    </div>
+                `
+                : ""
+            }
+
+            <div class="actions">
+                <button class="primary" id="copyBtn">
+                    Copy shared text
+                </button>
+
+                <a class="home-link secondary" href="/index.html">
+                    Continue to NotifyUs
+                </a>
+            </div>
+
+            <p id="status">
+                Your shared content is temporarily stored on this device.
+            </p>
+        `;
+
+        document.getElementById("copyBtn")
+            .addEventListener("click", copySharedContent);
+
+    } catch (error) {
+        console.error(error);
+
+        container.innerHTML = `
+            <div class="empty">
+                <h2>Unable to retrieve shared content</h2>
+                <p class="muted">
+                    Please try sharing again.
+                </p>
+                <a class="home-link secondary" href="/index.html">
+                    Open NotifyUs
+                </a>
+            </div>
+        `;
+    }
+}
+
+window.addEventListener("beforeunload", () => {
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+});
+
+initialize();
+</script>
+
+</body>
+</html>
