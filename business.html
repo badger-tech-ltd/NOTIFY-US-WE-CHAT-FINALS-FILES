@@ -1,0 +1,2585 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
+<title>Business Marketplace | NotifyUs</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--blue:#1769e0;
+--navy:#10213d;
+--bg:#f5f7fb;
+--text:#172033;
+--muted:#7b8495;
+--border:#e8ebf1;
+--green:#168a54;
+--red:#d9364f;
+}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+a{text-decoration:none;color:inherit}
+.page{max-width:1250px;margin:auto;padding:0 18px 60px}
+
+/* HEADER */
+.header{
+position:sticky;top:0;z-index:30;background:#fff;
+border-bottom:1px solid var(--border);
+}
+.header-inner{
+max-width:1250px;margin:auto;padding:13px 18px;
+display:flex;align-items:center;justify-content:space-between;gap:15px
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
+.brand-icon{
+width:37px;height:37px;border-radius:12px;
+background:var(--navy);color:white;display:grid;place-items:center;font-size:21px
+}
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-btn{
+padding:10px 13px;border-radius:10px;background:#f1f4f9;
+color:var(--text);font-size:12px;font-weight:700
+}
+.header-btn.primary{background:var(--blue);color:white}
+
+/* INTRO */
+.intro{padding:27px 0 17px}
+.intro h1{font-size:25px;font-weight:800;letter-spacing:-.7px}
+.intro p{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.6}
+.search-row{display:flex;gap:9px;margin-top:17px}
+.search-box{
+flex:1;display:flex;align-items:center;gap:9px;
+background:#fff;border:1px solid var(--border);
+border-radius:12px;padding:0 13px;min-width:0
+}
+.search-box i{color:#8b94a4;font-size:19px}
+.search-box input{border:0;outline:0;width:100%;padding:13px 0;font-size:13px;background:transparent}
+.filter-btn{
+background:#fff;border:1px solid var(--border);
+border-radius:12px;padding:0 15px;font-size:12px;font-weight:700
+}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:15px 0 8px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.category{
+white-space:nowrap;padding:9px 14px;border-radius:25px;
+background:#fff;border:1px solid var(--border);
+font-size:11px;font-weight:700;color:#5f6879
+}
+.category.active{background:var(--navy);color:white;border-color:var(--navy)}
+
+/* SECTION */
+.section-heading{
+display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin:24px 0 12px
+}
+.section-heading h2{font-size:16px;font-weight:800}
+.section-heading span{font-size:11px;color:var(--muted)}
+
+/* BUSINESS */
+.business-card{
+background:#fff;border:1px solid var(--border);
+border-radius:17px;margin-bottom:18px;overflow:hidden;
+box-shadow:0 3px 15px rgba(20,35,60,.035)
+}
+.business-top{
+display:flex;align-items:center;gap:11px;padding:15px 15px 11px
+}
+.business-logo{
+width:43px;height:43px;border-radius:12px;
+background:#edf1f8;display:grid;place-items:center;
+overflow:hidden;flex-shrink:0;font-weight:800;color:var(--navy)
+}
+.business-logo img{width:100%;height:100%;object-fit:cover}
+.business-title{flex:1;min-width:0}
+.business-title h3{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.business-title p{font-size:10px;color:var(--muted);margin-top:4px}
+.business-badge{
+font-size:9px;background:#eaf4ff;color:#1769e0;
+padding:5px 8px;border-radius:20px;font-weight:800
+}
+.business-description{
+font-size:11px;color:#626d7d;line-height:1.6;
+padding:0 15px 11px
+}
+.business-meta{
+display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+padding:0 15px 12px;color:#697386;font-size:10px
+}
+.business-meta span{display:flex;align-items:center;gap:5px}
+.business-meta i{font-size:14px}
+.business-meta button{background:none;color:var(--blue);font-size:10px;font-weight:700}
+.business-actions{
+display:flex;align-items:center;gap:8px;padding:0 15px 13px
+}
+.business-actions button{
+border-radius:9px;padding:9px 12px;font-size:10px;font-weight:800
+}
+.recommend-btn{background:#fff3e8;color:#a65a13}
+.recommend-btn.recommended{background:#fff0f1;color:#d9364f}
+.contact-btn{background:#edf4ff;color:#1769e0}
+.edit-btn{background:#f0f1f4;color:#495366}
+.recommend-count{font-size:10px;color:var(--muted);margin-left:auto}
+
+/* PRODUCTS */
+.products-heading{
+padding:0 15px 10px;display:flex;
+justify-content:space-between;align-items:center
+}
+.products-heading strong{font-size:12px}
+.products-heading span{font-size:10px;color:var(--muted)}
+.products-track{
+display:flex;gap:11px;overflow-x:auto;
+padding:0 15px 16px;scrollbar-width:none;
+scroll-behavior:smooth;overscroll-behavior-x:contain;
+cursor:grab;touch-action:pan-x pan-y;
+}
+.products-track::-webkit-scrollbar{display:none}
+.products-track:active{cursor:grabbing}
+.product-card{
+flex:0 0 205px;max-width:205px;
+border:1px solid var(--border);border-radius:13px;
+overflow:hidden;background:#fff
+}
+.product-media{
+width:100%;height:155px;background:#edf0f5;
+position:relative;overflow:hidden;display:grid;place-items:center
+}
+.product-media img,.product-media video{
+width:100%;height:100%;object-fit:cover
+}
+.product-media video{background:#000}
+.expand-media{
+position:absolute;right:8px;top:8px;
+width:29px;height:29px;border-radius:50%;
+background:rgba(0,0,0,.55);color:white;
+display:grid;place-items:center;font-size:16px
+}
+.media-kind{
+position:absolute;left:8px;top:8px;
+background:rgba(0,0,0,.55);color:white;
+padding:5px 7px;border-radius:6px;font-size:9px
+}
+.product-info{padding:11px}
+.product-name{
+font-size:12px;font-weight:800;line-height:1.4;
+min-height:32px;overflow-wrap:anywhere
+}
+.price-row{display:flex;align-items:baseline;gap:7px;margin-top:8px}
+.current-price{font-size:14px;font-weight:800;color:var(--green)}
+.old-price{font-size:10px;color:#9aa1ad;text-decoration:line-through}
+.stock{font-size:10px;color:#687385;margin-top:7px}
+.stock.low{color:var(--red);font-weight:700}
+.product-owner-actions{display:flex;gap:6px;margin-top:10px}
+.product-owner-actions button{
+background:#f0f2f6;border-radius:7px;padding:7px 9px;
+font-size:10px;font-weight:700
+}
+.no-products{padding:12px 15px 18px;color:#8992a0;font-size:11px}
+
+/* CONTACT DETAILS */
+.contact-details{
+display:none;padding:12px 15px;
+border-top:1px solid var(--border);background:#fafbfd
+}
+.contact-details.show{display:block}
+.contact-line{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px}
+.contact-line i{font-size:15px;color:var(--blue)}
+.contact-line a{color:#1769e0;overflow-wrap:anywhere}
+
+/* MODALS */
+.overlay{
+position:fixed;inset:0;background:rgba(8,16,30,.6);
+z-index:100;display:none;align-items:center;
+justify-content:center;padding:14px
+}
+.overlay.show{display:flex}
+.modal{
+background:white;width:100%;max-width:570px;
+max-height:94vh;overflow-y:auto;border-radius:17px;padding:20px
+}
+.modal-head{
+display:flex;align-items:center;justify-content:space-between;
+margin-bottom:18px
+}
+.modal-head h2{font-size:17px}
+.close{
+width:32px;height:32px;border-radius:50%;
+background:#f0f2f6;font-size:19px
+}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:800;margin-bottom:7px}
+.form-group input,.form-group textarea,.form-group select{
+width:100%;border:1px solid #dfe3eb;border-radius:9px;
+padding:11px 12px;font-size:12px;outline:none;background:white
+}
+.form-group textarea{min-height:75px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-hint{font-size:10px;color:#8b94a4;line-height:1.5;margin-top:5px}
+.primary-btn{
+width:100%;padding:13px;background:var(--blue);
+color:white;border-radius:10px;font-size:12px;font-weight:800
+}
+.primary-btn:disabled{opacity:.5}
+.secondary-btn{
+padding:10px 12px;background:#eef1f6;
+border-radius:9px;font-size:11px;font-weight:700
+}
+.file-box{
+border:1px dashed #cbd2de;border-radius:10px;
+padding:15px;text-align:center;background:#fafbfd
+}
+.file-box i{font-size:26px;color:var(--blue)}
+.file-box p{font-size:10px;color:#858e9e;margin-top:5px}
+.file-preview{width:100%;max-height:190px;object-fit:contain;background:#111;border-radius:9px;margin-top:10px;display:none}
+.progress-wrap{display:none;margin:10px 0;font-size:10px;color:#667}
+.progress-bg{height:6px;background:#eee;border-radius:10px;margin-top:6px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:var(--blue)}
+
+/* MAP */
+#businessMap{height:240px;border-radius:11px;z-index:1;margin-top:10px}
+.location-results{
+display:none;background:#fff;border:1px solid var(--border);
+border-radius:9px;margin-top:7px;max-height:150px;overflow:auto
+}
+.location-result{
+display:block;width:100%;text-align:left;background:white;
+padding:10px;border-bottom:1px solid #eee;font-size:10px;line-height:1.5
+}
+.location-result:hover{background:#f2f6ff}
+.location-status{font-size:10px;color:#687385;margin-top:7px}
+
+/* IMAGE VIEWER */
+.viewer{
+position:fixed;inset:0;background:rgba(0,0,0,.95);
+z-index:200;display:none;align-items:center;justify-content:center
+}
+.viewer.show{display:flex}
+.viewer img,.viewer video{max-width:95vw;max-height:88vh;object-fit:contain}
+.viewer-close{position:absolute;top:20px;right:20px;color:white;background:none;font-size:30px}
+
+/* EMPTY / LOADING / TOAST */
+.status{
+padding:45px 20px;text-align:center;color:#7c8798;
+font-size:12px;line-height:1.7
+}
+.status i{font-size:35px;display:block;margin-bottom:10px}
+.toast{
+position:fixed;z-index:300;bottom:25px;left:50%;
+transform:translateX(-50%);background:#172033;color:white;
+padding:11px 17px;border-radius:25px;font-size:11px;
+display:none;max-width:90%;text-align:center
+}
+.toast.show{display:block}
+.footer-note{text-align:center;color:#9aa2af;font-size:10px;padding:25px 0}
+
+@media(max-width:520px){
+.page{padding-left:12px;padding-right:12px}
+.intro h1{font-size:22px}
+.product-card{flex-basis:190px;max-width:190px}
+.product-media{height:145px}
+.header-inner{padding-left:12px;padding-right:12px}
+.header-btn{padding:9px 10px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="brand">
+            <span class="brand-icon"><i class="ph ph-storefront"></i></span>
+            <span>NotifyUs Business</span>
+        </a>
+
+        <div class="header-actions">
+            <button class="header-btn" onclick="location.href='index.html'">
+                <i class="ph ph-house"></i>
+            </button>
+            <button class="header-btn primary" id="addBusinessBtn">
+                <i class="ph ph-plus"></i> Add Business
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page">
+
+    <section class="intro">
+        <h1>Discover businesses</h1>
+        <p>Explore products, compare prices and connect directly with business owners.</p>
+
+        <div class="search-row">
+            <div class="search-box">
+                <i class="ph ph-magnifying-glass"></i>
+                <input id="searchInput" placeholder="Search businesses or products...">
+            </div>
+            <button class="filter-btn" id="locationFilterBtn">
+                <i class="ph ph-map-pin"></i>
+            </button>
+        </div>
+
+        <div class="categories" id="categories">
+            <button class="category active" data-category="All">All</button>
+            <button class="category" data-category="Food">Food</button>
+            <button class="category" data-category="Fashion">Fashion</button>
+            <button class="category" data-category="Electronics">Electronics</button>
+            <button class="category" data-category="Beauty">Beauty</button>
+            <button class="category" data-category="Agriculture">Agriculture</button>
+            <button class="category" data-category="Health">Health</button>
+            <button class="category" data-category="Services">Services</button>
+            <button class="category" data-category="Other">Other</button>
+        </div>
+    </section>
+
+    <div class="section-heading">
+        <h2>Recommended businesses</h2>
+        <span id="businessCount">Loading...</span>
+    </div>
+
+    <div id="businessList">
+        <div class="status">
+            <i class="ph ph-spinner-gap"></i>
+            Loading businesses...
+        </div>
+    </div>
+
+    <div class="footer-note">
+        Discover. Recommend. Support local businesses.
+        <br>NotifyUs — Everything in one app.
+    </div>
+
+</main>
+
+
+<!-- BUSINESS MODAL -->
+
+<div class="overlay" id="businessOverlay">
+    <div class="modal">
+
+        <div class="modal-head">
+            <h2 id="businessModalTitle">Register a business</h2>
+            <button class="close" data-close="businessOverlay">×</button>
+        </div>
+
+        <form id="businessForm">
+
+            <input type="hidden" id="businessId">
+
+            <div class="form-group">
+                <label>Business name *</label>
+                <input id="businessName" required maxlength="100" placeholder="Enter business name">
+            </div>
+
+            <div class="form-group">
+                <label>Business description</label>
+                <textarea id="businessDescription" maxlength="1000" placeholder="What does this business offer?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Business category *</label>
+                <select id="businessCategory" required>
+                    <option value="">Select category</option>
+                    <option>Food</option>
+                    <option>Fashion</option>
+                    <option>Electronics</option>
+                    <option>Beauty</option>
+                    <option>Agriculture</option>
+                    <option>Health</option>
+                    <option>Services</option>
+                    <option>Education</option>
+                    <option>Transport</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Business logo (optional)</label>
+                <input type="file" id="businessLogoInput" accept="image/*">
+                <img id="logoPreview" class="file-preview" alt="Logo preview">
+                <p class="form-hint">A small logo will appear beside your business name.</p>
+            </div>
+
+            <div class="form-group">
+                <label>Business location *</label>
+                <input id="businessLocation" required placeholder="Search town, street, building or area">
+                <div class="location-results" id="locationResults"></div>
+
+                <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+                    <button type="button" class="secondary-btn" id="useCurrentLocation">
+                        <i class="ph ph-crosshair"></i> Use my current location
+                    </button>
+                    <button type="button" class="secondary-btn" id="searchMapBtn">
+                        <i class="ph ph-magnifying-glass"></i> Search map
+                    </button>
+                </div>
+
+                <div id="businessMap"></div>
+                <div class="location-status" id="locationStatus">
+                    Search for your business location or select your current location.
+                </div>
+
+                <input type="hidden" id="businessLatitude">
+                <input type="hidden" id="businessLongitude">
+                <input type="hidden" id="businessPlaceId">
+            </div>
+
+            <div class="form-group">
+                <label>Business contacts (optional)</label>
+                <input id="businessPhone" type="tel" placeholder="Phone number">
+                <input id="businessEmail" type="email" placeholder="Email address" style="margin-top:8px">
+                <input id="businessWhatsapp" type="tel" placeholder="WhatsApp number" style="margin-top:8px">
+                <input id="businessWebsite" type="url" placeholder="Website or social media link" style="margin-top:8px">
+                <p class="form-hint">Only enter contact details you want the public to see.</p>
+            </div>
+
+            <button type="submit" class="primary-btn" id="saveBusinessBtn">
+                Save Business
+            </button>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- PRODUCT MODAL -->
+
+<div class="overlay" id="productOverlay">
+    <div class="modal">
+
+        <div class="modal-head">
+            <h2 id="productModalTitle">Add a product</h2>
+            <button class="close" data-close="productOverlay">×</button>
+        </div>
+
+        <form id="productForm">
+
+            <input type="hidden" id="productBusinessId">
+            <input type="hidden" id="productId">
+
+            <div class="form-group">
+                <label>Product name *</label>
+                <input id="productName" required maxlength="100" placeholder="Product name">
+            </div>
+
+            <div class="form-group">
+                <label>Product description</label>
+                <textarea id="productDescription" maxlength="600" placeholder="Describe this product"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Previous price (UGX)</label>
+                    <input id="previousPrice" type="number" min="0" step="1" placeholder="Optional">
+                </div>
+                <div class="form-group">
+                    <label>Current price (UGX) *</label>
+                    <input id="currentPrice" type="number" min="0" step="1" required placeholder="Current price">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Amount in stock *</label>
+                <input id="productStock" type="number" min="0" step="1" required placeholder="Number of items available">
+            </div>
+
+            <div class="form-group">
+                <label>Product media *</label>
+                <input type="file" id="productMediaInput" accept="image/*,video/*" required>
+                <p class="form-hint">
+                    Choose one image OR one video. Do not select both.
+                    Maximum upload size: 100 MB.
+                </p>
+                <img id="productImagePreview" class="file-preview" alt="Product preview">
+                <video id="productVideoPreview" class="file-preview" controls playsinline></video>
+            </div>
+
+            <div class="progress-wrap" id="productUploadProgress">
+                <span id="productUploadText">Uploading...</span>
+                <div class="progress-bg"><div class="progress-bar" id="productProgressBar"></div></div>
+            </div>
+
+            <button type="submit" class="primary-btn" id="saveProductBtn">
+                Save Product
+            </button>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- MEDIA VIEWER -->
+
+<div class="viewer" id="mediaViewer">
+    <button class="viewer-close" id="closeViewer">×</button>
+    <div id="viewerContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- LIBRARIES -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<script>
+
+/* =========================================
+   1. FIREBASE CONFIGURATION
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+
+/* =========================================
+   2. CLOUDINARY
+========================================= */
+
+const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+const MAX_UPLOAD_SIZE = 100 * 1024 * 1024;
+
+
+/* =========================================
+   3. STATE
+========================================= */
+
+let currentUser = null;
+let userProfile = {};
+
+let businesses = [];
+let productsByBusiness = {};
+
+let activeCategory = "All";
+let searchTerm = "";
+
+let map = null;
+let mapMarker = null;
+let mapInitialized = false;
+
+let selectedLocation = null;
+let selectedLogoFile = null;
+let selectedProductMedia = null;
+
+let existingProductMedia = null;
+
+let autoScrollTimers = [];
+let carouselPaused = new WeakSet();
+
+let recommendedBusinessIds = new Set();
+
+let loadingBusinesses = false;
+
+
+/* =========================================
+   4. HELPERS
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[char]));
+}
+
+function formatMoney(value) {
+
+    return "UGX " + Number(value || 0).toLocaleString("en-UG");
+}
+
+function getTime(value) {
+
+    if (!value) return 0;
+
+    if (value.toMillis) return value.toMillis();
+
+    if (value.seconds) return value.seconds * 1000;
+
+    const date = new Date(value).getTime();
+
+    return Number.isFinite(date) ? date : 0;
+}
+
+function showToast(message) {
+
+    const toast = $("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+function creatorName() {
+
+    return userProfile.fullName ||
+           userProfile.name ||
+           currentUser.displayName ||
+           "NotifyUs Member";
+}
+
+function creatorPhoto() {
+
+    return userProfile.profilePicture ||
+           userProfile.photoURL ||
+           userProfile.profileImage ||
+           currentUser.photoURL ||
+           "";
+}
+
+function initials(value) {
+
+    return String(value || "B")
+        .trim()
+        .split(/\s+/)
+        .slice(0,2)
+        .map(word => word[0])
+        .join("")
+        .toUpperCase();
+}
+
+function openOverlay(id) {
+    $(id).classList.add("show");
+}
+
+function closeOverlay(id) {
+    $(id).classList.remove("show");
+}
+
+document.querySelectorAll("[data-close]").forEach(button => {
+
+    button.addEventListener("click", () => {
+        closeOverlay(button.dataset.close);
+    });
+
+});
+
+
+/* =========================================
+   5. AUTHENTICATION
+========================================= */
+
+auth.onAuthStateChanged(async user => {
+
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+
+        const profile = await db
+            .collection("users")
+            .doc(user.uid)
+            .get();
+
+        userProfile = profile.exists ? profile.data() : {};
+
+        await loadMyRecommendations();
+
+        await loadBusinesses();
+
+    } catch(error) {
+
+        console.error("Marketplace initialization:", error);
+
+        $("businessList").innerHTML = `
+            <div class="status">
+                <i class="ph ph-warning-circle"></i>
+                Unable to load the marketplace.<br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+    }
+
+});
+
+
+/* =========================================
+   6. LOAD RECOMMENDATIONS BY CURRENT USER
+========================================= */
+
+async function loadMyRecommendations() {
+
+    recommendedBusinessIds = new Set();
+
+    try {
+
+        const snapshot = await db
+            .collection("businessRecommendations")
+            .where("userId", "==", currentUser.uid)
+            .get();
+
+        snapshot.forEach(document => {
+
+            const id = document.data().businessId;
+
+            if (id) recommendedBusinessIds.add(id);
+        });
+
+    } catch(error) {
+
+        console.warn("Recommendation lookup:", error);
+    }
+}
+
+
+/* =========================================
+   7. LOAD BUSINESSES
+========================================= */
+
+async function loadBusinesses() {
+
+    if (loadingBusinesses) return;
+
+    loadingBusinesses = true;
+
+    $("businessList").innerHTML = `
+        <div class="status">
+            <i class="ph ph-spinner-gap"></i>
+            Loading businesses...
+        </div>
+    `;
+
+    try {
+
+        const snapshot = await db
+            .collection("businesses")
+            .where("status", "==", "active")
+            .limit(100)
+            .get();
+
+        businesses = snapshot.docs.map(document => ({
+            id:document.id,
+            ...document.data()
+        }));
+
+        // Load the products for each business.
+        const productResults = await Promise.all(
+            businesses.map(async business => {
+
+                try {
+
+                    const productSnapshot = await db
+                        .collection("businesses")
+                        .doc(business.id)
+                        .collection("items")
+                        .orderBy("createdAt", "desc")
+                        .limit(30)
+                        .get();
+
+                    return {
+                        id:business.id,
+                        products:productSnapshot.docs.map(document => ({
+                            id:document.id,
+                            ...document.data()
+                        }))
+                    };
+
+                } catch(error) {
+
+                    console.warn("Products for business:", business.id, error);
+
+                    return {
+                        id:business.id,
+                        products:[]
+                    };
+                }
+
+            })
+        );
+
+        productsByBusiness = {};
+
+        productResults.forEach(result => {
+            productsByBusiness[result.id] = result.products;
+        });
+
+        sortBusinesses();
+
+        renderBusinesses();
+
+    } catch(error) {
+
+        console.error("Business loading:", error);
+
+        $("businessList").innerHTML = `
+            <div class="status">
+                <i class="ph ph-warning-circle"></i>
+                Could not load businesses.<br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+
+    } finally {
+
+        loadingBusinesses = false;
+    }
+
+}
+
+
+/* =========================================
+   8. RANK BUSINESSES
+========================================= */
+
+function sortBusinesses() {
+
+    businesses.sort((a,b) => {
+
+        const aRecommendations =
+            Number(a.recommendationCount || 0);
+
+        const bRecommendations =
+            Number(b.recommendationCount || 0);
+
+        if (bRecommendations !== aRecommendations) {
+            return bRecommendations - aRecommendations;
+        }
+
+        return getTime(b.createdAt) - getTime(a.createdAt);
+    });
+
+}
+
+
+/* =========================================
+   9. SEARCH AND FILTER
+========================================= */
+
+$("searchInput").addEventListener("input", event => {
+
+    searchTerm = event.target.value.trim().toLowerCase();
+
+    renderBusinesses();
+});
+
+$("categories").addEventListener("click", event => {
+
+    const button = event.target.closest("[data-category]");
+
+    if (!button) return;
+
+    document.querySelectorAll(".category").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    activeCategory = button.dataset.category;
+
+    renderBusinesses();
+});
+
+
+/* =========================================
+   10. RENDER BUSINESSES
+========================================= */
+
+function renderBusinesses() {
+
+    stopAutoScroll();
+
+    const container = $("businessList");
+
+    let filtered = businesses.filter(business => {
+
+        const categoryMatches =
+            activeCategory === "All" ||
+            business.category === activeCategory;
+
+        const productList = productsByBusiness[business.id] || [];
+
+        const searchableText = [
+            business.name,
+            business.description,
+            business.location,
+            business.category,
+            ...productList.map(product => product.name)
+        ].join(" ").toLowerCase();
+
+        const searchMatches =
+            !searchTerm || searchableText.includes(searchTerm);
+
+        return categoryMatches && searchMatches;
+    });
+
+    $("businessCount").textContent =
+        filtered.length + " businesses";
+
+    if (!filtered.length) {
+
+        container.innerHTML = `
+            <div class="status">
+                <i class="ph ph-storefront"></i>
+                <strong>No businesses found.</strong><br>
+                Try another search or register a business.
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = "";
+
+    filtered.forEach(business => {
+
+        const products = productsByBusiness[business.id] || [];
+
+        const card = document.createElement("article");
+
+        card.className = "business-card";
+
+        const logo = business.logoURL
+            ? `<img src="${escapeHTML(business.logoURL)}" alt="">`
+            : escapeHTML(initials(business.name));
+
+        const owner = business.ownerId === currentUser.uid;
+
+        const recommended =
+            recommendedBusinessIds.has(business.id);
+
+        const locationLink = business.location
+            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                business.latitude && business.longitude
+                    ? business.latitude + "," + business.longitude
+                    : business.location
+            )}`
+            : "";
+
+        card.innerHTML = `
+
+            <div class="business-top">
+
+                <div class="business-logo">${logo}</div>
+
+                <div class="business-title">
+                    <h3>${escapeHTML(business.name || "Business")}</h3>
+                    <p>${escapeHTML(business.category || "Business")}</p>
+                </div>
+
+                <span class="business-badge">BUSINESS</span>
+
+            </div>
+
+            ${business.description
+                ? `<div class="business-description">${escapeHTML(business.description)}</div>`
+                : ""}
+
+            <div class="business-meta">
+
+                <span>
+                    <i class="ph ph-map-pin"></i>
+                    ${escapeHTML(business.location || "Location unavailable")}
+                </span>
+
+                ${locationLink
+                    ? `<button data-map="${escapeHTML(locationLink)}">View map</button>`
+                    : ""}
+
+                <span>
+                    <i class="ph ph-package"></i>
+                    ${products.length} products
+                </span>
+
+            </div>
+
+            <div class="business-actions">
+
+                <button
+                    class="recommend-btn ${recommended ? "recommended" : ""}"
+                    data-recommend="${business.id}"
+                >
+                    <i class="ph ${recommended ? "ph-heart-fill" : "ph-heart"}"></i>
+                    ${recommended ? "Recommended" : "Recommend"}
+                </button>
+
+                <button class="contact-btn" data-contact="${business.id}">
+                    <i class="ph ph-phone"></i> Contacts
+                </button>
+
+                ${owner
+                    ? `<button class="edit-btn" data-edit-business="${business.id}">
+                        <i class="ph ph-pencil"></i> Edit
+                       </button>`
+                    : ""}
+
+                <span class="recommend-count">
+                    <i class="ph ph-thumbs-up"></i>
+                    ${Number(business.recommendationCount || 0)}
+                </span>
+
+            </div>
+
+            <div class="contact-details" id="contacts-${business.id}">
+
+                ${renderBusinessContacts(business)}
+
+            </div>
+
+            <div class="products-heading">
+                <strong>Available products</strong>
+                <span>${products.length} listed</span>
+            </div>
+
+            ${products.length
+                ? `<div class="products-track" data-track="${business.id}">
+                    ${products.map(product => renderProduct(product,business)).join("")}
+                   </div>`
+                : `<div class="no-products">No products have been added yet.</div>`
+            }
+
+            ${owner
+                ? `<div style="padding:0 15px 15px">
+                    <button
+                        class="secondary-btn"
+                        data-add-product="${business.id}"
+                        style="width:100%"
+                    >
+                        <i class="ph ph-plus"></i> Add another product
+                    </button>
+                   </div>`
+                : ""}
+
+        `;
+
+        container.appendChild(card);
+
+    });
+
+    attachBusinessEvents();
+
+    startAutoScroll();
+}
+
+
+/* =========================================
+   11. BUSINESS CONTACTS
+========================================= */
+
+function renderBusinessContacts(business) {
+
+    const contacts = [];
+
+    if (business.phone) {
+
+        contacts.push(`
+            <div class="contact-line">
+                <i class="ph ph-phone"></i>
+                <a href="tel:${escapeHTML(business.phone)}">
+                    ${escapeHTML(business.phone)}
+                </a>
+            </div>
+        `);
+    }
+
+    if (business.email) {
+
+        contacts.push(`
+            <div class="contact-line">
+                <i class="ph ph-envelope"></i>
+                <a href="mailto:${escapeHTML(business.email)}">
+                    ${escapeHTML(business.email)}
+                </a>
+            </div>
+        `);
+    }
+
+    if (business.whatsapp) {
+
+        const number = String(business.whatsapp).replace(/[^\d]/g,"");
+
+        contacts.push(`
+            <div class="contact-line">
+                <i class="ph ph-whatsapp-logo"></i>
+                <a href="https://wa.me/${escapeHTML(number)}" target="_blank" rel="noopener">
+                    WhatsApp: ${escapeHTML(business.whatsapp)}
+                </a>
+            </div>
+        `);
+    }
+
+    if (business.website) {
+
+        let website = String(business.website);
+
+        if (!/^https?:\/\//i.test(website)) {
+            website = "https://" + website;
+        }
+
+        contacts.push(`
+            <div class="contact-line">
+                <i class="ph ph-globe"></i>
+                <a href="${escapeHTML(website)}" target="_blank" rel="noopener">
+                    Visit website
+                </a>
+            </div>
+        `);
+    }
+
+    if (!contacts.length) {
+        return `<div class="contact-line">No public contact details supplied.</div>`;
+    }
+
+    return contacts.join("");
+}
+
+
+/* =========================================
+   12. RENDER PRODUCT CARD
+========================================= */
+
+function renderProduct(product,business) {
+
+    const isVideo = product.mediaType === "video";
+
+    const media = isVideo
+        ? `<video
+                src="${escapeHTML(product.mediaURL)}"
+                preload="none"
+                playsinline
+                controls
+                data-product-video
+           ></video>`
+        : `<img
+                src="${escapeHTML(product.mediaURL || "")}"
+                alt="${escapeHTML(product.name)}"
+                loading="lazy"
+           >`;
+
+    const previousPrice = Number(product.previousPrice || 0);
+    const currentPrice = Number(product.currentPrice || 0);
+
+    const stock = Number(product.stock || 0);
+
+    return `
+
+        <div class="product-card" data-product="${product.id}">
+
+            <div class="product-media">
+
+                ${media}
+
+                <span class="media-kind">
+                    ${isVideo ? "VIDEO" : "PHOTO"}
+                </span>
+
+                <button
+                    class="expand-media"
+                    data-expand="${escapeHTML(product.mediaURL || "")}"
+                    data-media-type="${isVideo ? "video" : "image"}"
+                    aria-label="Expand media"
+                >
+                    <i class="ph ph-arrows-out"></i>
+                </button>
+
+            </div>
+
+            <div class="product-info">
+
+                <div class="product-name">
+                    ${escapeHTML(product.name || "Product")}
+                </div>
+
+                <div class="price-row">
+
+                    <span class="current-price">
+                        ${formatMoney(currentPrice)}
+                    </span>
+
+                    ${previousPrice > currentPrice
+                        ? `<span class="old-price">${formatMoney(previousPrice)}</span>`
+                        : ""}
+
+                </div>
+
+                <div class="stock ${stock <= 5 ? "low" : ""}">
+                    <i class="ph ph-package"></i>
+                    ${stock > 0 ? stock + " in stock" : "Out of stock"}
+                </div>
+
+                <div class="product-owner-actions">
+
+                    ${business.ownerId === currentUser.uid
+                        ? `<button data-edit-product="${product.id}" data-business="${business.id}">
+                            <i class="ph ph-pencil"></i> Edit
+                           </button>`
+                        : ""}
+
+                    <button
+                        data-order="${business.id}"
+                        data-owner="${business.ownerId}"
+                        data-product-name="${escapeHTML(product.name || "")}"
+                        ${stock <= 0 ? "disabled" : ""}
+                        style="${stock <= 0 ? "opacity:.45" : "background:#eaf3ff;color:#1769e0"}"
+                    >
+                        <i class="ph ph-chat-circle-text"></i>
+                        ${stock > 0 ? "Order" : "Unavailable"}
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+}
+
+
+/* =========================================
+   13. BUSINESS CARD EVENTS
+========================================= */
+
+function attachBusinessEvents() {
+
+    document.querySelectorAll("[data-recommend]").forEach(button => {
+
+        button.addEventListener("click", async () => {
+
+            await toggleRecommendation(button.dataset.recommend);
+        });
+
+    });
+
+    document.querySelectorAll("[data-contact]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const panel = $("contacts-" + button.dataset.contact);
+
+            panel.classList.toggle("show");
+        });
+
+    });
+
+    document.querySelectorAll("[data-edit-business]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            openBusinessEditor(button.dataset.editBusiness);
+        });
+
+    });
+
+    document.querySelectorAll("[data-add-product]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            openProductEditor(button.dataset.addProduct);
+        });
+
+    });
+
+    document.querySelectorAll("[data-edit-product]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            openProductEditor(
+                button.dataset.business,
+                button.dataset.editProduct
+            );
+
+        });
+
+    });
+
+    document.querySelectorAll("[data-order]").forEach(button => {
+
+        button.addEventListener("click", async () => {
+
+            await openBusinessInbox(
+                button.dataset.owner,
+                button.dataset.productName
+            );
+
+        });
+
+    });
+
+    document.querySelectorAll("[data-expand]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            expandMedia(
+                button.dataset.expand,
+                button.dataset.mediaType
+            );
+
+        });
+
+    });
+
+    document.querySelectorAll("[data-map]").forEach(button => {
+
+        button.addEventListener("click", () => {
+            window.open(button.dataset.map,"_blank","noopener");
+        });
+
+    });
+
+    document.querySelectorAll("[data-track]").forEach(track => {
+
+        track.addEventListener("pointerdown", () => {
+            carouselPaused.add(track);
+        });
+
+        track.addEventListener("pointerup", () => {
+            setTimeout(() => carouselPaused.delete(track),1000);
+        });
+
+        track.addEventListener("pointercancel", () => {
+            carouselPaused.delete(track);
+        });
+
+        track.addEventListener("mouseenter", () => {
+            carouselPaused.add(track);
+        });
+
+        track.addEventListener("mouseleave", () => {
+            carouselPaused.delete(track);
+        });
+
+        track.querySelectorAll("video").forEach(video => {
+
+            video.addEventListener("play", () => {
+                carouselPaused.add(track);
+            });
+
+            video.addEventListener("pause", () => {
+                carouselPaused.delete(track);
+            });
+
+        });
+
+    });
+
+}
+
+
+/* =========================================
+   14. AUTOMATIC HORIZONTAL MOVEMENT
+========================================= */
+
+function stopAutoScroll() {
+
+    autoScrollTimers.forEach(timer => clearInterval(timer));
+
+    autoScrollTimers = [];
+}
+
+function startAutoScroll() {
+
+    stopAutoScroll();
+
+    document.querySelectorAll("[data-track]").forEach(track => {
+
+        const timer = setInterval(() => {
+
+            if (!track.isConnected) return;
+
+            if (carouselPaused.has(track)) return;
+
+            if (track.scrollWidth <= track.clientWidth) return;
+
+            const maxScroll =
+                track.scrollWidth - track.clientWidth;
+
+            if (track.scrollLeft >= maxScroll - 5) {
+
+                track.scrollTo({
+                    left:0,
+                    behavior:"smooth"
+                });
+
+            } else {
+
+                const firstCard = track.querySelector(".product-card");
+
+                const step = firstCard
+                    ? firstCard.offsetWidth + 11
+                    : 200;
+
+                track.scrollBy({
+                    left:step,
+                    behavior:"smooth"
+                });
+
+            }
+
+        },5000);
+
+        autoScrollTimers.push(timer);
+
+    });
+
+}
+
+
+/* =========================================
+   15. RECOMMEND BUSINESS
+========================================= */
+
+async function toggleRecommendation(businessId) {
+
+    if (!currentUser) return;
+
+    const businessRef = db.collection("businesses").doc(businessId);
+
+    const recommendationRef = db
+        .collection("businessRecommendations")
+        .doc(businessId + "_" + currentUser.uid);
+
+    try {
+
+        await db.runTransaction(async transaction => {
+
+            const businessSnap = await transaction.get(businessRef);
+
+            const recommendationSnap =
+                await transaction.get(recommendationRef);
+
+            if (!businessSnap.exists) {
+                throw new Error("Business not found.");
+            }
+
+            const count =
+                Number(businessSnap.data().recommendationCount || 0);
+
+            if (recommendationSnap.exists) {
+
+                transaction.delete(recommendationRef);
+
+                transaction.update(businessRef, {
+                    recommendationCount:Math.max(0,count - 1)
+                });
+
+                recommendedBusinessIds.delete(businessId);
+
+            } else {
+
+                transaction.set(recommendationRef, {
+                    businessId,
+                    userId:currentUser.uid,
+                    createdAt:FV.serverTimestamp()
+                });
+
+                transaction.update(businessRef, {
+                    recommendationCount:count + 1
+                });
+
+                recommendedBusinessIds.add(businessId);
+            }
+
+        });
+
+        const business = businesses.find(item => item.id === businessId);
+
+        if (business) {
+
+            business.recommendationCount =
+                Number(business.recommendationCount || 0) +
+                (recommendedBusinessIds.has(businessId) ? 1 : -1);
+        }
+
+        sortBusinesses();
+        renderBusinesses();
+
+        showToast("Your recommendation has been updated.");
+
+    } catch(error) {
+
+        console.error("Recommendation:",error);
+
+        showToast(error.message || "Could not recommend business.");
+    }
+
+}
+
+
+/* =========================================
+   16. OPEN DIRECT INBOX
+========================================= */
+
+async function openBusinessInbox(ownerId, productName) {
+
+    if (!ownerId || ownerId === currentUser.uid) {
+
+        showToast("You cannot order from your own account.");
+
+        return;
+    }
+
+    try {
+
+        showToast("Opening conversation...");
+
+        const conversationsSnap = await db
+            .collection("conversations")
+            .where("participants","array-contains",currentUser.uid)
+            .get();
+
+        let conversationId = null;
+
+        conversationsSnap.forEach(document => {
+
+            const participants = document.data().participants || [];
+
+            if (
+                participants.length === 2 &&
+                participants.includes(ownerId)
+            ) {
+                conversationId = document.id;
+            }
+
+        });
+
+        if (!conversationId) {
+
+            const sortedIds = [
+                currentUser.uid,
+                ownerId
+            ].sort();
+
+            conversationId = sortedIds.join("_");
+
+            await db.collection("conversations")
+                .doc(conversationId)
+                .set({
+
+                    participants:sortedIds,
+                    type:"direct",
+                    createdAt:FV.serverTimestamp(),
+                    updatedAt:FV.serverTimestamp(),
+                    lastMessage:"",
+                    lastMessageAt:FV.serverTimestamp(),
+
+                    unreadCount:{
+                        [currentUser.uid]:0,
+                        [ownerId]:0
+                    }
+
+                },{merge:true});
+        }
+
+        const orderText = productName
+            ? `Hello, I am interested in ordering ${productName}.`
+            : "Hello, I would like to make an enquiry about your business.";
+
+        const url =
+            `inbox.html?type=direct&id=${encodeURIComponent(conversationId)}&draft=${encodeURIComponent(orderText)}`;
+
+        location.href = url;
+
+    } catch(error) {
+
+        console.error("Opening business inbox:",error);
+
+        showToast("Unable to open the business owner's inbox.");
+    }
+
+}
+
+
+/* =========================================
+   17. MEDIA EXPANSION
+========================================= */
+
+function expandMedia(url,type) {
+
+    if (!url) return;
+
+    const viewer = $("mediaViewer");
+    const content = $("viewerContent");
+
+    content.innerHTML = "";
+
+    let element;
+
+    if (type === "video") {
+
+        element = document.createElement("video");
+        element.src = url;
+        element.controls = true;
+        element.autoplay = true;
+        element.playsInline = true;
+
+    } else {
+
+        element = document.createElement("img");
+        element.src = url;
+        element.alt = "Product image";
+    }
+
+    content.appendChild(element);
+
+    viewer.classList.add("show");
+}
+
+$("closeViewer").addEventListener("click", () => {
+
+    $("viewerContent").innerHTML = "";
+
+    $("mediaViewer").classList.remove("show");
+});
+
+$("mediaViewer").addEventListener("click", event => {
+
+    if (event.target === $("mediaViewer")) {
+
+        $("viewerContent").innerHTML = "";
+
+        $("mediaViewer").classList.remove("show");
+    }
+
+});
+
+
+/* =========================================
+   18. ADD BUSINESS
+========================================= */
+
+$("addBusinessBtn").addEventListener("click", () => {
+
+    resetBusinessForm();
+
+    $("businessModalTitle").textContent = "Register a business";
+
+    openOverlay("businessOverlay");
+
+    setTimeout(initializeMap,250);
+
+});
+
+function resetBusinessForm() {
+
+    $("businessForm").reset();
+
+    $("businessId").value = "";
+
+    $("logoPreview").style.display = "none";
+
+    selectedLogoFile = null;
+
+    selectedLocation = null;
+
+    $("businessLatitude").value = "";
+    $("businessLongitude").value = "";
+    $("businessPlaceId").value = "";
+
+    $("locationStatus").textContent =
+        "Search for your business location or select your current location.";
+
+    if (mapMarker && map) {
+        map.removeLayer(mapMarker);
+        mapMarker = null;
+    }
+
+}
+
+
+/* =========================================
+   19. BUSINESS EDITOR
+========================================= */
+
+function openBusinessEditor(businessId) {
+
+    const business = businesses.find(item => item.id === businessId);
+
+    if (!business || business.ownerId !== currentUser.uid) {
+        showToast("You cannot edit this business.");
+        return;
+    }
+
+    resetBusinessForm();
+
+    $("businessModalTitle").textContent = "Edit business";
+
+    $("businessId").value = business.id;
+    $("businessName").value = business.name || "";
+    $("businessDescription").value = business.description || "";
+    $("businessCategory").value = business.category || "";
+    $("businessLocation").value = business.location || "";
+
+    $("businessPhone").value = business.phone || "";
+    $("businessEmail").value = business.email || "";
+    $("businessWhatsapp").value = business.whatsapp || "";
+    $("businessWebsite").value = business.website || "";
+
+    if (business.logoURL) {
+
+        $("logoPreview").src = business.logoURL;
+        $("logoPreview").style.display = "block";
+    }
+
+    if (business.latitude && business.longitude) {
+
+        selectedLocation = {
+            lat:Number(business.latitude),
+            lon:Number(business.longitude),
+            display_name:business.location || ""
+        };
+
+        $("businessLatitude").value = business.latitude;
+        $("businessLongitude").value = business.longitude;
+    }
+
+    openOverlay("businessOverlay");
+
+    setTimeout(() => {
+
+        initializeMap();
+
+        if (selectedLocation) {
+            showLocationOnMap(
+                selectedLocation.lat,
+                selectedLocation.lon,
+                selectedLocation.display_name
+            );
+        }
+
+    },250);
+
+}
+
+
+/* =========================================
+   20. LOGO PREVIEW
+========================================= */
+
+$("businessLogoInput").addEventListener("change", event => {
+
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+
+        showToast("Please choose an image for your logo.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    selectedLogoFile = file;
+
+    $("logoPreview").src = URL.createObjectURL(file);
+
+    $("logoPreview").style.display = "block";
+
+});
+
+
+/* =========================================
+   21. CLOUDINARY UPLOAD
+========================================= */
+
+function uploadToCloudinary(file,type,progressId,textId,barId) {
+
+    return new Promise((resolve,reject) => {
+
+        const endpoint =
+            `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${type}/upload`;
+
+        const data = new FormData();
+
+        data.append("file",file);
+        data.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open("POST",endpoint);
+
+        if (progressId) {
+            $(progressId).style.display = "block";
+        }
+
+        xhr.upload.onprogress = event => {
+
+            if (!event.lengthComputable) return;
+
+            const percentage =
+                Math.round(event.loaded / event.total * 100);
+
+            if (textId) {
+                $(textId).textContent =
+                    `Uploading: ${percentage}%`;
+            }
+
+            if (barId) {
+                $(barId).style.width = percentage + "%";
+            }
+
+        };
+
+        xhr.onload = () => {
+
+            let result = {};
+
+            try {
+                result = JSON.parse(xhr.responseText || "{}");
+            } catch(error) {}
+
+            if (xhr.status >= 200 && xhr.status < 300 && result.secure_url) {
+
+                resolve(result);
+
+            } else {
+
+                reject(new Error(
+                    result.error?.message || "Upload failed."
+                ));
+            }
+        };
+
+        xhr.onerror = () => {
+            reject(new Error("Network error during upload."));
+        };
+
+        xhr.send(data);
+
+    });
+
+}
+
+
+/* =========================================
+   22. SAVE BUSINESS
+========================================= */
+
+$("businessForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button = $("saveBusinessBtn");
+
+    button.disabled = true;
+    button.textContent = "Saving business...";
+
+    try {
+
+        const businessId = $("businessId").value;
+
+        const existing = businessId
+            ? businesses.find(item => item.id === businessId)
+            : null;
+
+        if (existing && existing.ownerId !== currentUser.uid) {
+            throw new Error("You cannot edit this business.");
+        }
+
+        let logoURL = existing?.logoURL || "";
+        let logoPublicId = existing?.logoPublicId || "";
+
+        if (selectedLogoFile) {
+
+            const uploaded = await uploadToCloudinary(
+                selectedLogoFile,
+                "image"
+            );
+
+            logoURL = uploaded.secure_url;
+            logoPublicId = uploaded.public_id || "";
+        }
+
+        const businessData = {
+
+            name:$("businessName").value.trim(),
+
+            description:$("businessDescription").value.trim(),
+
+            category:$("businessCategory").value,
+
+            logoURL,
+            logoPublicId,
+
+            location:$("businessLocation").value.trim(),
+
+            latitude:selectedLocation?.lat
+                ? Number(selectedLocation.lat)
+                : null,
+
+            longitude:selectedLocation?.lon
+                ? Number(selectedLocation.lon)
+                : null,
+
+            phone:$("businessPhone").value.trim(),
+
+            email:$("businessEmail").value.trim(),
+
+            whatsapp:$("businessWhatsapp").value.trim(),
+
+            website:$("businessWebsite").value.trim(),
+
+            updatedAt:FV.serverTimestamp()
+
+        };
+
+        if (!businessData.name || !businessData.category || !businessData.location) {
+            throw new Error("Complete the required business details.");
+        }
+
+        if (!businessId) {
+
+            Object.assign(businessData, {
+
+                ownerId:currentUser.uid,
+
+                ownerName:creatorName(),
+
+                ownerPhoto:creatorPhoto(),
+
+                recommendationCount:0,
+
+                status:"active",
+
+                createdAt:FV.serverTimestamp()
+
+            });
+
+            await db.collection("businesses").add(businessData);
+
+        } else {
+
+            await db.collection("businesses")
+                .doc(businessId)
+                .update(businessData);
+        }
+
+        closeOverlay("businessOverlay");
+
+        showToast("Business saved successfully.");
+
+        await loadBusinesses();
+
+    } catch(error) {
+
+        console.error("Business save:",error);
+
+        showToast(error.message || "Unable to save business.");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Business";
+    }
+
+});
+
+
+/* =========================================
+   23. ADD / EDIT PRODUCT
+========================================= */
+
+function openProductEditor(businessId,productId = "") {
+
+    const business = businesses.find(item => item.id === businessId);
+
+    if (!business || business.ownerId !== currentUser.uid) {
+        showToast("You cannot edit this business.");
+        return;
+    }
+
+    $("productForm").reset();
+
+    $("productBusinessId").value = businessId;
+    $("productId").value = productId || "";
+
+    selectedProductMedia = null;
+    existingProductMedia = null;
+
+    $("productImagePreview").style.display = "none";
+    $("productVideoPreview").style.display = "none";
+
+    $("productMediaInput").required = !productId;
+
+    $("productUploadProgress").style.display = "none";
+
+    if (productId) {
+
+        const product = (productsByBusiness[businessId] || [])
+            .find(item => item.id === productId);
+
+        if (!product) {
+            showToast("Product not found.");
+            return;
+        }
+
+        $("productModalTitle").textContent = "Edit product";
+
+        $("productName").value = product.name || "";
+        $("productDescription").value = product.description || "";
+        $("previousPrice").value = product.previousPrice ?? "";
+        $("currentPrice").value = product.currentPrice ?? "";
+        $("productStock").value = product.stock ?? 0;
+
+        existingProductMedia = {
+            url:product.mediaURL,
+            type:product.mediaType,
+            publicId:product.mediaPublicId || ""
+        };
+
+        if (product.mediaType === "video") {
+
+            $("productVideoPreview").src = product.mediaURL;
+            $("productVideoPreview").style.display = "block";
+
+        } else {
+
+            $("productImagePreview").src = product.mediaURL;
+            $("productImagePreview").style.display = "block";
+        }
+
+    } else {
+
+        $("productModalTitle").textContent = "Add a product";
+    }
+
+    openOverlay("productOverlay");
+}
+
+
+/* =========================================
+   24. PRODUCT MEDIA PREVIEW
+========================================= */
+
+$("productMediaInput").addEventListener("change", event => {
+
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+
+        showToast("Select an image or video.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    if (file.size > MAX_UPLOAD_SIZE) {
+
+        showToast("Maximum media size is 100 MB.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    selectedProductMedia = file;
+
+    const isVideo = file.type.startsWith("video/");
+
+    $("productImagePreview").style.display = "none";
+    $("productVideoPreview").style.display = "none";
+
+    if (isVideo) {
+
+        $("productVideoPreview").src = URL.createObjectURL(file);
+        $("productVideoPreview").style.display = "block";
+
+    } else {
+
+        $("productImagePreview").src = URL.createObjectURL(file);
+        $("productImagePreview").style.display = "block";
+    }
+
+});
+
+
+/* =========================================
+   25. SAVE PRODUCT
+========================================= */
+
+$("productForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button = $("saveProductBtn");
+
+    button.disabled = true;
+    button.textContent = "Saving product...";
+
+    try {
+
+        const businessId = $("productBusinessId").value;
+        const productId = $("productId").value;
+
+        const business = businesses.find(item => item.id === businessId);
+
+        if (!business || business.ownerId !== currentUser.uid) {
+            throw new Error("You cannot edit this business.");
+        }
+
+        let mediaURL = existingProductMedia?.url || "";
+        let mediaType = existingProductMedia?.type || "";
+        let mediaPublicId = existingProductMedia?.publicId || "";
+
+        if (selectedProductMedia) {
+
+            const isVideo = selectedProductMedia.type.startsWith("video/");
+
+            const uploaded = await uploadToCloudinary(
+                selectedProductMedia,
+                isVideo ? "video" : "image",
+                "productUploadProgress",
+                "productUploadText",
+                "productProgressBar"
+            );
+
+            mediaURL = uploaded.secure_url;
+
+            mediaType = isVideo ? "video" : "image";
+
+            mediaPublicId = uploaded.public_id || "";
+        }
+
+        if (!mediaURL) {
+            throw new Error("Select one product image or video.");
+        }
+
+        const currentPrice = Number($("currentPrice").value);
+        const previousPrice = $("previousPrice").value === ""
+            ? null
+            : Number($("previousPrice").value);
+
+        const stock = Number($("productStock").value);
+
+        if (!Number.isFinite(currentPrice) || currentPrice < 0) {
+            throw new Error("Enter a valid current price.");
+        }
+
+        if (previousPrice !== null &&
+            (!Number.isFinite(previousPrice) || previousPrice < 0)) {
+            throw new Error("Enter a valid previous price.");
+        }
+
+        if (!Number.isInteger(stock) || stock < 0) {
+            throw new Error("Enter a valid stock quantity.");
+        }
+
+        const data = {
+
+            name:$("productName").value.trim(),
+
+            description:$("productDescription").value.trim(),
+
+            previousPrice,
+
+            currentPrice,
+
+            stock,
+
+            mediaURL,
+
+            mediaType,
+
+            mediaPublicId,
+
+            updatedAt:FV.serverTimestamp()
+
+        };
+
+        if (!data.name) {
+            throw new Error("Enter a product name.");
+        }
+
+        const collection = db
+            .collection("businesses")
+            .doc(businessId)
+            .collection("items");
+
+        if (productId) {
+
+            await collection.doc(productId).update(data);
+
+        } else {
+
+            data.createdAt = FV.serverTimestamp();
+
+            await collection.add(data);
+        }
+
+        closeOverlay("productOverlay");
+
+        showToast("Product saved successfully.");
+
+        await loadBusinesses();
+
+    } catch(error) {
+
+        console.error("Product save:",error);
+
+        showToast(error.message || "Unable to save product.");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Product";
+    }
+
+});
+
+
+/* =========================================
+   26. MAP INITIALIZATION
+========================================= */
+
+function initializeMap() {
+
+    if (mapInitialized) {
+
+        setTimeout(() => {
+            map.invalidateSize();
+        },100);
+
+        return;
+    }
+
+    map = L.map("businessMap").setView([0.3476,32.5825],7);
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution:'&copy; OpenStreetMap contributors',
+            maxZoom:19
+        }
+    ).addTo(map);
+
+    map.on("click", async event => {
+
+        const lat = event.latlng.lat;
+        const lon = event.latlng.lng;
+
+        await reverseGeocode(lat,lon);
+    });
+
+    mapInitialized = true;
+
+    if (selectedLocation) {
+
+        showLocationOnMap(
+            selectedLocation.lat,
+            selectedLocation.lon,
+            selectedLocation.display_name
+        );
+    }
+
+}
+
+
+/* =========================================
+   27. SHOW SELECTED LOCATION
+========================================= */
+
+function showLocationOnMap(lat,lon,name) {
+
+    if (!map) return;
+
+    const position = [Number(lat),Number(lon)];
+
+    map.setView(position,16);
+
+    if (mapMarker) {
+        map.removeLayer(mapMarker);
+    }
+
+    mapMarker = L.marker(position).addTo(map);
+
+    mapMarker.bindPopup(
+        escapeHTML(name || "Selected business location")
+    ).openPopup();
+
+    selectedLocation = {
+        lat:Number(lat),
+        lon:Number(lon),
+        display_name:name || ""
+    };
+
+    $("businessLatitude").value = lat;
+    $("businessLongitude").value = lon;
+
+    $("locationStatus").textContent =
+        "Selected location: " + (name || "Map location");
+
+}
+
+
+/* =========================================
+   28. SEARCH LOCATION USING OPENSTREETMAP
+========================================= */
+
+async function searchBusinessLocation() {
+
+    const query = $("businessLocation").value.trim();
+
+    if (!query) {
+
+        showToast("Enter a location to search.");
+
+        return;
+    }
+
+    $("locationStatus").textContent = "Searching map...";
+
+    try {
+
+        const url =
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=" +
+            encodeURIComponent(query);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Map search is temporarily unavailable.");
+        }
+
+        const results = await response.json();
+
+        const container = $("locationResults");
+
+        container.innerHTML = "";
+
+        if (!results.length) {
+
+            container.innerHTML = `
+                <div class="location-result">No matching location found.</div>
+            `;
+
+            container.style.display = "block";
+
+            $("locationStatus").textContent =
+                "Try a more specific location.";
+
+            return;
+        }
+
+        results.forEach(result => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "location-result";
+            button.textContent = result.display_name;
+
+            button.addEventListener("click", () => {
+
+                $("businessLocation").value = result.display_name;
+
+                container.style.display = "none";
+
+                showLocationOnMap(
+                    Number(result.lat),
+                    Number(result.lon),
+                    result.display_name
+                );
+
+            });
+
+            container.appendChild(button);
+
+        });
+
+        container.style.display = "block";
+
+        $("locationStatus").textContent =
+            "Select the correct location from the results.";
+
+    } catch(error) {
+
+        console.error("Map search:",error);
+
+        $("locationStatus").textContent = error.message;
+
+        showToast(error.message);
+    }
+
+}
+
+$("searchMapBtn").addEventListener("click", searchBusinessLocation);
+
+$("businessLocation").addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        searchBusinessLocation();
+    }
+
+});
+
+
+/* =========================================
+   29. CURRENT LOCATION
+========================================= */
+
+$("useCurrentLocation").addEventListener("click", () => {
+
+    if (!navigator.geolocation) {
+
+        showToast("Your browser does not support location.");
+
+        return;
+    }
+
+    $("locationStatus").textContent =
+        "Getting your current location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        async position => {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            await reverseGeocode(lat,lon);
+
+        },
+
+        error => {
+
+            console.error("Location error:",error);
+
+            $("locationStatus").textContent =
+                "Could not access your location. Check browser permissions.";
+
+            showToast("Location permission or GPS is unavailable.");
+
+        },
+
+        {
+            enableHighAccuracy:true,
+            timeout:15000,
+            maximumAge:60000
+        }
+
+    );
+
+});
+
+
+/* =========================================
+   30. REVERSE GEOCODING
+========================================= */
+
+async function reverseGeocode(lat,lon) {
+
+    showLocationOnMap(lat,lon,"Selected location");
+
+    $("locationStatus").textContent =
+        "Finding the address...";
+
+    try {
+
+        const url =
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Could not retrieve the address.");
+        }
+
+        const result = await response.json();
+
+        const address = result.display_name || "Selected map location";
+
+        $("businessLocation").value = address;
+
+        showLocationOnMap(lat,lon,address);
+
+    } catch(error) {
+
+        console.warn("Reverse geocoding:",error);
+
+        $("businessLocation").value =
+            `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+
+        $("locationStatus").textContent =
+            "Location selected. You can edit the address manually.";
+    }
+
+}
+
+
+/* =========================================
+   31. LOCATION FILTER
+========================================= */
+
+$("locationFilterBtn").addEventListener("click", () => {
+
+    $("searchInput").focus();
+
+    showToast("Search for a business, product or location.");
+});
+
+
+/* =========================================
+   32. CLEAN UP
+========================================= */
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) {
+
+        stopAutoScroll();
+
+    } else {
+
+        startAutoScroll();
+    }
+
+});
+
+window.addEventListener("beforeunload", stopAutoScroll);
+
+</script>
+
+</body>
+</html>
