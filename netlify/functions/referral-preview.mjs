@@ -79,11 +79,11 @@ export default async (request, context) => {
 
     const title = "Join NotifyUs WeChat";
 
-    const description =
-      `Invited by ${displayName} (@${username}). Everything in one app. ` +
-      "Connect with people, organisations and communities. " +
-      "Communicate, collaborate, network, share updates, " +
-      "discover opportunities and participate in activities.";
+   const description =
+  `${displayName} (@${username}) is on NOTIFY. ` +
+  "Everything in one app. Connect with people, organisations " +
+  "and communities. Communicate, collaborate, network, share " +
+  "updates, discover opportunities and participate in activities.";
 
     // Existing signup page and referral parameter remain unchanged.
     const signupURL =
