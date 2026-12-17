@@ -631,22 +631,28 @@ async function registerNotifyUsPushToken() {
         throw new Error("Firebase did not return a device token.");
     }
 
-    const tokenRef = doc(
-        db,
-        "users",
-        currentUser.uid,
-        "fcmTokens",
-        token
-    );
+const tokenRef = doc(
+    db,
+    "users",
+    currentUser.uid,
+    "fcmTokens",
+    token
+);
 
-    await setDoc(tokenRef, {
-        token: token,
-        platform: "web",
-        userAgent: navigator.userAgent,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-    }, { merge: true });
+const existingToken = await getDoc(tokenRef);
 
+await setDoc(tokenRef, {
+    token: token,
+    platform: "web",
+    userAgent: navigator.userAgent,
+    ...(existingToken.exists()
+        ? {}
+        : { createdAt: serverTimestamp() }),
+    updatedAt: serverTimestamp()
+}, { merge: true });
+
+
+    
     console.log("NotifyUs FCM token registered successfully.");
 
     return token;
