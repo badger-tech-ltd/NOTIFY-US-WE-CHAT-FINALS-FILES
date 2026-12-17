@@ -77,7 +77,7 @@ export default async (request, context) => {
     const displayName = owner?.fullName || username;
     const profilePicture = owner?.photoURL || FALLBACK_IMAGE;
 
-    const title = "Join NotifyUs WeChat";
+    const title = "This Generation is for NOTIFY";
 
    const description =
   `${displayName} (@${username}) is on NOTIFY. ` +
@@ -131,7 +131,7 @@ export default async (request, context) => {
 
 </head>
 <body>
-<p>You have been invited to join NotifyUs WeChat by ${escapeHTML(displayName)}.</p>
+<p>${escapeHTML(displayName)} is part of the NOTIFY generation.</p>
 <a href="${escapeHTML(signupURL)}">Create your NotifyUs account</a>
 </body>
 </html>`;
