@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NotifyUs Push Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      padding: 25px;
+      color: #17233c;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      max-width: 450px;
+      margin: 30px auto;
+      box-shadow: 0 3px 15px #0001;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 9px;
+      background: #174bdb;
+      color: white;
+      font-size: 16px;
+      margin-top: 12px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #edf1f7;
+      padding: 12px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>NotifyUs Notification Test</h2>
+  <p>Test whether your phone can display notifications.</p>
+
+  <button id="testBtn">Test Local Notification</button>
+
+  <pre id="result">Ready to test...</pre>
+</div>
+
+<script>
+const result = document.getElementById("result");
+
+document.getElementById("testBtn").addEventListener("click", async () => {
+  try {
+    result.textContent = "Checking notification permission...";
+
+    if (!("Notification" in window)) {
+      throw new Error("Notifications are not supported.");
+    }
+
+    let permission = Notification.permission;
+
+    if (permission === "default") {
+      permission = await Notification.requestPermission();
+    }
+
+    result.textContent = "Permission: " + permission;
+
+    if (permission !== "granted") {
+      throw new Error("Notification permission is not granted.");
+    }
+
+    const registration =
+      await navigator.serviceWorker.getRegistration("/");
+
+    if (!registration?.active) {
+      throw new Error("No active NotifyUs service worker found.");
+    }
+
+    await registration.showNotification(
+      "NotifyUs Local Test",
+      {
+        body: "Congratulations! Your phone can display NotifyUs notifications.",
+        icon: "/notifyus-192.png",
+        badge: "/notifyus-192.png",
+        tag: "notifyus-phone-test",
+        data: { url: "/" }
+      }
+    );
+
+    result.textContent =
+      "SUCCESS!\nPermission: " + permission +
+      "\nService worker: " + registration.active.state +
+      "\nNotification display command completed.";
+
+  } catch (error) {
+    result.textContent = "ERROR: " + error.message;
+  }
+});
+</script>
+
+</body>
+</html>
