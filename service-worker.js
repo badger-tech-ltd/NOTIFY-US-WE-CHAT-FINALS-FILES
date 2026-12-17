@@ -63,12 +63,35 @@ messaging.onBackgroundMessage(async (payload) => {
     const notification = payload.notification || {};
     const data = payload.data || {};
 
+
+    // Notification title.
     const title =
         notification.title ||
         data.title ||
         "Notify Us We Chat";
 
+
+    // IMPORTANT:
+    // The Netlify backend sends "link", not just "url".
+    const targetUrl =
+        data.url ||
+        data.link ||
+        notification.click_action ||
+        "/notifications.html";
+
+
+    // Generate a unique notification tag.
+    const notificationTag =
+        data.tag ||
+        (
+            data.messageId
+                ? `notifyus-${data.messageId}`
+                : `notifyus-${data.dispatchedAt || Date.now()}`
+        );
+
+
     const options = {
+
         body:
             notification.body ||
             data.body ||
@@ -81,21 +104,39 @@ messaging.onBackgroundMessage(async (payload) => {
 
         badge: "/android-chrome-192x192.png",
 
-        image: notification.image || data.image || undefined,
+        image:
+            notification.image ||
+            data.image ||
+            undefined,
 
-        tag: data.tag || "notifyus-notification",
+        tag: notificationTag,
 
         renotify: true,
 
         data: {
-            url:
-                data.url ||
-                notification.click_action ||
-                "/notifications.html",
 
-            notificationId: data.notificationId || null,
+            url: targetUrl,
 
-            type: data.type || "general"
+            notificationId:
+                data.notificationId || null,
+
+            type:
+                data.type || "general",
+
+            conversationId:
+                data.conversationId || null,
+
+            messageId:
+                data.messageId || null,
+
+            groupId:
+                data.groupId || null,
+
+            noticeId:
+                data.noticeId || null,
+
+            commentId:
+                data.commentId || null
         },
 
         actions: [
@@ -106,10 +147,13 @@ messaging.onBackgroundMessage(async (payload) => {
         ]
     };
 
+
+    // Display the notification.
     await self.registration.showNotification(
         title,
         options
     );
+
 });
 
 
@@ -121,34 +165,57 @@ self.addEventListener("notificationclick", event => {
 
     event.notification.close();
 
+
     const notificationData =
         event.notification.data || {};
 
+
+    // Get the destination saved with the notification.
     let targetUrl =
         notificationData.url || "/notifications.html";
 
+
     // Only allow navigation within NotifyUs.
     try {
+
         const parsedUrl = new URL(
             targetUrl,
             self.location.origin
         );
 
+
         if (parsedUrl.origin !== self.location.origin) {
+
             targetUrl = "/notifications.html";
+
         } else {
+
             targetUrl = parsedUrl.href;
+
         }
 
     } catch (error) {
+
+        console.error(
+            "NotifyUs: Invalid notification URL:",
+            error
+        );
+
         targetUrl = "/notifications.html";
+
     }
 
+
     event.waitUntil(
+
         clients.matchAll({
+
             type: "window",
+
             includeUncontrolled: true
-        }).then(windowClients => {
+
+        }).then(async windowClients => {
+
 
             // Reuse an existing NotifyUs window.
             for (const client of windowClients) {
@@ -157,19 +224,39 @@ self.addEventListener("notificationclick", event => {
                     client.url.startsWith(self.location.origin) &&
                     "focus" in client
                 ) {
-                    return client.navigate(targetUrl)
-                        .then(windowClient =>
-                            windowClient
-                                ? windowClient.focus()
-                                : clients.openWindow(targetUrl)
+
+                    try {
+
+                        const windowClient =
+                            await client.navigate(targetUrl);
+
+                        if (windowClient) {
+
+                            return windowClient.focus();
+
+                        }
+
+                    } catch (error) {
+
+                        console.warn(
+                            "NotifyUs: Existing window navigation failed:",
+                            error
                         );
+
+                    }
+
                 }
+
             }
 
-            // Open a new window if none exists.
+
+            // Open a new window if none can be reused.
             return clients.openWindow(targetUrl);
+
         })
+
     );
+
 });
 
 
@@ -178,17 +265,27 @@ self.addEventListener("notificationclick", event => {
 ========================================================= */
 
 const CACHE_PREFIX = "notifyus-";
-const CACHE_VERSION = "v2";
-const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
+
+// Incremented to refresh previously cached files.
+const CACHE_VERSION = "v3";
+
+const CACHE_NAME =
+    CACHE_PREFIX + CACHE_VERSION;
 
 
 // Core application files.
 const APP_SHELL = [
+
     "./",
+
     "./index.html",
+
     "./manifest.json",
+
     "./install.js",
+
     "./cache-manager.js"
+
 ];
 
 
@@ -199,17 +296,26 @@ const APP_SHELL = [
 self.addEventListener("install", event => {
 
     event.waitUntil(
+
         caches.open(CACHE_NAME)
+
             .then(cache => cache.addAll(APP_SHELL))
+
             .catch(error => {
+
                 console.error(
                     "NotifyUs: Initial caching failed:",
                     error
                 );
+
             })
+
     );
 
+
+    // Activate the new service worker immediately.
     self.skipWaiting();
+
 });
 
 
@@ -220,19 +326,33 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
 
     event.waitUntil(
-        caches.keys().then(cacheNames => {
 
-            return Promise.all(
-                cacheNames
-                    .filter(name =>
-                        name.startsWith(CACHE_PREFIX) &&
-                        name !== CACHE_NAME
-                    )
-                    .map(name => caches.delete(name))
-            );
+        caches.keys()
 
-        }).then(() => self.clients.claim())
+            .then(cacheNames => {
+
+                return Promise.all(
+
+                    cacheNames
+
+                        .filter(name =>
+
+                            name.startsWith(CACHE_PREFIX) &&
+
+                            name !== CACHE_NAME
+
+                        )
+
+                        .map(name => caches.delete(name))
+
+                );
+
+            })
+
+            .then(() => self.clients.claim())
+
     );
+
 });
 
 
@@ -242,21 +362,39 @@ self.addEventListener("activate", event => {
 
 function shouldIgnoreRequest(url, request) {
 
-    if (request.method !== "GET") return true;
+    // Ignore non-GET requests.
+    if (request.method !== "GET") {
+        return true;
+    }
 
-    if (url.origin !== self.location.origin) return true;
+
+    // Ignore external requests.
+    if (url.origin !== self.location.origin) {
+        return true;
+    }
+
 
     const ignoredPaths = [
+
         "/__/auth/",
+
         "/identitytoolkit.googleapis.com/",
+
         "/firestore.googleapis.com/",
+
         "/firebaseio.com/",
+
         "/googleapis.com/"
+
     ];
 
+
     return ignoredPaths.some(path =>
+
         url.href.includes(path)
+
     );
+
 }
 
 
@@ -270,39 +408,69 @@ async function handlePageRequest(request) {
 
         const response = await fetch(request);
 
+
         if (response && response.ok) {
 
             const cache = await caches.open(CACHE_NAME);
 
             await cache.put(
+
                 request,
+
                 response.clone()
+
             );
+
         }
+
 
         return response;
 
+
     } catch (error) {
+
+        console.warn(
+            "NotifyUs: Network unavailable. Checking cache.",
+            error
+        );
+
 
         const cachedPage = await caches.match(request);
 
-        if (cachedPage) return cachedPage;
+        if (cachedPage) {
+            return cachedPage;
+        }
+
 
         const homePage = await caches.match("./index.html");
 
-        if (homePage) return homePage;
+        if (homePage) {
+            return homePage;
+        }
+
 
         return new Response(
+
             "You are offline. Please reconnect to the internet and try again.",
+
             {
+
                 status: 503,
+
                 statusText: "Offline",
+
                 headers: {
+
                     "Content-Type": "text/plain; charset=utf-8"
+
                 }
+
             }
+
         );
+
     }
+
 }
 
 
@@ -314,34 +482,58 @@ async function handleStaticRequest(request) {
 
     const cachedFile = await caches.match(request);
 
-    if (cachedFile) return cachedFile;
+    if (cachedFile) {
+        return cachedFile;
+    }
+
 
     try {
 
         const response = await fetch(request);
+
 
         if (response && response.ok) {
 
             const cache = await caches.open(CACHE_NAME);
 
             await cache.put(
+
                 request,
+
                 response.clone()
+
             );
+
         }
+
 
         return response;
 
+
     } catch (error) {
 
-        return new Response(
-            "Resource unavailable offline.",
-            {
-                status: 503,
-                statusText: "Offline"
-            }
+        console.warn(
+            "NotifyUs: Static resource unavailable.",
+            error
         );
+
+
+        return new Response(
+
+            "Resource unavailable offline.",
+
+            {
+
+                status: 503,
+
+                statusText: "Offline"
+
+            }
+
+        );
+
     }
+
 }
 
 
@@ -352,29 +544,48 @@ async function handleStaticRequest(request) {
 self.addEventListener("fetch", event => {
 
     const request = event.request;
+
     const url = new URL(request.url);
 
-    if (shouldIgnoreRequest(url, request)) return;
 
-    if (request.mode === "navigate") {
-
-        event.respondWith(
-            handlePageRequest(request)
-        );
-
+    // Ignore requests that should not be cached.
+    if (shouldIgnoreRequest(url, request)) {
         return;
     }
 
+
+    // Network-first strategy for pages.
+    if (request.mode === "navigate") {
+
+        event.respondWith(
+
+            handlePageRequest(request)
+
+        );
+
+        return;
+
+    }
+
+
+    // Cache-first strategy for static resources.
     const staticFile =
+
         /\.(css|js|png|jpg|jpeg|webp|svg|gif|ico|woff2?|ttf|json)$/i
+
             .test(url.pathname);
+
 
     if (staticFile) {
 
         event.respondWith(
+
             handleStaticRequest(request)
+
         );
+
     }
+
 });
 
 
@@ -384,7 +595,9 @@ self.addEventListener("fetch", event => {
 
 self.addEventListener("message", event => {
 
-    if (!event.data || !event.data.action) return;
+    if (!event.data || !event.data.action) {
+        return;
+    }
 
 
     // Clear NotifyUs-managed caches.
@@ -392,26 +605,42 @@ self.addEventListener("message", event => {
 
         event.waitUntil(
 
-            caches.keys().then(cacheNames => {
+            caches.keys()
 
-                return Promise.all(
-                    cacheNames
-                        .filter(name =>
-                            name.startsWith(CACHE_PREFIX)
-                        )
-                        .map(name => caches.delete(name))
-                );
+                .then(cacheNames => {
 
-            }).then(() => {
+                    return Promise.all(
 
-                if (event.ports && event.ports[0]) {
+                        cacheNames
 
-                    event.ports[0].postMessage({
-                        success: true
-                    });
-                }
-            })
+                            .filter(name =>
+
+                                name.startsWith(CACHE_PREFIX)
+
+                            )
+
+                            .map(name => caches.delete(name))
+
+                    );
+
+                })
+
+                .then(() => {
+
+                    if (event.ports && event.ports[0]) {
+
+                        event.ports[0].postMessage({
+
+                            success: true
+
+                        });
+
+                    }
+
+                })
+
         );
+
     }
 
 
@@ -420,26 +649,44 @@ self.addEventListener("message", event => {
 
         event.waitUntil(
 
-            caches.keys().then(cacheNames => {
+            caches.keys()
 
-                const notifyUsCaches =
-                    cacheNames.filter(name =>
-                        name.startsWith(CACHE_PREFIX)
-                    );
+                .then(cacheNames => {
 
-                if (event.ports && event.ports[0]) {
+                    const notifyUsCaches =
 
-                    event.ports[0].postMessage({
-                        success: true,
-                        caches: notifyUsCaches
-                    });
-                }
-            })
+                        cacheNames.filter(name =>
+
+                            name.startsWith(CACHE_PREFIX)
+
+                        );
+
+
+                    if (event.ports && event.ports[0]) {
+
+                        event.ports[0].postMessage({
+
+                            success: true,
+
+                            caches: notifyUsCaches
+
+                        });
+
+                    }
+
+                })
+
         );
+
     }
+
 });
 
 
+/* =========================================================
+   12. INITIALIZATION CONFIRMATION
+========================================================= */
+
 console.log(
-    "NotifyUs: Service worker and Firebase Messaging initialized."
+    "NotifyUs: Service worker, PWA caching and Firebase Messaging initialized."
 );
