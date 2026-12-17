@@ -1364,8 +1364,8 @@ button {
 <div class="context-menu" id="contextMenu">
     <button onclick="replyToSelected()"><i class="ph ph-arrow-bend-up-left"></i> Reply</button>
     <button onclick="copySelected()"><i class="ph ph-copy"></i> Copy</button>
-    <button onclick="reactToSelected('❤️')"><i class="ph ph-heart"></i> React ❤️</button>
-    <button onclick="reactToSelected('😂')"><i class="ph ph-smiley"></i> React 😂</button>
+    <button onclick="reactToSelected('❤️')"><i class="ph ph-heart"></i> like❤️</button>
+    <button onclick="reactToSelected('😂')"><i class="ph ph-smiley"></i> laugh 😂</button>
 </div>
 
 <!-- IMAGE VIEWER -->
@@ -2391,7 +2391,7 @@ async function reactToSelected(emoji) {
 
 
 /* =========================================
-   17. SEND MESSAGE
+   17. SEND MESSAGE + DIRECT NOTIFICATIONS
 ========================================= */
 
 async function sendMessage() {
@@ -2406,6 +2406,7 @@ async function sendMessage() {
 
     input.value = "";
     resizeInput();
+    updateSendButton();
 
     try {
 
@@ -2419,33 +2420,58 @@ async function sendMessage() {
 
             text,
 
-            senderId:currentUser.uid,
+            senderId: currentUser.uid,
 
             senderName:
                 userProfile.fullName ||
                 currentUser.displayName ||
                 "User",
 
-            createdAt:FV.serverTimestamp(),
+            createdAt: FV.serverTimestamp(),
 
             isOfficial,
 
-            senderRole:isOfficial ? selectedIdentity : null
+            senderRole: isOfficial ? selectedIdentity : null
 
         };
+
+        let recipientId = null;
+
+        // =====================================
+        // 1. IDENTIFY MESSAGE DESTINATION
+        // =====================================
 
         if (chatContext.type === "direct") {
 
             messageData.conversationId = chatContext.id;
+
             messageData.participants = chatContext.participants;
+
+            recipientId = chatContext.participants.find(
+                uid => uid !== currentUser.uid
+            );
+
+            if (!recipientId) {
+                throw new Error("Recipient could not be identified.");
+            }
+
+        } else if (chatContext.type === "group") {
+
+            messageData.groupId = chatContext.id;
+
+            messageData.topicId = activeTopic;
+
+            messageData.organisationId = chatContext.organisationId;
 
         } else {
 
-            messageData.groupId = chatContext.id;
-            messageData.topicId = activeTopic;
-            messageData.organisationId = chatContext.organisationId;
+            throw new Error("Invalid conversation type.");
 
         }
+
+        // =====================================
+        // 2. INCLUDE REPLY INFORMATION
+        // =====================================
 
         if (replyTarget) {
 
@@ -2453,26 +2479,105 @@ async function sendMessage() {
 
         }
 
+        // =====================================
+        // 3. PREPARE FIRESTORE BATCH
+        // =====================================
+
         const batch = db.batch();
 
         const messageRef = db.collection("messages").doc();
 
-        batch.set(messageRef,messageData);
+        // Save actual message
+        batch.set(messageRef, messageData);
 
+        // Identify parent document
         const parentRef = chatContext.type === "direct"
             ? db.collection("conversations").doc(chatContext.id)
             : db.collection("groups").doc(chatContext.id);
 
-        batch.update(parentRef,{
+        const parentUpdate = {
 
-            lastMessage:text,
-            lastMessageAt:FV.serverTimestamp(),
-            updatedAt:FV.serverTimestamp(),
-            lastMessageSenderId:currentUser.uid
+            lastMessage: text,
 
-        });
+            lastMessageAt: FV.serverTimestamp(),
+
+            updatedAt: FV.serverTimestamp(),
+
+            lastMessageSenderId: currentUser.uid
+
+        };
+
+        // =====================================
+        // 4. DIRECT MESSAGE NOTIFICATION
+        // =====================================
+
+        if (chatContext.type === "direct") {
+
+            const senderName =
+                userProfile.fullName ||
+                currentUser.displayName ||
+                "Someone";
+
+            const preview = text.length > 120
+                ? text.substring(0, 117) + "..."
+                : text;
+
+            const notificationRef = db.collection("notifications").doc();
+
+            const notificationData = {
+
+                recipientId: recipientId,
+
+                senderId: currentUser.uid,
+
+                senderName: senderName,
+
+                senderPhoto:
+                    userProfile.photoURL ||
+                    userProfile.profilePicture ||
+                    "",
+
+                type: "direct_message",
+
+                title: "New message from " + senderName,
+
+                body: preview,
+
+                messageId: messageRef.id,
+
+                conversationId: chatContext.id,
+
+                read: false,
+
+                createdAt: FV.serverTimestamp()
+
+            };
+
+            // Save notification
+            batch.set(notificationRef, notificationData);
+
+            // Increase recipient unread count
+            parentUpdate[
+                "unreadCount." + recipientId
+            ] = FV.increment(1);
+
+        }
+
+        // =====================================
+        // 5. UPDATE CONVERSATION OR GROUP
+        // =====================================
+
+        batch.update(parentRef, parentUpdate);
+
+        // =====================================
+        // 6. COMMIT ALL OPERATIONS
+        // =====================================
 
         await batch.commit();
+
+        // =====================================
+        // 7. CLEANUP
+        // =====================================
 
         cancelReply();
 
@@ -2480,16 +2585,23 @@ async function sendMessage() {
 
     } catch(error) {
 
-        console.error("Message send error:",error);
+        console.error("Message send error:", error);
 
+        // Restore message if sending failed
         input.value = originalText;
 
-        showToast("Message could not be sent: " + error.message);
+        resizeInput();
+
+        showToast(
+            "Message could not be sent: " + error.message
+        );
 
     } finally {
 
         sending = false;
+
         input.focus();
+
         updateSendButton();
 
     }
@@ -2508,9 +2620,10 @@ function resizeInput() {
     input.style.height = "auto";
 
     input.style.height =
-        Math.min(input.scrollHeight,115) + "px";
+        Math.min(input.scrollHeight, 115) + "px";
 
 }
+
 
 function updateSendButton() {
 
@@ -2520,19 +2633,25 @@ function updateSendButton() {
         ? "ph ph-paper-plane-right"
         : "ph ph-microphone";
 
-    $("sendButton").title = hasText ? "Send message" : "Record voice";
+    $("sendButton").title = hasText
+        ? "Send message"
+        : "Record voice";
 
 }
 
-input.addEventListener("input",() => {
+
+input.addEventListener("input", () => {
 
     resizeInput();
+
     updateSendButton();
+
     handleTyping();
 
 });
 
-input.addEventListener("keydown",event => {
+
+input.addEventListener("keydown", event => {
 
     if (event.key === "Enter" && !event.shiftKey) {
 
