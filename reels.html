@@ -1,0 +1,2227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Reels | NotifyUs</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root {
+    --blue:#1a73e8;
+    --white:#fff;
+    --gray:#aaa;
+    --bottom-space:env(safe-area-inset-bottom, 0px);
+}
+
+html,body {
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    color:#fff;
+    font-family:Inter,sans-serif;
+}
+
+button,input,textarea {
+    font-family:inherit;
+}
+
+button {
+    cursor:pointer;
+    border:0;
+}
+
+#app {
+    position:fixed;
+    inset:0;
+    background:#000;
+}
+
+/* TOP HEADER */
+
+.topbar {
+    position:absolute;
+    z-index:20;
+    top:0;
+    left:0;
+    right:0;
+    height:58px;
+    padding:0 17px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:linear-gradient(rgba(0,0,0,.55),transparent);
+}
+
+.topbar-title {
+    font-size:19px;
+    font-weight:800;
+}
+
+.topbar-actions {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.top-icon {
+    color:white;
+    background:transparent;
+    font-size:25px;
+}
+
+/* FEED */
+
+.reels-feed {
+    width:100%;
+    height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    scroll-snap-type:y mandatory;
+    overscroll-behavior-y:contain;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+}
+
+.reels-feed::-webkit-scrollbar {
+    display:none;
+}
+
+.reel {
+    width:100%;
+    height:100%;
+    height:100dvh;
+    position:relative;
+    overflow:hidden;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    background:#000;
+}
+
+.reel video {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
+}
+
+.reel-gradient {
+    position:absolute;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+    background:linear-gradient(
+        to bottom,
+        rgba(0,0,0,.35),
+        transparent 20%,
+        transparent 48%,
+        rgba(0,0,0,.65) 100%
+    );
+}
+
+/* VIDEO PLAY STATE */
+
+.play-indicator {
+    position:absolute;
+    z-index:5;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:65px;
+    color:rgba(255,255,255,.85);
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .2s;
+}
+
+.reel.paused .play-indicator {
+    opacity:1;
+}
+
+/* RIGHT ACTIONS */
+
+.reel-actions {
+    position:absolute;
+    z-index:7;
+    right:12px;
+    bottom:calc(145px + var(--bottom-space));
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+}
+
+.reel-action {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    color:#fff;
+    background:transparent;
+    font-size:11px;
+    font-weight:700;
+    text-shadow:0 1px 4px #000;
+}
+
+.reel-action i {
+    font-size:29px;
+}
+
+.reel-action.liked {
+    color:#ff385c;
+}
+
+.reel-action .count {
+    font-size:11px;
+}
+
+/* AUTHOR AND DESCRIPTION */
+
+.reel-info {
+    position:absolute;
+    z-index:7;
+    left:15px;
+    right:75px;
+    bottom:calc(25px + var(--bottom-space));
+    color:white;
+}
+
+.creator-row {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-bottom:10px;
+}
+
+.creator-avatar {
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    overflow:hidden;
+    background:#444;
+    border:1px solid rgba(255,255,255,.7);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    font-weight:800;
+    flex-shrink:0;
+}
+
+.creator-avatar img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.creator-name {
+    font-size:13px;
+    font-weight:800;
+    text-shadow:0 1px 4px #000;
+}
+
+.community-label {
+    font-size:10px;
+    color:#ddd;
+    margin-top:3px;
+}
+
+.reel-caption {
+    font-size:13px;
+    line-height:1.5;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    text-shadow:0 1px 4px #000;
+    display:-webkit-box;
+    -webkit-line-clamp:4;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+
+.reel-time {
+    margin-top:9px;
+    color:#ddd;
+    font-size:10px;
+}
+
+/* PROGRESS */
+
+.video-progress {
+    position:absolute;
+    z-index:8;
+    left:0;
+    right:0;
+    bottom:0;
+    height:3px;
+    background:rgba(255,255,255,.2);
+}
+
+.video-progress-fill {
+    height:100%;
+    width:0%;
+    background:#fff;
+}
+
+/* EMPTY / LOADING */
+
+.feed-message {
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:30px;
+    color:#ddd;
+    flex-direction:column;
+    gap:12px;
+}
+
+.feed-message i {
+    font-size:48px;
+}
+
+.feed-message h3 {
+    font-size:17px;
+}
+
+.feed-message p {
+    font-size:12px;
+    line-height:1.6;
+    color:#aaa;
+}
+
+.spinner {
+    width:27px;
+    height:27px;
+    border:3px solid #555;
+    border-top-color:white;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {transform:rotate(360deg);}
+}
+
+.load-more {
+    height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#aaa;
+    scroll-snap-align:none;
+    font-size:12px;
+    gap:9px;
+}
+
+/* CREATE BUTTON */
+
+.create-reel {
+    position:absolute;
+    z-index:25;
+    top:68px;
+    right:15px;
+    padding:9px 14px;
+    border-radius:30px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.4);
+    color:white;
+    font-size:12px;
+    font-weight:800;
+    backdrop-filter:blur(10px);
+}
+
+/* COMMENTS PANEL */
+
+.comments-overlay {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(0,0,0,.55);
+    display:none;
+}
+
+.comments-overlay.show {
+    display:block;
+}
+
+.comments-panel {
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    height:70%;
+    max-height:650px;
+    background:#fff;
+    color:#111;
+    border-radius:20px 20px 0 0;
+    display:flex;
+    flex-direction:column;
+    padding-bottom:var(--bottom-space);
+}
+
+.panel-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:17px;
+    border-bottom:1px solid #eee;
+    font-size:14px;
+    font-weight:800;
+}
+
+.panel-header button {
+    background:none;
+    font-size:22px;
+}
+
+.comments-list {
+    flex:1;
+    overflow-y:auto;
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+}
+
+.comment {
+    display:flex;
+    gap:9px;
+    align-items:flex-start;
+}
+
+.comment-avatar {
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:#eee;
+    color:#333;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:800;
+    flex-shrink:0;
+}
+
+.comment-content {
+    flex:1;
+    min-width:0;
+}
+
+.comment-name {
+    font-size:11px;
+    font-weight:800;
+    margin-bottom:4px;
+}
+
+.comment-text {
+    font-size:13px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.comment-time {
+    color:#999;
+    font-size:10px;
+    margin-top:4px;
+}
+
+.comment-compose {
+    display:flex;
+    gap:8px;
+    padding:12px 15px;
+    border-top:1px solid #eee;
+}
+
+.comment-compose input {
+    flex:1;
+    min-width:0;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:25px;
+    outline:none;
+    font-size:13px;
+}
+
+.comment-compose button {
+    background:var(--blue);
+    color:white;
+    border-radius:25px;
+    padding:0 17px;
+    font-size:12px;
+    font-weight:800;
+}
+
+/* CREATE MODAL */
+
+.create-overlay {
+    position:fixed;
+    inset:0;
+    z-index:120;
+    background:rgba(0,0,0,.75);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.create-overlay.show {
+    display:flex;
+}
+
+.create-panel {
+    background:#fff;
+    color:#111;
+    width:100%;
+    max-width:500px;
+    max-height:92%;
+    overflow-y:auto;
+    border-radius:18px;
+    padding:20px;
+}
+
+.create-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:17px;
+}
+
+.create-header h2 {
+    font-size:18px;
+}
+
+.close-btn {
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:#f1f1f1;
+    font-size:20px;
+}
+
+.form-group {
+    margin-bottom:15px;
+}
+
+.form-group label {
+    display:block;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:7px;
+}
+
+.form-group textarea,
+.form-group input {
+    width:100%;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    outline:none;
+    font-size:13px;
+}
+
+.form-group textarea {
+    min-height:100px;
+    resize:vertical;
+}
+
+.video-picker {
+    width:100%;
+    padding:25px 15px;
+    border:2px dashed #ccc;
+    border-radius:12px;
+    text-align:center;
+    background:#fafafa;
+    cursor:pointer;
+}
+
+.video-picker i {
+    font-size:35px;
+    display:block;
+    margin-bottom:8px;
+}
+
+.video-picker strong {
+    font-size:13px;
+}
+
+.video-picker span {
+    display:block;
+    color:#888;
+    font-size:11px;
+    margin-top:5px;
+}
+
+.preview-video {
+    width:100%;
+    max-height:300px;
+    object-fit:contain;
+    background:#000;
+    border-radius:10px;
+    display:none;
+    margin-top:10px;
+}
+
+.upload-progress {
+    display:none;
+    margin:12px 0;
+    font-size:11px;
+    color:#555;
+}
+
+.progress-track {
+    height:6px;
+    background:#eee;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:7px;
+}
+
+.progress-fill {
+    height:100%;
+    width:0;
+    background:var(--blue);
+}
+
+.publish-btn {
+    width:100%;
+    background:#111;
+    color:#fff;
+    padding:14px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:800;
+}
+
+.publish-btn:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+/* TOAST */
+
+.toast {
+    position:fixed;
+    z-index:300;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#fff;
+    color:#111;
+    border-radius:30px;
+    padding:11px 18px;
+    font-size:12px;
+    font-weight:700;
+    display:none;
+    max-width:90%;
+    text-align:center;
+}
+
+.toast.show {
+    display:block;
+}
+
+@media(min-width:700px) {
+    .reel {
+        max-width:480px;
+        margin:auto;
+        border-left:1px solid #222;
+        border-right:1px solid #222;
+    }
+
+    .reels-feed {
+        background:#111;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+    <div class="topbar">
+        <button class="top-icon" onclick="location.href='index.html'">
+            <i class="ph ph-arrow-left"></i>
+        </button>
+
+        <div class="topbar-title">Reels</div>
+
+        <div class="topbar-actions">
+            <button class="top-icon" id="refreshBtn" title="Refresh">
+                <i class="ph ph-arrows-clockwise"></i>
+            </button>
+        </div>
+    </div>
+
+    <button class="create-reel" id="openCreate">
+        <i class="ph ph-plus"></i> Create Reel
+    </button>
+
+    <div class="reels-feed" id="reelsFeed">
+        <div class="feed-message">
+            <div class="spinner"></div>
+            <p>Loading reels...</p>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- COMMENTS -->
+
+<div class="comments-overlay" id="commentsOverlay">
+    <div class="comments-panel">
+
+        <div class="panel-header">
+            <span id="commentsTitle">Comments</span>
+            <button id="closeComments">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <div class="comments-list" id="commentsList">
+            <p style="font-size:12px;color:#888;text-align:center;">
+                Loading comments...
+            </p>
+        </div>
+
+        <form class="comment-compose" id="commentForm">
+            <input
+                id="commentInput"
+                type="text"
+                maxlength="1000"
+                placeholder="Add a comment..."
+                required
+            >
+            <button type="submit">Send</button>
+        </form>
+
+    </div>
+</div>
+
+
+<!-- CREATE REEL -->
+
+<div class="create-overlay" id="createOverlay">
+    <div class="create-panel">
+
+        <div class="create-header">
+            <h2>Create a Reel</h2>
+            <button class="close-btn" id="closeCreate">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <form id="createForm">
+
+            <div class="form-group">
+                <label>Video *</label>
+
+                <label class="video-picker" for="videoInput">
+                    <i class="ph ph-video-camera"></i>
+                    <strong>Select a video</strong>
+                    <span>Video files only. Maximum 100 MB.</span>
+                </label>
+
+                <input
+                    type="file"
+                    id="videoInput"
+                    accept="video/mp4,video/webm,video/quicktime,video/*"
+                    hidden
+                    required
+                >
+
+                <video
+                    id="videoPreview"
+                    class="preview-video"
+                    controls
+                    playsinline
+                ></video>
+            </div>
+
+            <div class="form-group">
+                <label>Caption</label>
+                <textarea
+                    id="reelCaption"
+                    maxlength="1500"
+                    placeholder="Write something about your video..."
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Community visibility</label>
+                <input
+                    type="text"
+                    value="Public — discoverable by the NotifyUs community"
+                    disabled
+                >
+                <small style="display:block;color:#888;font-size:10px;margin-top:5px;">
+                    Your current community will be attached to this reel for feed ranking.
+                </small>
+            </div>
+
+            <div class="upload-progress" id="uploadProgress">
+                <span id="uploadText">Preparing upload...</span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="publish-btn" id="publishBtn">
+                Publish Reel
+            </button>
+
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- FIREBASE COMPAT -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+
+/* =========================================
+   1. FIREBASE
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387:1:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+const $ = id => document.getElementById(id);
+
+const CLOUDINARY_CLOUD_NAME = "dp81zzxlh";
+const CLOUDINARY_UPLOAD_PRESET = "unsigned";
+
+const PAGE_SIZE = 8;
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
+
+
+/* =========================================
+   2. STATE
+========================================= */
+
+let currentUser = null;
+let userProfile = {};
+
+let activeCommunityId = null;
+let activeCommunityName = "";
+
+let myCommunityIds = new Set();
+let followingIds = new Set();
+
+let reels = [];
+let lastDocument = null;
+let loading = false;
+let hasMore = true;
+
+let activeCommentReel = null;
+let currentObserver = null;
+let activeVideo = null;
+
+let selectedVideoFile = null;
+
+const viewedReels = new Set();
+
+
+/* =========================================
+   3. HELPERS
+========================================= */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[char]));
+}
+
+function getTime(value) {
+
+    if (!value) return 0;
+
+    if (value.toMillis) return value.toMillis();
+
+    if (value.seconds) return value.seconds * 1000;
+
+    const result = new Date(value).getTime();
+
+    return Number.isFinite(result) ? result : 0;
+}
+
+function timeAgo(value) {
+
+    const time = getTime(value);
+
+    if (!time) return "";
+
+    const seconds = Math.floor((Date.now() - time) / 1000);
+
+    if (seconds < 60) return "Just now";
+
+    const minutes = Math.floor(seconds / 60);
+
+    if (minutes < 60) return minutes + "m ago";
+
+    const hours = Math.floor(minutes / 60);
+
+    if (hours < 24) return hours + "h ago";
+
+    const days = Math.floor(hours / 24);
+
+    if (days < 7) return days + "d ago";
+
+    return new Date(time).toLocaleDateString();
+}
+
+function compactNumber(number) {
+
+    number = Number(number || 0);
+
+    if (number >= 1000000) {
+        return (number / 1000000).toFixed(1) + "M";
+    }
+
+    if (number >= 1000) {
+        return (number / 1000).toFixed(1) + "K";
+    }
+
+    return String(number);
+}
+
+function showToast(message) {
+
+    const toast = $("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2800);
+}
+
+function getCreatorName() {
+
+    return userProfile.fullName ||
+           userProfile.name ||
+           currentUser.displayName ||
+           "NotifyUs Member";
+}
+
+function getProfilePhoto() {
+
+    return userProfile.profilePicture ||
+           userProfile.photoURL ||
+           userProfile.profileImage ||
+           currentUser.photoURL ||
+           "";
+}
+
+function initials(name) {
+
+    return String(name || "U")
+        .trim()
+        .split(/\s+/)
+        .slice(0,2)
+        .map(part => part[0])
+        .join("")
+        .toUpperCase();
+}
+
+
+/* =========================================
+   4. AUTHENTICATION
+========================================= */
+
+auth.onAuthStateChanged(async user => {
+
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+
+        await loadUserContext();
+
+        resetFeed();
+
+        await loadNextBatch();
+
+    } catch(error) {
+
+        console.error("Reels initialization:", error);
+
+        $("reelsFeed").innerHTML = `
+            <div class="feed-message">
+                <i class="ph ph-warning-circle"></i>
+                <h3>Unable to load Reels</h3>
+                <p>${escapeHTML(error.message)}</p>
+            </div>
+        `;
+    }
+
+});
+
+
+/* =========================================
+   5. USER AND COMMUNITY CONTEXT
+========================================= */
+
+async function loadUserContext() {
+
+    const userSnap = await db
+        .collection("users")
+        .doc(currentUser.uid)
+        .get();
+
+    userProfile = userSnap.exists
+        ? userSnap.data()
+        : {};
+
+    activeCommunityId =
+        userProfile.activeCommunityId || null;
+
+    myCommunityIds = new Set();
+
+    try {
+
+        const membershipSnap = await db
+            .collection("memberships")
+            .where("userId", "==", currentUser.uid)
+            .get();
+
+        membershipSnap.forEach(document => {
+
+            const data = document.data();
+
+            if (data.organisationId) {
+                myCommunityIds.add(data.organisationId);
+            }
+
+        });
+
+    } catch(error) {
+
+        console.warn("Community memberships:", error);
+    }
+
+    if (activeCommunityId) {
+
+        myCommunityIds.add(activeCommunityId);
+
+        try {
+
+            let community = await db
+                .collection("organisations")
+                .doc(activeCommunityId)
+                .get();
+
+            if (community.exists) {
+                activeCommunityName =
+                    community.data().name || "";
+            }
+
+        } catch(error) {
+            console.warn("Active community:", error);
+        }
+    }
+
+    try {
+
+        const follows = await db
+            .collection("follows")
+            .where("followerId", "==", currentUser.uid)
+            .get();
+
+        follows.forEach(document => {
+
+            const data = document.data();
+
+            if (data.followingId) {
+                followingIds.add(data.followingId);
+            }
+
+        });
+
+    } catch(error) {
+
+        console.warn("Following list:", error);
+    }
+
+}
+
+
+/* =========================================
+   6. FEED RESET
+========================================= */
+
+function resetFeed() {
+
+    reels = [];
+    lastDocument = null;
+    hasMore = true;
+    loading = false;
+
+    $("reelsFeed").innerHTML = "";
+
+    if (currentObserver) {
+        currentObserver.disconnect();
+        currentObserver = null;
+    }
+
+}
+
+
+/* =========================================
+   7. LOAD REELS IN BATCHES
+========================================= */
+
+async function loadNextBatch() {
+
+    if (loading || !hasMore) return;
+
+    loading = true;
+
+    const feed = $("reelsFeed");
+
+    const loader = document.createElement("div");
+
+    loader.className = "load-more";
+    loader.innerHTML = `
+        <div class="spinner"></div>
+        Loading more reels...
+    `;
+
+    feed.appendChild(loader);
+
+    try {
+
+        let request = db.collection("reels")
+            .where("status", "==", "published")
+            .orderBy("createdAt", "desc")
+            .limit(PAGE_SIZE);
+
+        if (lastDocument) {
+            request = request.startAfter(lastDocument);
+        }
+
+        const snapshot = await request.get();
+
+        loader.remove();
+
+        if (snapshot.empty) {
+
+            hasMore = false;
+
+            if (!reels.length) {
+                showEmptyFeed();
+            }
+
+            return;
+        }
+
+        lastDocument = snapshot.docs[snapshot.docs.length - 1];
+
+        if (snapshot.docs.length < PAGE_SIZE) {
+            hasMore = false;
+        }
+
+        const batch = snapshot.docs.map(document => ({
+            id:document.id,
+            ...document.data()
+        })).filter(reel => {
+
+            return reel.videoURL &&
+                (
+                    reel.mediaType === "video" ||
+                    reel.mediaType === "video/mp4" ||
+                    reel.mediaType?.startsWith("video/") ||
+                    !reel.mediaType
+                );
+        });
+
+        const sorted = rankReels(batch);
+
+        sorted.forEach(reel => {
+
+            if (reels.some(item => item.id === reel.id)) return;
+
+            reels.push(reel);
+
+            renderReel(reel);
+        });
+
+        if (!hasMore && !reels.length) {
+            showEmptyFeed();
+        }
+
+        if (hasMore) {
+            appendLoadTrigger();
+        }
+
+        activateVideoObserver();
+
+    } catch(error) {
+
+        console.error("Reels loading error:", error);
+
+        loader.remove();
+
+        showToast("Could not load more reels.");
+
+    } finally {
+
+        loading = false;
+    }
+
+}
+
+
+/* =========================================
+   8. RANKING SYSTEM
+========================================= */
+
+function rankReels(items) {
+
+    const now = Date.now();
+
+    return [...items].sort((a,b) => {
+
+        function score(reel) {
+
+            const ageHours = Math.max(
+                1,
+                (now - getTime(reel.createdAt)) / 3600000
+            );
+
+            const communities =
+                Array.isArray(reel.communityIds)
+                    ? reel.communityIds
+                    : reel.communityId
+                        ? [reel.communityId]
+                        : [];
+
+            const sharedCommunity = communities.some(id =>
+                myCommunityIds.has(id)
+            );
+
+            const followed =
+                followingIds.has(reel.authorId);
+
+            const likes = Number(reel.likesCount || 0);
+            const comments = Number(reel.commentsCount || 0);
+            const views = Number(reel.views || 0);
+
+            const engagement =
+                likes * 3 + comments * 5 + views * 0.08;
+
+            const trending =
+                engagement / Math.pow(ageHours + 2, 0.75);
+
+            const freshness =
+                Math.max(0, 48 - ageHours) * 0.35;
+
+            const communityScore =
+                sharedCommunity ? 100 : 0;
+
+            const followingScore =
+                followed ? 35 : 0;
+
+            return communityScore +
+                   followingScore +
+                   freshness +
+                   Math.min(trending, 80);
+        }
+
+        return score(b) - score(a);
+    });
+}
+
+
+/* =========================================
+   9. LOAD MORE TRIGGER
+========================================= */
+
+function appendLoadTrigger() {
+
+    const feed = $("reelsFeed");
+
+    if ($("loadTrigger")) return;
+
+    const trigger = document.createElement("div");
+
+    trigger.id = "loadTrigger";
+    trigger.className = "load-more";
+    trigger.textContent = "Keep scrolling for more";
+
+    feed.appendChild(trigger);
+
+    const observer = new IntersectionObserver(entries => {
+
+        if (entries[0].isIntersecting) {
+
+            observer.disconnect();
+
+            loadNextBatch();
+        }
+
+    }, {
+        root:feed,
+        rootMargin:"1000px 0px"
+    });
+
+    observer.observe(trigger);
+}
+
+
+/* =========================================
+   10. EMPTY FEED
+========================================= */
+
+function showEmptyFeed() {
+
+    $("reelsFeed").innerHTML = `
+        <div class="feed-message">
+            <i class="ph ph-video-camera"></i>
+            <h3>No reels yet</h3>
+            <p>Be the first to share a video with the NotifyUs community.</p>
+            <button
+                onclick="openCreateModal()"
+                style="background:white;color:black;padding:12px 20px;border-radius:25px;font-weight:800;"
+            >
+                Create your first reel
+            </button>
+        </div>
+    `;
+}
+
+
+/* =========================================
+   11. RENDER REEL
+========================================= */
+
+function renderReel(reel) {
+
+    const feed = $("reelsFeed");
+
+    const element = document.createElement("section");
+
+    element.className = "reel";
+    element.dataset.reelId = reel.id;
+
+    const likedBy = Array.isArray(reel.likedBy)
+        ? reel.likedBy
+        : [];
+
+    const liked = likedBy.includes(currentUser.uid);
+
+    const authorName =
+        reel.authorName || "NotifyUs Member";
+
+    const avatar = reel.authorPhoto || "";
+
+    const communityName =
+        reel.communityName || "";
+
+    const video = document.createElement("video");
+
+    video.src = reel.videoURL;
+    video.playsInline = true;
+    video.preload = "none";
+    video.muted = true;
+    video.loop = true;
+
+    video.setAttribute("webkit-playsinline", "");
+
+    video.addEventListener("click", () => {
+
+        if (video.paused) {
+            video.play().catch(() => {});
+            element.classList.remove("paused");
+        } else {
+            video.pause();
+            element.classList.add("paused");
+        }
+
+    });
+
+    const gradient = document.createElement("div");
+    gradient.className = "reel-gradient";
+
+    const indicator = document.createElement("i");
+    indicator.className = "ph ph-play-fill play-indicator";
+
+    const avatarContent = avatar
+        ? `<img src="${escapeHTML(avatar)}" alt="">`
+        : escapeHTML(initials(authorName));
+
+    const info = document.createElement("div");
+    info.className = "reel-info";
+
+    info.innerHTML = `
+        <div class="creator-row">
+            <div class="creator-avatar">${avatarContent}</div>
+            <div>
+                <div class="creator-name">${escapeHTML(authorName)}</div>
+                ${communityName
+                    ? `<div class="community-label">${escapeHTML(communityName)}</div>`
+                    : ""}
+            </div>
+        </div>
+
+        <div class="reel-caption">${escapeHTML(reel.caption || "")}</div>
+        <div class="reel-time">${timeAgo(reel.createdAt)}</div>
+    `;
+
+    const actions = document.createElement("div");
+    actions.className = "reel-actions";
+
+    const likeButton = document.createElement("button");
+
+    likeButton.className =
+        "reel-action like-btn" + (liked ? " liked" : "");
+
+    likeButton.innerHTML = `
+        <i class="${liked ? "ph-fill ph-heart" : "ph ph-heart"}"></i>
+        <span class="count">${compactNumber(reel.likesCount || likedBy.length)}</span>
+    `;
+
+    likeButton.addEventListener("click", () => {
+        toggleReelLike(reel.id, likeButton);
+    });
+
+    const commentButton = document.createElement("button");
+
+    commentButton.className = "reel-action";
+
+    commentButton.innerHTML = `
+        <i class="ph ph-chat-circle"></i>
+        <span class="count">${compactNumber(reel.commentsCount || 0)}</span>
+    `;
+
+    commentButton.addEventListener("click", () => {
+        openComments(reel.id);
+    });
+
+    const shareButton = document.createElement("button");
+
+    shareButton.className = "reel-action";
+
+    shareButton.innerHTML = `
+        <i class="ph ph-share-network"></i>
+        <span>Share</span>
+    `;
+
+    shareButton.addEventListener("click", () => {
+        shareReel(reel);
+    });
+
+    const soundButton = document.createElement("button");
+
+    soundButton.className = "reel-action";
+
+    soundButton.innerHTML = `
+        <i class="ph ph-speaker-x"></i>
+        <span>Sound</span>
+    `;
+
+    soundButton.addEventListener("click", () => {
+
+        video.muted = !video.muted;
+
+        soundButton.innerHTML = video.muted
+            ? '<i class="ph ph-speaker-x"></i><span>Sound</span>'
+            : '<i class="ph ph-speaker-high"></i><span>Sound</span>';
+
+    });
+
+    actions.append(
+        likeButton,
+        commentButton,
+        shareButton,
+        soundButton
+    );
+
+    const progress = document.createElement("div");
+    progress.className = "video-progress";
+
+    const progressFill = document.createElement("div");
+    progressFill.className = "video-progress-fill";
+
+    progress.appendChild(progressFill);
+
+    video.addEventListener("timeupdate", () => {
+
+        if (!video.duration) return;
+
+        progressFill.style.width =
+            (video.currentTime / video.duration * 100) + "%";
+
+    });
+
+    element.append(
+        video,
+        gradient,
+        indicator,
+        info,
+        actions,
+        progress
+    );
+
+    feed.appendChild(element);
+}
+
+
+/* =========================================
+   12. PLAY ONLY THE VISIBLE VIDEO
+========================================= */
+
+function activateVideoObserver() {
+
+    if (currentObserver) {
+        currentObserver.disconnect();
+    }
+
+    const feed = $("reelsFeed");
+
+    currentObserver = new IntersectionObserver(entries => {
+
+        entries.forEach(entry => {
+
+            const video = entry.target.querySelector("video");
+
+            if (!video) return;
+
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+
+                if (activeVideo && activeVideo !== video) {
+                    activeVideo.pause();
+                }
+
+                activeVideo = video;
+
+                video.muted = true;
+
+                video.play().then(() => {
+                    entry.target.classList.remove("paused");
+                }).catch(() => {});
+
+                const reelId = entry.target.dataset.reelId;
+
+                if (reelId && !viewedReels.has(reelId)) {
+
+                    viewedReels.add(reelId);
+
+                    recordReelView(reelId);
+                }
+
+            } else {
+
+                video.pause();
+
+                if (activeVideo === video) {
+                    activeVideo = null;
+                }
+            }
+
+        });
+
+    }, {
+        root:feed,
+        threshold:[0,0.65,0.9]
+    });
+
+    feed.querySelectorAll(".reel").forEach(element => {
+        currentObserver.observe(element);
+    });
+}
+
+
+/* =========================================
+   13. RECORD VIDEO VIEW
+========================================= */
+
+async function recordReelView(reelId) {
+
+    try {
+
+        const reelRef = db.collection("reels").doc(reelId);
+
+        await db.runTransaction(async transaction => {
+
+            const snap = await transaction.get(reelRef);
+
+            if (!snap.exists) return;
+
+            transaction.update(reelRef, {
+                views:FV.increment(1)
+            });
+
+        });
+
+    } catch(error) {
+
+        console.warn("View recording:", error);
+    }
+}
+
+
+/* =========================================
+   14. LIKE / UNLIKE
+========================================= */
+
+async function toggleReelLike(reelId, button) {
+
+    if (!currentUser) return;
+
+    const reelRef = db.collection("reels").doc(reelId);
+
+    const likeRef = reelRef
+        .collection("likes")
+        .doc(currentUser.uid);
+
+    const icon = button.querySelector("i");
+    const countElement = button.querySelector(".count");
+
+    button.disabled = true;
+
+    try {
+
+        await db.runTransaction(async transaction => {
+
+            const reelSnap = await transaction.get(reelRef);
+            const likeSnap = await transaction.get(likeRef);
+
+            if (!reelSnap.exists) {
+                throw new Error("This reel no longer exists.");
+            }
+
+            const currentCount =
+                Number(reelSnap.data().likesCount || 0);
+
+            if (likeSnap.exists) {
+
+                transaction.delete(likeRef);
+
+                transaction.update(reelRef, {
+                    likesCount:Math.max(0, currentCount - 1)
+                });
+
+                button.classList.remove("liked");
+                icon.className = "ph ph-heart";
+
+                countElement.textContent =
+                    compactNumber(Math.max(0,currentCount - 1));
+
+            } else {
+
+                transaction.set(likeRef, {
+                    userId:currentUser.uid,
+                    createdAt:FV.serverTimestamp()
+                });
+
+                transaction.update(reelRef, {
+                    likesCount:currentCount + 1
+                });
+
+                button.classList.add("liked");
+                icon.className = "ph-fill ph-heart";
+
+                countElement.textContent =
+                    compactNumber(currentCount + 1);
+            }
+
+        });
+
+        const reel = reels.find(item => item.id === reelId);
+
+        if (reel) {
+            reel.likesCount = Number(countElement.textContent) || reel.likesCount;
+        }
+
+    } catch(error) {
+
+        console.error("Like error:", error);
+
+        showToast("Unable to update like.");
+
+    } finally {
+
+        button.disabled = false;
+    }
+
+}
+
+
+/* =========================================
+   15. COMMENTS
+========================================= */
+
+function openComments(reelId) {
+
+    activeCommentReel = reelId;
+
+    $("commentsOverlay").classList.add("show");
+
+    $("commentsList").innerHTML = `
+        <p style="font-size:12px;color:#888;text-align:center;">
+            Loading comments...
+        </p>
+    `;
+
+    loadComments(reelId);
+}
+
+$("closeComments").addEventListener("click", () => {
+
+    $("commentsOverlay").classList.remove("show");
+
+    activeCommentReel = null;
+});
+
+async function loadComments(reelId) {
+
+    try {
+
+        const snapshot = await db
+            .collection("reels")
+            .doc(reelId)
+            .collection("comments")
+            .orderBy("createdAt", "asc")
+            .limit(100)
+            .get();
+
+        renderComments(snapshot.docs);
+
+    } catch(error) {
+
+        console.error("Comments load:", error);
+
+        $("commentsList").innerHTML = `
+            <p style="font-size:12px;color:#888;">
+                Could not load comments.
+            </p>
+        `;
+    }
+
+}
+
+function renderComments(documents) {
+
+    const list = $("commentsList");
+
+    list.innerHTML = "";
+
+    if (!documents.length) {
+
+        list.innerHTML = `
+            <p style="font-size:12px;color:#888;text-align:center;padding:20px;">
+                No comments yet. Start the conversation.
+            </p>
+        `;
+
+        return;
+    }
+
+    documents.forEach(document => {
+
+        const comment = document.data();
+
+        const item = document.createElement("div");
+        item.className = "comment";
+
+        const avatar = document.createElement("div");
+        avatar.className = "comment-avatar";
+        avatar.textContent = initials(comment.authorName);
+
+        const content = document.createElement("div");
+        content.className = "comment-content";
+
+        content.innerHTML = `
+            <div class="comment-name">${escapeHTML(comment.authorName || "Member")}</div>
+            <div class="comment-text">${escapeHTML(comment.text || "")}</div>
+            <div class="comment-time">${timeAgo(comment.createdAt)}</div>
+        `;
+
+        item.append(avatar,content);
+
+        list.appendChild(item);
+    });
+
+    list.scrollTop = list.scrollHeight;
+}
+
+
+/* =========================================
+   16. SEND COMMENT
+========================================= */
+
+$("commentForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!activeCommentReel) return;
+
+    const input = $("commentInput");
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    const reelId = activeCommentReel;
+
+    const sendButton = event.submitter;
+
+    if (sendButton) sendButton.disabled = true;
+
+    try {
+
+        const reelRef = db.collection("reels").doc(reelId);
+
+        const commentRef = reelRef.collection("comments").doc();
+
+        const batch = db.batch();
+
+        batch.set(commentRef, {
+
+            text,
+            authorId:currentUser.uid,
+            authorName:getCreatorName(),
+            authorPhoto:getProfilePhoto(),
+            createdAt:FV.serverTimestamp()
+
+        });
+
+        batch.update(reelRef, {
+            commentsCount:FV.increment(1)
+        });
+
+        await batch.commit();
+
+        input.value = "";
+
+        await loadComments(reelId);
+
+        const reel = reels.find(item => item.id === reelId);
+
+        if (reel) {
+            reel.commentsCount = Number(reel.commentsCount || 0) + 1;
+        }
+
+        updateCommentButton(reelId);
+
+    } catch(error) {
+
+        console.error("Comment error:", error);
+
+        showToast("Could not send comment.");
+
+    } finally {
+
+        if (sendButton) sendButton.disabled = false;
+    }
+
+});
+
+function updateCommentButton(reelId) {
+
+    const reel = reels.find(item => item.id === reelId);
+
+    const element = document.querySelector(
+        `.reel[data-reel-id="${reelId}"]`
+    );
+
+    if (!element || !reel) return;
+
+    const buttons = element.querySelectorAll(".reel-action");
+
+    if (buttons[1]) {
+
+        const count = buttons[1].querySelector(".count");
+
+        if (count) {
+            count.textContent = compactNumber(reel.commentsCount);
+        }
+    }
+}
+
+
+/* =========================================
+   17. SHARE REEL
+========================================= */
+
+async function shareReel(reel) {
+
+    const url = new URL(location.href);
+
+    url.searchParams.set("reel", reel.id);
+
+    const shareData = {
+        title:"NotifyUs Reel",
+        text:reel.caption || "Watch this reel on NotifyUs",
+        url:url.href
+    };
+
+    try {
+
+        if (navigator.share) {
+
+            await navigator.share(shareData);
+
+        } else {
+
+            await navigator.clipboard.writeText(url.href);
+
+            showToast("Reel link copied.");
+
+        }
+
+    } catch(error) {
+
+        if (error.name !== "AbortError") {
+            showToast("Unable to share this reel.");
+        }
+    }
+
+}
+
+
+/* =========================================
+   18. OPEN CREATE MODAL
+========================================= */
+
+function openCreateModal() {
+
+    $("createOverlay").classList.add("show");
+}
+
+window.openCreateModal = openCreateModal;
+
+$("openCreate").addEventListener("click", openCreateModal);
+
+$("closeCreate").addEventListener("click", () => {
+
+    $("createOverlay").classList.remove("show");
+});
+
+
+/* =========================================
+   19. SELECT VIDEO
+========================================= */
+
+$("videoInput").addEventListener("change", event => {
+
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+
+        showToast("Please select a video file.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    if (file.size > MAX_VIDEO_SIZE) {
+
+        showToast("Maximum video size is 100 MB.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    selectedVideoFile = file;
+
+    const preview = $("videoPreview");
+
+    preview.src = URL.createObjectURL(file);
+
+    preview.style.display = "block";
+
+});
+
+
+/* =========================================
+   20. UPLOAD VIDEO TO CLOUDINARY
+========================================= */
+
+function uploadVideoToCloudinary(file) {
+
+    return new Promise((resolve,reject) => {
+
+        const endpoint =
+            `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+
+        const formData = new FormData();
+
+        formData.append("file",file);
+        formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open("POST",endpoint);
+
+        $("uploadProgress").style.display = "block";
+
+        xhr.upload.onprogress = event => {
+
+            if (!event.lengthComputable) return;
+
+            const percentage =
+                Math.round((event.loaded / event.total) * 100);
+
+            $("progressFill").style.width =
+                percentage + "%";
+
+            $("uploadText").textContent =
+                `Uploading video: ${percentage}%`;
+        };
+
+        xhr.onload = () => {
+
+            let result = {};
+
+            try {
+                result = JSON.parse(xhr.responseText || "{}");
+            } catch(error) {}
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+
+                if (!result.secure_url) {
+
+                    reject(new Error("Cloudinary did not return a video URL."));
+
+                    return;
+                }
+
+                resolve(result);
+
+            } else {
+
+                reject(new Error(
+                    result.error?.message || "Video upload failed."
+                ));
+            }
+        };
+
+        xhr.onerror = () => {
+            reject(new Error("Network error during video upload."));
+        };
+
+        xhr.send(formData);
+
+    });
+
+}
+
+
+/* =========================================
+   21. PUBLISH REEL
+========================================= */
+
+$("createForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    if (!selectedVideoFile) {
+
+        showToast("Select a video first.");
+
+        return;
+    }
+
+    const publishButton = $("publishBtn");
+
+    publishButton.disabled = true;
+
+    publishButton.textContent = "Uploading video...";
+
+    try {
+
+        const uploaded = await uploadVideoToCloudinary(
+            selectedVideoFile
+        );
+
+        $("uploadText").textContent =
+            "Saving your reel...";
+
+        const communityIds = [...myCommunityIds];
+
+        const reelData = {
+
+            contentType:"reel",
+
+            videoURL:uploaded.secure_url,
+
+            videoPublicId:uploaded.public_id || "",
+
+            mediaType:"video",
+
+            videoFormat:uploaded.format || "",
+
+            videoDuration:Number(uploaded.duration || 0),
+
+            videoBytes:Number(uploaded.bytes || selectedVideoFile.size),
+
+            caption:$("reelCaption").value.trim(),
+
+            authorId:currentUser.uid,
+
+            authorName:getCreatorName(),
+
+            authorEmail:currentUser.email || "",
+
+            authorPhoto:getProfilePhoto(),
+
+            communityId:activeCommunityId || "",
+
+            communityIds,
+
+            communityName:activeCommunityName || "",
+
+            likesCount:0,
+
+            commentsCount:0,
+
+            views:0,
+
+            status:"published",
+
+            createdAt:FV.serverTimestamp(),
+
+            updatedAt:FV.serverTimestamp()
+
+        };
+
+        await db.collection("reels").add(reelData);
+
+        showToast("Your reel has been published!");
+
+        $("createForm").reset();
+
+        selectedVideoFile = null;
+
+        $("videoPreview").pause();
+        $("videoPreview").removeAttribute("src");
+        $("videoPreview").style.display = "none";
+
+        $("uploadProgress").style.display = "none";
+        $("progressFill").style.width = "0%";
+
+        $("createOverlay").classList.remove("show");
+
+        resetFeed();
+
+        await loadNextBatch();
+
+    } catch(error) {
+
+        console.error("Reel publishing:", error);
+
+        showToast(error.message || "Unable to publish reel.");
+
+    } finally {
+
+        publishButton.disabled = false;
+
+        publishButton.textContent = "Publish Reel";
+    }
+
+});
+
+
+/* =========================================
+   22. REFRESH FEED
+========================================= */
+
+$("refreshBtn").addEventListener("click", async () => {
+
+    if (loading) return;
+
+    showToast("Refreshing reels...");
+
+    resetFeed();
+
+    await loadNextBatch();
+
+});
+
+
+/* =========================================
+   23. CLEAN UP VIDEO PLAYBACK
+========================================= */
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden && activeVideo) {
+
+        activeVideo.pause();
+
+    }
+
+});
+
+window.addEventListener("pagehide", () => {
+
+    document.querySelectorAll(".reel video").forEach(video => {
+        video.pause();
+    });
+
+});
+
+</script>
+
+</body>
+</html>
