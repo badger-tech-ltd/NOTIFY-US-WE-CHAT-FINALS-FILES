@@ -555,6 +555,12 @@ import {
     writeBatch
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
+import {
+    getMessaging,
+    isSupported,
+    getToken
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js";
+
 
 /* =========================================
    1. FIREBASE CONFIGURATION
@@ -574,6 +580,88 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+
+/* =========================================
+   NOTIFYUS FIREBASE CLOUD MESSAGING
+========================================= */
+
+const NOTIFYUS_VAPID_KEY =
+    "BB84ku7cN8MtFjq0qqXe6XUKaoMmBv2VPQi4wnahRrizyyQNEyPEs1QHX3-UBo2RlndTb1BqFNHWvE_5avfTje8";
+
+
+async function registerNotifyUsPushToken() {
+
+    if (!currentUser) {
+        throw new Error("Please log in before enabling notifications.");
+    }
+
+    if (!("Notification" in window)) {
+        throw new Error("This browser does not support notifications.");
+    }
+
+    if (Notification.permission !== "granted") {
+        throw new Error("Notification permission has not been granted.");
+    }
+
+    const supported = await isSupported();
+
+    if (!supported) {
+        throw new Error("Firebase push notifications are not supported in this browser.");
+    }
+
+    if (!("serviceWorker" in navigator)) {
+        throw new Error("Service workers are not supported.");
+    }
+
+    // Register the existing NotifyUs service worker.
+    const registration = await navigator.serviceWorker.register(
+        "/service-worker.js",
+        { scope: "/" }
+    );
+
+    await navigator.serviceWorker.ready;
+
+    // Initialise Firebase Messaging using the existing Firebase app.
+    const messaging = getMessaging(app);
+
+    // Generate this browser's FCM token.
+    const token = await getToken(messaging, {
+        vapidKey: NOTIFYUS_VAPID_KEY,
+        serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+        throw new Error("Firebase did not return a device token.");
+    }
+
+    // Save the token under the authenticated user's account.
+    const tokenRef = doc(
+        db,
+        "users",
+        currentUser.uid,
+        "fcmTokens",
+        token
+    );
+
+    const existingToken = await getDoc(tokenRef);
+
+    await setDoc(tokenRef, {
+        token: token,
+        platform: "web",
+        userAgent: navigator.userAgent,
+
+        ...(existingToken.exists()
+            ? {}
+            : { createdAt: serverTimestamp() }),
+
+        updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    console.log("NotifyUs FCM token registered successfully.");
+
+    return token;
+}
 
 
 /* =========================================
@@ -704,59 +792,14 @@ async function hasPreviousPermissionDecision() {
 
     const snapshot = await getDoc(permissionRef);
 
-    if (snapshot.exists()) {
-
-        const data = snapshot.data();
-
-        // User already completed the onboarding.
-        if (data.permissionOnboardingCompleted === true) {
-            return true;
-        }
-
-        // Check decisions previously saved in Firestore.
-        const statuses = [
-            data.location?.status,
-            data.notifications?.status,
-            data.contacts?.status
-        ];
-
-        if (statuses.some(status =>
-            ["granted", "denied", "synchronised"].includes(status)
-        )) {
-            return true;
-        }
-    }
-
-    // Check the browser's existing notification decision.
-    if (
-        "Notification" in window &&
-        ["granted", "denied"].includes(Notification.permission)
-    ) {
-        return true;
-    }
-
-    // Check the browser's existing location decision.
-    if (navigator.permissions?.query) {
-        try {
-            const permission = await navigator.permissions.query({
-                name: "geolocation"
-            });
-
-            if (
-                ["granted", "denied"].includes(permission.state)
-            ) {
-                return true;
-            }
-
-        } catch (error) {
-            console.warn(
-                "Could not inspect location permission:",
-                error
-            );
-        }
-    }
-
-    return false;
+    // Onboarding is complete only when the user has pressed
+    // "Continue to NotifyUs". Individual permission decisions
+    // no longer skip onboarding, so every user gets the chance
+    // to register this device for push notifications.
+    return (
+        snapshot.exists() &&
+        snapshot.data().permissionOnboardingCompleted === true
+    );
 }
 
 
@@ -970,19 +1013,32 @@ function updateLocationUI(state) {
 }
 
 
-function updateNotificationUI(state) {
+function updateNotificationUI(state, pushRegistered = false) {
 
-    if (state === "granted") {
+    if (state === "granted" && pushRegistered) {
 
         setStatus(
             "notificationStatus",
-            "Permission granted",
+            "Push notifications registered",
             "granted"
         );
 
         setButton(
             "notificationBtn",
-            "Notifications enabled"
+            "Push notifications registered"
+        );
+
+    } else if (state === "granted") {
+
+        setStatus(
+            "notificationStatus",
+            "Permission granted. Device not yet registered",
+            "pending"
+        );
+
+        setButton(
+            "notificationBtn",
+            "Register this device for push"
         );
 
     } else if (state === "denied") {
@@ -1778,7 +1834,7 @@ async function openUserInbox(otherUserId) {
 
 
 /* =========================================
-   14. NOTIFICATION PERMISSION
+   14. NOTIFICATION PERMISSION AND FCM
 ========================================= */
 
 $("notificationBtn").addEventListener("click", async () => {
@@ -1797,99 +1853,97 @@ $("notificationBtn").addEventListener("click", async () => {
 
     try {
 
-        if (Notification.permission === "granted") {
-
-            await savePermissionStatus(
-                "notifications",
-                "granted",
-                {
-                    lastCheckedAt: serverTimestamp()
-                }
-            );
-
-            updateNotificationUI("granted");
-
-            showMessage(
-                "Notifications are already permitted. Push delivery still requires the NotifyUs push service.",
-                "success"
-            );
-
-            return;
-        }
-
-        if (Notification.permission === "denied") {
-
-            await savePermissionStatus(
-                "notifications",
-                "denied"
-            );
-
-            updateNotificationUI("denied");
-
-            showMessage(
-                "Notifications are blocked by your browser. Open your browser or phone site settings and allow notifications for NotifyUs.",
-                "error"
-            );
-
-            return;
-        }
-
         setButton(
             "notificationBtn",
-            "Requesting permission...",
+            "Setting up notifications...",
             true
         );
 
-        const result =
-            await Notification.requestPermission();
+        let permission = Notification.permission;
 
+        // Request browser permission only when not yet decided.
+        if (permission === "default") {
+
+            permission = await Notification.requestPermission();
+
+        }
+
+        // Save the browser permission decision.
         await savePermissionStatus(
             "notifications",
-            result,
+            permission,
             {
                 lastRequestedAt: serverTimestamp()
             }
         );
 
-        updateNotificationUI(result);
+        updateNotificationUI(permission);
 
-        if (result === "granted") {
-
-            showMessage(
-                "Notification permission granted. Background push delivery still requires the push service integration.",
-                "success"
-            );
-
-        } else {
+        if (permission === "denied") {
 
             showMessage(
-                "Notification permission was not granted. You can reconsider this later in your browser settings.",
+                "Notifications are blocked. Open your browser or phone settings and allow notifications for NotifyUs.",
                 "error"
             );
+
+            return;
         }
+
+        if (permission !== "granted") {
+
+            showMessage(
+                "Notification permission was not granted.",
+                "error"
+            );
+
+            return;
+        }
+
+        // Register this browser with Firebase Cloud Messaging.
+        setButton(
+            "notificationBtn",
+            "Registering this device...",
+            true
+        );
+
+        await registerNotifyUsPushToken();
+
+        // Save successful push registration status.
+        await savePermissionStatus(
+            "notifications",
+            "granted",
+            {
+                pushRegistered: true,
+                pushRegisteredAt: serverTimestamp()
+            }
+        );
+
+        updateNotificationUI("granted", true);
+
+        showMessage(
+            "Notifications are enabled and this device has been registered successfully. You can now receive NotifyUs push notifications when supported by your browser and device.",
+            "success"
+        );
 
     } catch (error) {
 
-        console.error(error);
+        console.error(
+            "NotifyUs notification registration error:",
+            error
+        );
+
+        setButton(
+            "notificationBtn",
+            "Retry notification setup"
+        );
 
         showMessage(
-            "Unable to request notification permission.",
+            error.message || "Unable to register this device for push notifications. Please try again.",
             "error"
         );
 
-    } finally {
-
-        if (Notification.permission !== "granted") {
-
-            setButton(
-                "notificationBtn",
-
-                Notification.permission === "denied"
-                    ? "Review notification permission"
-                    : "Allow notifications"
-            );
-        }
     }
+
 });
 
 
