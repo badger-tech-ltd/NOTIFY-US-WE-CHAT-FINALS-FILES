@@ -1,0 +1,1343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Notifications | Notify Us We Chat</title>
+
+    <link rel="icon" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #2463eb;
+            --primary-light: #eff5ff;
+            --background: #f5f7fb;
+            --surface: #ffffff;
+            --text: #172033;
+            --muted: #788397;
+            --border: #e8ecf2;
+            --danger: #e5484d;
+            --success: #16845b;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .topbar {
+            height: 66px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6%;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            font-weight: 750;
+            font-size: 19px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-button {
+            width: 39px;
+            height: 39px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .page {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 18px 60px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .heading-title {
+            font-size: 27px;
+            font-weight: 750;
+        }
+
+        .heading-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .mark-all {
+            border: none;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 11px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .mark-all:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 18px;
+            flex: 1;
+        }
+
+        .summary-number {
+            font-size: 23px;
+            font-weight: 750;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 13px 16px;
+            font-weight: 650;
+            font-size: 13px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .notification {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            position: relative;
+            transition: background .2s, border .2s;
+        }
+
+        .notification.unread {
+            background: #f5f8ff;
+            border-color: #dce7ff;
+        }
+
+        .notification:hover {
+            border-color: #b9cdfb;
+        }
+
+        .avatar {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 50%;
+            background: #e8efff;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            font-weight: 750;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 750;
+            line-height: 1.4;
+            padding-right: 15px;
+        }
+
+        .notification-message {
+            color: #647086;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-time {
+            color: #929bad;
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            position: absolute;
+            top: 20px;
+            right: 17px;
+        }
+
+        .notification-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-button {
+            width: 33px;
+            height: 33px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #8590a2;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .action-button:hover {
+            background: #f0f2f6;
+            color: var(--text);
+        }
+
+        .action-button.delete:hover {
+            background: #fff0f0;
+            color: var(--danger);
+        }
+
+        .empty-state {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 29px;
+            margin: 0 auto 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .loading {
+            padding: 50px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .spinner {
+            width: 27px;
+            height: 27px;
+            border: 3px solid #e5eaf3;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+            margin: 0 auto 13px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .page-message {
+            display: none;
+            padding: 13px 15px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .page-message.show {
+            display: block;
+        }
+
+        .page-message.error {
+            background: #fff0f0;
+            color: #b4232a;
+        }
+
+        .page-message.success {
+            background: #eaf8f1;
+            color: var(--success);
+        }
+
+        @media(max-width: 600px) {
+            .topbar {
+                padding: 0 16px;
+                height: 60px;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .page {
+                margin-top: 24px;
+                padding: 0 12px 40px;
+            }
+
+            .heading-title {
+                font-size: 23px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .mark-all {
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            .summary-card {
+                padding: 12px;
+            }
+
+            .summary-number {
+                font-size: 20px;
+            }
+
+            .notification {
+                padding: 13px 11px;
+                gap: 10px;
+            }
+
+            .avatar {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+            }
+
+            .notification-title {
+                font-size: 13px;
+            }
+
+            .notification-message {
+                font-size: 12px;
+            }
+
+            .notification-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="index.html" class="brand">
+        <span class="brand-icon">
+            <i class="ph ph-bell-ringing"></i>
+        </span>
+        Notify Us We Chat
+    </a>
+
+    <div class="top-actions">
+        <a href="index.html" class="icon-button" title="Home">
+            <i class="ph ph-house"></i>
+        </a>
+
+        <a href="inbox.html" class="icon-button" title="Messages">
+            <i class="ph ph-chat-circle"></i>
+        </a>
+    </div>
+
+</header>
+
+
+<main class="page">
+
+    <div class="page-heading">
+
+        <div>
+            <h1 class="heading-title">Notifications</h1>
+
+            <p class="heading-subtitle">
+                Stay updated with what's happening on NotifyUs.
+            </p>
+        </div>
+
+        <button
+            class="mark-all"
+            id="markAllBtn"
+            disabled
+        >
+            <i class="ph ph-checks"></i>
+            Mark all read
+        </button>
+
+    </div>
+
+
+    <div class="page-message" id="pageMessage"></div>
+
+
+    <section class="summary">
+
+        <div class="summary-card">
+            <div class="summary-number" id="totalCount">0</div>
+            <div class="summary-label">All notifications</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-number" id="unreadCount">0</div>
+            <div class="summary-label">Unread notifications</div>
+        </div>
+
+    </section>
+
+
+    <nav class="tabs">
+
+        <button class="tab active" data-filter="all">
+            All
+        </button>
+
+        <button class="tab" data-filter="unread">
+            Unread
+        </button>
+
+    </nav>
+
+
+    <section id="notificationList" class="notification-list">
+
+        <div class="loading">
+            <div class="spinner"></div>
+            Loading notifications...
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+/* =========================================
+   1. FIREBASE CONFIGURATION
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+
+/* =========================================
+   2. ELEMENTS AND STATE
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let notifications = [];
+let activeFilter = "all";
+
+let recipientListener = null;
+let userListener = null;
+
+let recipientRecords = [];
+let userRecords = [];
+
+const notificationList = $("notificationList");
+
+
+/* =========================================
+   3. MESSAGE DISPLAY
+========================================= */
+
+function showMessage(message, type = "success") {
+
+    const box = $("pageMessage");
+
+    box.textContent = message;
+    box.className = "page-message show " + type;
+
+    setTimeout(() => {
+        box.className = "page-message";
+    }, 4000);
+}
+
+
+/* =========================================
+   4. SAFE HTML
+========================================= */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+}
+
+
+/* =========================================
+   5. NOTIFICATION HELPERS
+========================================= */
+
+function isRead(notification) {
+
+    return notification.read === true ||
+           notification.isRead === true;
+
+}
+
+
+function getNotificationTime(notification) {
+
+    const timestamp = notification.createdAt;
+
+    if (!timestamp) return 0;
+
+    if (timestamp.toMillis) {
+        return timestamp.toMillis();
+    }
+
+    if (timestamp.seconds) {
+        return timestamp.seconds * 1000;
+    }
+
+    const date = new Date(timestamp).getTime();
+
+    return Number.isFinite(date) ? date : 0;
+
+}
+
+
+function formatTime(notification) {
+
+    const time = getNotificationTime(notification);
+
+    if (!time) return "Just now";
+
+    const date = new Date(time);
+    const now = new Date();
+
+    const difference = Math.max(0, now - date);
+
+    const minutes = Math.floor(difference / 60000);
+    const hours = Math.floor(difference / 3600000);
+    const days = Math.floor(difference / 86400000);
+
+    if (minutes < 1) return "Just now";
+
+    if (minutes < 60) {
+        return minutes + " min ago";
+    }
+
+    if (hours < 24) {
+        return hours + " hr ago";
+    }
+
+    if (days < 7) {
+        return days + " days ago";
+    }
+
+    return date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+
+function getInitials(name) {
+
+    return String(name || "NotifyUs")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word[0] || "")
+        .join("")
+        .toUpperCase();
+
+}
+
+
+function getNotificationTitle(notification) {
+
+    return notification.title ||
+           notification.senderName ||
+           "NotifyUs notification";
+
+}
+
+
+function getNotificationBody(notification) {
+
+    return notification.body ||
+           notification.message ||
+           "You have a new notification.";
+
+}
+
+
+function getAvatar(notification) {
+
+    return notification.senderPhoto ||
+           notification.photoURL ||
+           notification.senderAvatar ||
+           "";
+
+}
+
+
+function getNotificationDestination(notification) {
+
+    // Use a saved URL when one exists.
+    const savedUrl =
+        notification.url ||
+        notification.link ||
+        notification.route ||
+        "";
+
+    if (savedUrl) {
+
+        try {
+
+            const url = new URL(savedUrl, window.location.origin);
+
+            if (url.origin === window.location.origin) {
+                return url.href;
+            }
+
+        } catch (error) {
+            console.warn("Invalid notification URL:", error);
+        }
+
+    }
+
+    const type = String(notification.type || "").toLowerCase();
+
+    // Direct messages.
+    if (
+        type === "direct_message" &&
+        notification.conversationId
+    ) {
+        return "inbox.html?conversationId=" +
+            encodeURIComponent(notification.conversationId);
+    }
+
+    // Group messages.
+    if (
+        type === "group_message" &&
+        notification.groupId
+    ) {
+        return "inbox.html?groupId=" +
+            encodeURIComponent(notification.groupId);
+    }
+
+    // Notice comments and community notices.
+    if (
+        notification.noticeId ||
+        type.includes("notice")
+    ) {
+        if (notification.noticeId) {
+            return "notice.html?id=" +
+                encodeURIComponent(notification.noticeId);
+        }
+
+        return "notice.html";
+    }
+
+    if (type.includes("verification") || type.includes("badge")) {
+        return "get-verified.html";
+    }
+
+    if (type.includes("comment")) {
+        return "index.html";
+    }
+
+    return "index.html";
+
+}
+
+
+/* =========================================
+   6. AUTHENTICATION
+========================================= */
+
+auth.onAuthStateChanged(user => {
+
+    currentUser = user;
+
+    if (!user) {
+
+        window.location.href =
+            "login.html?redirect=" +
+            encodeURIComponent("notifications.html");
+
+        return;
+
+    }
+
+    startNotificationListeners();
+
+});
+
+
+/* =========================================
+   7. REAL-TIME NOTIFICATION LISTENERS
+========================================= */
+
+function startNotificationListeners() {
+
+    stopNotificationListeners();
+
+    const uid = currentUser.uid;
+
+    // Older and existing records may use recipientId.
+    recipientListener = db.collection("notifications")
+        .where("recipientId", "==", uid)
+        .limit(100)
+        .onSnapshot(snapshot => {
+
+            recipientRecords = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            combineNotifications();
+
+        }, error => {
+
+            console.error("recipientId listener error:", error);
+            handleListenerError(error);
+
+        });
+
+
+    // Other NotifyUs features may save notifications using userId.
+    userListener = db.collection("notifications")
+        .where("userId", "==", uid)
+        .limit(100)
+        .onSnapshot(snapshot => {
+
+            userRecords = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            combineNotifications();
+
+        }, error => {
+
+            console.error("userId listener error:", error);
+            handleListenerError(error);
+
+        });
+
+}
+
+
+function stopNotificationListeners() {
+
+    if (recipientListener) {
+        recipientListener();
+        recipientListener = null;
+    }
+
+    if (userListener) {
+        userListener();
+        userListener = null;
+    }
+
+}
+
+
+function handleListenerError(error) {
+
+    console.error("Notification loading failed:", error);
+
+    if (
+        error.code === "permission-denied" ||
+        error.code === "firestore/permission-denied"
+    ) {
+
+        notificationList.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="ph ph-lock"></i>
+                </div>
+
+                <h3>Access denied</h3>
+
+                <p>
+                    Your Firestore security rules are not allowing
+                    this account to read its notifications.
+                </p>
+            </div>
+        `;
+
+    } else {
+
+        notificationList.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="ph ph-warning-circle"></i>
+                </div>
+
+                <h3>Unable to load notifications</h3>
+
+                <p>Please refresh the page and try again.</p>
+            </div>
+        `;
+
+    }
+
+}
+
+
+/* =========================================
+   8. COMBINE AND SORT NOTIFICATIONS
+========================================= */
+
+function combineNotifications() {
+
+    const map = new Map();
+
+    [...recipientRecords, ...userRecords].forEach(notification => {
+        map.set(notification.id, notification);
+    });
+
+    notifications = Array.from(map.values());
+
+    notifications.sort((a, b) => {
+        return getNotificationTime(b) -
+               getNotificationTime(a);
+    });
+
+    updateSummary();
+    renderNotifications();
+
+}
+
+
+function updateSummary() {
+
+    const unread = notifications.filter(
+        notification => !isRead(notification)
+    ).length;
+
+    $("totalCount").textContent = notifications.length;
+    $("unreadCount").textContent = unread;
+
+    $("markAllBtn").disabled = unread === 0;
+
+}
+
+
+/* =========================================
+   9. RENDER NOTIFICATIONS
+========================================= */
+
+function renderNotifications() {
+
+    let displayed = notifications;
+
+    if (activeFilter === "unread") {
+        displayed = notifications.filter(
+            notification => !isRead(notification)
+        );
+    }
+
+    if (!displayed.length) {
+
+        notificationList.innerHTML = `
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="ph ph-bell-slash"></i>
+                </div>
+
+                <h3>
+                    ${activeFilter === "unread"
+                        ? "No unread notifications"
+                        : "You're all caught up"}
+                </h3>
+
+                <p>
+                    ${activeFilter === "unread"
+                        ? "You have no unread notifications at the moment."
+                        : "Your new messages and updates will appear here."}
+                </p>
+
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    notificationList.innerHTML = displayed.map(notification => {
+
+        const unread = !isRead(notification);
+
+        const title = escapeHTML(
+            getNotificationTitle(notification)
+        );
+
+        const body = escapeHTML(
+            getNotificationBody(notification)
+        );
+
+        const sender = escapeHTML(
+            notification.senderName || "NotifyUs"
+        );
+
+        const photo = getAvatar(notification);
+
+        const avatarHTML = photo
+            ? `<img src="${escapeHTML(photo)}"
+                   alt="${sender}"
+                   loading="lazy"
+                   onerror="this.parentElement.textContent='${escapeHTML(
+                       getInitials(sender)
+                   )}'">`
+            : escapeHTML(getInitials(sender));
+
+        return `
+
+            <article
+                class="notification ${unread ? "unread" : ""}"
+                data-id="${escapeHTML(notification.id)}"
+            >
+
+                <div class="avatar">
+                    ${avatarHTML}
+                </div>
+
+
+                <div
+                    class="notification-content"
+                    data-action="open"
+                    data-id="${escapeHTML(notification.id)}"
+                >
+
+                    <div class="notification-title">
+                        ${title}
+                    </div>
+
+                    <div class="notification-message">
+                        ${body}
+                    </div>
+
+                    <div class="notification-time">
+                        ${escapeHTML(formatTime(notification))}
+                    </div>
+
+                </div>
+
+
+                <div class="notification-actions">
+
+                    ${
+                        unread
+                        ? `
+                            <button
+                                class="action-button"
+                                title="Mark as read"
+                                data-action="read"
+                                data-id="${escapeHTML(notification.id)}"
+                            >
+                                <i class="ph ph-check"></i>
+                            </button>
+                        `
+                        : ""
+                    }
+
+                    <button
+                        class="action-button delete"
+                        title="Delete notification"
+                        data-action="delete"
+                        data-id="${escapeHTML(notification.id)}"
+                    >
+                        <i class="ph ph-trash"></i>
+                    </button>
+
+                </div>
+
+                ${unread ? `<span class="unread-dot"></span>` : ""}
+
+            </article>
+
+        `;
+
+    }).join("");
+
+}
+
+
+/* =========================================
+   10. MARK ONE NOTIFICATION AS READ
+========================================= */
+
+async function markAsRead(notificationId) {
+
+    try {
+
+        await db.collection("notifications")
+            .doc(notificationId)
+            .update({
+                read: true,
+                isRead: true,
+                readAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+    } catch (error) {
+
+        console.error("Mark as read failed:", error);
+        showMessage("Could not mark notification as read.", "error");
+
+    }
+
+}
+
+
+/* =========================================
+   11. MARK ALL AS READ
+========================================= */
+
+$("markAllBtn").addEventListener("click", async () => {
+
+    const unread = notifications.filter(
+        notification => !isRead(notification)
+    );
+
+    if (!unread.length) return;
+
+    const button = $("markAllBtn");
+
+    button.disabled = true;
+    button.textContent = "Updating...";
+
+    try {
+
+        // Firestore batches support a maximum of 500 writes.
+        for (let i = 0; i < unread.length; i += 450) {
+
+            const batch = db.batch();
+
+            const group = unread.slice(i, i + 450);
+
+            group.forEach(notification => {
+
+                const ref = db.collection("notifications")
+                    .doc(notification.id);
+
+                batch.update(ref, {
+                    read: true,
+                    isRead: true,
+                    readAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+            });
+
+            await batch.commit();
+
+        }
+
+        showMessage("All notifications marked as read.");
+
+    } catch (error) {
+
+        console.error("Mark all as read failed:", error);
+
+        showMessage(
+            "Some notifications could not be updated. Check your Firestore rules.",
+            "error"
+        );
+
+    } finally {
+
+        button.innerHTML =
+            '<i class="ph ph-checks"></i> Mark all read';
+
+        updateSummary();
+
+    }
+
+});
+
+
+/* =========================================
+   12. DELETE NOTIFICATION
+========================================= */
+
+async function deleteNotification(notificationId) {
+
+    const confirmed = confirm(
+        "Delete this notification?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await db.collection("notifications")
+            .doc(notificationId)
+            .delete();
+
+        showMessage("Notification deleted.");
+
+    } catch (error) {
+
+        console.error("Delete notification failed:", error);
+
+        showMessage(
+            "Unable to delete notification. Check your Firestore rules.",
+            "error"
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   13. OPEN NOTIFICATION
+========================================= */
+
+async function openNotification(notificationId) {
+
+    const notification = notifications.find(
+        item => item.id === notificationId
+    );
+
+    if (!notification) return;
+
+    try {
+
+        if (!isRead(notification)) {
+            await markAsRead(notificationId);
+        }
+
+        const destination =
+            getNotificationDestination(notification);
+
+        window.location.href = destination;
+
+    } catch (error) {
+
+        console.error("Open notification error:", error);
+
+        window.location.href = "index.html";
+
+    }
+
+}
+
+
+/* =========================================
+   14. NOTIFICATION ACTIONS
+========================================= */
+
+notificationList.addEventListener("click", async event => {
+
+    const button = event.target.closest("[data-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const notificationId = button.dataset.id;
+
+    if (!notificationId) return;
+
+    if (action === "read") {
+
+        await markAsRead(notificationId);
+
+        showMessage("Notification marked as read.");
+
+        return;
+
+    }
+
+    if (action === "delete") {
+
+        await deleteNotification(notificationId);
+
+        return;
+
+    }
+
+    if (action === "open") {
+
+        await openNotification(notificationId);
+
+    }
+
+});
+
+
+/* =========================================
+   15. FILTER TABS
+========================================= */
+
+document.querySelectorAll(".tab").forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+        document.querySelectorAll(".tab").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        tab.classList.add("active");
+
+        activeFilter = tab.dataset.filter;
+
+        renderNotifications();
+
+    });
+
+});
+
+
+/* =========================================
+   16. CLEANUP
+========================================= */
+
+window.addEventListener("beforeunload", () => {
+    stopNotificationListeners();
+});
+
+</script>
+
+</body>
+</html>
