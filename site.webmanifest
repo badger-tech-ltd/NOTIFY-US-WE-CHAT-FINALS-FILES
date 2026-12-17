@@ -10,6 +10,7 @@
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#071B3A",
+
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -22,6 +23,45 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+
+  "shortcuts": [
+    {
+      "name": "Messages",
+      "short_name": "Messages",
+      "description": "Open your conversations",
+      "url": "/inbox.html"
+    },
+    {
+      "name": "Notifications",
+      "short_name": "Notifications",
+      "description": "View your latest notifications",
+      "url": "/notifications.html"
+    },
+    {
+      "name": "Create Notice",
+      "short_name": "New Notice",
+      "description": "Publish an official notice",
+      "url": "/create-notice.html"
+    },
+    {
+      "name": "Create Post",
+      "short_name": "New Post",
+      "description": "Create a new post",
+      "url": "/create-post.html"
+    },
+    {
+      "name": "Create Event",
+      "short_name": "New Event",
+      "description": "Create a new event",
+      "url": "/create-event.html"
+    },
+    {
+      "name": "My Profile",
+      "short_name": "Profile",
+      "description": "Open your profile",
+      "url": "/profile.html"
     }
   ]
 }
