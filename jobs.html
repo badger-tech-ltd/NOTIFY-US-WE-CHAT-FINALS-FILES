@@ -1,0 +1,1719 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F9F9F9">
+<title>Jobs & Opportunities | NotifyUs</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+:root {
+    --black:#111;
+    --gray:#6b7280;
+    --light:#e5e7eb;
+    --background:#f8f9fb;
+    --white:#fff;
+    --blue:#155eef;
+    --blue-light:#eff6ff;
+    --green:#16803c;
+    --red:#dc2626;
+    --radius:16px;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    font-family:Inter,sans-serif;
+    background:var(--background);
+    color:var(--black);
+    min-height:100vh;
+}
+
+button,input,textarea,select {
+    font-family:inherit;
+}
+
+header {
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:white;
+    border-bottom:1px solid var(--light);
+    padding:13px 18px;
+}
+
+.header-inner {
+    max-width:1100px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.header-left {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.back-btn {
+    border:0;
+    background:none;
+    font-size:23px;
+    cursor:pointer;
+}
+
+.header-title {
+    font-size:17px;
+    font-weight:800;
+}
+
+.add-btn {
+    background:var(--black);
+    color:white;
+    border:0;
+    border-radius:100px;
+    padding:11px 16px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+main {
+    max-width:1100px;
+    margin:auto;
+    padding:22px 16px 60px;
+}
+
+.hero {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:20px;
+    padding:24px;
+    margin-bottom:18px;
+}
+
+.hero h1 {
+    font-size:25px;
+    margin-bottom:8px;
+}
+
+.hero p {
+    color:var(--gray);
+    font-size:13px;
+    line-height:1.6;
+    max-width:650px;
+}
+
+.hero-actions {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+}
+
+.search-box {
+    flex:1;
+    min-width:200px;
+    position:relative;
+}
+
+.search-box i {
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--gray);
+    font-size:19px;
+}
+
+.search-box input {
+    width:100%;
+    padding:13px 14px 13px 42px;
+    border:1px solid var(--light);
+    border-radius:12px;
+    background:white;
+    outline:none;
+    font-size:13px;
+}
+
+.search-box input:focus {
+    border-color:var(--blue);
+}
+
+.filter-select {
+    padding:13px;
+    border:1px solid var(--light);
+    border-radius:12px;
+    background:white;
+    outline:none;
+    font-size:13px;
+    min-width:145px;
+}
+
+.stats-row {
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    overflow-x:auto;
+}
+
+.stat {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:12px;
+    padding:13px 17px;
+    min-width:115px;
+}
+
+.stat strong {
+    display:block;
+    font-size:20px;
+    margin-bottom:4px;
+}
+
+.stat span {
+    font-size:11px;
+    color:var(--gray);
+}
+
+.section-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.section-heading h2 {
+    font-size:17px;
+}
+
+.section-heading span {
+    color:var(--gray);
+    font-size:12px;
+}
+
+.jobs-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
+}
+
+.job-card {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:16px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    min-width:0;
+}
+
+.job-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.job-category {
+    font-size:10px;
+    font-weight:800;
+    color:#1749a4;
+    background:#eff6ff;
+    padding:6px 9px;
+    border-radius:100px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+}
+
+.job-title {
+    font-size:17px;
+    font-weight:800;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+}
+
+.job-organisation {
+    font-size:12px;
+    color:var(--gray);
+    margin-top:4px;
+}
+
+.job-description {
+    font-size:13px;
+    line-height:1.65;
+    color:#4b5563;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    display:-webkit-box;
+    -webkit-line-clamp:5;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+
+.job-meta {
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    color:var(--gray);
+    font-size:11px;
+}
+
+.job-meta span {
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+.deadline {
+    padding:10px 12px;
+    background:#f8fafc;
+    border-radius:10px;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.deadline.expired {
+    background:#fef2f2;
+    color:#b91c1c;
+}
+
+.publisher {
+    border-top:1px solid var(--light);
+    padding-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.publisher-name {
+    font-size:12px;
+    font-weight:700;
+}
+
+.publisher-email {
+    font-size:12px;
+    color:var(--blue);
+    overflow-wrap:anywhere;
+    text-decoration:none;
+}
+
+.publisher-email:hover {
+    text-decoration:underline;
+}
+
+.job-actions {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.job-actions button,
+.job-actions a {
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    border:1px solid var(--light);
+    background:white;
+    color:var(--black);
+    padding:11px 9px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    min-width:90px;
+}
+
+.job-actions .apply-btn {
+    background:var(--blue);
+    color:white;
+    border-color:var(--blue);
+}
+
+.job-actions .delete-btn {
+    color:var(--red);
+}
+
+.job-actions .edit-btn {
+    color:var(--blue);
+}
+
+.empty-state {
+    text-align:center;
+    padding:55px 20px;
+    background:white;
+    border:1px solid var(--light);
+    border-radius:16px;
+    grid-column:1/-1;
+}
+
+.empty-state i {
+    font-size:42px;
+    color:#9ca3af;
+}
+
+.empty-state h3 {
+    font-size:16px;
+    margin:12px 0 7px;
+}
+
+.empty-state p {
+    color:var(--gray);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.loader {
+    text-align:center;
+    padding:45px 15px;
+    color:var(--gray);
+    font-size:13px;
+    grid-column:1/-1;
+}
+
+.spinner {
+    width:25px;
+    height:25px;
+    border:3px solid var(--light);
+    border-top-color:var(--blue);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    margin:0 auto 12px;
+}
+
+@keyframes spin {
+    to {transform:rotate(360deg);}
+}
+
+/* MODAL */
+
+.modal {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(0,0,0,.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal.active {
+    display:flex;
+}
+
+.modal-content {
+    background:white;
+    border-radius:18px;
+    width:100%;
+    max-width:600px;
+    max-height:92vh;
+    overflow-y:auto;
+    padding:22px;
+}
+
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.modal-header h2 {
+    font-size:19px;
+}
+
+.close-btn {
+    border:0;
+    background:#f3f4f6;
+    border-radius:50%;
+    width:35px;
+    height:35px;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.form-group {
+    margin-bottom:15px;
+}
+
+.form-group label {
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width:100%;
+    border:1px solid var(--light);
+    border-radius:10px;
+    padding:13px;
+    font-size:13px;
+    outline:none;
+    background:white;
+}
+
+.form-group textarea {
+    min-height:130px;
+    resize:vertical;
+    line-height:1.6;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color:var(--blue);
+}
+
+.form-hint {
+    color:var(--gray);
+    font-size:11px;
+    margin-top:6px;
+    line-height:1.5;
+}
+
+.form-row {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.submit-btn {
+    width:100%;
+    padding:14px;
+    border:0;
+    background:var(--black);
+    color:white;
+    border-radius:11px;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.submit-btn:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.form-message {
+    display:none;
+    padding:12px;
+    margin-bottom:14px;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.form-message.show {
+    display:block;
+}
+
+.form-message.error {
+    background:#fef2f2;
+    color:#b91c1c;
+}
+
+.form-message.success {
+    background:#ecfdf3;
+    color:#16703b;
+}
+
+.hidden {
+    display:none !important;
+}
+
+@media(max-width:700px) {
+    .jobs-grid {
+        grid-template-columns:1fr;
+    }
+
+    .hero {
+        padding:19px;
+    }
+
+    .hero h1 {
+        font-size:22px;
+    }
+
+    .hero-actions {
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .filter-select {
+        width:100%;
+    }
+}
+
+@media(max-width:430px) {
+    .header-title {
+        font-size:15px;
+    }
+
+    .add-btn {
+        padding:10px 12px;
+        font-size:12px;
+    }
+
+    .form-row {
+        grid-template-columns:1fr;
+        gap:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="header-left">
+            <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-title">Jobs & Opportunities</div>
+        </div>
+
+        <button class="add-btn" id="openAddModal">
+            <i class="ph ph-plus"></i>
+            Add Opportunity
+        </button>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>Discover opportunities.</h1>
+        <p>
+            Find jobs, internships, scholarships, fellowships, tenders,
+            volunteering opportunities and other opportunities shared
+            by the NotifyUs community.
+        </p>
+
+        <div class="hero-actions">
+
+            <div class="search-box">
+                <i class="ph ph-magnifying-glass"></i>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search jobs, organisations, skills..."
+                >
+            </div>
+
+            <select class="filter-select" id="typeFilter">
+                <option value="">All opportunities</option>
+                <option value="Job">Jobs</option>
+                <option value="Internship">Internships</option>
+                <option value="Scholarship">Scholarships</option>
+                <option value="Fellowship">Fellowships</option>
+                <option value="Volunteering">Volunteering</option>
+                <option value="Tender">Tenders</option>
+                <option value="Training">Training</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <select class="filter-select" id="locationFilter">
+                <option value="">All locations</option>
+                <option value="Remote">Remote</option>
+                <option value="Kampala">Kampala</option>
+                <option value="Mbarara">Mbarara</option>
+                <option value="Fort Portal">Fort Portal</option>
+                <option value="Uganda">Other Uganda</option>
+                <option value="International">International</option>
+            </select>
+
+        </div>
+    </section>
+
+    <section class="stats-row">
+        <div class="stat">
+            <strong id="totalJobs">0</strong>
+            <span>Opportunities</span>
+        </div>
+
+        <div class="stat">
+            <strong id="activeJobs">0</strong>
+            <span>Active</span>
+        </div>
+
+        <div class="stat">
+            <strong id="expiredJobs">0</strong>
+            <span>Expired</span>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <h2>Explore opportunities</h2>
+            <span id="resultCount">Loading...</span>
+        </div>
+
+        <div class="jobs-grid" id="jobsGrid">
+            <div class="loader">
+                <div class="spinner"></div>
+                Loading opportunities...
+            </div>
+        </div>
+    </section>
+
+</main>
+
+
+<!-- ADD / EDIT MODAL -->
+
+<div class="modal" id="jobModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Post an opportunity</h2>
+            <button class="close-btn" id="closeModal">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <div id="formMessage" class="form-message"></div>
+
+        <form id="jobForm">
+
+            <div class="form-group">
+                <label for="jobTitle">Opportunity title *</label>
+                <input
+                    id="jobTitle"
+                    type="text"
+                    maxlength="120"
+                    placeholder="e.g. Registered Nurse"
+                    required
+                >
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="organisation">Organisation / Employer</label>
+                    <input
+                        id="organisation"
+                        type="text"
+                        maxlength="120"
+                        placeholder="Organisation name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="jobType">Opportunity type *</label>
+                    <select id="jobType" required>
+                        <option value="">Select type</option>
+                        <option value="Job">Job</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Scholarship">Scholarship</option>
+                        <option value="Fellowship">Fellowship</option>
+                        <option value="Volunteering">Volunteering</option>
+                        <option value="Tender">Tender</option>
+                        <option value="Training">Training</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input
+                        id="location"
+                        type="text"
+                        maxlength="100"
+                        placeholder="e.g. Kampala / Remote"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="workMode">Work arrangement</label>
+                    <select id="workMode">
+                        <option value="">Not specified</option>
+                        <option value="On-site">On-site</option>
+                        <option value="Remote">Remote</option>
+                        <option value="Hybrid">Hybrid</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="jobDescription">Description and requirements *</label>
+                <textarea
+                    id="jobDescription"
+                    maxlength="10000"
+                    placeholder="Describe the opportunity, qualifications, responsibilities, application instructions and any other important information..."
+                    required
+                ></textarea>
+                <div class="form-hint">
+                    Include enough information to help applicants understand
+                    the opportunity.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="applicationLink">Application link / Website</label>
+                <input
+                    id="applicationLink"
+                    type="url"
+                    placeholder="https://example.com/apply"
+                >
+                <div class="form-hint">
+                    Enter the official application page, organisation website
+                    or other relevant link.
+                </div>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="deadline">Application deadline *</label>
+                    <input
+                        id="deadline"
+                        type="date"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="contactEmail">Inquiry email *</label>
+                    <input
+                        id="contactEmail"
+                        type="email"
+                        placeholder="contact@example.com"
+                        required
+                    >
+                    <div class="form-hint">
+                        This email will be visible to applicants.
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitJobBtn">
+                Publish opportunity
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+
+<script type="module">
+
+import { initializeApp, getApps } from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    query,
+    orderBy,
+    serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+
+/* =========================================
+   FIREBASE
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+const app = getApps().length
+    ? getApps()[0]
+    : initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+/* =========================================
+   STATE
+========================================= */
+
+let currentUser = null;
+let currentUserData = {};
+let allJobs = [];
+let editingJobId = null;
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const jobsGrid = document.getElementById("jobsGrid");
+const jobModal = document.getElementById("jobModal");
+const jobForm = document.getElementById("jobForm");
+
+const searchInput = document.getElementById("searchInput");
+const typeFilter = document.getElementById("typeFilter");
+const locationFilter = document.getElementById("locationFilter");
+
+const submitJobBtn = document.getElementById("submitJobBtn");
+const formMessage = document.getElementById("formMessage");
+
+
+/* =========================================
+   DATE HELPERS
+========================================= */
+
+function dateToInput(value) {
+
+    if (!value) return "";
+
+    let date;
+
+    if (value.toDate) {
+        date = value.toDate();
+    } else {
+        date = new Date(value);
+    }
+
+    if (isNaN(date.getTime())) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function formatDate(value) {
+
+    if (!value) return "Not specified";
+
+    const date = new Date(value + "T00:00:00");
+
+    if (isNaN(date.getTime())) return "Not specified";
+
+    return date.toLocaleDateString("en-GB", {
+        day:"numeric",
+        month:"short",
+        year:"numeric"
+    });
+}
+
+function isExpired(job) {
+
+    if (!job.deadline) return false;
+
+    const deadline = new Date(job.deadline + "T23:59:59");
+
+    return deadline.getTime() < Date.now();
+}
+
+
+/* =========================================
+   URL VALIDATION
+========================================= */
+
+function validHttpUrl(value) {
+
+    if (!value) return "";
+
+    try {
+
+        const url = new URL(value);
+
+        if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+        ) {
+            return null;
+        }
+
+        return url.href;
+
+    } catch {
+
+        return null;
+    }
+}
+
+
+/* =========================================
+   LOAD PROFILE
+========================================= */
+
+async function loadUserProfile(user) {
+
+    const snap = await getDoc(
+        doc(db, "users", user.uid)
+    );
+
+    currentUserData = snap.exists()
+        ? snap.data()
+        : {};
+
+}
+
+
+/* =========================================
+   LOAD JOBS
+========================================= */
+
+async function loadJobs() {
+
+    jobsGrid.innerHTML = `
+        <div class="loader">
+            <div class="spinner"></div>
+            Loading opportunities...
+        </div>
+    `;
+
+    try {
+
+        const jobsQuery = query(
+            collection(db, "jobs"),
+            orderBy("createdAt", "desc")
+        );
+
+        const snapshot = await getDocs(jobsQuery);
+
+        allJobs = snapshot.docs.map(document => ({
+            id:document.id,
+            ...document.data()
+        }));
+
+        updateStatistics();
+
+        renderJobs();
+
+    } catch (error) {
+
+        console.error("Loading jobs failed:", error);
+
+        jobsGrid.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                <h3>Unable to load opportunities</h3>
+                <p>Check your internet connection and Firestore permissions, then refresh.</p>
+            </div>
+        `;
+    }
+
+}
+
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+function updateStatistics() {
+
+    const expired = allJobs.filter(isExpired).length;
+
+    const active = allJobs.length - expired;
+
+    document.getElementById("totalJobs").textContent =
+        allJobs.length;
+
+    document.getElementById("activeJobs").textContent =
+        active;
+
+    document.getElementById("expiredJobs").textContent =
+        expired;
+}
+
+
+/* =========================================
+   RENDER JOBS
+========================================= */
+
+function renderJobs() {
+
+    const search = searchInput.value.trim().toLowerCase();
+
+    const selectedType = typeFilter.value;
+    const selectedLocation = locationFilter.value;
+
+    const filtered = allJobs.filter(job => {
+
+        const searchable = [
+            job.title,
+            job.organisation,
+            job.description,
+            job.location,
+            job.type
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            !search || searchable.includes(search);
+
+        const matchesType =
+            !selectedType || job.type === selectedType;
+
+        const location = String(job.location || "").toLowerCase();
+
+        const matchesLocation =
+            !selectedLocation ||
+            location.includes(selectedLocation.toLowerCase()) ||
+            (
+                selectedLocation === "Uganda" &&
+                location.includes("uganda")
+            );
+
+        return matchesSearch &&
+               matchesType &&
+               matchesLocation;
+    });
+
+    jobsGrid.innerHTML = "";
+
+    document.getElementById("resultCount").textContent =
+        `${filtered.length} result${filtered.length === 1 ? "" : "s"}`;
+
+    if (!filtered.length) {
+
+        jobsGrid.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-briefcase"></i>
+                <h3>No opportunities found</h3>
+                <p>Try another search or publish a new opportunity.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    filtered.forEach(job => {
+
+        jobsGrid.appendChild(createJobCard(job));
+
+    });
+
+}
+
+
+/* =========================================
+   CREATE JOB CARD
+========================================= */
+
+function createJobCard(job) {
+
+    const expired = isExpired(job);
+
+    const isOwner =
+        currentUser && job.createdBy === currentUser.uid;
+
+    const card = document.createElement("article");
+
+    card.className = "job-card";
+
+    const top = document.createElement("div");
+    top.className = "job-top";
+
+    const titleArea = document.createElement("div");
+
+    const title = document.createElement("div");
+    title.className = "job-title";
+    title.textContent = job.title || "Untitled opportunity";
+
+    const organisation = document.createElement("div");
+    organisation.className = "job-organisation";
+    organisation.textContent =
+        job.organisation || "Organisation not specified";
+
+    titleArea.append(title, organisation);
+
+    const category = document.createElement("span");
+    category.className = "job-category";
+    category.textContent = job.type || "Opportunity";
+
+    top.append(titleArea, category);
+
+    const description = document.createElement("div");
+    description.className = "job-description";
+    description.textContent = job.description || "";
+
+    const meta = document.createElement("div");
+    meta.className = "job-meta";
+
+    const location = document.createElement("span");
+    location.innerHTML = '<i class="ph ph-map-pin"></i>';
+
+    const locationText = document.createElement("span");
+    locationText.textContent = job.location || "Location not specified";
+
+    location.appendChild(locationText);
+
+    const mode = document.createElement("span");
+    mode.innerHTML = '<i class="ph ph-globe"></i>';
+
+    const modeText = document.createElement("span");
+    modeText.textContent = job.workMode || "Not specified";
+
+    mode.appendChild(modeText);
+
+    meta.append(location, mode);
+
+    const deadline = document.createElement("div");
+
+    deadline.className =
+        expired ? "deadline expired" : "deadline";
+
+    const deadlineIcon = document.createElement("i");
+
+    deadlineIcon.className = expired
+        ? "ph ph-warning-circle"
+        : "ph ph-calendar";
+
+    const deadlineText = document.createElement("span");
+
+    deadlineText.textContent = expired
+        ? `Deadline passed: ${formatDate(job.deadline)}`
+        : `Deadline: ${formatDate(job.deadline)}`;
+
+    deadline.append(deadlineIcon, deadlineText);
+
+    const publisher = document.createElement("div");
+    publisher.className = "publisher";
+
+    const publisherName = document.createElement("div");
+    publisherName.className = "publisher-name";
+
+    publisherName.textContent =
+        `Posted by ${job.creatorName || "NotifyUs member"}`;
+
+    publisher.appendChild(publisherName);
+
+    if (job.contactEmail) {
+
+        const email = document.createElement("a");
+
+        email.className = "publisher-email";
+        email.href = `mailto:${job.contactEmail}`;
+        email.textContent = job.contactEmail;
+
+        publisher.appendChild(email);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "job-actions";
+
+    if (job.applicationLink && !expired) {
+
+        const apply = document.createElement("a");
+
+        apply.className = "apply-btn";
+        apply.href = job.applicationLink;
+        apply.target = "_blank";
+        apply.rel = "noopener noreferrer";
+        apply.textContent = "View / Apply";
+
+        actions.appendChild(apply);
+
+    } else if (expired) {
+
+        const expiredLabel = document.createElement("button");
+
+        expiredLabel.disabled = true;
+        expiredLabel.textContent = "Applications closed";
+
+        actions.appendChild(expiredLabel);
+
+    } else {
+
+        const inquiry = document.createElement("a");
+
+        inquiry.className = "apply-btn";
+        inquiry.href = `mailto:${job.contactEmail || ""}`;
+        inquiry.textContent = "Make inquiry";
+
+        actions.appendChild(inquiry);
+    }
+
+    if (isOwner) {
+
+        const edit = document.createElement("button");
+
+        edit.className = "edit-btn";
+        edit.textContent = "Edit";
+
+        edit.addEventListener("click", () => {
+            openEditModal(job);
+        });
+
+        const remove = document.createElement("button");
+
+        remove.className = "delete-btn";
+        remove.textContent = "Delete";
+
+        remove.addEventListener("click", () => {
+            deleteJob(job.id);
+        });
+
+        actions.append(edit, remove);
+    }
+
+    card.append(
+        top,
+        description,
+        meta,
+        deadline,
+        publisher,
+        actions
+    );
+
+    return card;
+}
+
+
+/* =========================================
+   OPEN MODAL
+========================================= */
+
+function openModal() {
+
+    editingJobId = null;
+
+    jobForm.reset();
+
+    document.getElementById("modalTitle").textContent =
+        "Post an opportunity";
+
+    submitJobBtn.textContent =
+        "Publish opportunity";
+
+    document.getElementById("contactEmail").value =
+        currentUserData.email ||
+        currentUser.email ||
+        "";
+
+    const today = new Date();
+
+    document.getElementById("deadline").min =
+        dateToInput(today);
+
+    clearFormMessage();
+
+    jobModal.classList.add("active");
+}
+
+document.getElementById("openAddModal")
+.addEventListener("click", openModal);
+
+document.getElementById("closeModal")
+.addEventListener("click", closeModal);
+
+function closeModal() {
+
+    jobModal.classList.remove("active");
+}
+
+jobModal.addEventListener("click", event => {
+
+    if (event.target === jobModal) {
+        closeModal();
+    }
+});
+
+
+/* =========================================
+   EDIT JOB
+========================================= */
+
+function openEditModal(job) {
+
+    if (job.createdBy !== currentUser.uid) {
+
+        alert("You can only edit opportunities you published.");
+
+        return;
+    }
+
+    editingJobId = job.id;
+
+    document.getElementById("modalTitle").textContent =
+        "Edit opportunity";
+
+    document.getElementById("jobTitle").value =
+        job.title || "";
+
+    document.getElementById("organisation").value =
+        job.organisation || "";
+
+    document.getElementById("jobType").value =
+        job.type || "";
+
+    document.getElementById("location").value =
+        job.location || "";
+
+    document.getElementById("workMode").value =
+        job.workMode || "";
+
+    document.getElementById("jobDescription").value =
+        job.description || "";
+
+    document.getElementById("applicationLink").value =
+        job.applicationLink || "";
+
+    document.getElementById("deadline").value =
+        job.deadline || "";
+
+    document.getElementById("contactEmail").value =
+        job.contactEmail || "";
+
+    document.getElementById("deadline").min =
+        dateToInput(new Date());
+
+    submitJobBtn.textContent =
+        "Save changes";
+
+    clearFormMessage();
+
+    jobModal.classList.add("active");
+}
+
+
+/* =========================================
+   FORM MESSAGES
+========================================= */
+
+function showFormMessage(message, type) {
+
+    formMessage.textContent = message;
+
+    formMessage.className =
+        `form-message show ${type}`;
+}
+
+function clearFormMessage() {
+
+    formMessage.textContent = "";
+
+    formMessage.className = "form-message";
+}
+
+
+/* =========================================
+   PUBLISH / UPDATE OPPORTUNITY
+========================================= */
+
+jobForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+
+        showFormMessage(
+            "Please sign in to publish an opportunity.",
+            "error"
+        );
+
+        return;
+    }
+
+    const title =
+        document.getElementById("jobTitle").value.trim();
+
+    const organisation =
+        document.getElementById("organisation").value.trim();
+
+    const type =
+        document.getElementById("jobType").value;
+
+    const location =
+        document.getElementById("location").value.trim();
+
+    const workMode =
+        document.getElementById("workMode").value;
+
+    const description =
+        document.getElementById("jobDescription").value.trim();
+
+    const rawLink =
+        document.getElementById("applicationLink").value.trim();
+
+    const deadline =
+        document.getElementById("deadline").value;
+
+    const contactEmail =
+        document.getElementById("contactEmail").value.trim();
+
+    if (!title || !type || !description || !deadline || !contactEmail) {
+
+        showFormMessage(
+            "Please complete all required fields.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+
+        showFormMessage(
+            "Please enter a valid inquiry email address.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (deadline < dateToInput(new Date())) {
+
+        showFormMessage(
+            "The application deadline cannot be in the past.",
+            "error"
+        );
+
+        return;
+    }
+
+    const applicationLink = validHttpUrl(rawLink);
+
+    if (rawLink && !applicationLink) {
+
+        showFormMessage(
+            "Please enter a valid HTTP or HTTPS application link.",
+            "error"
+        );
+
+        return;
+    }
+
+    submitJobBtn.disabled = true;
+
+    submitJobBtn.textContent =
+        editingJobId ? "Saving changes..." : "Publishing...";
+
+    try {
+
+        const jobData = {
+
+            title,
+            organisation,
+            type,
+            location,
+            workMode,
+            description,
+            applicationLink,
+            deadline,
+            contactEmail,
+
+            updatedAt:serverTimestamp()
+
+        };
+
+        if (editingJobId) {
+
+            const existing = allJobs.find(
+                job => job.id === editingJobId
+            );
+
+            if (
+                !existing ||
+                existing.createdBy !== currentUser.uid
+            ) {
+                throw new Error(
+                    "You are not authorised to edit this opportunity."
+                );
+            }
+
+            await updateDoc(
+                doc(db, "jobs", editingJobId),
+                jobData
+            );
+
+        } else {
+
+            jobData.createdBy = currentUser.uid;
+
+            jobData.creatorName =
+                currentUserData.fullName ||
+                currentUser.displayName ||
+                "NotifyUs Member";
+
+            jobData.creatorEmail =
+                currentUser.email || "";
+
+            jobData.createdAt = serverTimestamp();
+
+            jobData.status = "published";
+
+            await addDoc(
+                collection(db, "jobs"),
+                jobData
+            );
+        }
+
+        showFormMessage(
+            editingJobId
+                ? "Opportunity updated successfully."
+                : "Opportunity published successfully.",
+            "success"
+        );
+
+        await loadJobs();
+
+        setTimeout(() => {
+            closeModal();
+            jobForm.reset();
+        }, 700);
+
+    } catch (error) {
+
+        console.error("Saving opportunity failed:", error);
+
+        showFormMessage(
+            error.message || "Unable to save opportunity.",
+            "error"
+        );
+
+    } finally {
+
+        submitJobBtn.disabled = false;
+
+        submitJobBtn.textContent =
+            editingJobId ? "Save changes" : "Publish opportunity";
+    }
+
+});
+
+
+/* =========================================
+   DELETE JOB
+========================================= */
+
+async function deleteJob(jobId) {
+
+    const job = allJobs.find(item => item.id === jobId);
+
+    if (!job || job.createdBy !== currentUser.uid) {
+
+        alert("You are not authorised to delete this opportunity.");
+
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this opportunity?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await deleteDoc(
+            doc(db, "jobs", jobId)
+        );
+
+        await loadJobs();
+
+    } catch (error) {
+
+        console.error("Delete error:", error);
+
+        alert(
+            "Unable to delete this opportunity. Check your permissions."
+        );
+    }
+}
+
+
+/* =========================================
+   SEARCH AND FILTERS
+========================================= */
+
+searchInput.addEventListener("input", renderJobs);
+
+typeFilter.addEventListener("change", renderJobs);
+
+locationFilter.addEventListener("change", renderJobs);
+
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+
+        window.location.replace("login.html");
+
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+
+        await loadUserProfile(user);
+
+        await loadJobs();
+
+    } catch (error) {
+
+        console.error("Initialisation failed:", error);
+
+        jobsGrid.innerHTML = `
+            <div class="empty-state">
+                <h3>Something went wrong</h3>
+                <p>Please refresh and try again.</p>
+            </div>
+        `;
+    }
+
+});
+
+</script>
+
+<script src="./install.js"></script>
+
+</body>
+</html>
