@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voting & Elections | NotifyUs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+:root{--l:#e5e5e5;--o:#f9f9f9;--g:#666;--bl:#1a73e8;--r:#d32f2f;--gr:#2e7d32}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,sans-serif;background:var(--o);color:#000;padding-bottom:50px}
+button{font:inherit;cursor:pointer;border:0;background:none}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--l);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header a{font-size:22px;color:#000;display:flex}
+header h1{font-size:16px;font-weight:800;flex:1}
+.pri{background:var(--bl);color:#fff;border-radius:99px;padding:9px 14px;font-size:12px;font-weight:700}
+.pri:disabled{opacity:.5}
+.sec{border:1px solid var(--l);background:#fff;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700}
+.dng{color:var(--r)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--l)}
+nav button{white-space:nowrap;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;color:var(--g);background:var(--o)}
+nav button.on{background:#000;color:#fff}
+main{max-width:720px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar input,.bar select,.f input,.f textarea,.f select{padding:10px 12px;border:1px solid var(--l);border-radius:10px;font:inherit;font-size:13px;background:#fff;width:100%}
+.bar input{flex:1;min-width:150px}.bar select{width:auto}
+.c,.box{background:#fff;border:1px solid var(--l);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:7px}
+.c small,.box small{color:var(--g);font-size:11px;line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tag{font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;background:#f3f3f3;color:var(--g);text-transform:capitalize}
+.tag.open{background:#e8f5e9;color:var(--gr)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats .box strong{font-size:24px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--l);border-radius:11px;font-size:13px;cursor:pointer}
+.opt:has(input:checked){background:#eff6ff;border-color:var(--bl)}
+.opt input{accent-color:var(--bl);width:17px;height:17px}
+.opt.dis{opacity:.55;cursor:not-allowed}
+.pos{border-top:1px solid var(--l);padding-top:12px;display:flex;flex-direction:column;gap:7px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}.f label{font-size:12px;font-weight:700}
+.crow{display:flex;gap:6px;margin-bottom:6px}.crow input{flex:1}
+.pb{height:8px;background:#eee;border-radius:9px;overflow:hidden}.pb i{display:block;height:100%;background:var(--bl)}
+.note{font-size:11px;color:var(--g);background:#fff8e1;padding:8px 10px;border-radius:9px}
+.empty{text-align:center;color:var(--g);font-size:13px;padding:36px 10px}
+.sk{height:96px;border-radius:16px;background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.mo>div{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:400px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:9px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" aria-label="Back"><i class="ph ph-arrow-left"></i></a>
+  <h1>Voting &amp; Elections</h1>
+  <button class="pri" data-act="tab" data-t="create"><i class="ph ph-plus"></i> Create</button>
+</header>
+<nav id="nav"></nav>
+<main id="view"><div class="sk"></div><div class="sk"></div></main>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,TS=firebase.firestore.Timestamp;
+
+/* helpers */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tms=v=>!v?0:v.toDate?v.toDate().getTime():v.seconds?v.seconds*1000:(Number(new Date(v))||0);
+const fmt=ms=>ms?new Date(ms).toLocaleString([],{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3200)}
+
+/* shared conventions with posts.html */
+const positions=p=>Array.isArray(p.positions)?p.positions:[];
+const posId=(pos,i)=>pos.id||`position_${i}`;
+const candId=(c,pid,i)=>c.id||c.email||`${pid}_candidate_${i}`;
+const isOpen=pos=>{const e=tms(pos.endTime);return !e||e>Date.now()};
+const status=p=>{const ps=positions(p);return ps.some(isOpen)?"open":"closed"};
+const nCands=p=>positions(p).reduce((n,x)=>n+(x.contestants||[]).length,0);
+const eligText=p=>positions(p).some(x=>x.votersMode==="communities")?"Community-specific":"Public";
+
+/* state */
+let me=null,profile={},polls=[],orgs=[],orgIds=new Set(),ballots=new Map(),tab="overview",filter="all",q="",openId=null,unsub=null;
+const TABS=[["overview","Overview"],["discover","Discover"],["myvotes","My Votes"],["mine","My Elections"],["results","Results"],["create","Create"]];
+
+auth.onAuthStateChanged(async u=>{
+  if(!u){location.replace("login.html");return}
+  me=u;
+  try{
+    const s=await db.collection("users").doc(u.uid).get();if(s.exists)profile=s.data();
+    const m=await db.collection("memberships").where("userId","==",u.uid).get();
+    m.forEach(d=>{const o=d.data().organisationId;if(o)orgIds.add(o)});
+    const o=await db.collection("organisations").limit(300).get();
+    orgs=o.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.name);
+  }catch(e){console.warn("Profile/membership load:",e)}
+  unsub=db.collection("publicPolls").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
+    polls=s.docs.map(d=>({id:d.id,...d.data()}));render();loadBallots();
+  },e=>{console.error(e);toast("Could not load elections: "+e.message)});
+});
+window.addEventListener("beforeunload",()=>unsub&&unsub());
+
+/* existing ballots: publicPolls/{id}/voters/{uid} */
+async function loadBallots(){
+  const todo=polls.filter(p=>!ballots.has(p.id));
+  await Promise.all(todo.map(async p=>{
+    try{const s=await db.collection("publicPolls").doc(p.id).collection("voters").doc(me.uid).get();
+      ballots.set(p.id,s.exists?s.data():null)}catch(e){}
+  }));
+  if(todo.length)render();
+}
+
+/* rendering */
+function render(){
+  $("nav").innerHTML=TABS.map(([k,l])=>`<button class="${tab===k&&!openId?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("");
+  const v=$("view");
+  if(openId){const p=polls.find(x=>x.id===openId);v.innerHTML=p?detail(p):`<div class="empty">Election not found.</div>`;return}
+  if(tab==="overview")v.innerHTML=overview();
+  else if(tab==="create")v.innerHTML=createForm();
+  else v.innerHTML=listView();
+}
+function overview(){
+  const open=polls.filter(p=>status(p)==="open").length,mine=polls.filter(p=>p.createdBy===me.uid).length,voted=[...ballots.values()].filter(Boolean).length;
+  const box=(n,l)=>`<div class="box"><strong>${n}</strong><small>${l}</small></div>`;
+  return `<div class="stats">${box(polls.length,"Total elections")}${box(open,"Open now")}${box(polls.length-open,"Completed")}${box(mine,"Created by you")}${box(voted,"You voted in")}</div>
+  <b style="font-size:14px">Open elections</b>${polls.filter(p=>status(p)==="open").slice(0,5).map(card).join("")||`<div class="empty">No open elections.</div>`}`;
+}
+function listView(){
+  let list=polls.slice();
+  if(tab==="myvotes")list=list.filter(p=>ballots.get(p.id));
+  if(tab==="mine")list=list.filter(p=>p.createdBy===me.uid);
+  if(tab==="results")list=list.filter(p=>status(p)==="closed");
+  if(filter==="open"||filter==="closed")list=list.filter(p=>status(p)===filter);
+  if(filter==="public")list=list.filter(p=>eligText(p)==="Public");
+  if(filter==="community")list=list.filter(p=>eligText(p)!=="Public");
+  if(q)list=list.filter(p=>(p.title||"").toLowerCase().includes(q)||(p.creatorName||"").toLowerCase().includes(q));
+  const bar=`<div class="bar"><input id="q" placeholder="Search elections" value="${esc(q)}"><select id="flt">${[["all","All"],["open","Ongoing"],["closed","Completed"],["public","Public"],["community","Community"]].map(([k,l])=>`<option value="${k}" ${filter===k?"selected":""}>${l}</option>`).join("")}</select></div>`;
+  return bar+(list.map(card).join("")||`<div class="empty">Nothing here yet.</div>`);
+}
+function card(p){
+  const s=status(p),ends=positions(p).map(x=>tms(x.endTime)).filter(Boolean),last=ends.length?Math.max(...ends):0,b=ballots.get(p.id);
+  return `<div class="c"><div class="row"><b>${esc(p.title||"Election")}</b><span class="tag ${s}">${s==="open"?"Voting open":"Voting closed"}</span></div>
+  <small>${esc(p.creatorName||"User")} · created ${fmt(tms(p.createdAt))}</small>
+  <small>${positions(p).length} position(s) · ${nCands(p)} contestant(s) · ${eligText(p)}</small>
+  <small>${last?"Last deadline: "+fmt(last):"No deadline set"}${b?" · You have voted":""}</small>
+  <button class="sec" data-act="open" data-id="${p.id}">View election</button></div>`;
+}
+
+/* election detail + ballot */
+function eligible(pos){return pos.votersMode==="communities"?(pos.allowedCommunityIds||[]).some(id=>orgIds.has(id)):true}
+function detail(p){
+  const ballot=ballots.get(p.id),creator=p.createdBy===me.uid;
+  const body=positions(p).map((pos,i)=>{
+    const pid=posId(pos,i),open=isOpen(pos),ok=eligible(pos),can=open&&ok&&!ballot;
+    const sel=ballot?(ballot.selections||[]).find(s=>s.positionId===pid):null;
+    return `<section class="pos"><div class="row"><b style="font-size:13px;text-transform:uppercase">${esc(pos.title||"Position")}</b><span class="tag ${open?"open":""}">${open?"Open":"Closed"}</span></div>
+    <small style="color:var(--g)">${tms(pos.endTime)?(open?"Closes ":"Closed ")+fmt(tms(pos.endTime)):"No deadline"} · ${pos.votersMode==="communities"?"Members of selected communities only":"Public"}</small>
+    ${!ok&&open?`<div class="note">You are not a member of a community allowed to vote for this position.</div>`:""}
+    ${(pos.contestants||[]).map((c,ci)=>{const id=candId(c,pid,ci);return `<label class="opt ${can?"":"dis"}"><input type="radio" name="v_${i}" value="${esc(id)}" ${can?"":"disabled"} ${sel&&sel.candidateId===id?"checked":""}><span>${esc(c.name||"Candidate")}${c.email?`<br><small style="color:var(--g)">${esc(c.email)}</small>`:""}</span></label>`}).join("")}
+    ${!open?`<button class="sec" data-act="res" data-i="${i}">View results</button><div id="res_${i}"></div>`:""}</section>`;
+  }).join("");
+  const anyOpen=positions(p).some((x)=>isOpen(x)&&eligible(x));
+  return `<button class="sec" data-act="back"><i class="ph ph-arrow-left"></i> All elections</button>
+  <div class="box"><div class="row"><b style="font-size:17px">${esc(p.title||"Election")}</b><span class="tag ${status(p)}">${status(p)}</span></div>
+  <small>${esc(p.creatorName||"User")} · ${fmt(tms(p.createdAt))}${p.category?" · "+esc(p.category):""}</small>
+  ${p.description?`<small style="font-size:13px;color:#444">${esc(p.description)}</small>`:""}
+  ${ballot?`<div class="note" style="background:#e8f5e9">Your ballot was submitted ${fmt(tms(ballot.submittedAt))}.</div>`:""}
+  ${body}
+  ${anyOpen&&!ballot?`<button class="pri" data-act="review" data-id="${p.id}">Review ballot</button><small>One ballot per election. It covers every position still open to you.</small>`:""}
+  ${creator?`<small>You created this election. Results are released per position after its deadline.</small>`:""}</div>`;
+}
+function collect(p){
+  const out=[];
+  positions(p).forEach((pos,i)=>{
+    if(!isOpen(pos)||!eligible(pos))return;
+    const pid=posId(pos,i),r=document.querySelector(`input[name=v_${i}]:checked`);
+    out.push({pos,pid,r,i});
+  });
+  return out;
+}
+function review(id){
+  const p=polls.find(x=>x.id===id);if(!p)return;
+  const items=collect(p);
+  if(!items.length)return toast("No open positions you can vote for.");
+  const miss=items.find(x=>!x.r);
+  if(miss)return toast("Select a candidate for "+(miss.pos.title||"every position")+".");
+  const lines=items.map(x=>{const ci=(x.pos.contestants||[]).findIndex((c,k)=>candId(c,x.pid,k)===x.r.value);const c=x.pos.contestants[ci];return `<div class="row"><small>${esc(x.pos.title)}</small><b style="font-size:13px">${esc(c.name)}</b></div>`}).join("");
+  $("modal").innerHTML=`<div class="mo"><div><b style="font-size:16px">Confirm your ballot</b><small style="color:var(--g)">You cannot change it after submitting.</small>${lines}<button class="pri" id="go" data-act="submit" data-id="${id}">Submit ballot</button><button class="sec" data-act="close">Cancel</button></div></div>`;
+}
+async function submit(id){
+  const p=polls.find(x=>x.id===id),items=collect(p),btn=$("go");
+  const picks=items.map(x=>{const ci=x.pos.contestants.findIndex((c,k)=>candId(c,x.pid,k)===x.r.value);return{positionId:x.pid,positionTitle:x.pos.title||"Position",candidateId:x.r.value,candidateName:x.pos.contestants[ci].name||"Candidate"}});
+  btn.disabled=true;btn.textContent="Submitting...";
+  try{
+    const pollRef=db.collection("publicPolls").doc(id),voterRef=pollRef.collection("voters").doc(me.uid);
+    await db.runTransaction(async t=>{
+      const ps=await t.get(pollRef),vs=await t.get(voterRef);
+      if(!ps.exists)throw new Error("This election no longer exists.");
+      if(vs.exists)throw new Error("You have already voted in this election.");
+      const latest=Array.isArray(ps.data().positions)?ps.data().positions:[];
+      const refs=picks.map(s=>pollRef.collection("positions").doc(s.positionId).collection("votes").doc(me.uid));
+      const snaps=[];for(const r of refs)snaps.push(await t.get(r));
+      if(snaps.some(s=>s.exists))throw new Error("A vote already exists for this election.");
+      picks.forEach(s=>{
+        const lp=latest.find(x=>x.id===s.positionId);
+        if(!lp)throw new Error("An election position has changed.");
+        if(!isOpen(lp))throw new Error("Voting has closed for "+s.positionTitle+".");
+        if(!lp.contestants.some((c,k)=>candId(c,s.positionId,k)===s.candidateId))throw new Error("Invalid candidate selected.");
+      });
+      picks.forEach((s,i)=>t.set(refs[i],{voterId:me.uid,candidateId:s.candidateId,candidateName:s.candidateName,positionId:s.positionId,positionTitle:s.positionTitle,votedAt:FV.serverTimestamp()}));
+      t.set(voterRef,{voterId:me.uid,selections:picks,submittedAt:FV.serverTimestamp()});
+    });
+    ballots.set(id,{selections:picks,submittedAt:new Date()});
+    $("modal").innerHTML="";toast("Your ballot has been submitted.");render();
+  }catch(e){console.error(e);btn.disabled=false;btn.textContent="Submit ballot";toast(e.message||"Could not submit ballot.")}
+}
+
+/* results: counted from publicPolls/{id}/positions/{pid}/votes, shown only after the deadline */
+async function results(i){
+  const p=polls.find(x=>x.id===openId),pos=positions(p)[i],pid=posId(pos,i),box=$("res_"+i);
+  box.innerHTML=`<small>Loading...</small>`;
+  try{
+    const s=await db.collection("publicPolls").doc(p.id).collection("positions").doc(pid).collection("votes").get();
+    const tally={};s.forEach(d=>{const c=d.data().candidateId;tally[c]=(tally[c]||0)+1});
+    const total=s.size,rows=(pos.contestants||[]).map((c,k)=>({name:c.name,n:tally[candId(c,pid,k)]||0})).sort((a,b)=>b.n-a.n);
+    box.innerHTML=total?rows.map((r,k)=>`<div style="margin-top:7px"><div class="row"><small>${k===0?"🏆 ":""}${esc(r.name)}</small><small>${r.n} · ${Math.round(r.n/total*100)}%</small></div><div class="pb"><i style="width:${r.n/total*100}%"></i></div></div>`).join("")+`<small>${total} valid vote(s)</small>`:`<small>No votes were cast.</small>`;
+  }catch(e){box.innerHTML=`<div class="note">Results could not be loaded: ${esc(e.message)}</div>`}
+}
+
+/* create election */
+let posN=0;
+function createForm(){
+  setTimeout(()=>{if(!$("pp").children.length)addPos()},0);
+  return `<div class="box"><b style="font-size:15px">Create election</b>
+  <div class="f"><label>Title</label><input id="ct" maxlength="120" placeholder="e.g. 2026 Guild Elections"></div>
+  <div class="f"><label>Description (optional)</label><textarea id="cd" rows="3"></textarea></div>
+  <div class="f"><label>Category (optional)</label><select id="cc"><option value="">General</option><option>Student</option><option>Community</option><option>Organisation</option><option>Public opinion</option></select></div>
+  <div id="pp"></div>
+  <button class="sec" data-act="addpos"><i class="ph ph-plus"></i> Add position</button>
+  <button class="pri" id="pub" data-act="publish">Publish election</button></div>`;
+}
+function addPos(){
+  posN++;const d=document.createElement("div");d.className="pos";
+  d.innerHTML=`<div class="row"><b style="font-size:13px">Position ${posN}</b><button class="dng" data-act="rmpos">Remove</button></div>
+  <div class="f"><label>Title</label><input class="pt" maxlength="80" placeholder="e.g. Chairperson"></div>
+  <div class="cl"></div><button class="sec" data-act="addc"><i class="ph ph-plus"></i> Add contestant</button>
+  <div class="f"><label>Voting stops at</label><input class="pe" type="datetime-local"></div>
+  <div class="f"><label>Who can vote</label><select class="pm" data-act="mode"><option value="public">Public (everyone)</option><option value="communities">Specific communities</option></select></div>
+  <div class="pc" style="display:none;max-height:150px;overflow:auto;border:1px solid var(--l);border-radius:10px;padding:8px">${orgs.map(o=>`<label style="display:flex;gap:8px;font-size:12px;padding:4px"><input type="checkbox" value="${esc(o.id)}">${esc(o.name)}</label>`).join("")||"<small>No communities found.</small>"}</div>`;
+  $("pp").appendChild(d);addC(d);addC(d);
+}
+function addC(d){const r=document.createElement("div");r.className="crow";r.innerHTML=`<input class="cn" placeholder="Full name"><input class="ce" type="email" placeholder="email@example.com"><button class="dng" data-act="rmc"><i class="ph ph-x"></i></button>`;d.querySelector(".cl").appendChild(r)}
+async function publish(){
+  const title=$("ct").value.trim();if(!title)return toast("Enter a title.");
+  const blocks=[...$("pp").children];if(!blocks.length)return toast("Add at least one position.");
+  const out=[];
+  for(const b of blocks){
+    const t=b.querySelector(".pt").value.trim();if(!t)return toast("Every position needs a title.");
+    const ev=b.querySelector(".pe").value,end=ev?new Date(ev):null;
+    if(!end||end.getTime()<=Date.now())return toast("Set a future deadline for "+t+".");
+    const cs=[];
+    for(const r of b.querySelectorAll(".crow")){
+      const name=r.querySelector(".cn").value.trim(),email=r.querySelector(".ce").value.trim().toLowerCase();
+      if(!name)continue;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast("Valid email needed for "+name+".");
+      cs.push({name,email});
+    }
+    if(cs.length<2)return toast("'"+t+"' needs at least 2 contestants.");
+    const mode=b.querySelector(".pm").value,allowed=mode==="communities"?[...b.querySelectorAll(".pc input:checked")].map(x=>x.value):[];
+    if(mode==="communities"&&!allowed.length)return toast("Select a community for '"+t+"'.");
+    out.push({id:"pos_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),title:t,contestants:cs,endTime:TS.fromDate(end),votersMode:mode,allowedCommunityIds:allowed});
+  }
+  const btn=$("pub");btn.disabled=true;btn.textContent="Publishing...";
+  try{
+    const ref=await db.collection("publicPolls").add({contentType:"poll",title,positions:out,createdBy:me.uid,creatorName:profile.fullName||"User",creatorEmail:profile.email||me.email||"",createdAt:FV.serverTimestamp(),description:$("cd").value.trim(),category:$("cc").value});
+    toast("Election published.");posN=0;tab="mine";openId=ref.id;
+  }catch(e){console.error(e);toast("Failed to publish: "+e.message)}
+  render();
+}
+
+/* events */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const a=el.dataset.act;
+  if(a==="tab"){tab=el.dataset.t;openId=null;filter="all";q="";render()}
+  else if(a==="open"){openId=el.dataset.id;render();scrollTo(0,0)}
+  else if(a==="back"){openId=null;render()}
+  else if(a==="review")review(el.dataset.id);
+  else if(a==="submit")submit(el.dataset.id);
+  else if(a==="close")$("modal").innerHTML="";
+  else if(a==="res")results(+el.dataset.i);
+  else if(a==="addpos")addPos();
+  else if(a==="rmpos")el.closest(".pos").remove();
+  else if(a==="addc")addC(el.closest(".pos"));
+  else if(a==="rmc")el.closest(".crow").remove();
+  else if(a==="publish")publish();
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.act==="mode")e.target.closest(".pos").querySelector(".pc").style.display=e.target.value==="communities"?"block":"none";
+  if(e.target.id==="flt"){filter=e.target.value;render()}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="q"){q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;render();const n=$("q");if(n){n.focus();n.setSelectionRange(p,p)}}
+});
+</script>
+</body>
+</html>
