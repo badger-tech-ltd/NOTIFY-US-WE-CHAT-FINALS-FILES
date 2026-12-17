@@ -1,0 +1,1315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F9F9F9">
+<title>Bulk SMS | NotifyUs</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+:root {
+    --black:#111;
+    --gray:#6b7280;
+    --light:#e5e7eb;
+    --background:#f9f9f9;
+    --white:#fff;
+    --blue:#155eef;
+    --blue-light:#eff6ff;
+    --green:#16803c;
+    --red:#dc2626;
+    --radius:16px;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    font-family:Inter,sans-serif;
+    background:var(--background);
+    color:var(--black);
+    min-height:100vh;
+}
+
+header {
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 20px;
+    background:var(--white);
+    border-bottom:1px solid var(--light);
+}
+
+.back-btn {
+    border:0;
+    background:none;
+    font-size:23px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+}
+
+.header-title {
+    font-size:18px;
+    font-weight:800;
+}
+
+main {
+    width:100%;
+    max-width:850px;
+    margin:auto;
+    padding:22px 16px 50px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.card {
+    background:var(--white);
+    border:1px solid var(--light);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.035);
+}
+
+.intro {
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+}
+
+.intro-icon {
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    background:var(--black);
+    color:white;
+    display:grid;
+    place-items:center;
+    font-size:24px;
+    flex-shrink:0;
+}
+
+h1 {
+    font-size:21px;
+    margin-bottom:7px;
+}
+
+p {
+    line-height:1.6;
+}
+
+.muted {
+    color:var(--gray);
+    font-size:13px;
+}
+
+.section-title {
+    font-size:16px;
+    font-weight:800;
+    margin-bottom:7px;
+}
+
+.field-label {
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:9px;
+}
+
+input, select, textarea {
+    width:100%;
+    border:1px solid var(--light);
+    background:white;
+    border-radius:11px;
+    padding:13px 14px;
+    font-family:inherit;
+    font-size:14px;
+    outline:none;
+}
+
+input:focus, select:focus {
+    border-color:var(--blue);
+}
+
+.search-wrap {
+    margin:14px 0;
+}
+
+.community-list {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    max-height:340px;
+    overflow-y:auto;
+}
+
+.community-item {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px;
+    border:1px solid var(--light);
+    border-radius:12px;
+    cursor:pointer;
+    transition:.15s;
+}
+
+.community-item.selected {
+    border-color:var(--blue);
+    background:var(--blue-light);
+}
+
+.community-item input {
+    width:18px;
+    height:18px;
+    accent-color:var(--blue);
+    flex-shrink:0;
+}
+
+.community-name {
+    font-size:14px;
+    font-weight:700;
+}
+
+.community-meta {
+    font-size:12px;
+    color:var(--gray);
+    margin-top:4px;
+}
+
+.community-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:13px;
+}
+
+.small-btn {
+    border:1px solid var(--light);
+    background:white;
+    padding:9px 13px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.primary-btn {
+    width:100%;
+    border:0;
+    background:var(--black);
+    color:white;
+    padding:14px 18px;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+}
+
+.primary-btn:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.blue-btn {
+    background:var(--blue);
+}
+
+.pandora-btn {
+    background:#155eef;
+    color:white;
+    border:0;
+    border-radius:12px;
+    padding:15px 18px;
+    font-size:14px;
+    font-weight:800;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+.pandora-btn:hover {
+    background:#124ac2;
+}
+
+.result-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin:15px 0;
+}
+
+.stat {
+    background:#f5f6f8;
+    padding:13px 9px;
+    border-radius:12px;
+    text-align:center;
+}
+
+.stat strong {
+    display:block;
+    font-size:22px;
+    margin-bottom:4px;
+}
+
+.stat span {
+    color:var(--gray);
+    font-size:11px;
+}
+
+textarea {
+    min-height:230px;
+    resize:vertical;
+    line-height:1.7;
+    font-family:monospace;
+    font-size:13px;
+}
+
+.status {
+    padding:12px 14px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.5;
+    margin-top:12px;
+    display:none;
+}
+
+.status.show {
+    display:block;
+}
+
+.status.info {
+    background:#eff6ff;
+    color:#1d4ed8;
+}
+
+.status.success {
+    background:#ecfdf3;
+    color:#16703b;
+}
+
+.status.error {
+    background:#fef2f2;
+    color:#b91c1c;
+}
+
+.notice {
+    padding:13px;
+    border-radius:11px;
+    background:#fff7e6;
+    color:#8a5700;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.divider {
+    height:1px;
+    background:var(--light);
+    margin:17px 0;
+}
+
+.loading {
+    text-align:center;
+    padding:22px 10px;
+    color:var(--gray);
+    font-size:13px;
+}
+
+.spinner {
+    width:22px;
+    height:22px;
+    border:3px solid var(--light);
+    border-top-color:var(--blue);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    margin:0 auto 10px;
+}
+
+@keyframes spin {
+    to {transform:rotate(360deg);}
+}
+
+.hidden {
+    display:none !important;
+}
+
+@media(max-width:520px) {
+    main {
+        padding:15px 12px 35px;
+    }
+
+    .card {
+        padding:16px;
+    }
+
+    .result-grid {
+        gap:7px;
+    }
+
+    .stat strong {
+        font-size:19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'">
+        <i class="ph ph-arrow-left"></i>
+    </button>
+    <div class="header-title">Bulk SMS Contacts</div>
+</header>
+
+<main>
+
+    <section class="card">
+        <div class="intro">
+            <div class="intro-icon">
+                <i class="ph ph-chat-circle-dots"></i>
+            </div>
+            <div>
+                <h1>Community SMS Contacts</h1>
+                <p class="muted">
+                    Select communities to collect their members' registered
+                    phone numbers. Copy the numbers and use them on Pandora SMS.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-title">1. Select communities</div>
+        <p class="muted">
+            Only communities where your account has recognised management
+            or SMS permissions will be available.
+        </p>
+
+        <div class="search-wrap">
+            <input
+                type="search"
+                id="communitySearch"
+                placeholder="Search your communities..."
+            >
+        </div>
+
+        <div id="communityList" class="community-list">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading your communities...
+            </div>
+        </div>
+
+        <div class="community-actions">
+            <button class="small-btn" id="selectAllBtn">Select all shown</button>
+            <button class="small-btn" id="clearSelectionBtn">Clear selection</button>
+        </div>
+
+        <div id="communityStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+        <div class="section-title">2. Fetch phone numbers</div>
+        <p class="muted">
+            Numbers will be collected from the selected communities.
+            Duplicate phone numbers will be included only once.
+        </p>
+
+        <div style="height:14px"></div>
+
+        <button class="primary-btn blue-btn" id="fetchBtn" disabled>
+            <i class="ph ph-download-simple"></i>
+            Fetch selected community contacts
+        </button>
+
+        <div id="fetchStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+        <div class="section-title">3. Your phone numbers</div>
+        <p class="muted">
+            Each phone number is placed on a separate line, ready for copying.
+        </p>
+
+        <div class="result-grid">
+            <div class="stat">
+                <strong id="totalNumbers">0</strong>
+                <span>Unique numbers</span>
+            </div>
+            <div class="stat">
+                <strong id="communityCount">0</strong>
+                <span>Communities</span>
+            </div>
+            <div class="stat">
+                <strong id="invalidNumbers">0</strong>
+                <span>Missing numbers</span>
+            </div>
+        </div>
+
+        <textarea
+            id="numbersOutput"
+            placeholder="Your copied contacts will appear here..."
+            readonly
+        ></textarea>
+
+        <div style="height:12px"></div>
+
+        <button class="primary-btn" id="copyBtn" disabled>
+            <i class="ph ph-copy"></i>
+            Copy all phone numbers
+        </button>
+
+        <div id="copyStatus" class="status"></div>
+
+        <div class="divider"></div>
+
+        <button class="small-btn" id="clearResultsBtn">
+            Clear fetched contacts
+        </button>
+    </section>
+
+    <section class="card">
+        <div class="section-title">4. Open Pandora Bulk SMS</div>
+        <p class="muted">
+            Open Pandora after copying your numbers. On Pandora, paste the
+            copied contacts into the Recipient Contacts field.
+        </p>
+
+        <div style="height:14px"></div>
+
+        <button class="pandora-btn" id="openPandoraBtn">
+            <i class="ph ph-paper-plane-tilt"></i>
+            Open Pandora SMS
+            <i class="ph ph-arrow-square-out"></i>
+        </button>
+
+        <div style="height:12px"></div>
+
+        <div class="notice">
+            <strong>Important:</strong> Copy your contacts before opening
+            Pandora. Your browser clipboard is not automatically inserted
+            into Pandora's form. On Pandora, click Recipient Contacts and
+            paste the numbers.
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-title">Contact privacy</div>
+        <p class="muted">
+            Use community phone numbers only for legitimate, authorised
+            communication. Do not send unsolicited or misleading messages.
+            Respect members' consent and communication preferences.
+        </p>
+    </section>
+
+</main>
+
+<script type="module">
+import { initializeApp, getApps } from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    where
+} from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+
+/* =========================================
+   FIREBASE CONFIGURATION
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+const app = getApps().length
+    ? getApps()[0]
+    : initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const PANDORA_LINK =
+"https://sms.thepandoranetworks.com/sign-up?ref=PR0A1C7E2D1F";
+
+
+/* =========================================
+   PAGE STATE
+========================================= */
+
+let currentUser = null;
+
+let availableCommunities = [];
+
+let selectedCommunityIds = new Set();
+
+let fetchedNumbers = [];
+
+let missingPhoneCount = 0;
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const communityList =
+document.getElementById("communityList");
+
+const communitySearch =
+document.getElementById("communitySearch");
+
+const fetchBtn =
+document.getElementById("fetchBtn");
+
+const numbersOutput =
+document.getElementById("numbersOutput");
+
+const copyBtn =
+document.getElementById("copyBtn");
+
+const totalNumbers =
+document.getElementById("totalNumbers");
+
+const communityCount =
+document.getElementById("communityCount");
+
+const invalidNumbers =
+document.getElementById("invalidNumbers");
+
+
+/* =========================================
+   STATUS MESSAGE
+========================================= */
+
+function showStatus(elementId, message, type = "info") {
+
+    const element = document.getElementById(elementId);
+
+    element.textContent = message;
+
+    element.className = `status show ${type}`;
+}
+
+function clearStatus(elementId) {
+
+    const element = document.getElementById(elementId);
+
+    element.textContent = "";
+
+    element.className = "status";
+}
+
+
+/* =========================================
+   PERMISSION CHECK
+========================================= */
+
+function canAccessCommunity(membership) {
+
+    const data = membership || {};
+
+    const role = String(
+        data.role ||
+        data.position ||
+        data.memberRole ||
+        ""
+    ).toLowerCase();
+
+    const permissions = data.permissions || {};
+
+    const administrativeRoles = [
+        "admin",
+        "administrator",
+        "owner",
+        "chairperson",
+        "president",
+        "secretary",
+        "community admin",
+        "organisation admin",
+        "organization admin"
+    ];
+
+    const hasAdministrativeRole =
+        administrativeRoles.includes(role);
+
+    const hasPermission =
+        permissions.canManageMembers === true ||
+        permissions.manageMembers === true ||
+        permissions.canSendSMS === true ||
+        permissions.sendSMS === true ||
+        data.canManageMembers === true ||
+        data.canSendSMS === true;
+
+    const active =
+        data.status !== "suspended" &&
+        data.status !== "removed" &&
+        data.active !== false;
+
+    return active && (hasAdministrativeRole || hasPermission);
+}
+
+
+/* =========================================
+   LOAD USER COMMUNITIES
+========================================= */
+
+async function loadCommunities(user) {
+
+    communityList.innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            Loading your communities...
+        </div>
+    `;
+
+    try {
+
+        /*
+          Expected membership fields:
+          userId
+          organisationId
+          role / permissions
+        */
+
+        const membershipsQuery = query(
+            collection(db, "memberships"),
+            where("userId", "==", user.uid)
+        );
+
+        const membershipSnapshot =
+            await getDocs(membershipsQuery);
+
+        if (membershipSnapshot.empty) {
+
+            communityList.innerHTML = `
+                <div class="loading">
+                    You are not registered in any communities.
+                </div>
+            `;
+
+            return;
+        }
+
+        const permittedMemberships = [];
+
+        membershipSnapshot.forEach(membershipDoc => {
+
+            const membership = membershipDoc.data();
+
+            if (!canAccessCommunity(membership)) return;
+
+            const organisationId =
+                membership.organisationId;
+
+            if (!organisationId) return;
+
+            permittedMemberships.push({
+                organisationId,
+                membershipId: membershipDoc.id
+            });
+
+        });
+
+        if (!permittedMemberships.length) {
+
+            communityList.innerHTML = `
+                <div class="loading">
+                    No communities currently show the required
+                    management or SMS permission on your membership.
+                </div>
+            `;
+
+            return;
+        }
+
+        const communityResults = await Promise.all(
+            permittedMemberships.map(async item => {
+
+                try {
+
+                    const organisationSnap = await getDoc(
+                        doc(db, "organisations", item.organisationId)
+                    );
+
+                    if (!organisationSnap.exists()) return null;
+
+                    const organisation = organisationSnap.data();
+
+                    return {
+                        id: organisationSnap.id,
+                        name:
+                            organisation.name ||
+                            organisation.organisationName ||
+                            organisation.communityName ||
+                            "Unnamed Community",
+                        membershipId: item.membershipId
+                    };
+
+                } catch (error) {
+
+                    console.error(
+                        "Community loading error:",
+                        error
+                    );
+
+                    return null;
+                }
+
+            })
+        );
+
+        availableCommunities = communityResults
+            .filter(Boolean)
+            .sort((a, b) => a.name.localeCompare(b.name));
+
+        renderCommunities();
+
+        if (!availableCommunities.length) {
+
+            communityList.innerHTML = `
+                <div class="loading">
+                    No accessible community records were found.
+                </div>
+            `;
+        }
+
+    } catch (error) {
+
+        console.error("Community loading error:", error);
+
+        communityList.innerHTML = `
+            <div class="loading">
+                Unable to load communities. Check your internet
+                connection and Firestore permissions.
+            </div>
+        `;
+
+        showStatus(
+            "communityStatus",
+            error.message || "Failed to load communities.",
+            "error"
+        );
+    }
+
+}
+
+
+/* =========================================
+   RENDER COMMUNITIES
+========================================= */
+
+function renderCommunities() {
+
+    const searchTerm =
+        communitySearch.value.trim().toLowerCase();
+
+    const filtered = availableCommunities.filter(
+        community =>
+            community.name.toLowerCase().includes(searchTerm)
+    );
+
+    communityList.innerHTML = "";
+
+    if (!filtered.length) {
+
+        communityList.innerHTML = `
+            <div class="loading">
+                No matching communities found.
+            </div>
+        `;
+
+        updateFetchButton();
+
+        return;
+    }
+
+    filtered.forEach(community => {
+
+        const isSelected =
+            selectedCommunityIds.has(community.id);
+
+        const label = document.createElement("label");
+
+        label.className =
+            `community-item ${isSelected ? "selected" : ""}`;
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = isSelected;
+
+        checkbox.addEventListener("change", () => {
+
+            if (checkbox.checked) {
+
+                selectedCommunityIds.add(community.id);
+
+            } else {
+
+                selectedCommunityIds.delete(community.id);
+
+            }
+
+            label.classList.toggle(
+                "selected",
+                checkbox.checked
+            );
+
+            updateFetchButton();
+        });
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("div");
+
+        name.className = "community-name";
+        name.textContent = community.name;
+
+        const meta = document.createElement("div");
+
+        meta.className = "community-meta";
+        meta.textContent = "Authorised community";
+
+        details.append(name, meta);
+
+        label.append(checkbox, details);
+
+        communityList.appendChild(label);
+
+    });
+
+    updateFetchButton();
+}
+
+
+/* =========================================
+   SELECT ALL / CLEAR
+========================================= */
+
+document.getElementById("selectAllBtn")
+.addEventListener("click", () => {
+
+    const searchTerm =
+        communitySearch.value.trim().toLowerCase();
+
+    availableCommunities
+        .filter(community =>
+            community.name.toLowerCase().includes(searchTerm)
+        )
+        .forEach(community =>
+            selectedCommunityIds.add(community.id)
+        );
+
+    renderCommunities();
+});
+
+document.getElementById("clearSelectionBtn")
+.addEventListener("click", () => {
+
+    selectedCommunityIds.clear();
+
+    renderCommunities();
+});
+
+communitySearch.addEventListener(
+    "input",
+    renderCommunities
+);
+
+
+/* =========================================
+   UPDATE FETCH BUTTON
+========================================= */
+
+function updateFetchButton() {
+
+    fetchBtn.disabled =
+        selectedCommunityIds.size === 0;
+}
+
+
+/* =========================================
+   NORMALISE PHONE NUMBERS
+========================================= */
+
+function normalisePhoneNumber(value) {
+
+    if (value === null || value === undefined) {
+        return null;
+    }
+
+    let phone = String(value).trim();
+
+    if (!phone) return null;
+
+    /*
+      Remove a leading plus sign only.
+      Do not add spaces or separators.
+    */
+
+    if (phone.startsWith("+")) {
+        phone = phone.substring(1);
+    }
+
+    /*
+      Convert a number beginning with 7 to 07.
+    */
+
+    if (phone.startsWith("7")) {
+        phone = "0" + phone;
+    }
+
+    /*
+      Only accept numbers beginning with 07 or 256.
+      Keep the digits exactly as supplied otherwise.
+    */
+
+    if (!/^(07|256)\d+$/.test(phone)) {
+        return null;
+    }
+
+    return phone;
+}
+
+
+/* =========================================
+   FETCH COMMUNITY CONTACTS
+========================================= */
+
+fetchBtn.addEventListener("click", fetchContacts);
+
+async function fetchContacts() {
+
+    if (!currentUser) return;
+
+    if (!selectedCommunityIds.size) return;
+
+    fetchBtn.disabled = true;
+
+    fetchBtn.innerHTML = `
+        <div class="spinner"></div>
+        Fetching contacts...
+    `;
+
+    clearStatus("fetchStatus");
+
+    const uniqueNumbers = new Set();
+
+    let missing = 0;
+
+    try {
+
+        /*
+          Fetch members from every selected organisation.
+        */
+
+        const selectedIds = [
+            ...selectedCommunityIds
+        ];
+
+        for (const organisationId of selectedIds) {
+
+            const membersQuery = query(
+                collection(db, "memberships"),
+                where("organisationId", "==", organisationId)
+            );
+
+            const membersSnapshot =
+                await getDocs(membersQuery);
+
+            for (const membershipDoc of membersSnapshot.docs) {
+
+                const membership = membershipDoc.data();
+
+                if (
+                    membership.status === "suspended" ||
+                    membership.status === "removed" ||
+                    membership.active === false
+                ) {
+                    continue;
+                }
+
+                const memberUid = membership.userId;
+
+                if (!memberUid) {
+                    missing++;
+                    continue;
+                }
+
+                try {
+
+                    const userSnap = await getDoc(
+                        doc(db, "users", memberUid)
+                    );
+
+                    if (!userSnap.exists()) {
+                        missing++;
+                        continue;
+                    }
+
+                    const userData = userSnap.data();
+
+                    /*
+                      Phone number is read from:
+                      users/{uid}.phoneNumber
+
+                      Firebase Auth phoneNumber is not directly
+                      accessible for other users from this page.
+                    */
+
+                    const rawPhone =
+                        userData.phoneNumber ||
+                        userData.phone ||
+                        "";
+
+                    const cleanPhone =
+                        normalisePhoneNumber(rawPhone);
+
+                    if (!cleanPhone) {
+
+                        missing++;
+
+                        continue;
+                    }
+
+                    uniqueNumbers.add(cleanPhone);
+
+                } catch (error) {
+
+                    console.error(
+                        "Unable to read member profile:",
+                        memberUid,
+                        error
+                    );
+
+                    missing++;
+                }
+
+            }
+
+        }
+
+        fetchedNumbers = [...uniqueNumbers];
+
+        missingPhoneCount = missing;
+
+        updateResults();
+
+        showStatus(
+            "fetchStatus",
+            `Completed. Found ${fetchedNumbers.length} unique phone numbers from ${selectedIds.length} selected communities.`,
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error("Fetching contacts failed:", error);
+
+        showStatus(
+            "fetchStatus",
+            error.message ||
+            "Unable to fetch contacts. Check Firestore permissions.",
+            "error"
+        );
+
+    } finally {
+
+        fetchBtn.disabled =
+            selectedCommunityIds.size === 0;
+
+        fetchBtn.innerHTML = `
+            <i class="ph ph-download-simple"></i>
+            Fetch selected community contacts
+        `;
+    }
+
+}
+
+
+/* =========================================
+   UPDATE RESULTS
+========================================= */
+
+function updateResults() {
+
+    numbersOutput.value =
+        fetchedNumbers.join("\n");
+
+    totalNumbers.textContent =
+        fetchedNumbers.length;
+
+    communityCount.textContent =
+        selectedCommunityIds.size;
+
+    invalidNumbers.textContent =
+        missingPhoneCount;
+
+    copyBtn.disabled =
+        fetchedNumbers.length === 0;
+}
+
+
+/* =========================================
+   COPY CONTACTS
+========================================= */
+
+copyBtn.addEventListener("click", copyNumbers);
+
+async function copyNumbers() {
+
+    if (!fetchedNumbers.length) return;
+
+    const text = fetchedNumbers.join("\n");
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        showStatus(
+            "copyStatus",
+            `${fetchedNumbers.length} phone numbers copied. You can now paste them into Pandora SMS.`,
+            "success"
+        );
+
+    } catch (error) {
+
+        /*
+          Fallback for browsers where Clipboard API
+          is unavailable.
+        */
+
+        numbersOutput.focus();
+        numbersOutput.select();
+
+        const copied =
+            document.execCommand("copy");
+
+        if (copied) {
+
+            showStatus(
+                "copyStatus",
+                "Phone numbers copied successfully.",
+                "success"
+            );
+
+        } else {
+
+            showStatus(
+                "copyStatus",
+                "Copy was blocked. Select the numbers and copy manually.",
+                "error"
+            );
+        }
+
+    }
+
+}
+
+
+/* =========================================
+   CLEAR RESULTS
+========================================= */
+
+document.getElementById("clearResultsBtn")
+.addEventListener("click", () => {
+
+    fetchedNumbers = [];
+
+    missingPhoneCount = 0;
+
+    updateResults();
+
+    clearStatus("fetchStatus");
+    clearStatus("copyStatus");
+
+});
+
+
+/* =========================================
+   OPEN PANDORA
+========================================= */
+
+document.getElementById("openPandoraBtn")
+.addEventListener("click", () => {
+
+    window.open(
+        PANDORA_LINK,
+        "_blank",
+        "noopener,noreferrer"
+    );
+
+});
+
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+
+        window.location.replace("login.html");
+
+        return;
+    }
+
+    currentUser = user;
+
+    await loadCommunities(user);
+
+});
+
+</script>
+
+<script src="./install.js"></script>
+
+</body>
+</html>
