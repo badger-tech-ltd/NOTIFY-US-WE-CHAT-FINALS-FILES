@@ -896,8 +896,9 @@
         }
 
         // 5. NORMAL LOGIN CONTINUES.
-        showMessage("Login successful. Welcome to NotifyUs!", "success");
-        window.location.href = "index.html";
+showMessage("Login successful. Welcome to NotifyUs!", "success");
+
+window.location.replace("new-user-app-permissions.html");
 
       } catch (error) {
         console.error("NotifyUs login error:", error);
