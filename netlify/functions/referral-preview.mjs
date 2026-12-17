@@ -50,7 +50,7 @@ export default async (request, context) => {
 
     const db = getDatabase();
 
-    // Look up the referrer's username.
+    // Find the referrer's username.
     const usernameSnapshot = await db
       .collection("usernames")
       .doc(username)
@@ -80,22 +80,30 @@ export default async (request, context) => {
     const title = "Join NotifyUs WeChat";
 
     const description =
-      `Invited by @${username}. Everything in one app. ` +
+      `Invited by ${displayName} (@${username}). Everything in one app. ` +
       "Connect with people, organisations and communities. " +
       "Communicate, collaborate, network, share updates, " +
       "discover opportunities and participate in activities.";
 
+    // Existing signup page and referral parameter remain unchanged.
     const signupURL =
       `${SITE_URL}/signup.html?r=${encodeURIComponent(username)}`;
+
+    const previewURL =
+      `${SITE_URL}/r/${encodeURIComponent(username)}`;
 
     const userAgent = request.headers.get("user-agent") || "";
 
     const isCrawler =
-      /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|linkedinbot|discordbot|slackbot/i
+      /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|linkedinbot|discordbot|slackbot|skypeuripreview|pinterest/i
         .test(userAgent);
 
-    // Give social-media crawlers the preview metadata.
+    // Social-media crawlers receive the referral preview.
     if (isCrawler) {
+      const safeImage = /^https?:\/\//i.test(profilePicture)
+        ? profilePicture
+        : FALLBACK_IMAGE;
+
       const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -105,22 +113,25 @@ export default async (request, context) => {
 <title>${escapeHTML(title)}</title>
 <meta name="description" content="${escapeHTML(description)}">
 
+<link rel="canonical" href="${escapeHTML(previewURL)}">
+
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NotifyUs WeChat">
 <meta property="og:title" content="${escapeHTML(title)}">
 <meta property="og:description" content="${escapeHTML(description)}">
-<meta property="og:url" content="${escapeHTML(request.url)}">
-<meta property="og:image" content="${escapeHTML(profilePicture)}">
-<meta property="og:image:secure_url" content="${escapeHTML(profilePicture)}">
+<meta property="og:url" content="${escapeHTML(previewURL)}">
+<meta property="og:image" content="${escapeHTML(safeImage)}">
+<meta property="og:image:secure_url" content="${escapeHTML(safeImage)}">
 <meta property="og:image:alt" content="${escapeHTML(displayName)} on NotifyUs WeChat">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHTML(title)}">
 <meta name="twitter:description" content="${escapeHTML(description)}">
-<meta name="twitter:image" content="${escapeHTML(profilePicture)}">
+<meta name="twitter:image" content="${escapeHTML(safeImage)}">
+
 </head>
 <body>
-<p>You have been invited to join NotifyUs WeChat by @${escapeHTML(username)}.</p>
+<p>You have been invited to join NotifyUs WeChat by ${escapeHTML(displayName)}.</p>
 <a href="${escapeHTML(signupURL)}">Create your NotifyUs account</a>
 </body>
 </html>`;
@@ -129,12 +140,14 @@ export default async (request, context) => {
         status: 200,
         headers: {
           "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "public, max-age=300, s-maxage=300"
+          "Cache-Control": "public, max-age=300, s-maxage=300",
+          "Vary": "User-Agent",
+          "X-Content-Type-Options": "nosniff"
         }
       });
     }
 
-    // Real visitors proceed to your existing signup page.
+    // Real visitors go to the existing signup page.
     return Response.redirect(signupURL, 302);
 
   } catch (error) {
@@ -152,6 +165,7 @@ export default async (request, context) => {
   }
 };
 
+// Correct referral route: /r/:username
 export const config = {
-  path: "/ref/:username"
+  path: "/r/:username"
 };
