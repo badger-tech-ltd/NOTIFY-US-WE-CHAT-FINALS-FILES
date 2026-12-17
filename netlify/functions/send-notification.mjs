@@ -5,21 +5,21 @@
 // Firebase Admin SDK + Firestore + Firebase Cloud Messaging
 //
 // Supported events:
-// direct_message
-// group_message
-// community_notice
-// comment_on_notice
-// comment_on_post
-// badge_approved
-// verification_info_request
+// 1. direct_message
+// 2. group_message
+// 3. community_notice
+// 4. comment_on_notice
+// 5. comment_on_post
+// 6. badge_approved
+// 7. verification_info_request
 //
 // Security:
 // - Firebase ID token required.
 // - Sender UID comes from verified token.
-// - Recipients are resolved server-side.
+// - Recipients resolved server-side.
 // - No client-supplied FCM tokens or recipient lists.
-// - Data-only FCM payload for existing service worker.
-// - Event-level idempotency.
+// - Data-only FCM payload.
+// - Atomic event-level idempotency.
 // ============================================================
 
 import admin from "firebase-admin";
@@ -37,7 +37,15 @@ if (!admin.apps.length) {
         );
     }
 
-    const serviceAccount = JSON.parse(raw);
+    let serviceAccount;
+
+    try {
+        serviceAccount = JSON.parse(raw);
+    } catch {
+        throw new Error(
+            "FIREBASE_SERVICE_ACCOUNT contains invalid JSON."
+        );
+    }
 
     admin.initializeApp({
         credential: admin.credential.cert(serviceAccount)
@@ -49,6 +57,7 @@ const auth = admin.auth();
 const messaging = admin.messaging();
 
 const FieldValue = admin.firestore.FieldValue;
+const FieldPath = admin.firestore.FieldPath;
 
 const MAX_TOKENS = 500;
 const IDEMPOTENCY_COLLECTION = "notification_dispatches";
@@ -83,7 +92,7 @@ function respond(statusCode, data) {
 }
 
 /* ============================================================
-   3. INPUT VALIDATION
+   3. INPUT VALIDATION AND SANITIZATION
 ============================================================ */
 
 function validId(value) {
@@ -118,11 +127,20 @@ function safeLink(value) {
     return "/notifications.html";
 }
 
+function isInvalidTokenError(error) {
+    const code = error?.code || "";
+
+    return (
+        code === "messaging/invalid-registration-token" ||
+        code === "messaging/registration-token-not-registered"
+    );
+}
+
 /* ============================================================
-   4. MAIN HANDLER
+   4. MAIN HTTP HANDLER
 ============================================================ */
 
-export const handler = async (event) => {
+export const handler = async event => {
 
     if (event.httpMethod === "OPTIONS") {
         return respond(204, {});
@@ -153,8 +171,11 @@ export const handler = async (event) => {
 
     try {
         const idToken = authorization.slice(7).trim();
+
         caller = await auth.verifyIdToken(idToken);
+
     } catch (error) {
+
         return respond(401, {
             success: false,
             message: "Invalid or expired Firebase ID token."
@@ -165,14 +186,20 @@ export const handler = async (event) => {
 
     try {
         payload = JSON.parse(event.body || "{}");
+
     } catch (error) {
+
         return respond(400, {
             success: false,
             message: "Invalid JSON request."
         });
     }
 
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    if (
+        !payload ||
+        typeof payload !== "object" ||
+        Array.isArray(payload)
+    ) {
         return respond(400, {
             success: false,
             message: "Invalid request body."
@@ -246,12 +273,9 @@ export const handler = async (event) => {
             error.message
         );
 
-        // Content has already been saved by the calling application.
-        // A push failure must not undo that content.
-
-        return respond(200, {
+        return respond(500, {
             success: false,
-            message: "Content was saved, but notification delivery failed."
+            message: "Notification processing failed."
         });
     }
 };
@@ -264,7 +288,10 @@ async function handleDirectMessage(payload, callerUid) {
 
     const { conversationId, messageId } = payload;
 
-    if (!validId(conversationId) || !validId(messageId)) {
+    if (
+        !validId(conversationId) ||
+        !validId(messageId)
+    ) {
         return respond(400, {
             success: false,
             message: "Invalid conversationId or messageId."
@@ -272,6 +299,7 @@ async function handleDirectMessage(payload, callerUid) {
     }
 
     const [conversationSnap, messageSnap] = await Promise.all([
+
         db.collection("conversations")
             .doc(conversationId)
             .get(),
@@ -292,9 +320,11 @@ async function handleDirectMessage(payload, callerUid) {
     const message = messageSnap.data();
 
     const participants = Array.isArray(conversation.participants)
-        ? [...new Set(conversation.participants.filter(
-            uid => typeof uid === "string" && uid.length > 0
-        ))]
+        ? [...new Set(
+            conversation.participants.filter(
+                uid => typeof uid === "string" && uid.length > 0
+            )
+        )]
         : [];
 
     if (
@@ -321,7 +351,9 @@ async function handleDirectMessage(payload, callerUid) {
         Array.isArray(message.participants) &&
         (
             message.participants.length !== 2 ||
-            participants.some(uid => !message.participants.includes(uid))
+            participants.some(
+                uid => !message.participants.includes(uid)
+            )
         )
     ) {
         return respond(403, {
@@ -348,14 +380,20 @@ async function handleDirectMessage(payload, callerUid) {
 
     return dispatch({
         idempotencyKey: `direct_message_${messageId}`,
+
         recipientUids: [recipientUid],
+
         title: senderName,
-        body: buildPreview(message),
+
+        // Privacy: do not expose private message text on lock screens.
+        body: "You have a new message.",
+
         data: {
             type: "direct_message",
             conversationId,
             messageId,
-            link: `/inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`
+            link:
+                `/inbox.html?type=direct&id=${encodeURIComponent(conversationId)}`
         }
     });
 }
@@ -377,12 +415,22 @@ async function handleGroupMessage(payload, callerUid) {
 
     const groupRef = db.collection("groups").doc(groupId);
 
-    const [groupSnap, messageSnap, callerMemberSnap] =
-        await Promise.all([
-            groupRef.get(),
-            db.collection("messages").doc(messageId).get(),
-            groupRef.collection("members").doc(callerUid).get()
-        ]);
+    const [
+        groupSnap,
+        messageSnap,
+        callerMemberSnap
+    ] = await Promise.all([
+
+        groupRef.get(),
+
+        db.collection("messages")
+            .doc(messageId)
+            .get(),
+
+        groupRef.collection("members")
+            .doc(callerUid)
+            .get()
+    ]);
 
     if (!groupSnap.exists || !messageSnap.exists) {
         return respond(404, {
@@ -430,14 +478,19 @@ async function handleGroupMessage(payload, callerUid) {
 
     return dispatch({
         idempotencyKey: `group_message_${messageId}`,
+
         recipientUids: recipients,
+
         title: `${senderName} · ${groupName}`,
+
         body: buildPreview(message),
+
         data: {
             type: "group_message",
             groupId,
             messageId,
-            link: `/inbox.html?type=group&id=${encodeURIComponent(groupId)}`
+            link:
+                `/inbox.html?type=group&id=${encodeURIComponent(groupId)}`
         }
     });
 }
@@ -496,9 +549,10 @@ async function handleCommunityNotice(payload, callerUid) {
         });
     }
 
-    const recipients = await getCommunityMembers(
-        notice.communityId
-    );
+    // Exclude the publisher from notification recipients.
+    const recipients = (
+        await getCommunityMembers(notice.communityId)
+    ).filter(uid => uid !== callerUid);
 
     const title = cleanText(
         notice.title || "New Community Notice",
@@ -506,21 +560,27 @@ async function handleCommunityNotice(payload, callerUid) {
     );
 
     const body = cleanText(
-        notice.message || notice.body || notice.summary ||
+        notice.message ||
+        notice.body ||
+        notice.summary ||
         "A new community notice has been published.",
         160
     );
 
     return dispatch({
         idempotencyKey: `community_notice_${noticeId}`,
+
         recipientUids: recipients,
+
         title,
         body,
+
         data: {
             type: "community_notice",
             noticeId,
             communityId: notice.communityId,
-            link: `/index.html#notice-${encodeURIComponent(noticeId)}`
+            link:
+                `/index.html#notice-${encodeURIComponent(noticeId)}`
         }
     });
 }
@@ -533,7 +593,10 @@ async function handleCommentOnNotice(payload, callerUid) {
 
     const { noticeId, commentId } = payload;
 
-    if (!validId(noticeId) || !validId(commentId)) {
+    if (
+        !validId(noticeId) ||
+        !validId(commentId)
+    ) {
         return respond(400, {
             success: false,
             message: "Invalid noticeId or commentId."
@@ -543,8 +606,12 @@ async function handleCommentOnNotice(payload, callerUid) {
     const noticeRef = db.collection("notices").doc(noticeId);
 
     const [noticeSnap, commentSnap] = await Promise.all([
+
         noticeRef.get(),
-        noticeRef.collection("comments").doc(commentId).get()
+
+        noticeRef.collection("comments")
+            .doc(commentId)
+            .get()
     ]);
 
     if (!noticeSnap.exists || !commentSnap.exists) {
@@ -573,14 +640,22 @@ async function handleCommentOnNotice(payload, callerUid) {
 
     return dispatch({
         idempotencyKey: `notice_comment_${commentId}`,
+
         recipientUids: [notice.authorId],
-        title: `${cleanText(comment.authorName || "Someone", 80)} commented on your notice`,
-        body: buildPreview({ text: comment.text }),
+
+        title:
+            `${cleanText(comment.authorName || "Someone", 80)} commented on your notice`,
+
+        body: buildPreview({
+            text: comment.text
+        }),
+
         data: {
             type: "comment_on_notice",
             noticeId,
             commentId,
-            link: `/index.html#notice-${encodeURIComponent(noticeId)}`
+            link:
+                `/index.html#notice-${encodeURIComponent(noticeId)}`
         }
     });
 }
@@ -593,7 +668,10 @@ async function handleCommentOnPost(payload, callerUid) {
 
     const { postId, commentId } = payload;
 
-    if (!validId(postId) || !validId(commentId)) {
+    if (
+        !validId(postId) ||
+        !validId(commentId)
+    ) {
         return respond(400, {
             success: false,
             message: "Invalid postId or commentId."
@@ -603,8 +681,12 @@ async function handleCommentOnPost(payload, callerUid) {
     const postRef = db.collection("posts").doc(postId);
 
     const [postSnap, commentSnap] = await Promise.all([
+
         postRef.get(),
-        postRef.collection("comments").doc(commentId).get()
+
+        postRef.collection("comments")
+            .doc(commentId)
+            .get()
     ]);
 
     if (!postSnap.exists || !commentSnap.exists) {
@@ -633,14 +715,22 @@ async function handleCommentOnPost(payload, callerUid) {
 
     return dispatch({
         idempotencyKey: `post_comment_${commentId}`,
+
         recipientUids: [post.authorId],
-        title: `${cleanText(comment.authorName || "Someone", 80)} commented on your post`,
-        body: buildPreview({ text: comment.text }),
+
+        title:
+            `${cleanText(comment.authorName || "Someone", 80)} commented on your post`,
+
+        body: buildPreview({
+            text: comment.text
+        }),
+
         data: {
             type: "comment_on_post",
             postId,
             commentId,
-            link: `/posts.html#post-${encodeURIComponent(postId)}`
+            link:
+                `/posts.html#post-${encodeURIComponent(postId)}`
         }
     });
 }
@@ -651,7 +741,7 @@ async function handleCommentOnPost(payload, callerUid) {
 
 function isPlatformAdmin(caller) {
 
-    // Preferred: Firebase custom claim.
+    // Preferred: Firebase custom claims.
     if (
         caller.admin === true ||
         caller.platformAdmin === true
@@ -695,11 +785,18 @@ async function handleBadgeApproved(
         });
     }
 
+    const safeLevel = cleanText(level || "verification", 50);
+
     return dispatch({
-        idempotencyKey: `badge_approved_${userId}_${cleanText(level, 40)}`,
+        idempotencyKey:
+            `badge_approved_${userId}_${cleanText(level, 40)}`,
+
         recipientUids: [userId],
+
         title: "Badge Approved",
-        body: `Your ${cleanText(level || "verification", 50)} badge has been approved.`,
+
+        body: `Your ${safeLevel} badge has been approved.`,
+
         data: {
             type: "badge_approved",
             level: cleanText(level, 40),
@@ -728,18 +825,28 @@ async function handleVerificationInfo(
 
     const { userId, message } = payload;
 
-    if (!validId(userId) || !cleanText(message, 180)) {
+    if (
+        !validId(userId) ||
+        !cleanText(message, 180)
+    ) {
         return respond(400, {
             success: false,
             message: "Valid userId and message required."
         });
     }
 
+    const safeMessage = cleanText(message, 180);
+
     return dispatch({
-        idempotencyKey: `verification_request_${userId}_${cleanText(message, 100)}`,
+        idempotencyKey:
+            `verification_request_${userId}_${safeMessage}`,
+
         recipientUids: [userId],
+
         title: "Verification Information Requested",
-        body: cleanText(message, 180),
+
+        body: safeMessage,
+
         data: {
             type: "verification_info_request",
             link: "/get-verified.html"
@@ -748,7 +855,7 @@ async function handleVerificationInfo(
 }
 
 /* ============================================================
-   13. COMMUNITY PERMISSION CHECK
+   13. ORGANISATION RESOLUTION
 ============================================================ */
 
 async function resolveOrganisation(communityId) {
@@ -758,6 +865,7 @@ async function resolveOrganisation(communityId) {
         .get();
 
     if (!orgSnap.exists) {
+
         const result = await db.collection("organisations")
             .where("id", "==", communityId)
             .limit(1)
@@ -771,10 +879,18 @@ async function resolveOrganisation(communityId) {
     return orgSnap;
 }
 
+/* ============================================================
+   14. COMMUNITY PERMISSION CHECK
+============================================================ */
+
 async function canPublishNotice(uid, communityId) {
 
     const [userSnap, orgSnap] = await Promise.all([
-        db.collection("users").doc(uid).get(),
+
+        db.collection("users")
+            .doc(uid)
+            .get(),
+
         resolveOrganisation(communityId)
     ]);
 
@@ -831,7 +947,7 @@ async function canPublishNotice(uid, communityId) {
 }
 
 /* ============================================================
-   14. COMMUNITY MEMBERS
+   15. COMMUNITY MEMBERS
 ============================================================ */
 
 async function getCommunityMembers(communityId) {
@@ -841,6 +957,7 @@ async function getCommunityMembers(communityId) {
     const organisationIds = new Set([communityId]);
 
     if (orgSnap && orgSnap.exists) {
+
         const org = orgSnap.data();
 
         if (org.id) {
@@ -852,9 +969,18 @@ async function getCommunityMembers(communityId) {
 
     const recipients = new Set();
 
-    // This uses the memberships schema assumed by the supplied
-    // project file: { userId, organisationId }.
-    // Confirm this against your live membership implementation.
+    /*
+       IMPORTANT:
+       This implementation assumes the memberships collection
+       uses these fields:
+
+       {
+           userId: "USER_UID",
+           organisationId: "ORGANISATION_ID"
+       }
+
+       Confirm this against your live Firestore schema.
+    */
 
     for (const organisationId of organisationIds) {
 
@@ -864,7 +990,7 @@ async function getCommunityMembers(communityId) {
 
             let query = db.collection("memberships")
                 .where("organisationId", "==", organisationId)
-                .orderBy(admin.firestore.FieldPath.documentId())
+                .orderBy(FieldPath.documentId())
                 .limit(400);
 
             if (lastDocument) {
@@ -876,6 +1002,7 @@ async function getCommunityMembers(communityId) {
             if (snap.empty) break;
 
             snap.forEach(doc => {
+
                 const uid = doc.data().userId;
 
                 if (typeof uid === "string" && uid) {
@@ -893,7 +1020,7 @@ async function getCommunityMembers(communityId) {
 }
 
 /* ============================================================
-   15. MESSAGE PREVIEW
+   16. MESSAGE PREVIEW
 ============================================================ */
 
 function buildPreview(message) {
@@ -904,7 +1031,9 @@ function buildPreview(message) {
         return text;
     }
 
-    const mediaType = String(message.mediaType || "").toLowerCase();
+    const mediaType = String(
+        message.mediaType || ""
+    ).toLowerCase();
 
     if (mediaType.startsWith("image")) {
         return "Sent you a photo.";
@@ -926,8 +1055,76 @@ function buildPreview(message) {
 }
 
 /* ============================================================
-   16. ATOMIC IDEMPOTENCY CLAIM
+   17. LOAD AND DEDUPLICATE RECIPIENT TOKENS
 ============================================================ */
+
+async function getRecipientTokens(recipientUids) {
+
+    const tokenEntries = [];
+
+    for (const uid of recipientUids) {
+
+        const snap = await db.collection("users")
+            .doc(uid)
+            .collection("fcmTokens")
+            .get();
+
+        snap.forEach(doc => {
+
+            const token = doc.data().token;
+
+            if (
+                typeof token === "string" &&
+                token.trim()
+            ) {
+                tokenEntries.push({
+                    token: token.trim(),
+                    uid,
+                    ref: doc.ref
+                });
+            }
+        });
+    }
+
+    // A device token should only be sent once per event.
+    const unique = new Map();
+
+    for (const entry of tokenEntries) {
+
+        if (!unique.has(entry.token)) {
+            unique.set(entry.token, entry);
+        }
+    }
+
+    return [...unique.values()];
+}
+
+/* ============================================================
+   18. ATOMIC IDEMPOTENCY CLAIM
+============================================================ */
+
+/*
+   States:
+
+   processing:
+   A request currently owns the event.
+
+   completed:
+   Delivery was processed. Do not send again.
+
+   retryable:
+   FCM definitively rejected every token. A later request
+   can safely try the event again.
+
+   uncertain:
+   The outcome could not be established. Do not automatically
+   resend because some devices may already have received it.
+
+   completed_partial:
+   Some tokens received the notification and others failed.
+   Do not resend the entire event because that would duplicate
+   notifications for successful devices.
+*/
 
 async function claimEvent(key) {
 
@@ -939,15 +1136,36 @@ async function claimEvent(key) {
         const snap = await transaction.get(ref);
 
         if (snap.exists) {
+
+            const existing = snap.data();
+
+            if (existing.status === "retryable") {
+
+                transaction.update(ref, {
+                    status: "processing",
+                    retryCount: FieldValue.increment(1),
+                    processingAt: FieldValue.serverTimestamp(),
+                    lastAttemptAt: FieldValue.serverTimestamp()
+                });
+
+                return {
+                    claimed: true,
+                    ref
+                };
+            }
+
             return {
                 claimed: false,
+                status: existing.status || "unknown",
                 ref
             };
         }
 
         transaction.create(ref, {
             status: "processing",
-            createdAt: FieldValue.serverTimestamp()
+            retryCount: 0,
+            createdAt: FieldValue.serverTimestamp(),
+            processingAt: FieldValue.serverTimestamp()
         });
 
         return {
@@ -958,7 +1176,30 @@ async function claimEvent(key) {
 }
 
 /* ============================================================
-   17. PUSH DISPATCHER
+   19. INVALID TOKEN CLEANUP
+============================================================ */
+
+async function removeInvalidToken(entry) {
+
+    try {
+
+        await entry.ref.delete();
+
+        return true;
+
+    } catch (error) {
+
+        console.warn(
+            "NotifyUs: Could not remove invalid FCM token:",
+            error.message
+        );
+
+        return false;
+    }
+}
+
+/* ============================================================
+   20. PUSH DISPATCHER
 ============================================================ */
 
 async function dispatch({
@@ -976,7 +1217,9 @@ async function dispatch({
     const recipients = [
         ...new Set(
             (recipientUids || []).filter(
-                uid => typeof uid === "string" && uid.length > 0
+                uid =>
+                    typeof uid === "string" &&
+                    uid.length > 0
             )
         )
     ];
@@ -989,237 +1232,246 @@ async function dispatch({
         });
     }
 
-    // Claim before sending to prevent concurrent duplicate requests.
-    const claim = await claimEvent(key);
+    /*
+       IMPORTANT:
+       Load tokens BEFORE claiming the event.
 
-    if (!claim.claimed) {
+       This allows a later retry if the recipient registers
+       their device after the original message was sent.
+    */
+
+    const entries = await getRecipientTokens(recipients);
+
+    if (!entries.length) {
+
         return respond(200, {
             success: true,
-            duplicate: true,
-            message: "This notification event has already been processed."
+            sent: 0,
+            totalTokens: 0,
+            recipients: recipients.length,
+            message: "No registered devices for these recipients."
         });
     }
 
+    // Claim only after at least one registered device exists.
+    const claim = await claimEvent(key);
+
+    if (!claim.claimed) {
+
+        return respond(200, {
+            success: true,
+            duplicate: true,
+            status: claim.status,
+            message:
+                "This notification event is already being processed or has been processed."
+        });
+    }
+
+    let sent = 0;
+    let failed = 0;
+    let removed = 0;
+
     try {
 
-        const tokenEntries = [];
-
-        // Read registered tokens for each recipient.
-        for (const uid of recipients) {
-
-            const snap = await db.collection("users")
-                .doc(uid)
-                .collection("fcmTokens")
-                .get();
-
-            snap.forEach(doc => {
-
-                const token = doc.data().token;
-
-                if (typeof token === "string" && token.trim()) {
-                    tokenEntries.push({
-                        token: token.trim(),
-                        uid
-                    });
-                }
-            });
-        }
-
-        // Deduplicate device tokens.
-        const unique = new Map();
-
-        for (const entry of tokenEntries) {
-            if (!unique.has(entry.token)) {
-                unique.set(entry.token, entry);
-            }
-        }
-
-        const entries = [...unique.values()];
-
-        if (!entries.length) {
-
-            await claim.ref.update({
-                status: "completed",
-                sent: 0,
-                failed: 0,
-                completedAt: FieldValue.serverTimestamp()
-            });
-
-            return respond(200, {
-                success: true,
-                sent: 0,
-                message: "No registered devices for these recipients."
-            });
-        }
-
-        // FCM DATA-ONLY PAYLOAD.
-        // The existing service worker displays the notification.
+        // Construct FCM data-only payload.
         const notificationData = {
-            title: cleanText(title || "NotifyUs", 100),
-            body: cleanText(body || "You have a new notification.", 180)
+
+            title: cleanText(
+                title || "NotifyUs",
+                100
+            ),
+
+            body: cleanText(
+                body || "You have a new notification.",
+                180
+            )
         };
 
-        for (const [key, value] of Object.entries(data || {})) {
+        for (const [field, value] of Object.entries(data || {})) {
 
-            if (key === "title" || key === "body") continue;
+            if (
+                field === "title" ||
+                field === "body"
+            ) {
+                continue;
+            }
 
-            notificationData[key] = String(value ?? "").slice(0, 1000);
+            notificationData[field] =
+                String(value ?? "").slice(0, 1000);
         }
 
-        notificationData.link = safeLink(notificationData.link);
+        notificationData.link = safeLink(
+            notificationData.link
+        );
+
         notificationData.dispatchedAt = String(Date.now());
 
-        let sent = 0;
-        let failed = 0;
-        let removed = 0;
+        /*
+           Send in batches of at most 500 tokens.
+        */
 
-        // FCM supports up to 500 tokens per multicast request.
-        for (let i = 0; i < entries.length; i += MAX_TOKENS) {
+        for (
+            let i = 0;
+            i < entries.length;
+            i += MAX_TOKENS
+        ) {
 
             const batchEntries = entries.slice(
                 i,
                 i + MAX_TOKENS
             );
 
-            const tokens = batchEntries.map(entry => entry.token);
+            const tokens = batchEntries.map(
+                entry => entry.token
+            );
 
-            try {
+            /*
+               If this call throws, the result may be uncertain.
+               Do not blindly retry the same event.
+            */
 
-                const result = await messaging.sendEachForMulticast({
+            const result = await messaging.sendEachForMulticast({
 
-                    tokens,
+                tokens,
 
-                    data: notificationData,
+                data: notificationData,
 
-                    webpush: {
-                        headers: {
-                            Urgency: "high"
-                        }
-                    }
-                });
-
-                sent += result.successCount;
-                failed += result.failureCount;
-
-                const cleanupBatch = db.batch();
-                let cleanupCount = 0;
-
-                result.responses.forEach((response, index) => {
-
-                    if (response.success) return;
-
-                    const code = response.error?.code || "";
-
-                    if (
-                        code === "messaging/invalid-registration-token" ||
-                        code === "messaging/registration-token-not-registered"
-                    ) {
-
-                        const entry = batchEntries[index];
-
-                        const tokenQuery = db.collection("users")
-                            .doc(entry.uid)
-                            .collection("fcmTokens")
-                            .where("token", "==", entry.token)
-                            .limit(5);
-
-                        // Cleanup queries are performed separately below.
-                        if (entry.uid && entry.token) {
-                            cleanupCount++;
-                        }
-                    }
-                });
-
-                // Remove invalid tokens without affecting valid devices.
-                for (let index = 0; index < result.responses.length; index++) {
-
-                    const response = result.responses[index];
-
-                    if (response.success) continue;
-
-                    const code = response.error?.code || "";
-
-                    if (
-                        code === "messaging/invalid-registration-token" ||
-                        code === "messaging/registration-token-not-registered"
-                    ) {
-
-                        const entry = batchEntries[index];
-
-                        try {
-                            const stale = await db.collection("users")
-                                .doc(entry.uid)
-                                .collection("fcmTokens")
-                                .where("token", "==", entry.token)
-                                .limit(5)
-                                .get();
-
-                            if (!stale.empty) {
-
-                                const removalBatch = db.batch();
-
-                                stale.docs.forEach(doc => {
-                                    removalBatch.delete(doc.ref);
-                                });
-
-                                await removalBatch.commit();
-
-                                removed += stale.size;
-                            }
-
-                        } catch (cleanupError) {
-                            console.warn(
-                                "Invalid token cleanup failed:",
-                                cleanupError.message
-                            );
-                        }
+                webpush: {
+                    headers: {
+                        Urgency: "high"
                     }
                 }
+            });
 
-            } catch (sendError) {
+            sent += result.successCount;
+            failed += result.failureCount;
 
-                console.error(
-                    "FCM batch error:",
-                    sendError.message
-                );
+            // Remove only tokens FCM confirms are invalid.
+            for (
+                let index = 0;
+                index < result.responses.length;
+                index++
+            ) {
 
-                failed += tokens.length;
+                const response = result.responses[index];
+
+                if (response.success) {
+                    continue;
+                }
+
+                if (isInvalidTokenError(response.error)) {
+
+                    const entry = batchEntries[index];
+
+                    const removedSuccessfully =
+                        await removeInvalidToken(entry);
+
+                    if (removedSuccessfully) {
+                        removed++;
+                    }
+                }
             }
+        }
+
+        /*
+           Determine final event status.
+
+           All explicit failures:
+           Safe to retry because FCM returned a response
+           confirming that no token accepted the message.
+
+           Partial success:
+           Do not retry the whole event because successful
+           devices would receive duplicates.
+        */
+
+        let finalStatus;
+
+        if (sent === 0 && failed > 0) {
+            finalStatus = "retryable";
+        } else if (sent > 0 && failed > 0) {
+            finalStatus = "completed_partial";
+        } else {
+            finalStatus = "completed";
         }
 
         await claim.ref.update({
 
-            status: "completed",
+            status: finalStatus,
 
             sent,
             failed,
+
             removedInvalidTokens: removed,
 
             recipientCount: recipients.length,
             totalTokens: entries.length,
 
-            completedAt: FieldValue.serverTimestamp()
+            completedAt: FieldValue.serverTimestamp(),
+
+            lastError: null
         });
 
         return respond(200, {
-            success: true,
+
+            success: sent > 0 || failed === 0,
+
             sent,
             failed,
+
             totalTokens: entries.length,
             recipients: recipients.length,
-            removedInvalidTokens: removed
+
+            removedInvalidTokens: removed,
+
+            status: finalStatus,
+
+            retryable: finalStatus === "retryable"
         });
 
     } catch (error) {
 
-        // Retain the claim to avoid duplicate sends after an
-        // ambiguous network failure.
-        await claim.ref.update({
-            status: "failed",
-            error: cleanText(error.message, 200),
-            failedAt: FieldValue.serverTimestamp()
-        }).catch(() => {});
+        /*
+           A thrown FCM/network error can have an uncertain
+           delivery outcome. Keep the event blocked from
+           automatic retry to avoid duplicate notifications.
+        */
 
-        throw error;
+        console.error(
+            "NotifyUs FCM dispatch error:",
+            error.message
+        );
+
+        await claim.ref.update({
+
+            status: "uncertain",
+
+            sent,
+            failed,
+
+            error: cleanText(error.message, 200),
+
+            uncertainAt: FieldValue.serverTimestamp()
+
+        }).catch(updateError => {
+
+            console.error(
+                "Could not update notification dispatch status:",
+                updateError.message
+            );
+        });
+
+        return respond(200, {
+
+            success: false,
+
+            sent,
+            failed,
+
+            status: "uncertain",
+
+            message:
+                "Notification delivery could not be confirmed. Automatic retry has been blocked to prevent duplicates."
+        });
     }
 }
