@@ -544,24 +544,15 @@
     <i class="ph ph-download-simple"></i>
 </button>
 
-       <!-- Enable Push Notifications -->
+<!-- Unified NotifyUs Notifications -->
 <button
     type="button"
-    id="enablePushNotifications"
-    class="icon-btn"
-    aria-label="Enable notifications"
-    title="Enable NotifyUs notifications"
->
-    <i class="ph ph-bell-ringing"></i>
-</button>
-
-<!-- Notifications -->
-<button
     class="icon-btn bell-btn"
-    onclick="window.location.href='notifications.html'"
+    id="notifyUsBell"
     aria-label="Notifications"
+    title="Notifications"
 >
-    <i class="ph ph-bell"></i>
+    <i class="ph ph-bell" id="notifyUsBellIcon"></i>
     <span
         class="badge"
         id="notifBadge"
@@ -791,7 +782,7 @@
 
     /* =====================================================
        6. NOTIFYUS PUSH NOTIFICATIONS
-       Firebase Cloud Messaging
+       Firebase Cloud Messaging — unified bell
     ===================================================== */
 
     const NOTIFYUS_VAPID_KEY =
@@ -799,231 +790,112 @@
 
     let notifyUsServiceWorkerRegistration = null;
 
-    const pushNotificationButton =
-        $("enablePushNotifications");
-
 
     // Register the existing PWA service worker.
     async function registerNotifyUsServiceWorker() {
-
         if (!("serviceWorker" in navigator)) {
-            throw new Error(
-                "Your browser does not support service workers."
-            );
+            throw new Error("Your browser does not support service workers.");
         }
-
         notifyUsServiceWorkerRegistration =
-            await navigator.serviceWorker.register(
-                "/service-worker.js",
-                { scope: "/" }
-            );
-
+            await navigator.serviceWorker.register("/service-worker.js", { scope: "/" });
         await navigator.serviceWorker.ready;
-
-        console.log(
-            "NotifyUs service worker registered."
-        );
-
+        console.log("NotifyUs service worker registered.");
         return notifyUsServiceWorkerRegistration;
     }
 
-
     // Check whether Firebase Messaging is supported.
     async function checkNotifyUsMessagingSupport() {
-
         if (!firebase.messaging) {
-            throw new Error(
-                "Firebase Messaging SDK is missing. Check its script import."
-            );
+            throw new Error("Firebase Messaging SDK is missing.");
         }
-
-        const supported =
-            await firebase.messaging.isSupported();
-
+        const supported = await firebase.messaging.isSupported();
         if (!supported) {
-            throw new Error(
-                "Push notifications are not supported in this browser."
-            );
+            throw new Error("Push notifications are not supported in this browser.");
         }
-
         return true;
     }
 
-
-    // Update the notification button.
-    function updatePushNotificationButton(status, message) {
-
-        if (!pushNotificationButton) return;
-
-        const icon =
-            pushNotificationButton.querySelector("i");
-
-        if (status === "enabled") {
-
-            if (icon) {
-                icon.className = "ph ph-bell-ringing";
-            }
-
-            pushNotificationButton.title =
-                "NotifyUs notifications are enabled";
-
-            pushNotificationButton.classList.add(
-                "push-notifications-enabled"
-            );
-
-        } else {
-
-            if (icon) {
-                icon.className = "ph ph-bell";
-            }
-
-            pushNotificationButton.title =
-                message || "Enable NotifyUs notifications";
-
-            pushNotificationButton.classList.remove(
-                "push-notifications-enabled"
-            );
-        }
-    }
-
-
     // Save FCM token for the authenticated user.
     async function saveNotifyUsFCMToken(token) {
-
         if (!currentUser) {
-            throw new Error(
-                "Please log in before enabling notifications."
-            );
+            throw new Error("Please log in before enabling notifications.");
         }
-
-        await db
-            .collection("users")
-            .doc(currentUser.uid)
-            .collection("fcmTokens")
-            .doc(token)
-            .set({
+        await db.collection("users").doc(currentUser.uid)
+            .collection("fcmTokens").doc(token).set({
                 token: token,
                 platform: "web",
                 userAgent: navigator.userAgent,
                 createdAt: FV.serverTimestamp(),
                 updatedAt: FV.serverTimestamp()
             }, { merge: true });
-
-        console.log(
-            "NotifyUs device token saved successfully."
-        );
+        console.log("NotifyUs device token saved successfully.");
     }
-
-
-    // Enable push notifications.
-    async function enableNotifyUsPushNotifications() {
-
-        if (!currentUser) {
-            alert("Please log in first.");
-            return;
-        }
-
-        if (!pushNotificationButton) return;
-
-        const originalHTML =
-            pushNotificationButton.innerHTML;
-
-        pushNotificationButton.disabled = true;
-
-        pushNotificationButton.innerHTML =
-            '<i class="ph ph-spinner-gap"></i>';
-
-        try {
-
-            await checkNotifyUsMessagingSupport();
-
-            const registration =
-                await registerNotifyUsServiceWorker();
-
-            let permission = Notification.permission;
-
-            if (permission === "default") {
-                permission =
-                    await Notification.requestPermission();
-            }
-
-            if (permission !== "granted") {
-                throw new Error(
-                    "Notification permission was not granted. " +
-                    "Enable notifications in your browser settings."
-                );
-            }
-
-            const messaging = firebase.messaging();
-
-            const token = await messaging.getToken({
-                vapidKey: NOTIFYUS_VAPID_KEY,
-                serviceWorkerRegistration: registration
-            });
-
-            if (!token) {
-                throw new Error(
-                    "Firebase did not generate a notification token."
-                );
-            }
-
-            await saveNotifyUsFCMToken(token);
-
-            updatePushNotificationButton("enabled");
-
-            alert(
-                "NotifyUs notifications have been enabled on this device."
-            );
-
-        } catch (error) {
-
-            console.error(
-                "NotifyUs notification error:",
-                error
-            );
-
-            alert(
-                error.message ||
-                "Unable to enable notifications. Please try again."
-            );
-
-            pushNotificationButton.innerHTML =
-                originalHTML;
-
-        } finally {
-
-            pushNotificationButton.disabled = false;
-        }
-    }
-
-
-    // Attach click event to the button.
-    if (pushNotificationButton) {
-
-        pushNotificationButton.addEventListener(
-            "click",
-            enableNotifyUsPushNotifications
-        );
-    }
-
 
     // Register service worker without requesting permission.
     registerNotifyUsServiceWorker().catch(error => {
-
-        console.error(
-            "NotifyUs service worker registration error:",
-            error
-        );
+        console.error("NotifyUs service worker registration error:", error);
     });
 
 
-    // Display the correct button state.
-    if (
-        "Notification" in window &&
-        Notification.permission === "granted"
-    ) {
-        updatePushNotificationButton("enabled");
+    /* =====================================================
+       UNIFIED NOTIFYUS BELL
+    ===================================================== */
+    const notifyUsBell = $("notifyUsBell");
+    const notifyUsBellIcon = $("notifyUsBellIcon");
+
+    function updateBellIconIfEnabled() {
+        if (!notifyUsBellIcon) return;
+        if ("Notification" in window && Notification.permission === "granted") {
+            notifyUsBellIcon.className = "ph ph-bell-ringing";
+            if (notifyUsBell) notifyUsBell.title = "Notifications enabled";
+        } else {
+            notifyUsBellIcon.className = "ph ph-bell";
+            if (notifyUsBell) notifyUsBell.title = "Notifications";
+        }
     }
+
+    async function handleNotifyUsBellClick() {
+        if (!currentUser) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const inboxUrl = "notifications.html";
+
+        try {
+            await checkNotifyUsMessagingSupport();
+            const registration = await registerNotifyUsServiceWorker();
+
+            let permission = Notification.permission;
+            if (permission === "default") {
+                permission = await Notification.requestPermission();
+            }
+
+            if (permission === "granted") {
+                const messaging = firebase.messaging();
+                const token = await messaging.getToken({
+                    vapidKey: NOTIFYUS_VAPID_KEY,
+                    serviceWorkerRegistration: registration
+                });
+
+                if (token) {
+                    await saveNotifyUsFCMToken(token);
+                    updateBellIconIfEnabled();
+                }
+            }
+        } catch (error) {
+            console.error("NotifyUs push registration:", error);
+        }
+
+        window.location.href = inboxUrl;
+    }
+
+    if (notifyUsBell) {
+        notifyUsBell.addEventListener("click", handleNotifyUsBellClick);
+    }
+
+    // Reflect current permission state on load
+    updateBellIconIfEnabled();
 
 
     /* =====================================================
@@ -1049,7 +921,7 @@
         let cachedNoticesAll = [];
         let searchTimer = null;
 
-        // Author profile cache: uid -> { photoURL, fullName }
+        // Author profile cache: uid -> { photoURL, fullName, verified, verificationLevel }
         const authorProfileCache = {};
 
         /* =====================================================
@@ -1413,13 +1285,13 @@ let pendingCommentAttachment = null; // { url, name, type }
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #d32f2f;
+            color: #555;
             font-size: 21px;
             background: transparent;
         }
 
         .notice-delete-btn:hover {
-            background: #fff0f0;
+            background: #f3f4f6;
         }
 
         .notice-action-active {
@@ -1466,6 +1338,7 @@ let pendingCommentAttachment = null; // { url, name, type }
             background: #f5f7fa;
             border-radius: 9px;
             overflow-wrap: anywhere;
+            cursor: pointer;
         }
 
         .notice-overlay {
@@ -1546,11 +1419,6 @@ let pendingCommentAttachment = null; // { url, name, type }
             min-height: 120px;
         }
 
-        /* COMMENT LAYOUT FIX:
-           - text sits directly under the author name
-           - avatar on left, name+text stacked on right
-           - comment bubble height fits short or long text
-        */
         .notice-comment {
             display: flex;
             gap: 10px;
@@ -1966,7 +1834,7 @@ function loadNotices() {
                 return;
             }
 
-            // Preload author profiles (photoURL) for all notice authors
+            // Preload author profiles (photoURL + verification badge) for all notice authors
             const uniqueAuthorIds = [...new Set(notices.map(n => n.authorId).filter(Boolean))];
             await Promise.all(uniqueAuthorIds.map(uid => fetchAuthorProfile(uid)));
 
@@ -1998,6 +1866,29 @@ function loadNotices() {
                 </div>
             `;
         });
+}
+
+/* ---------- VERIFICATION BADGE HELPER (matches profile.html) ---------- */
+function getAuthorVerificationBadge(authorId, fallbackPhoto) {
+    const cached = authorId ? authorProfileCache[authorId] : null;
+    if (!cached) return "";
+
+    // Support multiple stored shapes
+    const verified = cached.verified === true;
+    const level = (cached.verificationLevel || cached.verificationBadge || cached.badge || "").toLowerCase();
+
+    if (!verified && !level) return "";
+
+    const colors = {
+        blue: "#1a73e8",
+        yellow: "#e6b800",
+        red: "#d62828"
+    };
+
+    const color = colors[level] || "#1a73e8";
+    const label = level ? `${level} verification` : "Verified";
+
+    return `<i class="ph-fill ph-seal-check verified-badge" style="color:${color};" title="${esc(label)}"></i>`;
 }
 
 /* ---------- RENDER NOTICE CARD ---------- */
@@ -2114,6 +2005,9 @@ function renderNoticeCard(notice) {
     const liked = !!notice._liked;
     const saved = !!notice._saved;
 
+    // Verification badge for the author
+    const verificationBadge = getAuthorVerificationBadge(notice.authorId, authorPhoto);
+
     return `
         <article class="notice-card" id="notice-${esc(notice.id)}">
 
@@ -2128,6 +2022,7 @@ function renderNoticeCard(notice) {
                                   style="color:var(--black);">
                                 ${esc(authorName)}
                             </span>
+                            ${verificationBadge}
                         </div>
 
                         <span class="org-position">
@@ -2143,12 +2038,35 @@ function renderNoticeCard(notice) {
                 ${
                     isOwner
                     ? `
-                        <button class="notice-delete-btn"
-                                onclick="deleteNotice('${esc(notice.id)}')"
-                                title="Delete notice"
-                                aria-label="Delete notice">
-                            <i class="ph ph-trash"></i>
-                        </button>
+                        <div style="position:relative;">
+                            <button class="notice-delete-btn"
+                                    onclick="toggleNoticeMenu(event, '${esc(notice.id)}')"
+                                    title="More options"
+                                    aria-label="More options">
+                                <i class="ph ph-dots-three"></i>
+                            </button>
+                            <div class="notice-options-menu"
+                                 id="notice-menu-${esc(notice.id)}"
+                                 style="
+                                    position:absolute; right:0; top:36px;
+                                    background:white; border:1px solid var(--light-gray);
+                                    border-radius:10px; box-shadow:var(--shadow-md);
+                                    padding:6px; min-width:140px; z-index:20; display:none;
+                                 ">
+                                <button onclick="editNotice('${esc(notice.id)}', event)"
+                                        style="display:flex; align-items:center; gap:8px; width:100%;
+                                               padding:9px 10px; border-radius:6px; font-size:12.5px; font-weight:700;
+                                               color:var(--black); background:transparent; text-align:left;">
+                                    <i class="ph ph-pencil-simple"></i> Edit Notice
+                                </button>
+                                <button onclick="deleteNotice('${esc(notice.id)}')"
+                                        style="display:flex; align-items:center; gap:8px; width:100%;
+                                               padding:9px 10px; border-radius:6px; font-size:12.5px; font-weight:700;
+                                               color:var(--error-red); background:transparent; text-align:left;">
+                                    <i class="ph ph-trash"></i> Delete Notice
+                                </button>
+                            </div>
+                        </div>
                     `
                     : ""
                 }
@@ -2206,6 +2124,71 @@ function renderNoticeCard(notice) {
         </article>
     `;
 }
+
+/* ---------- 3-DOTS MENU (owner only) ---------- */
+window.toggleNoticeMenu = function(event, noticeId) {
+    event.stopPropagation();
+    document.querySelectorAll(".notice-options-menu").forEach(m => {
+        if (m.id !== `notice-menu-${noticeId}`) m.style.display = "none";
+    });
+    const menu = document.getElementById(`notice-menu-${noticeId}`);
+    if (!menu) return;
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+    // close when clicking elsewhere
+    setTimeout(() => {
+        document.addEventListener("click", function closeMenu(e) {
+            if (!menu.contains(e.target)) {
+                menu.style.display = "none";
+                document.removeEventListener("click", closeMenu);
+            }
+        });
+    }, 20);
+};
+
+/* ---------- EDIT NOTICE (inline) ---------- */
+window.editNotice = async function(noticeId, event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById(`notice-menu-${noticeId}`);
+    if (menu) menu.style.display = "none";
+
+    const notice = cachedNoticesAll.find(n => n.id === noticeId);
+    if (!notice) return;
+    if (notice.authorId !== currentUser.uid) {
+        alert("You can only edit your own notices.");
+        return;
+    }
+
+    const currentTitle = notice.title || "";
+    const currentMessage = notice.message || notice.body || notice.summary || "";
+
+    const newTitle = prompt("Edit notice title:", currentTitle);
+    if (newTitle === null) return; // cancelled
+
+    const newMessage = prompt("Edit notice message:", currentMessage);
+    if (newMessage === null) return;
+
+    if (!newTitle.trim() || !newMessage.trim()) {
+        alert("Title and message cannot be empty.");
+        return;
+    }
+
+    try {
+        await db.collection("notices").doc(noticeId).update({
+            title: newTitle.trim(),
+            message: newMessage.trim(),
+            updatedAt: FV.serverTimestamp(),
+            editedAt: FV.serverTimestamp()
+        });
+        // Local cache update to avoid flicker
+        notice.title = newTitle.trim();
+        notice.message = newMessage.trim();
+        refreshNoticeCard(noticeId);
+        showToast("Notice updated.");
+    } catch (err) {
+        console.error("Edit notice failed:", err);
+        alert("Failed to update: " + err.message);
+    }
+};
 
 /* ---------- READ MORE / READ LESS ---------- */
 
@@ -2291,13 +2274,11 @@ window.toggleNoticeLike = async function(noticeId) {
             const currentLikes = Number(noticeSnap.data().likes || 0);
 
             if (likeSnap.exists) {
-                // Unlike
                 transaction.delete(likeRef);
                 const newCount = Math.max(0, currentLikes - 1);
                 transaction.update(noticeRef, { likes: newCount });
                 return { liked: false, count: newCount };
             } else {
-                // Like
                 transaction.set(likeRef, {
                     userId: currentUser.uid,
                     createdAt: FV.serverTimestamp()
