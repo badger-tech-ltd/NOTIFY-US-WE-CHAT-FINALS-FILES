@@ -9,6 +9,7 @@
    4. Background push notifications
    5. Notification click navigation
    6. Cache management
+   7. Receiving shared text, links and files
 ========================================================= */
 
 
@@ -71,8 +72,7 @@ messaging.onBackgroundMessage(async (payload) => {
         "Notify Us We Chat";
 
 
-    // IMPORTANT:
-    // The Netlify backend sends "link", not just "url".
+    // The backend may send "link" or "url".
     const targetUrl =
         data.url ||
         data.link ||
@@ -261,13 +261,213 @@ self.addEventListener("notificationclick", event => {
 
 
 /* =========================================================
-   4. NOTIFYUS PWA CACHE SETTINGS
+   4. NOTIFYUS SHARE TARGET
+   Receives shared text, links and files from other apps.
+========================================================= */
+
+const SHARE_DB_NAME = "notifyus-share-target";
+const SHARE_DB_VERSION = 1;
+const SHARE_STORE_NAME = "shares";
+
+
+// Open the Share Target database.
+function openShareDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            SHARE_DB_NAME,
+            SHARE_DB_VERSION
+        );
+
+
+        request.onupgradeneeded = () => {
+
+            const database = request.result;
+
+            if (!database.objectStoreNames.contains(SHARE_STORE_NAME)) {
+
+                database.createObjectStore(
+                    SHARE_STORE_NAME,
+                    {
+                        keyPath: "id"
+                    }
+                );
+
+            }
+
+        };
+
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+
+        };
+
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+}
+
+
+// Save incoming shared content.
+async function saveIncomingShare(request) {
+
+    const formData = await request.formData();
+
+
+    const title = String(
+        formData.get("title") || ""
+    );
+
+    const text = String(
+        formData.get("text") || ""
+    );
+
+    const url = String(
+        formData.get("url") || ""
+    );
+
+
+    // Receive shared files.
+    const files = formData
+        .getAll("sharedFiles")
+        .filter(file =>
+            file instanceof File && file.size > 0
+        );
+
+
+    // Generate a unique share ID.
+    const id = crypto.randomUUID();
+
+
+    const shareRecord = {
+
+        id,
+
+        title: title.slice(0, 500),
+
+        text: text.slice(0, 10000),
+
+        url: url.slice(0, 4000),
+
+        files,
+
+        createdAt: Date.now()
+
+    };
+
+
+    const database = await openShareDatabase();
+
+
+    try {
+
+        await new Promise((resolve, reject) => {
+
+            const transaction = database.transaction(
+                SHARE_STORE_NAME,
+                "readwrite"
+            );
+
+
+            transaction
+                .objectStore(SHARE_STORE_NAME)
+                .put(shareRecord);
+
+
+            transaction.oncomplete = resolve;
+
+
+            transaction.onerror = () => {
+
+                reject(transaction.error);
+
+            };
+
+
+            transaction.onabort = () => {
+
+                reject(transaction.error);
+
+            };
+
+        });
+
+    } finally {
+
+        database.close();
+
+    }
+
+
+    return id;
+
+}
+
+
+// Process incoming shared content.
+async function handleNotifyUsShare(request) {
+
+    try {
+
+        const shareId = await saveIncomingShare(request);
+
+
+        // Redirect to the Share Target receiving page.
+        return Response.redirect(
+
+            new URL(
+                "/share-target.html?shareId=" +
+                encodeURIComponent(shareId),
+
+                self.location.origin
+            ),
+
+            303
+
+        );
+
+    } catch (error) {
+
+        console.error(
+            "NotifyUs: Could not receive shared content:",
+            error
+        );
+
+
+        return Response.redirect(
+
+            new URL(
+                "/share-target.html?shareError=1",
+                self.location.origin
+            ),
+
+            303
+
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   5. NOTIFYUS PWA CACHE SETTINGS
 ========================================================= */
 
 const CACHE_PREFIX = "notifyus-";
 
-// Incremented to refresh previously cached files.
-const CACHE_VERSION = "v3";
+
+// Increased version to refresh previously cached files.
+const CACHE_VERSION = "v4";
 
 const CACHE_NAME =
     CACHE_PREFIX + CACHE_VERSION;
@@ -282,6 +482,8 @@ const APP_SHELL = [
 
     "./manifest.json",
 
+    "./share-target.html",
+
     "./install.js",
 
     "./cache-manager.js"
@@ -290,7 +492,7 @@ const APP_SHELL = [
 
 
 /* =========================================================
-   5. INSTALL EVENT
+   6. INSTALL EVENT
 ========================================================= */
 
 self.addEventListener("install", event => {
@@ -320,7 +522,7 @@ self.addEventListener("install", event => {
 
 
 /* =========================================================
-   6. ACTIVATE EVENT
+   7. ACTIVATE EVENT
 ========================================================= */
 
 self.addEventListener("activate", event => {
@@ -357,20 +559,25 @@ self.addEventListener("activate", event => {
 
 
 /* =========================================================
-   7. REQUEST FILTERING
+   8. REQUEST FILTERING
 ========================================================= */
 
 function shouldIgnoreRequest(url, request) {
 
     // Ignore non-GET requests.
+    // Share Target POST is handled BEFORE this function.
     if (request.method !== "GET") {
+
         return true;
+
     }
 
 
     // Ignore external requests.
     if (url.origin !== self.location.origin) {
+
         return true;
+
     }
 
 
@@ -399,7 +606,7 @@ function shouldIgnoreRequest(url, request) {
 
 
 /* =========================================================
-   8. NETWORK-FIRST PAGE CACHING
+   9. NETWORK-FIRST PAGE CACHING
 ========================================================= */
 
 async function handlePageRequest(request) {
@@ -438,14 +645,18 @@ async function handlePageRequest(request) {
         const cachedPage = await caches.match(request);
 
         if (cachedPage) {
+
             return cachedPage;
+
         }
 
 
         const homePage = await caches.match("./index.html");
 
         if (homePage) {
+
             return homePage;
+
         }
 
 
@@ -475,7 +686,7 @@ async function handlePageRequest(request) {
 
 
 /* =========================================================
-   9. CACHE-FIRST STATIC FILE CACHING
+   10. CACHE-FIRST STATIC FILE CACHING
 ========================================================= */
 
 async function handleStaticRequest(request) {
@@ -483,7 +694,9 @@ async function handleStaticRequest(request) {
     const cachedFile = await caches.match(request);
 
     if (cachedFile) {
+
         return cachedFile;
+
     }
 
 
@@ -538,7 +751,7 @@ async function handleStaticRequest(request) {
 
 
 /* =========================================================
-   10. FETCH EVENT
+   11. FETCH EVENT
 ========================================================= */
 
 self.addEventListener("fetch", event => {
@@ -548,9 +761,39 @@ self.addEventListener("fetch", event => {
     const url = new URL(request.url);
 
 
+    /* -----------------------------------------------------
+       IMPORTANT:
+       HANDLE SHARE TARGET POST BEFORE REQUEST FILTERING.
+
+       Otherwise shouldIgnoreRequest() would ignore the POST.
+    ----------------------------------------------------- */
+
+    if (
+
+        request.method === "POST" &&
+
+        url.origin === self.location.origin &&
+
+        url.pathname === "/share-target.html"
+
+    ) {
+
+        event.respondWith(
+
+            handleNotifyUsShare(request)
+
+        );
+
+        return;
+
+    }
+
+
     // Ignore requests that should not be cached.
     if (shouldIgnoreRequest(url, request)) {
+
         return;
+
     }
 
 
@@ -590,13 +833,15 @@ self.addEventListener("fetch", event => {
 
 
 /* =========================================================
-   11. CACHE MANAGER MESSAGES
+   12. CACHE MANAGER MESSAGES
 ========================================================= */
 
 self.addEventListener("message", event => {
 
     if (!event.data || !event.data.action) {
+
         return;
+
     }
 
 
@@ -684,9 +929,9 @@ self.addEventListener("message", event => {
 
 
 /* =========================================================
-   12. INITIALIZATION CONFIRMATION
+   13. INITIALIZATION CONFIRMATION
 ========================================================= */
 
 console.log(
-    "NotifyUs: Service worker, PWA caching and Firebase Messaging initialized."
+    "NotifyUs: Service worker, PWA caching, Firebase Messaging and Share Target initialized."
 );
