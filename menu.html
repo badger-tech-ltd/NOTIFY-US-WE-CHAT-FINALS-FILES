@@ -395,57 +395,96 @@
         let usageLoaded = false;
 
 
-        // ==========================================
-        // DEFAULT FEATURE LIBRARY
-        // ==========================================
+        
+// ==========================================
+// DEFAULT FEATURE LIBRARY
+// ==========================================
 
-        const defaultCategories = [
+const defaultCategories = [
+    {
+        title: "Verification & Leadership",
+        features: [
             {
-                title: "Organisation & Community",
-                features: [
-                    { id: "communities", label: "My Communities", icon: "ph-users-three", url: "my-communities.html" },
-                    { id: "register-org", label: "Register Organisation", icon: "ph-buildings", url: "register-community.html" },
-                    { id: "dashboard", label: "Leaders' Dashboard", icon: "ph-chart-line-up", url: "dashboard.html" }
-                ]
+                id: "verify",
+                label: "Get Verified",
+                icon: "ph-seal-check",
+                url: "get-verified.html"
             },
             {
-                title: "Communication & Participation",
-                features: [
-                    { id: "raise", label: "Raise Concern or Inquiry", icon: "ph-warning-circle", url: "raise-concern.html" },
-                    { id: "polls", label: "Voting & Polls", icon: "ph-chart-pie-slice", url: "polls.html" },
-                    { id: "events", label: "Events & Activities", icon: "ph-calendar", url: "events.html" },
-                    { id: "meet", label: "Meetings & Calls", icon: "ph-video-camera", url: "meet.html" }
-                ]
+                id: "dashboard",
+                label: "Leaders' Dashboard",
+                icon: "ph-chart-line-up",
+                url: "dashboard.html"
             },
             {
-                title: "Discovery & Opportunities",
-                features: [
-                    { id: "search", label: "Universal Search", icon: "ph-magnifying-glass", url: "search.html" },
-                    { id: "jobs", label: "Jobs & Opportunities", icon: "ph-briefcase", url: "jobs.html" },
-                    { id: "business", label: "Business & Marketplace", icon: "ph-storefront", url: "business.html" },
-                    { id: "education", label: "Education Services", icon: "ph-graduation-cap", url: "education.html" }
-                ]
-            },
-            {
-                title: "Content & Productivity",
-                features: [
-                    { id: "videos", label: "Videos & Media", icon: "ph-play-circle", url: "videos.html" },
-                    { id: "library", label: "Notebook & Library", icon: "ph-book-open", url: "library.html" },
-                    { id: "tasks", label: "Task Management", icon: "ph-check-square", url: "tasks.html" },
-                    { id: "calendar", label: "Calendar & Schedules", icon: "ph-calendar-blank", url: "calendar.html" }
-                ]
-            },
-            {
-                title: "Personal Services",
-                features: [
-                    { id: "credentials", label: "Digital Credentials", icon: "ph-certificate", url: "credentials.html" },
-                    { id: "verify", label: "Get Verified", icon: "ph-seal-check", url: "get-verified.html" },
-                    { id: "finance", label: "Financial Services", icon: "ph-bank", url: "financial.html" },
-                    { id: "weather", label: "Weather Forecast", icon: "ph-cloud-sun", url: "weather.html" },
-                    { id: "leisure", label: "Leisure & Games", icon: "ph-game-controller", url: "leisure.html" }
-                ]
+                id: "register-org",
+                label: "Register Organisation / Community",
+                icon: "ph-buildings",
+                url: "register-community.html"
             }
-        ];
+        ]
+    },
+
+    {
+        title: "Participation & Events",
+        features: [
+            {
+                id: "polls",
+                label: "Voting & Polls",
+                icon: "ph-chart-pie-slice",
+                url: "polls.html"
+            },
+            {
+                id: "events",
+                label: "Create Events",
+                icon: "ph-calendar-plus",
+                url: "create-event.html"
+            }
+        ]
+    },
+
+    {
+        title: "Opportunities & Communication",
+        features: [
+            {
+                id: "jobs",
+                label: "Jobs & Opportunities",
+                icon: "ph-briefcase",
+                url: "jobs.html"
+            },
+            {
+                id: "bulk-sms",
+                label: "Bulk SMS",
+                icon: "ph-chat-teardrop-text",
+                url: "bulk-sms.html"
+            }
+        ]
+    },
+
+    {
+        title: "Business & Entertainment",
+        features: [
+            {
+                id: "business",
+                label: "Marketplace",
+                icon: "ph-storefront",
+                url: "business.html"
+            },
+            {
+                id: "reels",
+                label: "Reels",
+                icon: "ph-film-strip",
+                url: "reels.html"
+            },
+            {
+                id: "leisure",
+                label: "Leisure & Games",
+                icon: "ph-game-controller",
+                url: "leisure.html"
+            }
+        ]
+    }
+];
 
 
         // Flatten the feature library while retaining default order.
