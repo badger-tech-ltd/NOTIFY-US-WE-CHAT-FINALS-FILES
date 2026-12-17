@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leisure | NotifyUs We Chat</title>
+
+<style>
+:root {
+    --primary: #1769e0;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #778196;
+    --border: #e8ebf1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* HEADER */
+
+.header {
+    background: white;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.back-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: #f0f3f9;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.brand {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.header-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+/* PAGE */
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 25px 18px 50px;
+}
+
+.intro {
+    margin-bottom: 23px;
+}
+
+.intro h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.intro p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* SEARCH */
+
+.search-box {
+    margin: 20px 0 25px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 14px 17px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 13px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+}
+
+/* SECTION */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.section-heading h2 {
+    font-size: 18px;
+}
+
+.section-heading span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* LEISURE GRID */
+
+.leisure-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.leisure-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.leisure-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.09);
+}
+
+.image-wrap {
+    width: 100%;
+    aspect-ratio: 1.25 / 1;
+    overflow: hidden;
+    background: #e9edf5;
+    position: relative;
+}
+
+.image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .3s;
+}
+
+.leisure-card:hover img {
+    transform: scale(1.06);
+}
+
+.card-info {
+    padding: 13px;
+}
+
+.card-info h3 {
+    font-size: 15px;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+.card-info p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.open-label {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-state {
+    display: none;
+    text-align: center;
+    padding: 40px 10px;
+    color: var(--muted);
+    grid-column: 1 / -1;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 25px 10px;
+}
+
+/* MOBILE */
+
+@media(max-width: 800px) {
+    .leisure-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+    }
+}
+
+@media(max-width: 550px) {
+    .container {
+        padding: 20px 12px 40px;
+    }
+
+    .leisure-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .intro h1 {
+        font-size: 23px;
+    }
+
+    .card-info {
+        padding: 11px;
+    }
+
+    .card-info h3 {
+        font-size: 14px;
+    }
+
+    .card-info p {
+        font-size: 11px;
+    }
+
+    .image-wrap {
+        aspect-ratio: 1.15 / 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-left">
+        <button class="back-btn" onclick="history.back()" aria-label="Go back">
+            &#8592;
+        </button>
+
+        <div>
+            <div class="brand">NotifyUs</div>
+            <div class="header-subtitle">Everything in one app</div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h1>Leisure & Games 🎮</h1>
+        <p>
+            Take a break, have fun, challenge your friends
+            and discover something interesting.
+            Your entertainment starts here!
+        </p>
+    </section>
+
+    <div class="search-box">
+        <input
+            type="search"
+            id="leisureSearch"
+            placeholder="Search games and leisure..."
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="section-heading">
+        <h2>Explore Leisure</h2>
+        <span>Choose an activity</span>
+    </div>
+
+    <div class="leisure-grid" id="leisureGrid">
+
+        <!-- 1. TRIVIA QUIZ -->
+        <a href="trivia.html"
+           class="leisure-card"
+           data-name="trivia quiz quiz battle questions">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=700"
+                    alt="Trivia quiz"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Trivia Quiz</h3>
+                <p>Test your knowledge and challenge others.</p>
+                <span class="open-label">Play now →</span>
+            </div>
+        </a>
+
+        <!-- 2. NOTIFY JOKES -->
+        <a href="jokes.html"
+           class="leisure-card"
+           data-name="notify jokes comedy laughter funny">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=700"
+                    alt="Notify Jokes"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Notify Jokes</h3>
+                <p>Enjoy jokes, funny stories and laughter.</p>
+                <span class="open-label">Explore jokes →</span>
+            </div>
+        </a>
+
+        <!-- 3. NOTIFY DECK CARDS -->
+        <a href="deck-cards.html"
+           class="leisure-card"
+           data-name="notify deck cards card games">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1606503153255-59d8b8b821c6?w=700"
+                    alt="Deck of cards"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Notify Deck Cards</h3>
+                <p>Play exciting card games with friends.</p>
+                <span class="open-label">Play cards →</span>
+            </div>
+        </a>
+
+        <!-- 4. NOTIFY SPACE -->
+        <a href="space.html"
+           class="leisure-card"
+           data-name="notify space astronomy planets science">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=700"
+                    alt="Space and planets"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Notify Space</h3>
+                <p>Explore planets, stars and the universe.</p>
+                <span class="open-label">Explore space →</span>
+            </div>
+        </a>
+
+        <!-- 5. TMDB MOVIES -->
+        <a href="movies.html"
+           class="leisure-card"
+           data-name="tmdb movies cinema films entertainment">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700"
+                    alt="Movies and cinema"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>TMDB Movies</h3>
+                <p>Discover movies, ratings and popular films.</p>
+                <span class="open-label">Discover movies →</span>
+            </div>
+        </a>
+
+        <!-- 6. ADVICE SLIP -->
+        <a href="advice.html"
+           class="leisure-card"
+           data-name="advice slip daily advice inspiration">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=700"
+                    alt="Advice and inspiration"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Advice Slip</h3>
+                <p>Get random advice, thoughts and inspiration.</p>
+                <span class="open-label">Get advice →</span>
+            </div>
+        </a>
+
+        <!-- 7. NOTIFY RIDDLE -->
+        <a href="riddles.html"
+           class="leisure-card"
+           data-name="notify riddle brain teasers puzzles">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=700"
+                    alt="Riddles and puzzles"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Notify Riddle</h3>
+                <p>Challenge your brain with clever riddles.</p>
+                <span class="open-label">Solve riddles →</span>
+            </div>
+        </a>
+
+        <!-- 8. BLIND DATING -->
+        <a href="blind-dating.html"
+           class="leisure-card"
+           data-name="blind dating meet people friendship">
+
+            <div class="image-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=700"
+                    alt="Blind dating"
+                    loading="lazy">
+            </div>
+
+            <div class="card-info">
+                <h3>Blind Dating</h3>
+                <p>Meet new people and discover connections.</p>
+                <span class="open-label">Discover people →</span>
+            </div>
+        </a>
+
+        <div class="empty-state" id="emptyState">
+            No leisure activities found.
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    NotifyUs We Chat · Everything in one app.
+</footer>
+
+<script>
+const searchInput = document.getElementById("leisureSearch");
+const cards = document.querySelectorAll(".leisure-card");
+const emptyState = document.getElementById("emptyState");
+
+searchInput.addEventListener("input", function () {
+    const search = this.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const title = card.innerText.toLowerCase();
+
+        const matches =
+            name.includes(search) || title.includes(search);
+
+        card.style.display = matches ? "block" : "none";
+
+        if (matches) visibleCount++;
+    });
+
+    emptyState.style.display =
+        visibleCount === 0 ? "block" : "none";
+});
+</script>
+
+</body>
+</html>
