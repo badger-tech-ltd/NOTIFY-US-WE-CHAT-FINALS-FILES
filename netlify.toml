@@ -1,4 +1,8 @@
 
+[[edge_functions]]
+  function = "advice-og"
+  path = "/advice.html"
+
 [build]
   functions = "netlify/functions"
 

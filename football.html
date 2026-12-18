@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football | Notify Us We Chat</title>
+<meta name="description" content="Live scores, fixtures, tables, teams and players. Everything in one app.">
+<style>
+:root{--ink:#12201a;--mute:#5b6b63;--paper:#f4f6f2;--card:#fff;--line:#dde4de;--pitch:#0b6b43;--pitch2:#e3f1e9;--live:#e5322d;--gold:#c98a00;--r:10px;
+--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f)}
+a{color:var(--pitch)}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+.bar{max-width:1180px;margin:auto;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.2px}.brand small{display:block;font-weight:400;font-size:11px;opacity:.7}
+#menuBtn{display:none;margin-left:auto;background:none;border:1px solid #fff5;color:#fff;border-radius:8px;padding:6px 10px}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav button{background:none;border:0;color:#fff;opacity:.75;padding:8px 10px;border-radius:8px}
+nav button[aria-current=page]{opacity:1;background:var(--pitch)}nav button:hover{opacity:1}
+main{max-width:1180px;margin:auto;padding:16px 14px 60px}
+h1{font-size:26px;margin:6px 0 4px;letter-spacing:-.4px}h2{font-size:18px;margin:22px 0 10px}h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+.status{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+button.chip:hover,.chip.on{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.chip[aria-pressed=true]{background:var(--pitch);color:#fff;border-color:var(--pitch)}.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.ok{background:#1aa35f}.dot.bad{background:var(--live)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.match{display:block;width:100%;text-align:left;cursor:pointer}.match:hover{border-color:var(--pitch)}
+.lg{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:2px 0}
+.t{display:flex;gap:8px;align-items:center;min-width:0}.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+img.logo{width:22px;height:22px;object-fit:contain;flex:none}img.big{width:64px;height:64px;object-fit:contain}
+img.ph{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--pitch2)}
+.sc{font-weight:800;font-size:18px;min-width:20px;text-align:right}
+.st{font-size:12px;color:var(--mute);margin-top:6px}.st.live{color:var(--live);font-weight:700}
+.st.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+input,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+.primary{background:var(--pitch);color:#fff;border:0;border-radius:8px;padding:8px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:nth-child(2),td:nth-child(2){text-align:left}th{font-weight:600;color:var(--mute);font-size:12px}
+.wrap{overflow-x:auto}.bar2{height:8px;background:var(--pitch2);border-radius:4px;overflow:hidden;flex:1}.bar2 i{display:block;height:100%;background:var(--pitch)}
+.empty,.err{padding:18px;border:1px dashed var(--line);border-radius:var(--r);color:var(--mute);background:#fff}
+.err{border-color:var(--live);color:#8d1b17}.err b{display:block}
+.sk{height:84px;border-radius:var(--r);background:linear-gradient(90deg,#e8ede9,#f6f8f6,#e8ede9);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,96vw);max-height:92vh;box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}.dh{position:sticky;top:0;background:#fff;padding:10px 14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.db{padding:14px}.x{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.hero{display:flex;justify-content:space-around;align-items:center;text-align:center;gap:8px}.hero .sc{font-size:34px}
+.ev{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.ev b{min-width:36px}
+.two{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.cmp{display:grid;grid-template-columns:60px 1fr 60px;gap:8px;padding:4px 0;text-align:center;font-size:14px}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+@media(max-width:820px){#menuBtn{display:block}nav{display:none;width:100%;margin:0}nav.open{display:flex}.bar{flex-wrap:wrap}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand">Notify Us We Chat<small>Everything in one app.</small></div>
+<button id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Football sections"></nav>
+</div></header>
+<main id="app" tabindex="-1"></main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><b id="dt"></b><button class="x" id="dx">Close</button></div><div class="db" id="dbody"></div></dialog>
+
+<script>
+"use strict";
+/* ===== CONFIG: the only thing you may need to edit =====
+   The API key must stay on the server. Point API_BASE to your own secure backend
+   (e.g. a Netlify Function that reads FOOTBALL_API_KEY and forwards to
+   https://v3.football.api-sports.io/). buildUrl defines how this page calls it:
+   by default  GET {API_BASE}?endpoint=/fixtures&date=2026-12-18 . */
+const CFG={
+  API_BASE:"/.netlify/functions/football",
+  buildUrl:(ep,qs)=>CFG.API_BASE+"?endpoint="+encodeURIComponent(ep)+(qs?"&"+qs:""),
+  DAILY_LIMIT:100, LIVE_REFRESH_MS:60000
+};
+const now=new Date(), SEASON=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
+const FEATURED=[
+ {n:"Premier League",id:39},{n:"Championship",id:40},{n:"Europa League",id:3},{n:"Conference League",id:848},{n:"Champions League",id:2},{n:"La Liga",id:140},{n:"Serie A",id:135},
+ {n:"Bundesliga",id:78},{n:"Ligue 1",id:61},{n:"CAF Champions League",id:12},{n:"CAF Confederation Cup",id:20},
+ {n:"AFCON",id:6},{n:"Uganda (all competitions)",country:"Uganda"}];
+const VIEWS=[["home","Home"],["live","Live"],["fixtures","Fixtures"],["results","Results"],["leagues","Leagues"],["teams","Teams"],["players","Players"],["stats","Statistics"],["search","Search"],["community","Football Community"]];
+const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>{const z=new Date(d);return z.getFullYear()+"-"+String(z.getMonth()+1).padStart(2,"0")+"-"+String(z.getDate()).padStart(2,"0")};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const fmt=iso=>new Date(iso).toLocaleString([], {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+
+/* ===== API layer: only the secure Netlify backend is called. It holds the key and the shared cache,
+   so the browser keeps just a short in-memory cache and merges duplicate requests. ===== */
+let quotaOut=false,quotaAt=0,srv=null;
+const mem=new Map(), flight=new Map();
+class ApiErr extends Error{constructor(m,kind){super(m);this.kind=kind}}
+async function api(ep,params={},ttl=60){
+  ttl=ttl?(ttl>=86400?ttl:Math.min(ttl,600)):0;
+  const qs=new URLSearchParams(params).toString(), key=ep+"?"+qs, hit=mem.get(key);
+  if(ttl&&hit&&hit.e>Date.now())return hit.d;
+  if(flight.has(key))return flight.get(key);
+  if(!navigator.onLine)throw new ApiErr("You are offline. Reconnect to load football data.","offline");
+  if(quotaOut&&ep!=="/status"&&Date.now()-quotaAt<60000)throw new ApiErr("The daily request limit is reached. Fresh data returns after the quota resets.","quota");
+  const p=(async()=>{
+    let r;try{r=await fetch(CFG.buildUrl(ep,qs),{headers:{Accept:"application/json"}})}catch(e){throw new ApiErr("Could not reach the football backend. Check your connection.","net")}
+    const j=(r.headers.get("content-type")||"").includes("json")?await r.json().catch(()=>null):null;
+    if(!j)throw new ApiErr(r.status===404?"The football backend was not found at "+CFG.API_BASE+".":"The backend returned an unreadable response.","nobackend");
+    const e=j.errors;
+    if(e&&(Array.isArray(e)?e.length:Object.keys(e).length)){
+      const code=e.code||"",m=e.message||Object.values(e).join("; ");
+      if(/QUOTA|RATE_LIMIT/.test(code)||r.status===429){quotaOut=true;quotaAt=Date.now();throw new ApiErr("The daily request limit is reached. Fresh data returns after the quota resets. "+m,"quota")}
+      if(code==="MISSING_API_KEY")throw new ApiErr("FOOTBALL_API_KEY is not configured in Netlify.","key");
+      throw new ApiErr(m,"invalid");
+    }
+    if(!r.ok)throw new ApiErr("Backend error ("+r.status+").","net");
+    quotaOut=false;if(ttl)mem.set(key,{e:Date.now()+ttl*1000,d:j});return j;
+  })();
+  flight.set(key,p);try{return await p}finally{flight.delete(key)}
+}
+const rows=async(ep,p,ttl)=>(await api(ep,p,ttl)).response||[];
+const PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23dde4de'/%3E%3C/svg%3E";
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&!t.dataset.fb){t.dataset.fb=1;t.src=PH}},true);
+/* Follows and saved matches (stored in this browser) */
+const favEmpty=()=>({team:[],player:[],league:[],match:[]});
+function favGet(){try{return Object.assign(favEmpty(),JSON.parse(localStorage.getItem("nu_fb_fav")))}catch(e){return favEmpty()}}
+const favHas=(t,id)=>favGet()[t].some(x=>String(x.id)===String(id));
+function favToggle(t,it){const f=favGet(),i=f[t].findIndex(x=>String(x.id)===String(it.id));i>=0?f[t].splice(i,1):f[t].push(it);try{localStorage.setItem("nu_fb_fav",JSON.stringify(f))}catch(e){}return i<0}
+const favLbl=(t,on)=>on?(t==="match"?"Saved":"Following"):(t==="match"?"Save match":"Follow");
+const favBtn=(t,id,name,logo)=>'<button class="chip" data-fav="'+t+'" data-id="'+esc(id)+'" data-name="'+esc(name)+'" data-logo="'+esc(logo||"")+'" aria-pressed="'+favHas(t,id)+'">'+favLbl(t,favHas(t,id))+"</button>";
+
+/* ===== UI helpers ===== */
+const skel=n=>'<div class="grid">'+'<div class="sk"></div>'.repeat(n||6)+"</div>";
+const errBox=e=>'<div class="err" role="alert"><b>'+({quota:"Quota reached",nobackend:"Backend not connected",key:"API key not configured",offline:"Offline"}[e.kind]||"Could not load data")+"</b>"+esc(e.message)+'<div style="margin-top:8px"><button class="chip" data-retry>Retry</button></div></div>';
+const empty=m=>'<div class="empty">'+esc(m)+"</div>";
+async function into(el,fn){el.innerHTML=skel(4);try{el.innerHTML=await fn()}catch(e){el.innerHTML=errBox(e)}}
+const live=s=>["1H","2H","ET","P","BT","LIVE","HT","INT"].includes(s);
+function statusTxt(f){const s=f.fixture.status;
+  if(live(s.short))return '<div class="st live">'+(s.short==="HT"?"Half time":s.elapsed?s.elapsed+"'":s.long)+"</div>";
+  if(s.short==="NS"||s.short==="TBD")return '<div class="st">'+esc(fmt(f.fixture.date))+"</div>";
+  return '<div class="st">'+esc(s.long)+"</div>"}
+function matchCard(f){const t=f.teams,g=f.goals,h=g.home??"",a=g.away??"";
+ return '<button class="card match" data-fx="'+f.fixture.id+'" aria-label="Open match: '+esc(t.home.name)+" vs "+esc(t.away.name)+'">'+
+ '<div class="lg"><img class="logo" alt="" loading="lazy" src="'+esc(f.league.logo)+'">'+esc(f.league.name)+" · "+esc(f.league.country)+"</div>"+
+ '<div class="row"><div class="t"><img class="logo" alt="" loading="lazy" src="'+esc(t.home.logo)+'"><span>'+esc(t.home.name)+'</span></div><div class="sc">'+h+"</div></div>"+
+ '<div class="row"><div class="t"><img class="logo" alt="" loading="lazy" src="'+esc(t.away.logo)+'"><span>'+esc(t.away.name)+'</span></div><div class="sc">'+a+"</div></div>"+statusTxt(f)+"</button>"}
+const list=(a,why)=>a.length?'<div class="grid">'+a.map(matchCard).join("")+"</div>":empty(why||"No matches found.");
+
+/* ===== Router (query params + history) ===== */
+let P={};
+function readUrl(){P=Object.fromEntries(new URLSearchParams(location.search))}
+function go(params,replace){const q=new URLSearchParams(params).toString();
+  history[replace?"replaceState":"pushState"](null,"",location.pathname+(q?"?"+q:""));route()}
+window.addEventListener("popstate",route);
+let liveTimer=null,fxTimer=null,VT=0;
+function route(){
+  readUrl();VT++;const v=P.view||"home";clearInterval(liveTimer);
+  $("#nav").innerHTML=VIEWS.map(([k,n])=>'<button data-go="'+k+'"'+(k===v?' aria-current="page"':"")+">"+n+"</button>").join("");
+  const fn=R[v]||R.home;fn();
+  if(P.fixture)openFixture(P.fixture,true);else if(P.team)openTeam(P.team,true);else if(P.player)openPlayer(P.player,true);else if(dlg.open)dlg.close();
+}
+const head=(t,s)=>"<h1>"+esc(t)+'</h1><p class="sub">'+esc(s)+"</p>";
+function statusBar(){return '<div class="status" id="sbar"><span class="chip"><i class="dot"></i>Checking API…</span></div>'}
+async function fillStatus(){
+  const el=$("#sbar");if(!el)return;
+  const u='<span class="chip">Times shown in '+esc(TZ)+'</span><span class="chip">Shared server cache</span>';
+  try{ srv=(await api("/status",{},60)).response;
+    const q=srv&&srv.requests||{};if(q.limit_day&&q.current>=q.limit_day){quotaOut=true;quotaAt=Date.now()}
+    el.innerHTML='<span class="chip"><i class="dot ok"></i>API connected</span>'+(q.limit_day?'<span class="chip">Account: '+q.current+" / "+q.limit_day+" requests</span>":"")+u;
+  }catch(e){el&&(el.innerHTML='<span class="chip"><i class="dot bad"></i>'+esc(e.kind==="quota"?"Quota reached":e.kind==="nobackend"?"Backend not connected":e.kind==="key"?"API key problem":"API unavailable")+"</span>"+u)}
+}
+
+/* ===== Views ===== */
+const R={
+ home(){app.innerHTML=head("Football","Live scores, fixtures and results, all in one place.")+statusBar()+
+  '<div id="mine"></div><h2>Live now</h2><div id="h1"></div><h2>Today’s fixtures</h2><div id="h2"></div><h2>Recent results (yesterday)</h2><div id="h3"></div>'+
+  '<h2>Upcoming (tomorrow)</h2><div id="h4"></div><h2>Featured competitions</h2><div class="tabs">'+
+  FEATURED.map(f=>'<button class="chip" data-lg="'+(f.id||"")+'" data-country="'+(f.country||"")+'">'+esc(f.n)+"</button>").join("")+
+  '</div><p class="note">Top scorers and assists load inside each competition and in Statistics, so the home page spends as few requests as possible.</p>'+
+  '<h2>Community</h2><div class="card">Fan discussions, polls and predictions live in <a href="?view=community" data-go="community">Football Community</a>.</div>';
+  fillStatus();
+  myFootball();into($("#h1"),async()=>list(await rows("/fixtures",{live:"all"},120),"No live matches right now."));
+  into($("#h2"),async()=>list(await rows("/fixtures",{date:ymd(now),timezone:TZ},600),"No fixtures today."));
+  into($("#h3"),async()=>list((await rows("/fixtures",{date:addDays(-1),timezone:TZ},3600)).filter(f=>f.fixture.status.short==="FT").slice(0,12),"No completed matches."));
+  into($("#h4"),async()=>list((await rows("/fixtures",{date:addDays(1),timezone:TZ},1800)).slice(0,12),"No fixtures tomorrow."));
+ },
+ live(){app.innerHTML=head("Live","Refreshes about every "+CFG.LIVE_REFRESH_MS/1000+" seconds while this tab is visible (slower when nothing is live).")+statusBar()+'<div class="tools"><button class="primary" id="lr">Refresh now</button></div><div id="lv"></div>';
+  const tk=VT;let busy=false,wait=CFG.LIVE_REFRESH_MS;
+  const load=async(first)=>{if(busy)return;busy=true;const el=$("#lv");if(first)el.innerHTML=skel(4);
+   try{const r=await rows("/fixtures",{live:"all"},0);if(tk===VT){el.innerHTML=list(r,"No live matches right now.");fillStatus();wait=r.length?CFG.LIVE_REFRESH_MS:CFG.LIVE_REFRESH_MS*3}}
+   catch(e){if(tk===VT)el.innerHTML=errBox(e)}finally{busy=false}};
+  const tick=()=>{liveTimer=setTimeout(()=>{if(tk!==VT)return;if(!document.hidden)load();tick()},wait)};
+  $("#lr").onclick=()=>load(true);load(true);tick()},
+ fixtures(){fixturesView("fixtures")},results(){fixturesView("results")},
+ leagues(){app.innerHTML=head("Leagues","Search competitions or pick a featured one.")+statusBar()+
+  '<div class="tools"><input id="q" type="search" placeholder="Search competitions" aria-label="Search competitions"></div><div class="tabs">'+
+  FEATURED.map(f=>'<button class="chip" data-lg="'+(f.id||"")+'" data-country="'+(f.country||"")+'">'+esc(f.n)+"</button>").join("")+'</div><div id="lgr"></div>';
+  fillStatus();
+  if(P.league)leagueDetail(P.league);else if(P.country)leagueList({country:P.country});
+  $("#q").addEventListener("input",debounce(e=>{const v=e.target.value.trim();v.length>=3?leagueList({search:v}):0},600))},
+ teams(){app.innerHTML=head("Teams","Search clubs and national teams.")+statusBar()+
+  '<div class="tools"><input id="q" type="search" placeholder="Team name (3+ letters)" aria-label="Search teams"></div><div id="tr">'+empty("Type a team name to begin.")+"</div>";fillStatus();
+  $("#q").addEventListener("input",debounce(e=>{const v=e.target.value.trim();if(v.length>=3){const my=++tq;into($("#tr"),async()=>{const r=await rows("/teams",{search:v},86400);return my!==tq?$("#tr").innerHTML:teamGrid(r)})}},600))},
+ players(){app.innerHTML=head("Players","Find a player in a competition and season.")+statusBar()+
+  '<form class="tools" id="pf"><input id="pn" placeholder="Player name (4+ letters)" aria-label="Player name" required minlength="4">'+
+  leagueSelect("pl")+'<input id="ps" type="number" value="'+SEASON+'" min="2000" max="2100" aria-label="Season" style="width:90px"><button class="primary">Search</button></form><div id="pr">'+empty("Enter a name and competition.")+"</div>";fillStatus();
+  $("#pf").addEventListener("submit",e=>{e.preventDefault();into($("#pr"),async()=>{const r=await rows("/players",{search:$("#pn").value.trim(),league:$("#pl").value,season:$("#ps").value},86400);
+    return r.length?'<div class="grid">'+r.map(x=>playerCard(x.player,x.statistics[0],$("#ps").value)).join("")+"</div>":empty("No players found for that competition and season.")})})},
+ stats(){app.innerHTML=head("Statistics","Always shown for one competition and season.")+statusBar()+
+  '<form class="tools" id="sf">'+leagueSelect("sl")+'<input id="ss" type="number" value="'+SEASON+'" min="2000" max="2100" aria-label="Season" style="width:90px"><button class="primary">Show statistics</button></form><div id="sr">'+empty("Choose a competition and season.")+"</div>";fillStatus();
+  $("#sf").addEventListener("submit",e=>{e.preventDefault();statsPanel($("#sr"),$("#sl").value,$("#ss").value)});
+  if(P.league)statsPanel($("#sr"),P.league,P.season||SEASON)},
+ search(){app.innerHTML=head("Search","Teams, competitions and countries.")+statusBar()+
+  '<div class="tools"><input id="q" type="search" placeholder="Search (3+ letters)" aria-label="Search football" style="flex:1"></div><p class="note">Each search uses up to 3 requests, then results are cached. For players, use the Players section.</p><div id="sx">'+empty("Start typing to search.")+"</div>";fillStatus();
+  $("#q").addEventListener("input",debounce(e=>globalSearch(e.target.value.trim()),700))},
+ community(){const has=!!(window.firebase||window.db||window.firestore||window.auth);
+  app.innerHTML=head("Football Community","Club, national team, match and competition discussions.")+
+  '<div class="grid">'+["Club discussions","National team discussions","Match discussions","Competition discussions","Polls and predictions","Fan opinions"].map(x=>'<div class="card"><h3>'+x+'</h3><p class="note">Not active yet</p></div>').join("")+"</div>"+
+  '<div class="err" style="margin-top:14px"><b>Dependency: existing NotifyUs Firebase</b>'+(has?"A Firebase object was detected on this page, but football.html does not invent collection names or security rules. Share the existing posts/comments structure and the rules, then the community can be wired to it.":
+  "No existing Firebase app or signed-in NotifyUs user is available to this page. Posts, comments, reactions, polls and predictions need the existing NotifyUs Firebase config, auth and Firestore rules. Nothing here is simulated.")+"</div>"}
+};
+async function myFootball(){const el=$("#mine"),F=favGet();if(!(F.team.length+F.player.length+F.league.length+F.match.length))return;
+ const c=[...F.team.map(x=>'<button class="chip" data-team="'+esc(x.id)+'">'+esc(x.name)+"</button>"),...F.league.map(x=>'<button class="chip" data-lg="'+esc(x.id)+'">'+esc(x.name)+"</button>"),...F.player.map(x=>'<button class="chip" data-player="'+esc(x.id)+'" data-season="'+SEASON+'">'+esc(x.name)+"</button>"),...F.match.map(x=>'<button class="chip" data-fx="'+esc(x.id)+'">'+esc(x.name)+"</button>")].join("");
+ el.innerHTML='<h2>My football</h2><div class="tabs">'+c+'</div><div id="mt"></div><p class="note">Follows and saved matches are stored in this browser only.</p>';
+ const tm=F.team.slice(0,4);if(tm.length)into($("#mt"),async()=>list((await Promise.all(tm.map(t=>rows("/fixtures",{team:t.id,next:1,timezone:TZ},300)))).flat(),"No upcoming matches for the teams you follow."))}
+let tq=0,lq=0,sq=0,CURSEASON=0;
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+function leagueSelect(id){return '<select id="'+id+'" aria-label="Competition">'+FEATURED.filter(f=>f.id).map(f=>'<option value="'+f.id+'">'+esc(f.n)+"</option>").join("")+"</select>"}
+
+const shiftD=(s,n)=>{const x=new Date(s+"T12:00:00");x.setDate(x.getDate()+n);return ymd(x)};
+async function fixturesView(kind){
+  const res=kind==="results", d=P.date||(res?addDays(-1):ymd(now));
+  app.innerHTML=head(res?"Results":"Fixtures",res?"Completed matches by date.":"Today, tomorrow and upcoming matches. Pick any date.")+statusBar()+
+  '<div class="tools"><button class="chip" data-d="'+shiftD(d,-1)+'">‹ Previous day</button><button class="chip" data-d="'+(res?addDays(-1):ymd(now))+'">'+(res?"Yesterday":"Today")+'</button>'+(res?"":'<button class="chip" data-d="'+addDays(1)+'">Tomorrow</button>')+
+  '<button class="chip" data-d="'+shiftD(d,1)+'">Next day ›</button><input type="date" id="dt2" value="'+esc(d)+'" aria-label="Date"><select id="fc" aria-label="Competition"><option value="">All competitions</option></select><select id="fk" aria-label="Country"><option value="">All countries</option></select>'+
+  '<select id="fs" aria-label="Status"><option value="">All statuses</option><option value="NS">Not started</option><option value="LIVE">Live</option><option value="FT">Finished</option></select><input id="ft" placeholder="Filter by team" aria-label="Filter by team"></div><div id="fr"></div>';
+  fillStatus();
+  let all=[];
+  const draw=()=>{const c=$("#fc").value,k=$("#fk").value,s=$("#fs").value,t=$("#ft").value.toLowerCase();
+    $("#fr").innerHTML=list(all.filter(f=>(!c||f.league.name===c)&&(!k||f.league.country===k)&&(!s||(s==="LIVE"?live(f.fixture.status.short):f.fixture.status.short===s))&&
+     (!t||(f.teams.home.name+" "+f.teams.away.name).toLowerCase().includes(t))).filter(f=>!res||["FT","AET","PEN"].includes(f.fixture.status.short)),"No matches match these filters.")};
+  $("#dt2").onchange=e=>go({view:kind,date:e.target.value});
+  ["fc","fk","fs"].forEach(i=>$("#"+i).onchange=draw);$("#ft").oninput=debounce(draw,250);
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go({view:kind,date:b.dataset.d}));
+  $("#fr").innerHTML=skel(6);
+  const tk=VT;try{all=await rows("/fixtures",{date:d,timezone:TZ},d<ymd(now)?86400:900);if(tk!==VT)return;
+    const opt=(id,arr)=>{$(id).innerHTML+=[...new Set(arr)].sort().map(x=>'<option>'+esc(x)+"</option>").join("")};
+    opt("#fc",all.map(f=>f.league.name));opt("#fk",all.map(f=>f.league.country));
+    if(res)all=all.filter(f=>["FT","AET","PEN"].includes(f.fixture.status.short));
+    $("#fr").innerHTML=list(all,"No matches on this date.")}catch(e){$("#fr").innerHTML=errBox(e)}
+}
+
+function teamGrid(r){return r.length?'<div class="grid">'+r.map(x=>'<button class="card match" data-team="'+x.team.id+'"><div class="row"><div class="t"><img class="logo" alt="" loading="lazy" src="'+esc(x.team.logo)+'"><span>'+esc(x.team.name)+'</span></div></div><div class="st">'+esc(x.team.country||"")+(x.venue&&x.venue.name?" · "+esc(x.venue.name):"")+"</div></button>").join("")+"</div>":empty("No teams found.")}
+function playerCard(p,s,se){s=s||{};return '<button class="card match" data-player="'+p.id+'" data-season="'+(se||SEASON)+'"><div class="row"><div class="t"><img class="ph" alt="" loading="lazy" src="'+esc(p.photo)+'"><span>'+esc(p.name)+'</span></div></div><div class="st">'+esc(s.team?s.team.name:"")+" · "+esc(p.nationality||"")+"</div></button>"}
+function leagueList(p){const my=++lq;into($("#lgr"),async()=>{const r=await rows("/leagues",p,86400);if(my!==lq)return $("#lgr").innerHTML;
+  return r.length?'<div class="grid">'+r.slice(0,40).map(x=>'<button class="card match" data-lg="'+x.league.id+'"><div class="row"><div class="t"><img class="logo" alt="" loading="lazy" src="'+esc(x.league.logo)+'"><span>'+esc(x.league.name)+'</span></div></div><div class="st">'+esc(x.country.name)+" · "+esc(x.league.type)+"</div></button>").join("")+"</div>":empty("No competitions found.")})}
+
+/* Standings + top lists (reused) */
+function standingsHtml(r){const s=r[0]&&r[0].league.standings;if(!s)return empty("Standings are not available for this competition and season.");
+  return s.map(g=>'<div class="wrap"><table><caption class="note" style="text-align:left">'+esc(g[0]?g[0].group:"")+'</caption><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>'+
+  g.map(t=>'<tr><td>'+t.rank+'</td><td><span class="t"><img class="logo" alt="" src="'+esc(t.team.logo)+'"><a href="?team='+t.team.id+'" data-team="'+t.team.id+'">'+esc(t.team.name)+'</a></span></td><td>'+t.all.played+"</td><td>"+t.all.win+"</td><td>"+t.all.draw+"</td><td>"+t.all.lose+"</td><td>"+t.all.goals.for+"</td><td>"+t.all.goals.against+"</td><td>"+t.goalsDiff+"</td><td><b>"+t.points+"</b></td></tr>").join("")+"</table></div>").join("")}
+function topHtml(r,key,label){if(!r.length)return empty("No data available for this competition and season.");
+  const val=s=>key==="yellow"||key==="red"?s.cards[key]:s.goals[key],max=Math.max(...r.map(x=>val(x.statistics[0])||0),1);
+  return r.slice(0,15).map(x=>{const s=x.statistics[0],v=val(s)||0;return '<div class="row"><a class="t" style="width:46%" href="?player='+x.player.id+'" data-player="'+x.player.id+'" data-season="'+(CURSEASON||SEASON)+'"><img class="ph" style="width:30px;height:30px" alt="" loading="lazy" src="'+esc(x.player.photo)+'"><span>'+esc(x.player.name)+" · "+esc(s.team.name)+'</span></a><div class="bar2"><i style="width:'+v/max*100+'%"></i></div><b>'+v+"</b></div>"}).join("")+'<p class="note">'+label+"</p>"}
+function perfBars(r){const g=r[0]&&r[0].league.standings&&r[0].league.standings[0];if(!g)return"";
+  const mx=Math.max(...g.map(t=>Math.max(t.all.goals.for,t.all.goals.against)),1);
+  return '<div class="card"><h3>Goals scored and conceded</h3>'+g.slice(0,10).map(t=>'<div class="row"><span class="t" style="width:34%"><img class="logo" alt="" src="'+esc(t.team.logo)+'"><span>'+esc(t.team.name)+'</span></span><div style="flex:1"><div class="bar2"><i style="width:'+t.all.goals.for/mx*100+'%"></i></div><div class="bar2" style="margin-top:3px"><i style="background:var(--live);width:'+t.all.goals.against/mx*100+'%"></i></div></div><span class="note">'+t.all.goals.for+" / "+t.all.goals.against+"</span></div>").join("")+'<p class="note">Green: goals scored. Red: goals conceded. Clean sheets and cards per team are on each team profile when the API provides them.</p></div>'}
+
+async function leagueDetail(id){
+  const el=$("#lgr");el.innerHTML=skel(3);
+  try{const L=(await rows("/leagues",{id},86400))[0];if(!L){el.innerHTML=empty("Competition not found.");return}
+   const seasons=L.seasons.slice().reverse(),cur=seasons.find(s=>s.current)||seasons[0],season=P.season||cur.year,cov=(seasons.find(s=>s.year==season)||cur).coverage||{};
+   CURSEASON=season;const tabs=[["standings","Standings",cov.standings!==false],["fixtures","Fixtures",1],["results","Results",1],["scorers","Top scorers",cov.top_scorers!==false],["assists","Top assists",cov.top_assists!==false],["yellow","Yellow cards",1],["red","Red cards",1],["teams","Teams",1]];
+   el.innerHTML='<div class="card" style="margin-top:12px"><div class="row"><div class="t"><img class="big" alt="" src="'+esc(L.league.logo)+'"><div><h3>'+esc(L.league.name)+'</h3><div class="note">'+esc(L.country.name)+" · Season "+esc(season)+'</div>'+favBtn("league",L.league.id,L.league.name,L.league.logo)+'</div></div><select id="sel" aria-label="Season">'+seasons.map(s=>'<option'+(s.year==season?" selected":"")+">"+s.year+"</option>").join("")+'</select></div>'+
+   '<div class="tabs" role="tablist">'+tabs.filter(t=>t[2]).map((t,i)=>'<button class="chip'+(i?"":" on")+'" role="tab" data-tab="'+t[0]+'">'+t[1]+"</button>").join("")+'</div><div id="tp"></div></div>';
+   $("#sel").onchange=e=>go({view:"leagues",league:id,season:e.target.value});
+   const done={};const show=async k=>{const p=$("#tp");document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));
+    if(done[k]){p.innerHTML=done[k];return}p.innerHTML=skel(3);
+    try{let h;if(k==="standings")h=standingsHtml(await rows("/standings",{league:id,season},3600));
+     else if(k==="scorers")h=topHtml(await rows("/players/topscorers",{league:id,season},21600),"total","Goals, "+L.league.name+" "+season);
+     else if(k==="assists")h=topHtml(await rows("/players/topassists",{league:id,season},21600),"assists","Assists, "+L.league.name+" "+season);
+     else if(k==="yellow"||k==="red")h=topHtml(await rows(k==="yellow"?"/players/topyellowcards":"/players/topredcards",{league:id,season},21600),k,(k==="yellow"?"Yellow cards, ":"Red cards, ")+L.league.name+" "+season);
+     else if(k==="teams")h=teamGrid(await rows("/teams",{league:id,season},86400));
+     else{const f=await rows("/fixtures",{league:id,season,[k==="results"?"last":"next"]:20,timezone:TZ},1800);h=list(f,"No matches available.")}
+     done[k]=h;p.innerHTML=h}catch(e){p.innerHTML=errBox(e)}};
+   el.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));show(tabs.find(t=>t[2])[0]);
+  }catch(e){el.innerHTML=errBox(e)}}
+
+async function statsPanel(el,league,season){el.innerHTML=skel(4);
+  try{const [st,sc,as,L]=await Promise.all([rows("/standings",{league,season},3600),rows("/players/topscorers",{league,season},21600).catch(()=>[]),rows("/players/topassists",{league,season},21600).catch(()=>[]),rows("/leagues",{id:league},86400).catch(()=>[])]);
+   CURSEASON=season;const nm=(L[0]?L[0].league.name:"Competition "+league)+" · "+season;
+   el.innerHTML='<h2>'+esc(nm)+"</h2>"+perfBars(st)+'<div class="two"><div class="card"><h3>Top scorers</h3>'+topHtml(sc,"total","Goals, "+nm)+'</div><div class="card"><h3>Top assists</h3>'+topHtml(as,"assists","Assists, "+nm)+"</div></div><h2>League table</h2>"+standingsHtml(st)}
+  catch(e){el.innerHTML=errBox(e)}}
+
+async function globalSearch(q){const el=$("#sx");if(q.length<3){sq++;el.innerHTML=empty("Type at least 3 letters.");return}
+  el.innerHTML=skel(3);
+  const my=++sq;const [t,l,c]=await Promise.allSettled([rows("/teams",{search:q},86400),rows("/leagues",{search:q},86400),rows("/countries",{search:q},604800)]);if(my!==sq)return;
+  const bad=[t,l,c].find(x=>x.status==="rejected");let h="";
+  if(t.status==="fulfilled"&&t.value.length)h+="<h2>Teams</h2>"+teamGrid(t.value.slice(0,12));
+  if(l.status==="fulfilled"&&l.value.length)h+="<h2>Competitions</h2>"+'<div class="grid">'+l.value.slice(0,12).map(x=>'<button class="card match" data-lg="'+x.league.id+'"><div class="row"><div class="t"><img class="logo" alt="" src="'+esc(x.league.logo)+'"><span>'+esc(x.league.name)+'</span></div></div><div class="st">'+esc(x.country.name)+"</div></button>").join("")+"</div>";
+  if(c.status==="fulfilled"&&c.value.length)h+="<h2>Countries</h2><div class=\"tabs\">"+c.value.slice(0,10).map(x=>'<button class="chip" data-country="'+esc(x.name)+'">'+esc(x.name)+"</button>").join("")+"</div>";
+  el.innerHTML=(h||empty("No results for “"+q+"”."))+(bad?errBox(bad.reason):"")}
+
+/* ===== Modal panels ===== */
+function openDlg(title,html){$("#dt").textContent=title;$("#dbody").innerHTML=html;if(!dlg.open)dlg.showModal()}
+const closeDlg=()=>{if(dlg.open)dlg.close()};
+dlg.addEventListener("close",()=>{clearInterval(fxTimer);if(P.fixture||P.team||P.player){const q={...P};delete q.fixture;delete q.team;delete q.player;delete q.season_p;delete q.tab;go(q,true)}});
+$("#dx").onclick=closeDlg;dlg.addEventListener("click",e=>{if(e.target===dlg)closeDlg()});
+
+async function openFixture(id){clearInterval(fxTimer);
+  openDlg("Match centre",skel(3));
+  try{const f=(await rows("/fixtures",{id,timezone:TZ},120))[0];if(!f){openDlg("Match centre",empty("Match not found."));return}
+   const t=f.teams,fin=["FT","AET","PEN"].includes(f.fixture.status.short);
+   const heroHtml=f=>{const t=f.teams;return '<div class="hero"><div><img class="big" alt="" src="'+esc(t.home.logo)+'"><div><a href="?team='+t.home.id+'" data-team="'+t.home.id+'">'+esc(t.home.name)+'</a></div></div><div><div class="sc">'+(f.goals.home??"–")+" – "+(f.goals.away??"–")+"</div>"+statusTxt(f)+'</div><div><img class="big" alt="" src="'+esc(t.away.logo)+'"><div><a href="?team='+t.away.id+'" data-team="'+t.away.id+'">'+esc(t.away.name)+"</a></div></div></div>"+
+   '<p class="note" style="text-align:center">'+esc(f.league.name)+" · "+esc(fmt(f.fixture.date))+(f.fixture.venue&&f.fixture.venue.name?" · "+esc(f.fixture.venue.name):"")+(f.fixture.referee?" · Referee "+esc(f.fixture.referee):"")+"</p>"};
+   const T=[["events","Events"],["lineups","Lineups"],["stats","Statistics"],["players","Players"],["h2h","Head to head"]];
+   $("#dt").textContent=t.home.name+" vs "+t.away.name;
+   $("#dbody").innerHTML='<div id="hero">'+heroHtml(f)+'</div><p style="text-align:center;margin:6px 0">'+favBtn("match",f.fixture.id,t.home.name+" vs "+t.away.name,"")+"</p>"+'<div class="tabs">'+T.map((x,i)=>'<button class="chip'+(i?"":" on")+'" data-ft="'+x[0]+'">'+x[1]+"</button>").join("")+'</div><div id="fp"></div>';
+   const cache={},ttl=live(f.fixture.status.short)?0:fin?604800:300;
+   const loaders={
+    events:async()=>{const r=await rows("/fixtures/events",{fixture:id},ttl);return r.length?r.map(e=>'<div class="ev"><b>'+(e.time?.elapsed??"")+(e.time?.extra?"+"+e.time.extra:"")+"'</b><span>"+esc(e.type)+" · "+esc(e.detail)+" · "+esc(e.player?.name||"")+(e.assist?.name?" (assist "+esc(e.assist.name)+")":"")+' <span class="note">'+esc(e.team?.name||"")+"</span></span></div>").join(""):empty("No events recorded yet. Commentary is not provided by this API.")},
+    lineups:async()=>{const r=await rows("/fixtures/lineups",{fixture:id},ttl);return r.length?'<div class="two">'+r.map(x=>'<div class="card"><h3>'+esc(x.team.name)+" · "+esc(x.formation||"")+'</h3><div class="note">Coach: '+esc(x.coach&&x.coach.name||"n/a")+"</div>"+(x.startXI||[]).map(p=>'<div class="row"><span>'+(p.player.number??"")+" "+esc(p.player.name)+'</span><span class="note">'+esc(p.player.pos||"")+"</span></div>").join("")+'<h3 style="margin-top:10px">Substitutes</h3>'+(x.substitutes||[]).map(p=>'<div class="row"><span>'+(p.player.number??"")+" "+esc(p.player.name)+'</span><span class="note">'+esc(p.player.pos||"")+"</span></div>").join("")+"</div>").join("")+"</div>":empty("Lineups are not available for this match yet.")},
+    stats:async()=>{const r=await rows("/fixtures/statistics",{fixture:id},ttl);if(r.length<2)return empty("Match statistics are not available.");
+     return (r[0].statistics||[]).map((s,i)=>'<div class="cmp"><b>'+(s.value??"n/a")+"</b><span>"+esc(s.type)+"</span><b>"+(r[1].statistics?.[i]?.value??"n/a")+"</b></div>").join("")},
+    players:async()=>{const r=await rows("/fixtures/players",{fixture:id},ttl);return r.length?'<div class="two">'+r.map(x=>'<div class="card"><h3>'+esc(x.team.name)+'</h3><div class="wrap"><table><tr><th>#</th><th>Player</th><th>Min</th><th>G</th><th>A</th><th>Rtg</th></tr>'+(x.players||[]).filter(p=>p.statistics?.[0]?.games?.minutes).map(p=>{const s=p.statistics[0];return"<tr><td>"+(s.games.number||"")+'</td><td><a href="?player='+p.player.id+'" data-player="'+p.player.id+'" data-season="'+(f.league.season||SEASON)+'">'+esc(p.player.name)+"</a></td><td>"+s.games.minutes+"</td><td>"+(s.goals?.total||0)+"</td><td>"+(s.goals?.assists||0)+"</td><td>"+(s.games.rating?(+s.games.rating).toFixed(1):"–")+"</td></tr>"}).join("")+"</table></div></div>").join("")+"</div>":empty("Player statistics are not available yet.")},
+    h2h:async()=>{const r=await rows("/fixtures",{h2h:t.home.id+"-"+t.away.id,last:10,timezone:TZ},86400);return list(r,"No previous meetings found.")}};
+   const show=async k=>{const p=$("#fp");document.querySelectorAll("[data-ft]").forEach(b=>b.classList.toggle("on",b.dataset.ft===k));
+    if(cache[k]!=null){p.innerHTML=cache[k];return}p.innerHTML=skel(2);try{cache[k]=await loaders[k]();p.innerHTML=cache[k]}catch(e){p.innerHTML=errBox(e)}};
+   document.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>show(b.dataset.ft));show("events");
+   if(live(f.fixture.status.short))fxTimer=setInterval(async()=>{if(document.hidden||!dlg.open)return;try{const n=(await rows("/fixtures",{id,timezone:TZ},0))[0];if(!n)return;$("#hero").innerHTML=heroHtml(n);const a=document.querySelector("[data-ft].on");if(a){delete cache[a.dataset.ft];show(a.dataset.ft)}}catch(e){}},CFG.LIVE_REFRESH_MS);
+  }catch(e){openDlg("Match centre",errBox(e))}}
+
+async function openTeam(id){
+  openDlg("Team",skel(3));
+  try{const T=(await rows("/teams",{id},86400))[0];if(!T){openDlg("Team",empty("Team not found."));return}
+   const v=T.venue||{};
+   $("#dt").textContent=T.team.name;
+   $("#dbody").innerHTML='<div class="row"><div class="t"><img class="big" alt="" src="'+esc(T.team.logo)+'"><div><h3>'+esc(T.team.name)+'</h3><div class="note">'+esc(T.team.country||"")+(T.team.founded?" · Founded "+T.team.founded:"")+(v.name?" · "+esc(v.name)+(v.capacity?" ("+v.capacity.toLocaleString()+")":""):"")+'</div>'+favBtn("team",T.team.id,T.team.name,T.team.logo)+'</div></div></div>'+
+   '<div class="tabs"><button class="chip on" data-tt="recent">Recent</button><button class="chip" data-tt="next">Upcoming</button><button class="chip" data-tt="squad">Squad and coach</button><button class="chip" data-tt="stats">Statistics</button></div><div id="tp2"></div>';
+   const cache={};
+   const load={
+    recent:async()=>list(await rows("/fixtures",{team:id,last:8,timezone:TZ},3600),"No recent matches."),
+    next:async()=>list(await rows("/fixtures",{team:id,next:8,timezone:TZ},3600),"No upcoming matches."),
+    squad:async()=>{const [r,c]=await Promise.all([rows("/players/squads",{team:id},86400),rows("/coachs",{team:id},86400).catch(()=>[])]);const pl=r[0]&&r[0].players||[];return (c[0]?'<p class="note">Coach: '+esc(c[0].name)+"</p>":"")+(pl.length?'<div class="grid">'+pl.map(p=>playerCard({id:p.id,name:p.name,photo:p.photo,nationality:(p.position||"")+(p.number?" · #"+p.number:"")})).join("")+"</div>":empty("No squad data available."))},
+    stats:async()=>{const lg=P.league||"";if(!lg)return empty("Open this team from a competition table, or choose a competition to see team statistics.")+'<div class="tools" style="margin-top:8px">'+leagueSelect("tl")+'<button class="primary" id="tgo">Load</button></div>';
+      const r=(await api("/teams/statistics",{team:id,league:lg,season:P.season||SEASON},21600)).response;if(!r||!r.fixtures)return empty("No statistics for this competition and season.");
+      const s=r;return '<p class="note">'+esc(s.league.name)+" · "+s.league.season+'</p><div class="grid"><div class="card">Played: <b>'+s.fixtures.played.total+"</b><br>Wins: <b>"+s.fixtures.wins.total+"</b> · Draws: <b>"+s.fixtures.draws.total+"</b> · Losses: <b>"+s.fixtures.loses.total+"</b></div><div class=\"card\">Goals for: <b>"+s.goals.for.total.total+"</b><br>Goals against: <b>"+s.goals.against.total.total+"</b></div><div class=\"card\">Clean sheets: <b>"+s.clean_sheet.total+"</b><br>Form: "+esc(s.form||"n/a")+"</div></div>"}};
+   const show=async k=>{const p=$("#tp2");document.querySelectorAll("[data-tt]").forEach(b=>b.classList.toggle("on",b.dataset.tt===k));
+    if(cache[k]!=null){p.innerHTML=cache[k];return}p.innerHTML=skel(2);try{cache[k]=await load[k]();p.innerHTML=cache[k];
+     const g=$("#tgo");if(g)g.onclick=()=>{const q={...P,league:$("#tl").value,tab:"stats"};go(q,true)}}catch(e){p.innerHTML=errBox(e)}};
+   document.querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>show(b.dataset.tt));show(P.tab||"recent");
+  }catch(e){openDlg("Team",errBox(e))}}
+
+async function openPlayer(id){
+  openDlg("Player",skel(2));const season=P.season||SEASON;
+  try{const r=(await rows("/players",{id,season},86400))[0];if(!r){openDlg("Player",empty("No profile for season "+season+". Try another season."));return}
+   const p=r.player;$("#dt").textContent=p.name;
+   $("#dbody").innerHTML='<div class="row"><div class="t"><img class="ph" style="width:84px;height:84px" alt="" src="'+esc(p.photo)+'"><div><h3>'+esc(p.name)+'</h3><div class="note">'+esc(p.nationality||"")+(p.age?" · Age "+p.age:"")+(p.height?" · "+esc(p.height):"")+(p.weight?" · "+esc(p.weight):"")+"</div>"+favBtn("player",p.id,p.name,p.photo)+"</div></div></div>"+
+   (()=>{const y=+season;return '<div class="tabs"><button class="chip" data-player="'+id+'" data-season="'+(y-1)+'">‹ '+(y-1)+'</button><span class="chip on">'+y+'</span><button class="chip" data-player="'+id+'" data-season="'+(y+1)+'">'+(y+1)+' ›</button></div>'})()+r.statistics.map(s=>'<div class="card" style="margin-top:10px"><h3><span class="t"><img class="logo" alt="" src="'+esc(s.team.logo)+'">'+esc(s.team.name)+" · "+esc(s.league.name)+" "+esc(s.league.season)+'</span></h3><div class="note">'+esc(s.games.position||"")+(s.games.number?" · #"+s.games.number:"")+'</div><div class="grid" style="margin-top:8px">'+
+   [["Appearances",s.games?.appearences],["Goals",s.goals?.total],["Assists",s.goals?.assists],["Minutes",s.games?.minutes],["Yellow cards",s.cards?.yellow],["Red cards",s.cards?.red],["Rating",s.games?.rating?(+s.games.rating).toFixed(2):null]].map(x=>'<div><div class="note">'+x[0]+"</div><b>"+(x[1]??"n/a")+"</b></div>").join("")+"</div></div>").join("")+'<p class="note">Season '+esc(season)+". Missing values are shown as n/a because the API did not provide them.</p>";
+  }catch(e){openDlg("Player",errBox(e))}}
+
+/* ===== Global events ===== */
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-retry]"))return route();
+  const fv=e.target.closest("[data-fav]");if(fv){const d=fv.dataset,on=favToggle(d.fav,{id:d.id,name:d.name,logo:d.logo});fv.setAttribute("aria-pressed",on);fv.textContent=favLbl(d.fav,on);return}
+  const b=e.target.closest("[data-go],[data-fx],[data-team],[data-player],[data-lg],[data-country]");if(!b)return;
+  if(b.tagName==="A")e.preventDefault();
+  const d=b.dataset;
+  if(d.fx)return go({...base(),fixture:d.fx});
+  if(d.team)return go({...base(),team:d.team});
+  if(d.player)return go({...base(),player:d.player,season:d.season||SEASON});
+  if(d.lg){closeDlgQuiet();return go({view:"leagues",league:d.lg})}
+  if(d.country){closeDlgQuiet();return go({view:"leagues",country:d.country})}
+  if(d.go){closeDlgQuiet();$("#nav").classList.remove("open");go({view:d.go})}
+});
+const base=()=>{const q={...P};delete q.fixture;delete q.team;delete q.player;return q};
+function closeDlgQuiet(){if(dlg.open){P={};dlg.close()}}
+$("#menuBtn").onclick=e=>{const o=$("#nav").classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
+window.addEventListener("offline",()=>fillStatus());
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f8f8">
+<title>Privacy Settings | NotifyUs</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+:root{
+    --bg:#f8f8f8;
+    --card:#fff;
+    --text:#111;
+    --muted:#777;
+    --border:#e8e8e8;
+    --soft:#f2f2f2;
+    --danger:#d92d20;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Inter,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:14px;
+    min-height:100vh;
+}
+header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    padding:16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+.back{
+    border:0;
+    background:none;
+    color:var(--text);
+    font-size:24px;
+    cursor:pointer;
+}
+.header-title{
+    font-size:18px;
+    font-weight:800;
+}
+main{
+    max-width:650px;
+    margin:auto;
+    padding:20px 15px 50px;
+}
+.intro{margin-bottom:20px}
+.intro h2{
+    font-size:22px;
+    margin-bottom:7px;
+}
+.intro p{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    margin-bottom:16px;
+    overflow:hidden;
+}
+.card-heading{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:17px;
+    border-bottom:1px solid var(--border);
+}
+.card-heading i{font-size:23px}
+.card-heading h3{
+    font-size:15px;
+    font-weight:800;
+}
+.card-body{padding:16px}
+.setting-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:15px 0;
+    border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:0}
+.setting-copy{flex:1;min-width:0}
+.setting-copy strong{
+    display:block;
+    font-size:13px;
+    margin-bottom:5px;
+}
+.setting-copy small{
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.5;
+}
+select,input{
+    font-family:inherit;
+    color:var(--text);
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px;
+    outline:none;
+}
+select{
+    max-width:145px;
+    font-size:11px;
+}
+input{width:100%;font-size:13px}
+select:focus,input:focus{border-color:#777}
+.switch{
+    position:relative;
+    width:44px;
+    height:25px;
+    flex-shrink:0;
+}
+.switch input{display:none}
+.switch span{
+    position:absolute;
+    inset:0;
+    border-radius:30px;
+    background:#bbb;
+    cursor:pointer;
+    transition:.2s;
+}
+.switch span:before{
+    content:"";
+    position:absolute;
+    width:19px;
+    height:19px;
+    top:3px;
+    left:3px;
+    background:white;
+    border-radius:50%;
+    transition:.2s;
+}
+.switch input:checked+span{background:#111}
+.switch input:checked+span:before{
+    transform:translateX(19px);
+}
+.btn{
+    border:0;
+    border-radius:10px;
+    padding:13px 16px;
+    background:#111;
+    color:white;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+.btn:disabled{opacity:.5}
+.btn-outline{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text);
+}
+.btn-danger{background:var(--danger)}
+.full{width:100%;margin-top:13px}
+.form-group{margin-top:15px}
+.form-group label{
+    display:block;
+    font-weight:700;
+    font-size:12px;
+    margin-bottom:8px;
+}
+.blocked-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:13px 0;
+    border-bottom:1px solid var(--border);
+}
+.blocked-email{
+    font-size:12px;
+    overflow-wrap:anywhere;
+    flex:1;
+}
+.empty{
+    color:var(--muted);
+    font-size:12px;
+    padding:12px 0;
+}
+.notice{
+    background:var(--soft);
+    padding:13px;
+    border-radius:10px;
+    font-size:11px;
+    line-height:1.7;
+    color:var(--muted);
+    margin-bottom:13px;
+}
+.policy-link{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    text-decoration:none;
+    color:var(--text);
+    padding:16px;
+}
+.policy-link i{font-size:23px}
+.policy-link div{flex:1}
+.policy-link strong{font-size:13px}
+.policy-link small{
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-top:5px;
+}
+.policy-link .arrow{font-size:18px}
+#loader{
+    position:fixed;
+    inset:0;
+    z-index:200;
+    background:var(--bg);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:13px;
+}
+#loader.hidden{display:none}
+#toast{
+    display:none;
+    position:fixed;
+    z-index:300;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#111;
+    color:white;
+    padding:13px 19px;
+    border-radius:30px;
+    font-size:12px;
+    max-width:90%;
+    text-align:center;
+}
+footer{
+    text-align:center;
+    padding:15px;
+    color:var(--muted);
+    font-size:10px;
+}
+@media(max-width:420px){
+    .setting-row{gap:7px}
+    select{max-width:125px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loader">Loading privacy settings...</div>
+
+<header>
+    <button class="back" onclick="history.back()">
+        <i class="ph ph-arrow-left"></i>
+    </button>
+    <div class="header-title">Privacy Settings</div>
+</header>
+
+<main>
+
+<div class="intro">
+    <h2>Privacy and visibility</h2>
+    <p>
+        You decide what other people can see and how they can
+        interact with you on NotifyUs.
+    </p>
+</div>
+
+<!-- VISIBILITY -->
+<section class="card">
+    <div class="card-heading">
+        <i class="ph ph-eye"></i>
+        <h3>Profile Visibility</h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can view my profile?</strong>
+                <small>Control who can access your profile.</small>
+            </div>
+            <select data-setting="profileVisibility">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can see my phone number?</strong>
+                <small>Control who can view your registered number.</small>
+            </div>
+            <select data-setting="phoneVisibility">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can see my email?</strong>
+                <small>Control who can view your email address.</small>
+            </div>
+            <select data-setting="emailVisibility">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can see my connections?</strong>
+                <small>Control who can view your connections list.</small>
+            </div>
+            <select data-setting="connectionsVisibility">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+    </div>
+</section>
+
+<!-- ACTIVITY VISIBILITY -->
+<section class="card">
+    <div class="card-heading">
+        <i class="ph ph-clock"></i>
+        <h3>Activity Visibility</h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can see my online status?</strong>
+                <small>Control who can know when you are online.</small>
+            </div>
+            <select data-setting="onlineVisibility">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can see my last seen?</strong>
+                <small>Control who can see when you were last active.</small>
+            </div>
+            <select data-setting="lastSeenVisibility">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+    </div>
+</section>
+
+<!-- INTERACTION -->
+<section class="card">
+    <div class="card-heading">
+        <i class="ph ph-users"></i>
+        <h3>Interactions and Discovery</h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can send me messages?</strong>
+                <small>Choose who can initiate a conversation with you.</small>
+            </div>
+            <select data-setting="messagePermission">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can add me to groups?</strong>
+                <small>Control who can add you to groups.</small>
+            </div>
+            <select data-setting="groupPermission">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Who can find me using my phone number?</strong>
+                <small>Control phone-number-based account discovery.</small>
+            </div>
+            <select data-setting="phoneSearchPermission">
+                <option value="everyone">Everyone</option>
+                <option value="connections">Connections</option>
+                <option value="nobody">Nobody</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-copy">
+                <strong>Restrict profile visibility</strong>
+                <small>
+                    When enabled, restrict profile visibility to
+                    people you approve. This takes priority over
+                    the general profile visibility setting.
+                </small>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="restrictProfile">
+                <span></span>
+            </label>
+        </div>
+
+    </div>
+</section>
+
+<!-- SAVE -->
+<button class="btn full" id="savePrivacyBtn">
+    <i class="ph ph-floppy-disk"></i>
+    Save privacy settings
+</button>
+
+<!-- BLOCKED ACCOUNTS -->
+<section class="card" style="margin-top:20px">
+    <div class="card-heading">
+        <i class="ph ph-user-minus"></i>
+        <h3>Blocked Accounts</h3>
+    </div>
+
+    <div class="card-body">
+        <div class="notice">
+            Blocked accounts are managed privately.
+            Blocking someone should prevent them from contacting
+            you or interacting with your account, subject to
+            the platform's enforcement rules.
+        </div>
+
+        <div id="blockedList">
+            <p class="empty">Loading blocked accounts...</p>
+        </div>
+
+        <div class="form-group">
+            <label>Block an account using email</label>
+            <input
+                type="email"
+                id="blockEmail"
+                placeholder="Enter account email"
+            >
+        </div>
+
+        <button class="btn btn-outline full" id="blockAccountBtn">
+            <i class="ph ph-user-minus"></i>
+            Block account
+        </button>
+    </div>
+</section>
+
+<!-- PRIVACY POLICY -->
+<section class="card">
+    <a href="privacy-policy.html" class="policy-link">
+        <i class="ph ph-file-text"></i>
+        <div>
+            <strong>NotifyUs Privacy Policy</strong>
+            <small>Read how NotifyUs collects, uses and protects your information.</small>
+        </div>
+        <i class="ph ph-caret-right arrow"></i>
+    </a>
+</section>
+
+<footer>
+    NotifyUs · Everything in one app.
+</footer>
+
+</main>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import { getAuth,onAuthStateChanged } from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    getDoc,
+    updateDoc,
+    collection,
+    getDocs,
+    addDoc,
+    deleteDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+/* FIREBASE CONFIGURATION */
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let blockedAccounts = [];
+
+function toast(message){
+    const element=$("toast");
+    element.textContent=message;
+    element.style.display="block";
+
+    clearTimeout(window.toastTimeout);
+    window.toastTimeout=setTimeout(()=>{
+        element.style.display="none";
+    },3500);
+}
+
+function escapeHTML(value){
+    return String(value??"").replace(/[&<>"']/g,char=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[char]));
+}
+
+/* AUTHENTICATION */
+onAuthStateChanged(auth,async user=>{
+    if(!user){
+        location.replace("login.html");
+        return;
+    }
+
+    currentUser=user;
+
+    try{
+        await loadPrivacySettings();
+        await loadBlockedAccounts();
+        $("loader").classList.add("hidden");
+    }catch(error){
+        console.error(error);
+        $("loader").textContent="Could not load privacy settings.";
+    }
+});
+
+/* LOAD SETTINGS */
+async function loadPrivacySettings(){
+    const ref=doc(db,"users",currentUser.uid);
+    const snap=await getDoc(ref);
+
+    if(!snap.exists()) return;
+
+    const data=snap.data();
+    const settings=data.privacySettings||{};
+
+    document.querySelectorAll("[data-setting]").forEach(element=>{
+        const key=element.dataset.setting;
+
+        if(settings[key]!==undefined){
+            if(element.type==="checkbox"){
+                element.checked=Boolean(settings[key]);
+            }else{
+                element.value=settings[key];
+            }
+        }
+    });
+}
+
+/* SAVE SETTINGS */
+$("savePrivacyBtn").onclick=async()=>{
+    const settings={};
+
+    document.querySelectorAll("[data-setting]").forEach(element=>{
+        settings[element.dataset.setting]=
+            element.type==="checkbox"
+                ?element.checked
+                :element.value;
+    });
+
+    try{
+        const button=$("savePrivacyBtn");
+        button.disabled=true;
+        button.textContent="Saving...";
+
+        await updateDoc(doc(db,"users",currentUser.uid),{
+            privacySettings:settings,
+            privacySettingsUpdatedAt:serverTimestamp()
+        });
+
+        toast("Your privacy settings have been saved.");
+
+    }catch(error){
+        console.error(error);
+        toast("Unable to save privacy settings.");
+    }finally{
+        $("savePrivacyBtn").disabled=false;
+        $("savePrivacyBtn").innerHTML=
+            '<i class="ph ph-floppy-disk"></i> Save privacy settings';
+    }
+};
+
+/* BLOCKED ACCOUNTS */
+async function loadBlockedAccounts(){
+    const ref=collection(
+        db,
+        "users",
+        currentUser.uid,
+        "blockedAccounts"
+    );
+
+    const snapshot=await getDocs(ref);
+
+    blockedAccounts=snapshot.docs.map(item=>({
+        id:item.id,
+        ...item.data()
+    }));
+
+    renderBlockedAccounts();
+}
+
+function renderBlockedAccounts(){
+    const container=$("blockedList");
+
+    if(!blockedAccounts.length){
+        container.innerHTML=
+            '<p class="empty">You have not blocked any accounts.</p>';
+        return;
+    }
+
+    container.innerHTML=blockedAccounts.map(item=>`
+        <div class="blocked-item">
+            <div class="blocked-email">
+                ${escapeHTML(item.email||"Unknown account")}
+            </div>
+
+            <button
+                class="btn btn-outline"
+                data-unblock="${escapeHTML(item.id)}"
+                style="padding:8px 11px;font-size:11px">
+                Unblock
+            </button>
+        </div>
+    `).join("");
+
+    container.querySelectorAll("[data-unblock]").forEach(button=>{
+        button.onclick=async()=>{
+            const id=button.dataset.unblock;
+
+            try{
+                await deleteDoc(doc(
+                    db,
+                    "users",
+                    currentUser.uid,
+                    "blockedAccounts",
+                    id
+                ));
+
+                await loadBlockedAccounts();
+                toast("Account unblocked.");
+
+            }catch(error){
+                console.error(error);
+                toast("Could not unblock account.");
+            }
+        };
+    });
+}
+
+/* BLOCK ACCOUNT */
+$("blockAccountBtn").onclick=async()=>{
+    const email=$("blockEmail").value.trim().toLowerCase();
+
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        toast("Enter a valid email address.");
+        return;
+    }
+
+    if(email===currentUser.email?.toLowerCase()){
+        toast("You cannot block your own account.");
+        return;
+    }
+
+    if(blockedAccounts.some(item=>
+        (item.email||"").toLowerCase()===email
+    )){
+        toast("This account is already blocked.");
+        return;
+    }
+
+    try{
+        $("blockAccountBtn").disabled=true;
+
+        await addDoc(
+            collection(
+                db,
+                "users",
+                currentUser.uid,
+                "blockedAccounts"
+            ),
+            {
+                email:email,
+                createdAt:serverTimestamp()
+            }
+        );
+
+        $("blockEmail").value="";
+        await loadBlockedAccounts();
+
+        toast("Account blocked successfully.");
+
+    }catch(error){
+        console.error(error);
+        toast("Could not block this account.");
+    }finally{
+        $("blockAccountBtn").disabled=false;
+    }
+};
+
+</script>
+
+</body>
+</html>

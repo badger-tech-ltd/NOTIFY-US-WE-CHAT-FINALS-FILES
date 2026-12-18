@@ -1,0 +1,1718 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10284b">
+<title>NotifyUs Trivia Quiz</title>
+
+<style>
+:root {
+    --primary:#1769e0;
+    --primary-dark:#1054bd;
+    --navy:#10284b;
+    --bg:#f4f7fc;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#788397;
+    --border:#e6eaf1;
+    --green:#16834a;
+    --red:#d93636;
+    --gold:#e9a528;
+    --radius:17px;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+button,select {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+.header {
+    background:var(--navy);
+    color:white;
+    padding:17px 18px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 3px 12px rgba(0,0,0,.12);
+}
+
+.header-inner {
+    max-width:1050px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.brand {
+    font-size:20px;
+    font-weight:800;
+}
+
+.brand small {
+    display:block;
+    font-size:11px;
+    font-weight:400;
+    opacity:.7;
+    margin-top:3px;
+}
+
+.header-badge {
+    background:rgba(255,255,255,.13);
+    padding:8px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.container {
+    width:100%;
+    max-width:950px;
+    padding:22px 15px 50px;
+    margin:auto;
+}
+
+.hero {
+    background:linear-gradient(135deg,#10284b,#1769e0);
+    border-radius:22px;
+    padding:25px;
+    color:white;
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+}
+
+.hero:after {
+    content:"?";
+    position:absolute;
+    right:20px;
+    top:-30px;
+    font-size:170px;
+    font-weight:900;
+    opacity:.08;
+}
+
+.hero h1 {
+    font-size:27px;
+    margin-bottom:9px;
+}
+
+.hero p {
+    font-size:14px;
+    line-height:1.6;
+    max-width:570px;
+    opacity:.9;
+}
+
+.hero-stats {
+    display:flex;
+    gap:25px;
+    margin-top:20px;
+}
+
+.hero-stat strong {
+    display:block;
+    font-size:20px;
+}
+
+.hero-stat span {
+    font-size:11px;
+    opacity:.8;
+}
+
+.section {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:19px;
+    margin-bottom:17px;
+    box-shadow:0 3px 12px rgba(15,35,70,.035);
+}
+
+.section-title {
+    font-size:17px;
+    font-weight:800;
+    margin-bottom:15px;
+}
+
+.section-description {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+    margin-top:-8px;
+    margin-bottom:16px;
+}
+
+.settings-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+
+.field label {
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.field select {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:white;
+    color:var(--text);
+    outline:none;
+}
+
+.mode-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    margin-top:16px;
+}
+
+.mode-option {
+    border:1px solid var(--border);
+    background:white;
+    border-radius:12px;
+    padding:13px 8px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.mode-option.active {
+    border:2px solid var(--primary);
+    background:#eff5ff;
+    color:var(--primary);
+}
+
+.mode-option strong {
+    display:block;
+    font-size:13px;
+}
+
+.mode-option span {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-top:5px;
+    line-height:1.4;
+}
+
+.button {
+    border:none;
+    background:var(--primary);
+    color:white;
+    border-radius:11px;
+    padding:13px 18px;
+    font-weight:700;
+    font-size:14px;
+    transition:.2s;
+}
+
+.button:hover {
+    background:var(--primary-dark);
+}
+
+.button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.button.secondary {
+    background:#edf2fa;
+    color:var(--text);
+}
+
+.button.outline {
+    background:white;
+    color:var(--primary);
+    border:1px solid var(--primary);
+}
+
+.button.danger {
+    background:#fff0f0;
+    color:var(--red);
+}
+
+.button.full {
+    width:100%;
+}
+
+.button-row {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:17px;
+}
+
+.daily-card {
+    background:#fffaf0;
+    border:1px solid #f2e4c1;
+    border-radius:14px;
+    padding:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+
+.daily-card h3 {
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+.daily-card p {
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+}
+
+.daily-icon {
+    font-size:30px;
+}
+
+.hidden {
+    display:none !important;
+}
+
+/* GAME */
+
+.game-top {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    align-items:center;
+    margin-bottom:17px;
+}
+
+.game-stat {
+    background:#f2f6fc;
+    padding:10px 13px;
+    border-radius:10px;
+    font-size:12px;
+    flex:1;
+}
+
+.game-stat strong {
+    display:block;
+    font-size:17px;
+    margin-top:4px;
+}
+
+.progress-track {
+    width:100%;
+    height:7px;
+    border-radius:20px;
+    background:#e9edf4;
+    overflow:hidden;
+    margin-bottom:19px;
+}
+
+.progress-fill {
+    height:100%;
+    width:0;
+    background:var(--primary);
+    transition:width .3s;
+}
+
+.question-label {
+    color:var(--primary);
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:11px;
+}
+
+.question {
+    font-size:20px;
+    line-height:1.5;
+    font-weight:750;
+    margin-bottom:21px;
+}
+
+.answers {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:11px;
+}
+
+.answer {
+    text-align:left;
+    background:white;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:15px;
+    font-size:13px;
+    line-height:1.5;
+    color:var(--text);
+    min-height:65px;
+}
+
+.answer:hover:not(:disabled) {
+    border-color:var(--primary);
+    background:#f4f8ff;
+}
+
+.answer.correct {
+    border-color:var(--green);
+    background:#eaf8ef;
+    color:#126b3c;
+}
+
+.answer.wrong {
+    border-color:var(--red);
+    background:#fff0f0;
+    color:#a62020;
+}
+
+.answer:disabled {
+    cursor:default;
+}
+
+.feedback {
+    padding:14px;
+    border-radius:11px;
+    margin-top:16px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.feedback.correct {
+    background:#eaf8ef;
+    color:#126b3c;
+}
+
+.feedback.wrong {
+    background:#fff0f0;
+    color:#a62020;
+}
+
+.timer {
+    font-weight:800;
+    color:var(--primary);
+}
+
+.timer.warning {
+    color:var(--red);
+}
+
+.game-controls {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:19px;
+    flex-wrap:wrap;
+}
+
+.game-controls button {
+    flex:1;
+}
+
+.results {
+    text-align:center;
+}
+
+.result-icon {
+    font-size:55px;
+    margin:5px 0 12px;
+}
+
+.result-score {
+    font-size:43px;
+    font-weight:900;
+    color:var(--primary);
+    margin:10px 0;
+}
+
+.result-message {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+}
+
+.result-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin:23px 0;
+}
+
+.result-box {
+    background:#f2f6fc;
+    padding:14px 7px;
+    border-radius:12px;
+}
+
+.result-box strong {
+    display:block;
+    font-size:19px;
+}
+
+.result-box span {
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-top:5px;
+}
+
+.leader-row {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--border);
+}
+
+.leader-row:last-child {
+    border:0;
+}
+
+.rank {
+    width:30px;
+    height:30px;
+    display:grid;
+    place-items:center;
+    background:#edf2fa;
+    border-radius:50%;
+    font-weight:800;
+    font-size:12px;
+}
+
+.leader-name {
+    flex:1;
+    font-size:13px;
+    font-weight:700;
+}
+
+.leader-score {
+    font-size:13px;
+    font-weight:800;
+    color:var(--primary);
+}
+
+.notice {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+    padding:12px;
+    background:#f5f7fb;
+    border-radius:10px;
+    margin-top:14px;
+}
+
+.status {
+    font-size:12px;
+    color:var(--muted);
+    margin-top:10px;
+}
+
+.footer {
+    text-align:center;
+    padding:20px 10px;
+    color:var(--muted);
+    font-size:11px;
+}
+
+@media(max-width:550px) {
+    .container {
+        padding:15px 11px 35px;
+    }
+
+    .hero {
+        padding:21px;
+    }
+
+    .hero h1 {
+        font-size:23px;
+    }
+
+    .section {
+        padding:15px;
+    }
+
+    .settings-grid {
+        grid-template-columns:1fr;
+    }
+
+    .mode-grid {
+        gap:6px;
+    }
+
+    .mode-option {
+        padding:12px 5px;
+    }
+
+    .mode-option strong {
+        font-size:11px;
+    }
+
+    .mode-option span {
+        font-size:9px;
+    }
+
+    .answers {
+        grid-template-columns:1fr;
+    }
+
+    .question {
+        font-size:18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            NotifyUs
+            <small>Trivia Quiz · Campus Edition</small>
+        </div>
+        <div class="header-badge" id="userStatus">
+            Guest player
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h1>Test Your Knowledge 🧠</h1>
+        <p>
+            Challenge your brain, compete with other students,
+            earn points and become a NotifyUs Trivia Champion.
+        </p>
+
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <strong id="totalPlayed">0</strong>
+                <span>Games played on this device</span>
+            </div>
+            <div class="hero-stat">
+                <strong id="bestScore">0</strong>
+                <span>Personal best</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="section" id="setupSection">
+        <h2 class="section-title">Configure your challenge</h2>
+        <p class="section-description">
+            Choose your preferred quiz settings before starting.
+        </p>
+
+        <div class="settings-grid">
+
+            <div class="field">
+                <label for="category">Quiz category</label>
+                <select id="category">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="difficulty">Difficulty</label>
+                <select id="difficulty">
+                    <option value="any">Mixed difficulty</option>
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="amount">Number of questions</label>
+                <select id="amount">
+                    <option value="5">5 questions</option>
+                    <option value="10" selected>10 questions</option>
+                    <option value="15">15 questions</option>
+                    <option value="20">20 questions</option>
+                    <option value="25">25 questions</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="questionType">Question format</label>
+                <select id="questionType">
+                    <option value="any">Mixed questions</option>
+                    <option value="multiple">Multiple choice</option>
+                    <option value="boolean">True or False</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div style="margin-top:19px">
+            <label style="font-size:12px;font-weight:700">
+                Select game mode
+            </label>
+
+            <div class="mode-grid">
+
+                <div class="mode-option active" data-mode="practice">
+                    <strong>📚 Practice</strong>
+                    <span>No time pressure</span>
+                </div>
+
+                <div class="mode-option" data-mode="timed">
+                    <strong>⏱ Timed</strong>
+                    <span>20 seconds per question</span>
+                </div>
+
+                <div class="mode-option" data-mode="daily">
+                    <strong>🔥 Daily</strong>
+                    <span>One daily challenge</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button class="button full" id="startButton">
+                Start Quiz →
+            </button>
+        </div>
+
+        <div class="status" id="setupStatus"></div>
+
+    </section>
+
+    <!-- DAILY CHALLENGE -->
+    <section class="section">
+        <div class="daily-card">
+            <div>
+                <h3>🔥 Daily Brain Challenge</h3>
+                <p>
+                    Challenge yourself every day.
+                    Build your knowledge and improve your personal record.
+                </p>
+                <button class="button outline"
+                        style="margin-top:12px"
+                        id="dailyButton">
+                    Play today's challenge
+                </button>
+            </div>
+            <div class="daily-icon">🏆</div>
+        </div>
+    </section>
+
+    <!-- GAME -->
+    <section class="section hidden" id="gameSection">
+
+        <div class="game-top">
+            <div class="game-stat">
+                Question
+                <strong id="questionCounter">1 / 10</strong>
+            </div>
+
+            <div class="game-stat">
+                Current score
+                <strong id="currentScore">0</strong>
+            </div>
+
+            <div class="game-stat">
+                <span id="timerLabel">Timer</span>
+                <strong class="timer" id="timerDisplay">--</strong>
+            </div>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-label" id="questionCategory">
+            GENERAL KNOWLEDGE
+        </div>
+
+        <div class="question" id="questionText">
+            Loading question...
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback hidden" id="feedback"></div>
+
+        <div class="game-controls">
+            <button class="button secondary" id="quitButton">
+                Quit quiz
+            </button>
+
+            <button class="button" id="nextButton" disabled>
+                Next question →
+            </button>
+        </div>
+
+    </section>
+
+    <!-- RESULTS -->
+    <section class="section hidden" id="resultsSection">
+
+        <div class="results">
+            <div class="result-icon" id="resultIcon">🏆</div>
+            <h2 id="resultTitle">Quiz completed!</h2>
+
+            <div class="result-score" id="finalScore">0</div>
+            <p class="result-message" id="resultMessage">
+                Well done!
+            </p>
+
+            <div class="result-grid">
+                <div class="result-box">
+                    <strong id="correctCount">0</strong>
+                    <span>Correct</span>
+                </div>
+
+                <div class="result-box">
+                    <strong id="wrongCount">0</strong>
+                    <span>Incorrect</span>
+                </div>
+
+                <div class="result-box">
+                    <strong id="accuracy">0%</strong>
+                    <span>Accuracy</span>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="button full" id="playAgainButton">
+                    Play again
+                </button>
+
+                <button class="button secondary full" id="backButton">
+                    Back to quiz settings
+                </button>
+            </div>
+        </div>
+
+        <div class="notice" id="saveStatus">
+            Your result will be saved when possible.
+        </div>
+
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section class="section">
+        <h2 class="section-title">🏆 Top Trivia Players</h2>
+        <p class="section-description">
+            Highest-scoring recorded quiz attempts.
+        </p>
+
+        <div id="leaderboard">
+            <div class="status">Loading leaderboard...</div>
+        </div>
+
+        <button class="button outline full"
+                style="margin-top:15px"
+                id="refreshLeaderboard">
+            Refresh leaderboard
+        </button>
+
+        <div class="notice">
+            The leaderboard displays recorded attempts, not necessarily
+            each student's best score. Campus-wide rankings depend on
+            Firebase read permissions and the availability of saved results.
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">How scoring works</h2>
+
+        <div class="leader-row">
+            <span>🟢</span>
+            <div class="leader-name">Easy correct answer</div>
+            <div class="leader-score">10 XP</div>
+        </div>
+
+        <div class="leader-row">
+            <span>🟡</span>
+            <div class="leader-name">Medium correct answer</div>
+            <div class="leader-score">15 XP</div>
+        </div>
+
+        <div class="leader-row">
+            <span>🔴</span>
+            <div class="leader-name">Hard correct answer</div>
+            <div class="leader-score">20 XP</div>
+        </div>
+
+        <div class="leader-row">
+            <span>🔥</span>
+            <div class="leader-name">Three or more consecutive correct answers</div>
+            <div class="leader-score">+5 XP</div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    NotifyUs We Chat · Everything in one app.
+</footer>
+
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+
+/* =========================================
+   FIREBASE CONFIGURATION
+========================================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+let db = null;
+let auth = null;
+let firebaseReady = false;
+let currentUser = null;
+
+try {
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
+    auth = firebase.auth();
+    db = firebase.firestore();
+    firebaseReady = true;
+
+    auth.onAuthStateChanged(user => {
+        currentUser = user;
+
+        document.getElementById("userStatus").textContent =
+            user ? "Signed in" : "Guest player";
+    });
+
+} catch (error) {
+    console.warn("Firebase unavailable. Local play remains available.", error);
+}
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const setupSection = $("setupSection");
+const gameSection = $("gameSection");
+const resultsSection = $("resultsSection");
+
+const categorySelect = $("category");
+const difficultySelect = $("difficulty");
+const amountSelect = $("amount");
+const typeSelect = $("questionType");
+
+let selectedMode = "practice";
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let correctAnswers = 0;
+let wrongAnswers = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+let remainingTime = 20;
+let timerInterval = null;
+let gameActive = false;
+let gameSettings = {};
+let sessionId = null;
+let dailyChallenge = false;
+
+
+/* =========================================
+   LOCAL RECORDS
+========================================= */
+
+const STORAGE_KEY = "notifyus_trivia_records_v1";
+
+function getLocalRecords() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            games: 0,
+            best: 0,
+            history: []
+        };
+    } catch {
+        return {games:0,best:0,history:[]};
+    }
+}
+
+function saveLocalResult(result) {
+    const records = getLocalRecords();
+
+    records.games++;
+    records.best = Math.max(records.best, result.score);
+    records.history.unshift(result);
+    records.history = records.history.slice(0,30);
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+    updateLocalStats();
+}
+
+function updateLocalStats() {
+    const records = getLocalRecords();
+
+    $("totalPlayed").textContent = records.games;
+    $("bestScore").textContent = records.best;
+}
+
+updateLocalStats();
+
+
+/* =========================================
+   LOAD CATEGORIES
+========================================= */
+
+async function loadCategories() {
+    $("setupStatus").textContent = "Loading quiz categories...";
+
+    try {
+        const response = await fetch(
+            "https://opentdb.com/api_category.php"
+        );
+
+        if (!response.ok) throw new Error("Category request failed");
+
+        const data = await response.json();
+
+        data.trivia_categories.forEach(category => {
+            const option = document.createElement("option");
+            option.value = category.id;
+            option.textContent = category.name;
+            categorySelect.appendChild(option);
+        });
+
+        $("setupStatus").textContent = "Quiz categories are ready.";
+
+    } catch (error) {
+        console.warn(error);
+
+        $("setupStatus").textContent =
+            "Categories could not load. You can still play all-category quizzes.";
+    }
+}
+
+loadCategories();
+
+
+/* =========================================
+   MODE SELECTION
+========================================= */
+
+document.querySelectorAll(".mode-option").forEach(option => {
+    option.addEventListener("click", () => {
+
+        document.querySelectorAll(".mode-option").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        option.classList.add("active");
+        selectedMode = option.dataset.mode;
+
+    });
+});
+
+
+/* =========================================
+   DAILY CHALLENGE SETTINGS
+========================================= */
+
+function getTodayKey() {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth()+1).padStart(2,"0");
+    const day = String(now.getDate()).padStart(2,"0");
+
+    return `${year}-${month}-${day}`;
+}
+
+$("dailyButton").addEventListener("click", () => {
+
+    selectedMode = "daily";
+
+    document.querySelectorAll(".mode-option").forEach(option => {
+        option.classList.toggle(
+            "active",
+            option.dataset.mode === "daily"
+        );
+    });
+
+    categorySelect.value = "";
+    difficultySelect.value = "medium";
+    amountSelect.value = "10";
+    typeSelect.value = "any";
+
+    startQuiz();
+});
+
+
+/* =========================================
+   DECODE API HTML ENTITIES
+========================================= */
+
+function decodeHTML(value) {
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = value;
+    return textarea.value;
+}
+
+function shuffleArray(array) {
+    const copy = [...array];
+
+    for (let i=copy.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [copy[i],copy[j]] = [copy[j],copy[i]];
+    }
+
+    return copy;
+}
+
+
+/* =========================================
+   FETCH QUESTIONS
+========================================= */
+
+async function fetchQuestions() {
+
+    const amount = Number(amountSelect.value);
+    const category = categorySelect.value;
+    const difficulty = difficultySelect.value;
+    const type = typeSelect.value;
+
+    const params = new URLSearchParams();
+
+    params.set("amount", amount);
+    params.set("encode", "url3986");
+
+    if (category) params.set("category", category);
+    if (difficulty !== "any") params.set("difficulty", difficulty);
+    if (type !== "any") params.set("type", type);
+
+    const url =
+        "https://opentdb.com/api.php?" + params.toString();
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Unable to connect to the quiz service.");
+    }
+
+    const data = await response.json();
+
+    if (data.response_code === 1) {
+        throw new Error(
+            "Not enough questions are available for those settings. Try another category or fewer questions."
+        );
+    }
+
+    if (data.response_code === 5) {
+        throw new Error("The quiz service is temporarily rate-limited. Please wait a few seconds.");
+    }
+
+    if (data.response_code !== 0 || !data.results?.length) {
+        throw new Error("No questions were returned. Please try again.");
+    }
+
+    return data.results.map(item => ({
+        category: decodeHTML(item.category),
+        difficulty: item.difficulty,
+        type: item.type,
+        question: decodeHTML(item.question),
+        correct: decodeHTML(item.correct_answer),
+        answers: shuffleArray([
+            decodeHTML(item.correct_answer),
+            ...item.incorrect_answers.map(decodeHTML)
+        ])
+    }));
+}
+
+
+/* =========================================
+   START QUIZ
+========================================= */
+
+$("startButton").addEventListener("click", startQuiz);
+
+async function startQuiz() {
+
+    clearInterval(timerInterval);
+
+    const startButton = $("startButton");
+
+    startButton.disabled = true;
+    startButton.textContent = "Loading questions...";
+
+    gameSettings = {
+        category: categorySelect.value,
+        difficulty: difficultySelect.value,
+        amount: Number(amountSelect.value),
+        type: typeSelect.value,
+        mode: selectedMode
+    };
+
+    try {
+
+        questions = await fetchQuestions();
+
+        currentIndex = 0;
+        score = 0;
+        correctAnswers = 0;
+        wrongAnswers = 0;
+        streak = 0;
+        bestStreak = 0;
+        answered = false;
+        gameActive = true;
+        dailyChallenge = selectedMode === "daily";
+        sessionId = "quiz_" + Date.now();
+
+        setupSection.classList.add("hidden");
+        resultsSection.classList.add("hidden");
+        gameSection.classList.remove("hidden");
+
+        renderQuestion();
+
+        window.scrollTo({top:0,behavior:"smooth"});
+
+    } catch (error) {
+
+        alert(error.message || "Unable to start quiz.");
+
+    } finally {
+
+        startButton.disabled = false;
+        startButton.textContent = "Start Quiz →";
+
+    }
+}
+
+
+/* =========================================
+   QUESTION RENDERING
+========================================= */
+
+function renderQuestion() {
+
+    clearInterval(timerInterval);
+
+    if (currentIndex >= questions.length) {
+        finishQuiz();
+        return;
+    }
+
+    answered = false;
+
+    const item = questions[currentIndex];
+
+    $("questionCounter").textContent =
+        `${currentIndex+1} / ${questions.length}`;
+
+    $("currentScore").textContent = score;
+
+    $("progressFill").style.width =
+        `${(currentIndex/questions.length)*100}%`;
+
+    $("questionCategory").textContent =
+        `${item.category.toUpperCase()} · ${item.difficulty.toUpperCase()}`;
+
+    $("questionText").textContent = item.question;
+
+    $("answers").innerHTML = "";
+
+    $("feedback").className = "feedback hidden";
+    $("feedback").textContent = "";
+
+    $("nextButton").disabled = true;
+
+    item.answers.forEach((answer,index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.textContent =
+            `${String.fromCharCode(65+index)}. ${answer}`;
+
+        button.addEventListener("click", () => {
+            chooseAnswer(button,answer);
+        });
+
+        $("answers").appendChild(button);
+
+    });
+
+    if (selectedMode === "timed" || selectedMode === "daily") {
+
+        remainingTime = 20;
+
+        $("timerLabel").textContent = "Time left";
+        $("timerDisplay").textContent = "20s";
+        $("timerDisplay").classList.remove("warning");
+
+        timerInterval = setInterval(() => {
+
+            remainingTime--;
+
+            $("timerDisplay").textContent =
+                `${remainingTime}s`;
+
+            if (remainingTime <= 5) {
+                $("timerDisplay").classList.add("warning");
+            }
+
+            if (remainingTime <= 0) {
+
+                clearInterval(timerInterval);
+
+                if (!answered) {
+                    timeExpired();
+                }
+
+            }
+
+        },1000);
+
+    } else {
+
+        $("timerLabel").textContent = "Mode";
+        $("timerDisplay").textContent = "Practice";
+        $("timerDisplay").classList.remove("warning");
+
+    }
+
+}
+
+
+/* =========================================
+   SCORING
+========================================= */
+
+function getQuestionPoints(item) {
+
+    if (item.difficulty === "easy") return 10;
+    if (item.difficulty === "medium") return 15;
+    if (item.difficulty === "hard") return 20;
+
+    return 10;
+}
+
+
+/* =========================================
+   SELECT ANSWER
+========================================= */
+
+function chooseAnswer(button,answer) {
+
+    if (answered || !gameActive) return;
+
+    answered = true;
+    clearInterval(timerInterval);
+
+    const item = questions[currentIndex];
+
+    const isCorrect = answer === item.correct;
+
+    const answerButtons =
+        [...document.querySelectorAll(".answer")];
+
+    answerButtons.forEach(btn => {
+
+        btn.disabled = true;
+
+        const buttonAnswer =
+            btn.textContent.substring(3);
+
+        if (buttonAnswer === item.correct) {
+            btn.classList.add("correct");
+        }
+
+    });
+
+    if (isCorrect) {
+
+        correctAnswers++;
+        streak++;
+        bestStreak = Math.max(bestStreak,streak);
+
+        let points = getQuestionPoints(item);
+
+        if (streak >= 3) points += 5;
+
+        score += points;
+
+        $("feedback").className = "feedback correct";
+        $("feedback").textContent =
+            `Correct! +${points} XP. ${streak>=3?"🔥 Streak bonus included!":""}`;
+
+    } else {
+
+        wrongAnswers++;
+        streak = 0;
+
+        button.classList.add("wrong");
+
+        $("feedback").className = "feedback wrong";
+        $("feedback").textContent =
+            `Incorrect. The correct answer is: ${item.correct}`;
+
+    }
+
+    $("feedback").classList.remove("hidden");
+
+    $("currentScore").textContent = score;
+    $("nextButton").disabled = false;
+
+    $("nextButton").textContent =
+        currentIndex === questions.length-1
+            ? "View results →"
+            : "Next question →";
+
+}
+
+
+/* =========================================
+   TIME EXPIRED
+========================================= */
+
+function timeExpired() {
+
+    if (answered || !gameActive) return;
+
+    answered = true;
+    wrongAnswers++;
+    streak = 0;
+
+    const item = questions[currentIndex];
+
+    document.querySelectorAll(".answer").forEach(button => {
+
+        button.disabled = true;
+
+        if (button.textContent.substring(3) === item.correct) {
+            button.classList.add("correct");
+        }
+
+    });
+
+    $("feedback").className = "feedback wrong";
+    $("feedback").textContent =
+        `Time is up! The correct answer is: ${item.correct}`;
+
+    $("nextButton").disabled = false;
+    $("nextButton").textContent =
+        currentIndex === questions.length-1
+            ? "View results →"
+            : "Next question →";
+
+}
+
+
+/* =========================================
+   NEXT QUESTION
+========================================= */
+
+$("nextButton").addEventListener("click", () => {
+
+    if (!answered) return;
+
+    currentIndex++;
+
+    renderQuestion();
+
+});
+
+
+/* =========================================
+   QUIT QUIZ
+========================================= */
+
+$("quitButton").addEventListener("click", () => {
+
+    if (!confirm("Are you sure you want to quit this quiz? Your unfinished score will not be submitted.")) {
+        return;
+    }
+
+    clearInterval(timerInterval);
+    gameActive = false;
+
+    gameSection.classList.add("hidden");
+    setupSection.classList.remove("hidden");
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+});
+
+
+/* =========================================
+   FINISH QUIZ
+========================================= */
+
+async function finishQuiz() {
+
+    clearInterval(timerInterval);
+    gameActive = false;
+
+    gameSection.classList.add("hidden");
+    resultsSection.classList.remove("hidden");
+
+    const total = questions.length;
+    const accuracy = total
+        ? Math.round((correctAnswers/total)*100)
+        : 0;
+
+    let icon = "🎯";
+    let title = "Keep practising!";
+    let message = "Every challenge makes you better.";
+
+    if (accuracy >= 90) {
+        icon = "🏆";
+        title = "Outstanding!";
+        message = "You are a true trivia champion!";
+    } else if (accuracy >= 70) {
+        icon = "🥇";
+        title = "Excellent performance!";
+        message = "You have demonstrated great knowledge.";
+    } else if (accuracy >= 50) {
+        icon = "👏";
+        title = "Good effort!";
+        message = "Keep going. You are improving.";
+    }
+
+    $("resultIcon").textContent = icon;
+    $("resultTitle").textContent = title;
+    $("resultMessage").textContent = message;
+    $("finalScore").textContent = score + " XP";
+
+    $("correctCount").textContent = correctAnswers;
+    $("wrongCount").textContent = wrongAnswers;
+    $("accuracy").textContent = accuracy + "%";
+
+    const result = {
+        score,
+        correct:correctAnswers,
+        wrong:wrongAnswers,
+        total,
+        accuracy,
+        mode:selectedMode,
+        category:gameSettings.category || "All categories",
+        difficulty:gameSettings.difficulty,
+        createdAt:new Date().toISOString()
+    };
+
+    saveLocalResult(result);
+
+    $("saveStatus").textContent =
+        "Your result has been saved on this device.";
+
+    await saveFirebaseResult(result);
+
+    $("progressFill").style.width = "100%";
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+
+/* =========================================
+   SAVE RESULT TO FIRESTORE
+========================================= */
+
+async function saveFirebaseResult(result) {
+
+    if (!firebaseReady || !currentUser || !db) {
+        $("saveStatus").textContent =
+            "Your result is saved locally. Sign in to NotifyUs to submit it to the campus leaderboard.";
+        return;
+    }
+
+    try {
+
+        const userSnapshot = await db
+            .collection("users")
+            .doc(currentUser.uid)
+            .get();
+
+        const userData = userSnapshot.exists
+            ? userSnapshot.data()
+            : {};
+
+        const displayName =
+            userData.fullName ||
+            userData.name ||
+            currentUser.displayName ||
+            "NotifyUs Student";
+
+        const payload = {
+            userId:currentUser.uid,
+            playerName:displayName,
+            score:result.score,
+            correct:result.correct,
+            wrong:result.wrong,
+            total:result.total,
+            accuracy:result.accuracy,
+            mode:result.mode,
+            category:result.category,
+            difficulty:result.difficulty,
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        await db.collection("quizResults").add(payload);
+
+        $("saveStatus").textContent =
+            "✓ Your result has been submitted to the NotifyUs leaderboard.";
+
+        loadLeaderboard();
+
+    } catch (error) {
+
+        console.error("Quiz result save failed:",error);
+
+        $("saveStatus").textContent =
+            "Your result is saved locally, but Firebase submission failed. Check your Firestore rules and internet connection.";
+
+    }
+
+}
+
+
+/* =========================================
+   LEADERBOARD
+========================================= */
+
+async function loadLeaderboard() {
+
+    const container = $("leaderboard");
+
+    container.innerHTML =
+        '<div class="status">Loading leaderboard...</div>';
+
+    if (!firebaseReady || !db) {
+
+        container.innerHTML =
+            '<div class="status">Leaderboard is unavailable. Firebase connection is required.</div>';
+
+        return;
+    }
+
+    try {
+
+        const snapshot = await db
+            .collection("quizResults")
+            .orderBy("score","desc")
+            .limit(10)
+            .get();
+
+        if (snapshot.empty) {
+
+            container.innerHTML =
+                '<div class="status">No quiz results yet. Be the first to compete!</div>';
+
+            return;
+        }
+
+        container.innerHTML = "";
+
+        snapshot.docs.forEach((document,index) => {
+
+            const item = document.data();
+
+            const row = document.createElement("div");
+            row.className = "leader-row";
+
+            const rank = document.createElement("div");
+            rank.className = "rank";
+            rank.textContent = index+1;
+
+            const name = document.createElement("div");
+            name.className = "leader-name";
+            name.textContent = item.playerName || "NotifyUs Student";
+
+            const points = document.createElement("div");
+            points.className = "leader-score";
+            points.textContent = `${Number(item.score)||0} XP`;
+
+            row.append(rank,name,points);
+            container.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        console.error("Leaderboard error:",error);
+
+        container.innerHTML =
+            '<div class="status">Unable to load leaderboard. Check Firestore permissions.</div>';
+
+    }
+
+}
+
+$("refreshLeaderboard").addEventListener(
+    "click",
+    loadLeaderboard
+);
+
+loadLeaderboard();
+
+
+/* =========================================
+   RESULTS BUTTONS
+========================================= */
+
+$("playAgainButton").addEventListener("click", () => {
+    startQuiz();
+});
+
+$("backButton").addEventListener("click", () => {
+
+    resultsSection.classList.add("hidden");
+    setupSection.classList.remove("hidden");
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+});
+
+
+/* =========================================
+   CLEAN UP
+========================================= */
+
+window.addEventListener("beforeunload", () => {
+    clearInterval(timerInterval);
+});
+
+</script>
+
+</body>
+</html>

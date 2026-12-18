@@ -1,0 +1,3447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Events | NotifyUs We Chat</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<!-- QR generation and scanning -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+:root {
+    --blue:#1877f2;
+    --blue-dark:#0866d9;
+    --bg:#f5f7fa;
+    --white:#fff;
+    --text:#17191c;
+    --muted:#737b87;
+    --border:#e5e8ed;
+    --green:#16834a;
+    --red:#d93636;
+    --orange:#e58b22;
+    --shadow:0 2px 12px rgba(0,0,0,.045);
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    font-family:Inter,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:85px;
+}
+
+button,input,textarea,select {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+a {
+    color:inherit;
+    text-decoration:none;
+}
+
+header {
+    position:sticky;
+    top:0;
+    z-index:50;
+    height:62px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 16px;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+}
+
+.back {
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    background:#f1f3f5;
+}
+
+.brand {
+    font-size:17px;
+    font-weight:800;
+    flex:1;
+}
+
+.brand span {
+    color:var(--blue);
+}
+
+.header-action {
+    border:0;
+    background:var(--blue);
+    color:#fff;
+    border-radius:22px;
+    padding:10px 15px;
+    font-size:12px;
+    font-weight:800;
+}
+
+main {
+    width:100%;
+    max-width:1050px;
+    margin:auto;
+    padding:16px;
+}
+
+nav {
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    padding:12px 16px;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    scrollbar-width:none;
+}
+
+nav::-webkit-scrollbar {
+    display:none;
+}
+
+nav button {
+    flex-shrink:0;
+    border:0;
+    background:#f2f4f7;
+    color:#555e69;
+    border-radius:22px;
+    padding:9px 15px;
+    font-size:12px;
+    font-weight:700;
+}
+
+nav button.active {
+    background:#17191c;
+    color:#fff;
+}
+
+.page {
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.hero {
+    border-radius:20px;
+    padding:25px 20px;
+    background:linear-gradient(120deg,#092c65,#1877f2);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+}
+
+.hero:after {
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    border:35px solid rgba(255,255,255,.08);
+    border-radius:50%;
+    right:-35px;
+    top:-45px;
+}
+
+.hero h2 {
+    font-size:25px;
+    font-weight:800;
+    margin-bottom:8px;
+    position:relative;
+    z-index:1;
+}
+
+.hero p {
+    font-size:12px;
+    line-height:1.7;
+    opacity:.9;
+    max-width:550px;
+    position:relative;
+    z-index:1;
+}
+
+.hero button {
+    margin-top:17px;
+    background:#fff;
+    color:#135fc5;
+    border:0;
+    padding:11px 16px;
+    border-radius:25px;
+    font-weight:800;
+    font-size:12px;
+    position:relative;
+    z-index:1;
+}
+
+.section-title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+.section-title h3 {
+    font-size:15px;
+    font-weight:800;
+}
+
+.section-title small {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.searchbar {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.searchbar input,
+.searchbar select {
+    min-width:0;
+    flex:1;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:11px;
+    background:#fff;
+    font-size:12px;
+    outline:none;
+}
+
+.searchbar input:focus,
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+    border-color:var(--blue);
+}
+
+.filters {
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    padding:2px 0 5px;
+}
+
+.filters button {
+    white-space:nowrap;
+    border:1px solid var(--border);
+    background:#fff;
+    color:#5c6470;
+    padding:8px 13px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.filters button.active {
+    border-color:var(--blue);
+    color:var(--blue);
+    background:#eff6ff;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+    gap:13px;
+}
+
+.event-card {
+    border:1px solid var(--border);
+    background:#fff;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    transition:.2s;
+}
+
+.event-card:hover {
+    transform:translateY(-2px);
+    box-shadow:0 7px 22px rgba(0,0,0,.08);
+}
+
+.cover {
+    width:100%;
+    height:155px;
+    object-fit:cover;
+    background:#e8edf5;
+    display:block;
+}
+
+.card-body {
+    padding:13px;
+}
+
+.event-category {
+    display:inline-block;
+    font-size:9px;
+    font-weight:800;
+    text-transform:uppercase;
+    color:var(--blue);
+    background:#eef5ff;
+    padding:5px 8px;
+    border-radius:15px;
+    margin-bottom:8px;
+}
+
+.event-card h4 {
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:8px;
+}
+
+.event-meta {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    font-size:11px;
+    color:var(--muted);
+}
+
+.event-meta span {
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.card-bottom {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-top:1px solid var(--border);
+    margin-top:12px;
+    padding-top:11px;
+}
+
+.price {
+    color:var(--green);
+    font-weight:800;
+    font-size:12px;
+}
+
+.status {
+    font-size:10px;
+    font-weight:800;
+    padding:5px 9px;
+    border-radius:15px;
+    background:#e8f6ed;
+    color:var(--green);
+}
+
+.status.closed {
+    background:#fceeee;
+    color:var(--red);
+}
+
+.status.pending {
+    background:#fff5e6;
+    color:#aa690d;
+}
+
+.panel {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+    gap:10px;
+}
+
+.stat {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:15px;
+}
+
+.stat strong {
+    font-size:24px;
+    display:block;
+    margin-bottom:5px;
+}
+
+.stat small {
+    color:var(--muted);
+    font-size:10px;
+}
+
+.primary {
+    background:var(--blue);
+    color:#fff;
+    border:0;
+    border-radius:10px;
+    padding:11px 15px;
+    font-size:12px;
+    font-weight:800;
+}
+
+.primary:hover {
+    background:var(--blue-dark);
+}
+
+.primary:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.secondary {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 13px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.danger {
+    color:var(--red);
+    border:1px solid #f3d1d1;
+    background:#fff;
+    border-radius:10px;
+    padding:10px 13px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.field {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:13px;
+}
+
+.field label {
+    font-size:11px;
+    font-weight:800;
+}
+
+.field input,
+.field textarea,
+.field select {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:#fff;
+    font-size:12px;
+    outline:none;
+}
+
+.field textarea {
+    min-height:100px;
+    resize:vertical;
+}
+
+.field small {
+    font-size:10px;
+    color:var(--muted);
+}
+
+.two {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.check {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    margin:8px 0;
+}
+
+.check input {
+    accent-color:var(--blue);
+}
+
+.empty {
+    text-align:center;
+    padding:45px 15px;
+    color:var(--muted);
+    font-size:12px;
+    background:#fff;
+    border:1px dashed var(--border);
+    border-radius:15px;
+}
+
+.empty i {
+    display:block;
+    font-size:35px;
+    margin-bottom:12px;
+}
+
+.detail-cover {
+    width:100%;
+    max-height:330px;
+    object-fit:cover;
+    border-radius:16px;
+    background:#e8edf5;
+}
+
+.detail-title {
+    font-size:23px;
+    font-weight:800;
+    line-height:1.35;
+    margin:12px 0;
+}
+
+.detail-description {
+    font-size:13px;
+    line-height:1.8;
+    color:#4f5660;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.detail-meta {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:16px 0;
+}
+
+.detail-meta div {
+    background:#f7f8fa;
+    padding:12px;
+    border-radius:10px;
+}
+
+.detail-meta small {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-bottom:5px;
+}
+
+.detail-meta strong {
+    font-size:12px;
+}
+
+.divider {
+    border:0;
+    border-top:1px solid var(--border);
+    margin:14px 0;
+}
+
+.ticket {
+    border:1px dashed #a9c6ed;
+    border-radius:15px;
+    background:#f7fbff;
+    padding:16px;
+    text-align:center;
+}
+
+.ticket h3 {
+    font-size:16px;
+    margin-bottom:6px;
+}
+
+.ticket small {
+    color:var(--muted);
+    font-size:10px;
+}
+
+.qr {
+    display:flex;
+    justify-content:center;
+    margin:15px auto;
+}
+
+.ticket-code {
+    font-size:11px;
+    font-weight:800;
+    word-break:break-all;
+}
+
+.ticket-row {
+    padding:13px 0;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+}
+
+.ticket-row:last-child {
+    border-bottom:0;
+}
+
+.ticket-row strong {
+    font-size:12px;
+}
+
+.ticket-row small {
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-top:5px;
+}
+
+.modal {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal-content {
+    width:100%;
+    max-width:580px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:#fff;
+    border-radius:17px;
+    padding:19px;
+}
+
+.modal-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.modal-head h3 {
+    font-size:16px;
+}
+
+.close {
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:#f0f2f5;
+    border:0;
+    font-size:19px;
+}
+
+.bottom-nav {
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    z-index:40;
+    display:flex;
+    justify-content:space-around;
+    padding:10px 4px;
+    background:#fff;
+    border-top:1px solid var(--border);
+}
+
+.bottom-nav button {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    border:0;
+    background:none;
+    color:var(--muted);
+    font-size:9px;
+    font-weight:700;
+}
+
+.bottom-nav button i {
+    font-size:21px;
+}
+
+.bottom-nav button.active {
+    color:var(--blue);
+}
+
+#toast {
+    position:fixed;
+    z-index:200;
+    bottom:85px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#17191c;
+    color:#fff;
+    padding:11px 17px;
+    border-radius:25px;
+    font-size:11px;
+    opacity:0;
+    pointer-events:none;
+    transition:.25s;
+    max-width:90%;
+    text-align:center;
+}
+
+#toast.show {
+    opacity:1;
+}
+
+.loading {
+    padding:40px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.table-wrap {
+    overflow-x:auto;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:11px;
+}
+
+th,td {
+    padding:12px 9px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+    white-space:nowrap;
+}
+
+th {
+    color:var(--muted);
+    font-size:10px;
+    background:#fafbfc;
+}
+
+.calendar {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:5px;
+}
+
+.calendar div {
+    min-height:47px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:6px;
+    font-size:10px;
+}
+
+.calendar .day {
+    background:#f3f5f7;
+    text-align:center;
+    font-weight:800;
+    min-height:28px;
+}
+
+.calendar .has-event {
+    border-color:var(--blue);
+    background:#eff6ff;
+    color:var(--blue);
+    font-weight:800;
+}
+
+.hidden {
+    display:none!important;
+}
+
+@media(max-width:600px) {
+    main {
+        padding:12px;
+    }
+
+    .grid {
+        grid-template-columns:1fr 1fr;
+        gap:9px;
+    }
+
+    .cover {
+        height:115px;
+    }
+
+    .card-body {
+        padding:10px;
+    }
+
+    .event-card h4 {
+        font-size:12px;
+    }
+
+    .event-meta {
+        font-size:9px;
+    }
+
+    .hero h2 {
+        font-size:21px;
+    }
+
+    .two {
+        grid-template-columns:1fr;
+    }
+
+    .detail-meta {
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:360px) {
+    .grid {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="back" aria-label="Back">
+        <i class="ph ph-arrow-left"></i>
+    </a>
+    <div class="brand">NotifyUs <span>Events</span></div>
+    <button class="header-action" onclick="openCreate()">+ Create</button>
+</header>
+
+<nav id="topNav">
+    <button class="active" data-tab="discover">Discover</button>
+    <button data-tab="calendar">Calendar</button>
+    <button data-tab="tickets">My Tickets</button>
+    <button data-tab="myevents">My Events</button>
+    <button data-tab="manage">Manage</button>
+</nav>
+
+<main>
+    <div id="app" class="page">
+        <div class="loading">Loading NotifyUs Events...</div>
+    </div>
+</main>
+
+<div class="bottom-nav">
+    <button class="active" data-tab="discover">
+        <i class="ph ph-compass"></i>Discover
+    </button>
+    <button data-tab="calendar">
+        <i class="ph ph-calendar"></i>Calendar
+    </button>
+    <button data-tab="tickets">
+        <i class="ph ph-ticket"></i>Tickets
+    </button>
+    <button data-tab="myevents">
+        <i class="ph ph-calendar-check"></i>My Events
+    </button>
+    <button data-tab="manage">
+        <i class="ph ph-gear"></i>Manage
+    </button>
+</div>
+
+<div id="modal" class="hidden"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+const TS = firebase.firestore.Timestamp;
+
+
+/* =====================================================
+   2. CONFIGURATION AND STATE
+===================================================== */
+
+const CLOUD_NAME = "dp81zzxlh";
+const UPLOAD_PRESET = "unsigned";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let userProfile = {};
+
+let events = [];
+let myRegistrations = [];
+let myTickets = [];
+
+let activeTab = "discover";
+let selectedEvent = null;
+let currentFilter = "all";
+let searchText = "";
+
+let calendarDate = new Date();
+let selectedTicket = null;
+let selectedManagementEvent = null;
+let unsubEvents = null;
+let unsubRegistrations = null;
+
+const app = $("app");
+
+const CATEGORIES = [
+    "Conference",
+    "Workshop",
+    "Seminar",
+    "Education",
+    "Technology",
+    "Business",
+    "Entertainment",
+    "Music",
+    "Sports",
+    "Networking",
+    "Community",
+    "Religious",
+    "Health",
+    "Political",
+    "Other"
+];
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+}[char]));
+
+function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function formatDate(value) {
+    if (!value) return "Date not set";
+
+    const date = value.toDate
+        ? value.toDate()
+        : new Date(value);
+
+    if (isNaN(date.getTime())) return "Date not set";
+
+    return date.toLocaleString([], {
+        weekday:"short",
+        day:"numeric",
+        month:"short",
+        year:"numeric",
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+}
+
+function toDate(value) {
+    if (!value) return null;
+
+    const d = value.toDate
+        ? value.toDate()
+        : new Date(value);
+
+    return isNaN(d.getTime()) ? null : d;
+}
+
+function eventIsPast(event) {
+    const end = toDate(event.endAt) || toDate(event.startAt);
+    return end ? end.getTime() < Date.now() : false;
+}
+
+function eventIsFull(event) {
+    return Number(event.capacity) > 0 &&
+        Number(event.registeredCount || 0) >= Number(event.capacity);
+}
+
+function isOwner(event) {
+    return !!currentUser && event.organizerId === currentUser.uid;
+}
+
+function isManager(event) {
+    if (isOwner(event)) return true;
+
+    return Array.isArray(event.managerIds) &&
+        event.managerIds.includes(currentUser?.uid);
+}
+
+function getEventPrice(event) {
+    if (event.ticketType === "paid") {
+        return Number(event.ticketPrice || 0);
+    }
+
+    return 0;
+}
+
+function priceLabel(event) {
+    return event.ticketType === "paid"
+        ? `${event.currency || "UGX"} ${getEventPrice(event).toLocaleString()}`
+        : "Free";
+}
+
+function getRegistration(eventId) {
+    return myRegistrations.find(r => r.eventId === eventId);
+}
+
+function getTicketForEvent(eventId) {
+    return myTickets.find(t => t.eventId === eventId);
+}
+
+function showEmpty(icon, title, description) {
+    return `
+        <div class="empty">
+            <i class="ph ph-${icon}"></i>
+            <b>${esc(title)}</b>
+            <p style="margin-top:7px">${esc(description)}</p>
+        </div>
+    `;
+}
+
+function modal(content) {
+    $("modal").innerHTML = `
+        <div class="modal" onclick="if(event.target===this)closeModal()">
+            <div class="modal-content">${content}</div>
+        </div>
+    `;
+    $("modal").classList.remove("hidden");
+}
+
+function closeModal() {
+    $("modal").innerHTML = "";
+    $("modal").classList.add("hidden");
+}
+
+
+/* =====================================================
+   3. AUTHENTICATION AND DATA LOADING
+===================================================== */
+
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        location.replace("login.html");
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+        const profileSnap = await db.collection("users")
+            .doc(user.uid)
+            .get();
+
+        if (profileSnap.exists) {
+            userProfile = profileSnap.data();
+        }
+
+        loadEvents();
+        loadMyRegistrations();
+    } catch (error) {
+        console.error(error);
+        toast("Could not load your account.");
+    }
+});
+
+function loadEvents() {
+    if (unsubEvents) unsubEvents();
+
+    unsubEvents = db.collection("events")
+        .orderBy("createdAt", "desc")
+        .limit(200)
+        .onSnapshot(snapshot => {
+            events = snapshot.docs.map(doc => ({
+                id:doc.id,
+                ...doc.data()
+            }));
+
+            render();
+        }, error => {
+            console.error("Events loading:", error);
+            toast("Could not load events: " + error.message);
+        });
+}
+
+async function loadMyRegistrations() {
+    if (unsubRegistrations) unsubRegistrations();
+
+    unsubRegistrations = db.collection("eventRegistrations")
+        .where("userId", "==", currentUser.uid)
+        .onSnapshot(async snapshot => {
+            myRegistrations = snapshot.docs.map(doc => ({
+                id:doc.id,
+                ...doc.data()
+            }));
+
+            await loadMyTickets();
+            render();
+        }, error => {
+            console.error(error);
+            toast("Could not load your registrations.");
+        });
+}
+
+async function loadMyTickets() {
+    try {
+        const snapshot = await db.collection("eventTickets")
+            .where("userId", "==", currentUser.uid)
+            .get();
+
+        myTickets = snapshot.docs.map(doc => ({
+            id:doc.id,
+            ...doc.data()
+        }));
+    } catch (error) {
+        console.error("Ticket loading:", error);
+        myTickets = [];
+    }
+}
+
+window.addEventListener("beforeunload", () => {
+    if (unsubEvents) unsubEvents();
+    if (unsubRegistrations) unsubRegistrations();
+});
+
+
+/* =====================================================
+   4. NAVIGATION
+===================================================== */
+
+function switchTab(tab) {
+    activeTab = tab;
+    selectedEvent = null;
+    selectedManagementEvent = null;
+
+    document.querySelectorAll("[data-tab]").forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tab);
+    });
+
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-tab]");
+    if (button) {
+        switchTab(button.dataset.tab);
+    }
+});
+
+
+/* =====================================================
+   5. MAIN RENDERER
+===================================================== */
+
+function render() {
+    if (!currentUser) return;
+
+    if (selectedEvent) {
+        const event = events.find(e => e.id === selectedEvent);
+
+        app.innerHTML = event
+            ? eventDetail(event)
+            : showEmpty("calendar-x","Event unavailable","This event may have been removed.");
+
+        return;
+    }
+
+    if (selectedManagementEvent) {
+        const event = events.find(e => e.id === selectedManagementEvent);
+
+        app.innerHTML = event && isManager(event)
+            ? managementDashboard(event)
+            : showEmpty("lock","Access denied","You cannot manage this event.");
+
+        return;
+    }
+
+    if (activeTab === "discover") app.innerHTML = discoverPage();
+    else if (activeTab === "calendar") app.innerHTML = calendarPage();
+    else if (activeTab === "tickets") app.innerHTML = ticketsPage();
+    else if (activeTab === "myevents") app.innerHTML = myEventsPage();
+    else if (activeTab === "manage") app.innerHTML = managePage();
+}
+
+
+/* =====================================================
+   6. EVENT CARDS
+===================================================== */
+
+function eventCard(event) {
+    const date = formatDate(event.startAt);
+    const image = event.coverImage || "";
+    const past = eventIsPast(event);
+    const full = eventIsFull(event);
+
+    const status = past
+        ? "Completed"
+        : full
+            ? "Full"
+            : "Registration open";
+
+    const registration = getRegistration(event.id);
+
+    return `
+        <article class="event-card" onclick="openEvent('${event.id}')">
+
+            <img
+                class="cover"
+                src="${esc(image || "https://placehold.co/700x400/eaf1fa/1877f2?text=NotifyUs+Event")}"
+                alt="${esc(event.title)}"
+                loading="lazy"
+                onerror="this.src='https://placehold.co/700x400/eaf1fa/1877f2?text=NotifyUs+Event'"
+            >
+
+            <div class="card-body">
+
+                <span class="event-category">
+                    ${esc(event.category || "Event")}
+                </span>
+
+                <h4>${esc(event.title || "Untitled event")}</h4>
+
+                <div class="event-meta">
+                    <span><i class="ph ph-calendar"></i>${esc(date)}</span>
+                    <span><i class="ph ph-map-pin"></i>${esc(event.locationName || event.eventFormat || "Location not specified")}</span>
+                    <span><i class="ph ph-user"></i>${esc(event.organizerName || "NotifyUs organiser")}</span>
+                </div>
+
+                <div class="card-bottom">
+                    <span class="price">${esc(priceLabel(event))}</span>
+
+                    <span class="status ${past || full ? "closed" : ""}">
+                        ${registration ? "Registered" : status}
+                    </span>
+                </div>
+            </div>
+        </article>
+    `;
+}
+
+
+/* =====================================================
+   7. DISCOVER EVENTS
+===================================================== */
+
+function discoverPage() {
+    let list = events.filter(e => e.visibility !== "private");
+
+    if (currentFilter === "upcoming") {
+        list = list.filter(e => !eventIsPast(e));
+    }
+
+    if (currentFilter === "past") {
+        list = list.filter(eventIsPast);
+    }
+
+    if (currentFilter === "free") {
+        list = list.filter(e => e.ticketType !== "paid");
+    }
+
+    if (currentFilter === "paid") {
+        list = list.filter(e => e.ticketType === "paid");
+    }
+
+    if (currentFilter === "online") {
+        list = list.filter(e => e.eventFormat === "online");
+    }
+
+    if (currentFilter === "physical") {
+        list = list.filter(e => e.eventFormat === "in-person");
+    }
+
+    if (searchText) {
+        list = list.filter(e => {
+            const text = [
+                e.title,
+                e.description,
+                e.category,
+                e.organizerName,
+                e.locationName
+            ].join(" ").toLowerCase();
+
+            return text.includes(searchText);
+        });
+    }
+
+    const featured = events.filter(e =>
+        e.featured === true &&
+        e.visibility !== "private" &&
+        !eventIsPast(e)
+    );
+
+    return `
+        <section class="hero">
+            <h2>Discover experiences.</h2>
+            <p>
+                Discover conferences, workshops, entertainment,
+                networking events and opportunities around you.
+                Create memorable experiences with NotifyUs.
+            </p>
+            <button onclick="openCreate()">Create an event <i class="ph ph-arrow-right"></i></button>
+        </section>
+
+        <section>
+            <div class="searchbar">
+                <input
+                    id="eventSearch"
+                    placeholder="Search events, locations or organisers..."
+                    value="${esc(searchText)}"
+                    oninput="handleSearch(this.value)"
+                >
+                <select id="categoryFilter" onchange="handleCategory(this.value)">
+                    <option value="">All categories</option>
+                    ${CATEGORIES.map(c => `
+                        <option value="${esc(c)}">${esc(c)}</option>
+                    `).join("")}
+                </select>
+            </div>
+        </section>
+
+        ${featured.length ? `
+            <section>
+                <div class="section-title">
+                    <h3>Featured events</h3>
+                    <small>Selected experiences</small>
+                </div>
+                <div class="grid">
+                    ${featured.slice(0,4).map(eventCard).join("")}
+                </div>
+            </section>
+        ` : ""}
+
+        <section>
+            <div class="section-title">
+                <h3>Explore events</h3>
+                <small>${list.length} event(s)</small>
+            </div>
+
+            <div class="filters">
+                ${[
+                    ["all","All"],
+                    ["upcoming","Upcoming"],
+                    ["free","Free"],
+                    ["paid","Paid"],
+                    ["online","Online"],
+                    ["physical","In person"],
+                    ["past","Past"]
+                ].map(([key,label]) => `
+                    <button
+                        class="${currentFilter===key?"active":""}"
+                        onclick="setFilter('${key}')"
+                    >${label}</button>
+                `).join("")}
+            </div>
+
+            <div class="grid" style="margin-top:12px">
+                ${list.map(eventCard).join("") ||
+                    showEmpty("calendar-blank","No events found","Try another search or create a new event.")}
+            </div>
+        </section>
+    `;
+}
+
+function handleSearch(value) {
+    searchText = value.toLowerCase().trim();
+
+    const position = $("eventSearch")?.selectionStart;
+
+    app.innerHTML = discoverPage();
+
+    const input = $("eventSearch");
+    if (input) {
+        input.focus();
+        input.setSelectionRange(position, position);
+    }
+}
+
+function handleCategory(category) {
+    const list = category
+        ? events.filter(e => e.category === category)
+        : events;
+
+    const grid = document.querySelector(".grid");
+
+    if (grid) {
+        grid.innerHTML = list
+            .filter(e => e.visibility !== "private")
+            .filter(e => {
+                if (currentFilter === "upcoming") return !eventIsPast(e);
+                if (currentFilter === "past") return eventIsPast(e);
+                if (currentFilter === "free") return e.ticketType !== "paid";
+                if (currentFilter === "paid") return e.ticketType === "paid";
+                if (currentFilter === "online") return e.eventFormat === "online";
+                if (currentFilter === "physical") return e.eventFormat === "in-person";
+                return true;
+            })
+            .map(eventCard)
+            .join("") || showEmpty("calendar-blank","No events","No events in this category.");
+    }
+}
+
+function setFilter(filter) {
+    currentFilter = filter;
+    render();
+}
+
+
+/* =====================================================
+   8. EVENT DETAIL
+===================================================== */
+
+function openEvent(id) {
+    selectedEvent = id;
+    selectedManagementEvent = null;
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function eventDetail(event) {
+    const registration = getRegistration(event.id);
+    const ticket = getTicketForEvent(event.id);
+    const owner = isManager(event);
+    const past = eventIsPast(event);
+    const full = eventIsFull(event);
+
+    let action = "";
+
+    if (registration) {
+        action = `
+            <div class="panel">
+                <b>You are registered for this event.</b>
+                <p style="font-size:11px;color:var(--muted);margin-top:6px">
+                    Registration status: ${esc(registration.status || "registered")}
+                </p>
+                ${ticket ? `
+                    <button class="primary" style="margin-top:12px" onclick="viewTicket('${ticket.id}')">
+                        <i class="ph ph-ticket"></i> View my ticket
+                    </button>
+                ` : ""}
+            </div>
+        `;
+    } else if (past) {
+        action = `<div class="note">This event has ended.</div>`;
+    } else if (full) {
+        action = `
+            <button class="primary" onclick="joinWaitlist('${event.id}')">
+                Join waiting list
+            </button>
+        `;
+    } else {
+        action = `
+            <button class="primary" onclick="registerForEvent('${event.id}')">
+                ${event.ticketType === "paid" ? "Continue to registration" : "Register for free"}
+            </button>
+        `;
+    }
+
+    return `
+        <button class="secondary" onclick="backToEvents()">
+            <i class="ph ph-arrow-left"></i> Back to events
+        </button>
+
+        <img
+            class="detail-cover"
+            src="${esc(event.coverImage || "https://placehold.co/1000x500/eaf1fa/1877f2?text=NotifyUs+Event")}"
+            onerror="this.src='https://placehold.co/1000x500/eaf1fa/1877f2?text=NotifyUs+Event'"
+        >
+
+        <section class="panel">
+            <span class="event-category">${esc(event.category || "Event")}</span>
+
+            <h1 class="detail-title">${esc(event.title)}</h1>
+
+            <div class="detail-description">${esc(event.description || "No description provided.")}</div>
+
+            <div class="detail-meta">
+                <div>
+                    <small><i class="ph ph-calendar"></i> STARTS</small>
+                    <strong>${esc(formatDate(event.startAt))}</strong>
+                </div>
+
+                <div>
+                    <small><i class="ph ph-calendar-check"></i> ENDS</small>
+                    <strong>${esc(formatDate(event.endAt))}</strong>
+                </div>
+
+                <div>
+                    <small><i class="ph ph-map-pin"></i> FORMAT</small>
+                    <strong>${esc(event.eventFormat || "In person")}</strong>
+                </div>
+
+                <div>
+                    <small><i class="ph ph-ticket"></i> TICKET</small>
+                    <strong>${esc(priceLabel(event))}</strong>
+                </div>
+
+                <div>
+                    <small><i class="ph ph-user"></i> ORGANISER</small>
+                    <strong>${esc(event.organizerName || "Event organiser")}</strong>
+                </div>
+
+                <div>
+                    <small><i class="ph ph-users"></i> REGISTRATIONS</small>
+                    <strong>${Number(event.registeredCount || 0)}${event.capacity ? " / "+Number(event.capacity) : ""}</strong>
+                </div>
+            </div>
+
+            ${event.eventFormat === "online" ? `
+                <div class="panel">
+                    <b>Online event</b>
+                    <p style="font-size:11px;margin-top:6px;color:var(--muted)">
+                        The online access link will be provided to approved attendees.
+                    </p>
+                </div>
+            ` : `
+                <div class="panel">
+                    <b>Venue</b>
+                    <p style="font-size:12px;margin-top:7px">
+                        ${esc(event.locationName || "Venue not provided")}
+                    </p>
+                    ${event.locationAddress ? `
+                        <p style="font-size:11px;color:var(--muted);margin-top:5px">
+                            ${esc(event.locationAddress)}
+                        </p>
+                    ` : ""}
+                    ${event.mapUrl ? `
+                        <a href="${esc(event.mapUrl)}" target="_blank" rel="noopener noreferrer"
+                           style="color:var(--blue);font-size:11px;display:inline-block;margin-top:10px">
+                            Open location map <i class="ph ph-arrow-up-right"></i>
+                        </a>
+                    ` : ""}
+                </div>
+            `}
+
+            ${event.registrationDeadline ? `
+                <p style="font-size:11px;color:var(--muted);margin-top:12px">
+                    Registration closes: ${esc(formatDate(event.registrationDeadline))}
+                </p>
+            ` : ""}
+
+            <hr class="divider">
+
+            ${action}
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                <button class="secondary" onclick="shareEvent('${event.id}')">
+                    <i class="ph ph-share-network"></i> Share
+                </button>
+
+                <button class="secondary" onclick="copyEventLink('${event.id}')">
+                    <i class="ph ph-copy"></i> Copy link
+                </button>
+
+                ${owner ? `
+                    <button class="secondary" onclick="editEvent('${event.id}')">
+                        <i class="ph ph-pencil"></i> Edit
+                    </button>
+                    <button class="secondary" onclick="openManagement('${event.id}')">
+                        <i class="ph ph-gear"></i> Manage
+                    </button>
+                ` : ""}
+            </div>
+        </section>
+    `;
+}
+
+function backToEvents() {
+    selectedEvent = null;
+    render();
+}
+
+function shareEvent(id) {
+    const url = `${location.origin}/event.html?id=${encodeURIComponent(id)}`;
+
+    if (navigator.share) {
+        navigator.share({
+            title:"NotifyUs Event",
+            url
+        }).catch(() => {});
+    } else {
+        GenCopy(url);
+    }
+}
+
+function copyEventLink(id) {
+    const url = `${location.origin}/event.html?id=${encodeURIComponent(id)}`;
+    GenCopy(url);
+}
+
+function GenCopy(text) {
+    navigator.clipboard?.writeText(text)
+        .then(() => toast("Link copied."))
+        .catch(() => toast("Could not copy link."));
+}
+
+
+/* =====================================================
+   9. EVENT CREATION
+===================================================== */
+
+function openCreate() {
+    if (!currentUser) return toast("Please sign in.");
+
+    modal(`
+        <div class="modal-head">
+            <h3>Create an event</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <form id="createEventForm" onsubmit="publishEvent(event)">
+
+            <div class="field">
+                <label>Event title *</label>
+                <input id="eventTitle" required maxlength="150"
+                       placeholder="e.g. MMU Annual Conference">
+            </div>
+
+            <div class="field">
+                <label>Event description *</label>
+                <textarea id="eventDescription" required
+                          placeholder="Describe the event, activities and what attendees should expect..."></textarea>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>Category *</label>
+                    <select id="eventCategory" required>
+                        <option value="">Choose category</option>
+                        ${CATEGORIES.map(c => `<option>${esc(c)}</option>`).join("")}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Event format *</label>
+                    <select id="eventFormat" required onchange="toggleFormatFields()">
+                        <option value="in-person">In person</option>
+                        <option value="online">Online</option>
+                        <option value="hybrid">Hybrid</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Cover image</label>
+                <input id="eventCoverFile" type="file" accept="image/*">
+                <small>Upload an event poster or cover image.</small>
+                <div id="coverPreview"></div>
+            </div>
+
+            <div class="field">
+                <label>Or paste cover image URL</label>
+                <input id="eventCoverUrl" type="url" placeholder="https://...">
+            </div>
+
+            <div id="physicalFields">
+                <div class="field">
+                    <label>Venue name</label>
+                    <input id="eventVenue" placeholder="e.g. University Main Hall">
+                </div>
+
+                <div class="field">
+                    <label>Venue address</label>
+                    <input id="eventAddress" placeholder="Town, district, country">
+                </div>
+
+                <div class="field">
+                    <label>Google Maps URL (optional)</label>
+                    <input id="eventMap" type="url" placeholder="https://maps.google.com/...">
+                </div>
+            </div>
+
+            <div id="onlineFields" class="hidden">
+                <div class="field">
+                    <label>Online meeting link</label>
+                    <input id="eventMeeting" type="url" placeholder="https://...">
+                    <small>Only share access details with authorised attendees.</small>
+                </div>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>Start date and time *</label>
+                    <input id="eventStart" type="datetime-local" required>
+                </div>
+
+                <div class="field">
+                    <label>End date and time *</label>
+                    <input id="eventEnd" type="datetime-local" required>
+                </div>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>Registration deadline</label>
+                    <input id="registrationDeadline" type="datetime-local">
+                </div>
+
+                <div class="field">
+                    <label>Maximum attendees</label>
+                    <input id="eventCapacity" type="number" min="0"
+                           placeholder="0 = unlimited">
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <h4 style="font-size:13px;margin-bottom:12px">Ticket configuration</h4>
+
+            <div class="field">
+                <label>Ticket type</label>
+                <select id="ticketType" onchange="togglePriceFields()">
+                    <option value="free">Free event</option>
+                    <option value="paid">Paid event</option>
+                </select>
+            </div>
+
+            <div id="priceFields" class="hidden">
+                <div class="two">
+                    <div class="field">
+                        <label>Ticket price</label>
+                        <input id="ticketPrice" type="number" min="1" step="1">
+                    </div>
+                    <div class="field">
+                        <label>Currency</label>
+                        <select id="ticketCurrency">
+                            <option value="UGX">UGX</option>
+                            <option value="USD">USD</option>
+                            <option value="KES">KES</option>
+                            <option value="TZS">TZS</option>
+                        </select>
+                    </div>
+                </div>
+                <small style="color:var(--muted)">
+                    Paid-ticket checkout requires a verified payment backend.
+                    Publishing this event does not collect money.
+                </small>
+            </div>
+
+            <hr class="divider">
+
+            <h4 style="font-size:13px;margin-bottom:10px">Visibility and registration</h4>
+
+            <div class="field">
+                <label>Who can discover this event?</label>
+                <select id="eventVisibility">
+                    <option value="public">Public</option>
+                    <option value="private">Private / invitation only</option>
+                </select>
+            </div>
+
+            <label class="check">
+                <input type="checkbox" id="approvalRequired">
+                Require organiser approval for registrations
+            </label>
+
+            <label class="check">
+                <input type="checkbox" id="showGuestList" checked>
+                Allow attendees to see the guest list
+            </label>
+
+            <label class="check">
+                <input type="checkbox" id="featuredEvent">
+                Request featured event placement
+            </label>
+
+            <div class="field">
+                <label>Organising organisation (optional)</label>
+                <input id="eventOrganisation" placeholder="e.g. MMU Guild Government">
+            </div>
+
+            <button type="submit" class="primary" id="publishEventBtn" style="width:100%">
+                Publish event
+            </button>
+
+        </form>
+    `);
+}
+
+function toggleFormatFields() {
+    const format = $("eventFormat").value;
+
+    $("physicalFields").classList.toggle("hidden", format === "online");
+    $("onlineFields").classList.toggle("hidden", format === "in-person");
+}
+
+function togglePriceFields() {
+    $("priceFields").classList.toggle(
+        "hidden",
+        $("ticketType").value !== "paid"
+    );
+}
+
+async function uploadCover(file) {
+    if (!file) return "";
+
+    if (!file.type.startsWith("image/")) {
+        throw new Error("Select an image file.");
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+        throw new Error("Image must be smaller than 8 MB.");
+    }
+
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", UPLOAD_PRESET);
+
+    const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+        {
+            method:"POST",
+            body:form
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error?.message || "Image upload failed.");
+    }
+
+    return result.secure_url;
+}
+
+async function publishEvent(e) {
+    e.preventDefault();
+
+    const button = $("publishEventBtn");
+    button.disabled = true;
+    button.textContent = "Publishing...";
+
+    try {
+        const title = $("eventTitle").value.trim();
+        const description = $("eventDescription").value.trim();
+        const start = new Date($("eventStart").value);
+        const end = new Date($("eventEnd").value);
+
+        if (!title || !description) {
+            throw new Error("Complete the event title and description.");
+        }
+
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+            throw new Error("Enter valid event dates.");
+        }
+
+        if (end <= start) {
+            throw new Error("Event end must be after its start.");
+        }
+
+        if (start <= new Date()) {
+            throw new Error("Event start must be in the future.");
+        }
+
+        const deadlineValue = $("registrationDeadline").value;
+        const deadline = deadlineValue ? new Date(deadlineValue) : null;
+
+        if (deadline && deadline >= start) {
+            throw new Error("Registration deadline must be before the event starts.");
+        }
+
+        const capacity = Number($("eventCapacity").value || 0);
+        if (capacity < 0) throw new Error("Invalid event capacity.");
+
+        const ticketType = $("ticketType").value;
+        const ticketPrice = Number($("ticketPrice").value || 0);
+
+        if (ticketType === "paid" && ticketPrice <= 0) {
+            throw new Error("Enter a valid ticket price.");
+        }
+
+        const format = $("eventFormat").value;
+
+        if (format !== "online" && !$("eventVenue").value.trim()) {
+            throw new Error("Enter the event venue.");
+        }
+
+        if (format !== "in-person" && !$("eventMeeting").value.trim()) {
+            throw new Error("Enter the online meeting link.");
+        }
+
+        let coverImage = $("eventCoverUrl").value.trim();
+        const file = $("eventCoverFile").files[0];
+
+        if (file) {
+            coverImage = await uploadCover(file);
+        }
+
+        const eventData = {
+            title,
+            description,
+            category:$("eventCategory").value,
+            eventFormat:format,
+
+            coverImage,
+
+            locationName:$("eventVenue").value.trim(),
+            locationAddress:$("eventAddress").value.trim(),
+            mapUrl:$("eventMap").value.trim(),
+
+            meetingLink:$("eventMeeting").value.trim(),
+
+            startAt:TS.fromDate(start),
+            endAt:TS.fromDate(end),
+            registrationDeadline:deadline ? TS.fromDate(deadline) : null,
+
+            capacity,
+            registeredCount:0,
+
+            ticketType,
+            ticketPrice:ticketType === "paid" ? ticketPrice : 0,
+            currency:$("ticketCurrency").value,
+
+            visibility:$("eventVisibility").value,
+            approvalRequired:$("approvalRequired").checked,
+            showGuestList:$("showGuestList").checked,
+
+            featured:$("featuredEvent").checked,
+
+            organisationName:$("eventOrganisation").value.trim(),
+
+            organizerId:currentUser.uid,
+            organizerName:userProfile.fullName ||
+                currentUser.displayName ||
+                "NotifyUs User",
+            organizerEmail:currentUser.email || "",
+
+            managerIds:[],
+            status:"published",
+
+            createdAt:FV.serverTimestamp(),
+            updatedAt:FV.serverTimestamp()
+        };
+
+        const ref = await db.collection("events").add(eventData);
+
+        closeModal();
+        toast("Event published successfully.");
+
+        selectedEvent = ref.id;
+        switchTab("myevents");
+
+    } catch (error) {
+        console.error(error);
+        toast(error.message || "Could not publish event.");
+        button.disabled = false;
+        button.textContent = "Publish event";
+    }
+}
+
+
+/* =====================================================
+   10. EDIT EVENT
+===================================================== */
+
+function editEvent(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isOwner(event)) {
+        return toast("Only the event owner can edit this event.");
+    }
+
+    const start = toDate(event.startAt);
+    const end = toDate(event.endAt);
+    const deadline = toDate(event.registrationDeadline);
+
+    const localDate = d => {
+        if (!d) return "";
+        const offset = d.getTimezoneOffset();
+        return new Date(d.getTime() - offset * 60000)
+            .toISOString().slice(0,16);
+    };
+
+    modal(`
+        <div class="modal-head">
+            <h3>Edit event</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <form onsubmit="saveEventChanges(event,'${id}')">
+
+            <div class="field">
+                <label>Event title</label>
+                <input id="editTitle" required value="${esc(event.title)}">
+            </div>
+
+            <div class="field">
+                <label>Description</label>
+                <textarea id="editDescription" required>${esc(event.description)}</textarea>
+            </div>
+
+            <div class="field">
+                <label>Category</label>
+                <select id="editCategory">
+                    ${CATEGORIES.map(c => `
+                        <option value="${esc(c)}" ${event.category===c?"selected":""}>
+                            ${esc(c)}
+                        </option>
+                    `).join("")}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Cover image URL</label>
+                <input id="editCover" value="${esc(event.coverImage || "")}">
+            </div>
+
+            <div class="field">
+                <label>Venue</label>
+                <input id="editVenue" value="${esc(event.locationName || "")}">
+            </div>
+
+            <div class="field">
+                <label>Venue address</label>
+                <input id="editAddress" value="${esc(event.locationAddress || "")}">
+            </div>
+
+            <div class="field">
+                <label>Google Maps URL</label>
+                <input id="editMap" value="${esc(event.mapUrl || "")}">
+            </div>
+
+            <div class="field">
+                <label>Meeting link</label>
+                <input id="editMeeting" value="${esc(event.meetingLink || "")}">
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>Start</label>
+                    <input id="editStart" type="datetime-local" required value="${localDate(start)}">
+                </div>
+
+                <div class="field">
+                    <label>End</label>
+                    <input id="editEnd" type="datetime-local" required value="${localDate(end)}">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Registration capacity (0 = unlimited)</label>
+                <input id="editCapacity" type="number" min="0" value="${Number(event.capacity || 0)}">
+            </div>
+
+            <button class="primary" style="width:100%">Save changes</button>
+        </form>
+    `);
+}
+
+async function saveEventChanges(e,id) {
+    e.preventDefault();
+
+    const event = events.find(x => x.id === id);
+
+    if (!event || !isOwner(event)) {
+        return toast("Permission denied.");
+    }
+
+    const start = new Date($("editStart").value);
+    const end = new Date($("editEnd").value);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || end <= start) {
+        return toast("Enter valid event dates.");
+    }
+
+    const capacity = Number($("editCapacity").value || 0);
+
+    if (capacity < 0 || (capacity > 0 && capacity < Number(event.registeredCount || 0))) {
+        return toast("Capacity cannot be lower than existing registrations.");
+    }
+
+    try {
+        await db.collection("events").doc(id).update({
+            title:$("editTitle").value.trim(),
+            description:$("editDescription").value.trim(),
+            category:$("editCategory").value,
+            coverImage:$("editCover").value.trim(),
+            locationName:$("editVenue").value.trim(),
+            locationAddress:$("editAddress").value.trim(),
+            mapUrl:$("editMap").value.trim(),
+            meetingLink:$("editMeeting").value.trim(),
+            startAt:TS.fromDate(start),
+            endAt:TS.fromDate(end),
+            capacity,
+            updatedAt:FV.serverTimestamp()
+        });
+
+        closeModal();
+        toast("Event updated.");
+
+    } catch (error) {
+        console.error(error);
+        toast("Update failed: " + error.message);
+    }
+}
+
+
+/* =====================================================
+   11. REGISTRATION
+===================================================== */
+
+async function registerForEvent(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event) return toast("Event not found.");
+
+    if (eventIsPast(event)) return toast("Registration has closed.");
+
+    if (eventIsFull(event)) return joinWaitlist(id);
+
+    if (event.registrationDeadline && toDate(event.registrationDeadline) < new Date()) {
+        return toast("Registration deadline has passed.");
+    }
+
+    if (event.ticketType === "paid") {
+        return openPaidRegistrationNotice(event);
+    }
+
+    const existing = getRegistration(id);
+
+    if (existing) return toast("You are already registered.");
+
+    modal(`
+        <div class="modal-head">
+            <h3>Register for event</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <p style="font-size:13px;font-weight:800">${esc(event.title)}</p>
+
+        <p style="font-size:11px;color:var(--muted);margin:10px 0 16px">
+            Free registration. Complete your details below.
+        </p>
+
+        <form onsubmit="submitRegistration(event,'${id}')">
+            <div class="field">
+                <label>Full name</label>
+                <input id="regName" required maxlength="120"
+                       value="${esc(userProfile.fullName || currentUser.displayName || "")}">
+            </div>
+
+            <div class="field">
+                <label>Email address</label>
+                <input id="regEmail" type="email" required
+                       value="${esc(currentUser.email || "")}">
+            </div>
+
+            <div class="field">
+                <label>Phone number (optional)</label>
+                <input id="regPhone" type="tel"
+                       value="${esc(userProfile.phone || "")}">
+            </div>
+
+            <label class="check">
+                <input type="checkbox" id="regConsent" required>
+                I agree to the event registration terms.
+            </label>
+
+            <button class="primary" style="width:100%" id="registerBtn">
+                Confirm registration
+            </button>
+        </form>
+    `);
+}
+
+function openPaidRegistrationNotice(event) {
+    modal(`
+        <div class="modal-head">
+            <h3>Paid event</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <p style="font-size:13px;font-weight:800">${esc(event.title)}</p>
+
+        <p style="margin:12px 0;font-size:13px">
+            Ticket price: <b>${esc(priceLabel(event))}</b>
+        </p>
+
+        <div style="padding:12px;background:#fff6e8;border-radius:10px;font-size:11px;line-height:1.6">
+            Online ticket payment is not activated in this version.
+            Do not send money using an unverified payment link.
+            Registration will only be confirmed after a trusted payment backend has verified payment.
+        </div>
+
+        <button class="secondary" style="margin-top:15px" onclick="closeModal()">
+            Close
+        </button>
+    `);
+}
+
+async function submitRegistration(e,id) {
+    e.preventDefault();
+
+    const event = events.find(x => x.id === id);
+
+    if (!event || event.ticketType === "paid") {
+        return toast("This registration cannot be completed.");
+    }
+
+    const button = $("registerBtn");
+    button.disabled = true;
+    button.textContent = "Registering...";
+
+    const registrationId = `${id}_${currentUser.uid}`;
+
+    try {
+        const eventRef = db.collection("events").doc(id);
+        const registrationRef = db.collection("eventRegistrations").doc(registrationId);
+        const ticketRef = db.collection("eventTickets").doc();
+
+        const name = $("regName").value.trim();
+        const email = $("regEmail").value.trim().toLowerCase();
+        const phone = $("regPhone").value.trim();
+
+        if (!name || !email) throw new Error("Complete your registration details.");
+
+        await db.runTransaction(async transaction => {
+            const eventSnap = await transaction.get(eventRef);
+            const registrationSnap = await transaction.get(registrationRef);
+
+            if (!eventSnap.exists) throw new Error("Event no longer exists.");
+
+            const latest = eventSnap.data();
+
+            if (registrationSnap.exists) {
+                throw new Error("You are already registered.");
+            }
+
+            if (latest.status !== "published" || latest.visibility === "private") {
+                throw new Error("This event is not accepting public registrations.");
+            }
+
+            if (latest.ticketType === "paid") {
+                throw new Error("Paid registration requires payment verification.");
+            }
+
+            if (latest.endAt && latest.endAt.toDate() < new Date()) {
+                throw new Error("This event has ended.");
+            }
+
+            if (latest.registrationDeadline &&
+                latest.registrationDeadline.toDate() < new Date()) {
+                throw new Error("Registration has closed.");
+            }
+
+            if (latest.capacity > 0 &&
+                Number(latest.registeredCount || 0) >= latest.capacity) {
+                throw new Error("This event is full.");
+            }
+
+            const status = latest.approvalRequired
+                ? "pending"
+                : "registered";
+
+            transaction.set(registrationRef, {
+                eventId:id,
+                userId:currentUser.uid,
+                attendeeName:name,
+                attendeeEmail:email,
+                attendeePhone:phone,
+                status,
+                ticketType:"free",
+                createdAt:FV.serverTimestamp()
+            });
+
+            transaction.update(eventRef, {
+                registeredCount:FV.increment(1),
+                updatedAt:FV.serverTimestamp()
+            });
+
+            if (status === "registered") {
+                transaction.set(ticketRef, {
+                    eventId:id,
+                    userId:currentUser.uid,
+                    registrationId,
+                    attendeeName:name,
+                    attendeeEmail:email,
+                    ticketType:"free",
+                    status:"valid",
+                    checkedIn:false,
+                    createdAt:FV.serverTimestamp()
+                });
+            }
+        });
+
+        closeModal();
+
+        await loadMyTickets();
+
+        toast(event.approvalRequired
+            ? "Registration submitted for approval."
+            : "Registration successful. Your ticket is ready.");
+
+        render();
+
+    } catch (error) {
+        console.error(error);
+        toast(error.message || "Registration failed.");
+
+        button.disabled = false;
+        button.textContent = "Confirm registration";
+    }
+}
+
+
+/* =====================================================
+   12. WAITLIST
+===================================================== */
+
+async function joinWaitlist(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event) return toast("Event not found.");
+
+    const ref = db.collection("eventWaitlists")
+        .doc(`${id}_${currentUser.uid}`);
+
+    try {
+        await db.runTransaction(async transaction => {
+            const snap = await transaction.get(ref);
+
+            if (snap.exists) throw new Error("You are already on the waiting list.");
+
+            transaction.set(ref, {
+                eventId:id,
+                userId:currentUser.uid,
+                name:userProfile.fullName || currentUser.displayName || "NotifyUs User",
+                email:currentUser.email || "",
+                status:"waiting",
+                createdAt:FV.serverTimestamp()
+            });
+        });
+
+        toast("You have joined the waiting list.");
+
+    } catch (error) {
+        toast(error.message || "Could not join the waiting list.");
+    }
+}
+
+
+/* =====================================================
+   13. MY TICKETS
+===================================================== */
+
+function ticketsPage() {
+    const list = myRegistrations.filter(r =>
+        r.status === "registered" || r.status === "approved"
+    );
+
+    return `
+        <div class="section-title">
+            <h3>My tickets</h3>
+            <small>${myTickets.length} ticket(s)</small>
+        </div>
+
+        ${list.length ? `
+            <div class="panel">
+                ${list.map(r => {
+                    const ticket = getTicketForEvent(r.eventId);
+                    const event = events.find(e => e.id === r.eventId);
+
+                    return `
+                        <div class="ticket-row">
+                            <div>
+                                <strong>${esc(event?.title || "Event")}</strong>
+                                <small>${esc(formatDate(event?.startAt))}</small>
+                                <small>${esc(r.status || "Registered")}</small>
+                            </div>
+
+                            ${ticket ? `
+                                <button class="primary" onclick="viewTicket('${ticket.id}')">
+                                    View ticket
+                                </button>
+                            ` : `
+                                <span class="status pending">Awaiting ticket</span>
+                            `}
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        ` : showEmpty("ticket","No tickets yet","Register for an event to see your tickets here.")}
+    `;
+}
+
+function viewTicket(ticketId) {
+    const ticket = myTickets.find(t => t.id === ticketId);
+
+    if (!ticket || ticket.userId !== currentUser.uid) {
+        return toast("Ticket not found.");
+    }
+
+    const event = events.find(e => e.id === ticket.eventId);
+
+    if (!event) return toast("Event not found.");
+
+    selectedTicket = ticket;
+
+    modal(`
+        <div class="modal-head">
+            <h3>Digital event ticket</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <div class="ticket" id="printTicket">
+            <h3>${esc(event.title)}</h3>
+            <small>${esc(formatDate(event.startAt))}</small>
+
+            <div id="ticketQR" class="qr"></div>
+
+            <p class="ticket-code">${esc(ticket.id)}</p>
+
+            <hr class="divider">
+
+            <p style="font-size:12px;font-weight:800">
+                ${esc(ticket.attendeeName || userProfile.fullName || "Attendee")}
+            </p>
+
+            <small>${esc(ticket.attendeeEmail || currentUser.email)}</small>
+
+            <div style="margin-top:12px">
+                <span class="status ${ticket.checkedIn ? "closed" : ""}">
+                    ${ticket.checkedIn ? "Already checked in" : esc(ticket.status || "Valid")}
+                </span>
+            </div>
+        </div>
+
+        <p style="font-size:10px;color:var(--muted);margin-top:12px">
+            Present this QR code to authorised event staff. A screenshot or copied ticket identifier alone does not prove ticket validity.
+        </p>
+
+        <button class="secondary" style="width:100%;margin-top:12px" onclick="printTicket()">
+            <i class="ph ph-printer"></i> Print ticket
+        </button>
+    `);
+
+    setTimeout(() => {
+        const target = $("ticketQR");
+        if (target && window.QRCode) {
+            target.innerHTML = "";
+            new QRCode(target, {
+                text:ticket.id,
+                width:180,
+                height:180,
+                correctLevel:QRCode.CorrectLevel.H
+            });
+        }
+    },100);
+}
+
+function printTicket() {
+    const content = $("printTicket");
+
+    if (!content) return;
+
+    const win = window.open("", "_blank");
+
+    if (!win) return toast("Allow pop-ups to print your ticket.");
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>NotifyUs Event Ticket</title>
+            <style>
+                body{font-family:Arial;padding:30px;text-align:center}
+                #ticketQR img{margin:auto}
+                .ticket-code{font-size:12px;word-break:break-all}
+            </style>
+        </head>
+        <body>${content.outerHTML}</body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+}
+
+
+/* =====================================================
+   14. MY EVENTS
+===================================================== */
+
+function myEventsPage() {
+    const attending = myRegistrations.map(r => ({
+        registration:r,
+        event:events.find(e => e.id === r.eventId)
+    })).filter(x => x.event);
+
+    const hosting = events.filter(e => isOwner(e));
+
+    return `
+        <div class="section-title">
+            <h3>My events</h3>
+            <button class="primary" onclick="openCreate()">+ Create event</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <strong>${hosting.length}</strong>
+                <small>Events hosted</small>
+            </div>
+            <div class="stat">
+                <strong>${attending.length}</strong>
+                <small>Registrations</small>
+            </div>
+            <div class="stat">
+                <strong>${myTickets.length}</strong>
+                <small>Tickets issued to you</small>
+            </div>
+        </div>
+
+        <section>
+            <div class="section-title">
+                <h3>Events I am hosting</h3>
+            </div>
+
+            <div class="grid">
+                ${hosting.map(eventCard).join("") ||
+                    showEmpty("calendar-plus","No hosted events","Create your first event.")}
+            </div>
+        </section>
+
+        <section>
+            <div class="section-title">
+                <h3>Events I am attending</h3>
+            </div>
+
+            <div class="grid">
+                ${attending.map(x => eventCard(x.event)).join("") ||
+                    showEmpty("ticket","No registrations","Your registered events will appear here.")}
+            </div>
+        </section>
+    `;
+}
+
+
+/* =====================================================
+   15. ORGANISER MANAGEMENT
+===================================================== */
+
+function managePage() {
+    const owned = events.filter(e => isManager(e));
+
+    return `
+        <section class="panel">
+            <div class="section-title">
+                <h3>Event management centre</h3>
+                <button class="primary" onclick="openCreate()">Create</button>
+            </div>
+
+            <p style="font-size:11px;color:var(--muted);line-height:1.7">
+                Manage your events, registrations, tickets, attendance,
+                event staff and announcements.
+            </p>
+        </section>
+
+        <div class="section-title">
+            <h3>Events you can manage</h3>
+            <small>${owned.length} event(s)</small>
+        </div>
+
+        <div class="grid">
+            ${owned.map(e => `
+                <article class="event-card" onclick="openManagement('${e.id}')">
+                    <img class="cover"
+                         src="${esc(e.coverImage || "https://placehold.co/700x400/eaf1fa/1877f2?text=NotifyUs")}"
+                         onerror="this.src='https://placehold.co/700x400/eaf1fa/1877f2?text=NotifyUs'">
+
+                    <div class="card-body">
+                        <h4>${esc(e.title)}</h4>
+                        <div class="event-meta">
+                            <span>${esc(formatDate(e.startAt))}</span>
+                            <span>${Number(e.registeredCount || 0)} registrations</span>
+                        </div>
+                        <div class="card-bottom">
+                            <span class="price">${esc(priceLabel(e))}</span>
+                            <span class="status">Manage</span>
+                        </div>
+                    </div>
+                </article>
+            `).join("") ||
+                showEmpty("gear","Nothing to manage","Events you own or are authorised to manage appear here.")}
+        </div>
+    `;
+}
+
+function openManagement(id) {
+    selectedEvent = null;
+    selectedManagementEvent = id;
+    render();
+    window.scrollTo(0,0);
+}
+
+function managementDashboard(event) {
+    const owner = isOwner(event);
+
+    return `
+        <button class="secondary" onclick="backToManagement()">
+            <i class="ph ph-arrow-left"></i> Back
+        </button>
+
+        <section class="panel">
+            <span class="event-category">EVENT MANAGEMENT</span>
+            <h2 style="font-size:20px;margin:8px 0">${esc(event.title)}</h2>
+            <p style="font-size:11px;color:var(--muted)">
+                ${esc(formatDate(event.startAt))}
+            </p>
+
+            <div class="stats" style="margin-top:15px">
+                <div class="stat">
+                    <strong>${Number(event.registeredCount || 0)}</strong>
+                    <small>Registrations</small>
+                </div>
+                <div class="stat">
+                    <strong>${Number(event.capacity || 0) || "∞"}</strong>
+                    <small>Capacity</small>
+                </div>
+                <div class="stat">
+                    <strong>${eventIsPast(event) ? "Ended" : "Active"}</strong>
+                    <small>Event status</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-title">
+                <h3>Management tools</h3>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="secondary" onclick="loadAttendees('${event.id}')">
+                    <i class="ph ph-users"></i> Attendees
+                </button>
+
+                <button class="secondary" onclick="openScanner('${event.id}')">
+                    <i class="ph ph-qr-code"></i> Check-in scanner
+                </button>
+
+                <button class="secondary" onclick="openAnnouncement('${event.id}')">
+                    <i class="ph ph-megaphone"></i> Announcements
+                </button>
+
+                <button class="secondary" onclick="loadEventAnalytics('${event.id}')">
+                    <i class="ph ph-chart-bar"></i> Analytics
+                </button>
+
+                <button class="secondary" onclick="loadEventFeedback('${event.id}')">
+                    <i class="ph ph-chat-centered-text"></i> Feedback
+                </button>
+
+                <button class="secondary" onclick="editEvent('${event.id}')">
+                    <i class="ph ph-pencil"></i> Edit event
+                </button>
+            </div>
+        </section>
+
+        <section id="managementContent" class="panel">
+            <b style="font-size:13px">Choose a management tool</b>
+            <p style="font-size:11px;color:var(--muted);margin-top:6px">
+                Your event management information will appear here.
+            </p>
+        </section>
+
+        ${owner ? `
+            <section class="panel">
+                <h3 style="font-size:13px;margin-bottom:10px">Event administration</h3>
+
+                <button class="danger" onclick="cancelEvent('${event.id}')">
+                    Cancel event
+                </button>
+
+                <p style="font-size:10px;color:var(--muted);margin-top:8px">
+                    Cancelling an event does not automatically refund payments.
+                </p>
+            </section>
+        ` : ""}
+    `;
+}
+
+function backToManagement() {
+    selectedManagementEvent = null;
+    render();
+}
+
+
+/* =====================================================
+   16. ATTENDEE MANAGEMENT
+===================================================== */
+
+async function loadAttendees(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isManager(event)) {
+        return toast("You cannot access this guest list.");
+    }
+
+    const box = $("managementContent");
+    box.innerHTML = `<div class="loading">Loading attendees...</div>`;
+
+    try {
+        const snapshot = await db.collection("eventRegistrations")
+            .where("eventId","==",id)
+            .get();
+
+        const attendees = snapshot.docs.map(doc => ({
+            id:doc.id,
+            ...doc.data()
+        }));
+
+        box.innerHTML = `
+            <div class="section-title">
+                <h3>Attendee list</h3>
+                <small>${attendees.length} record(s)</small>
+            </div>
+
+            <div class="field">
+                <input id="attendeeSearch" placeholder="Search attendees..."
+                       oninput="filterAttendees()">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendeeRows">
+                        ${attendees.map(a => `
+                            <tr data-search="${esc((a.attendeeName+" "+a.attendeeEmail).toLowerCase())}">
+                                <td>${esc(a.attendeeName)}</td>
+                                <td>${esc(a.attendeeEmail)}</td>
+                                <td>
+                                    <span class="status ${a.status==="pending"?"pending":""}">
+                                        ${esc(a.status)}
+                                    </span>
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="secondary" style="margin-top:12px"
+                    onclick="exportAttendees('${id}')">
+                <i class="ph ph-download"></i> Export CSV
+            </button>
+        `;
+
+    } catch (error) {
+        console.error(error);
+        box.innerHTML = `<p class="empty">Could not load attendees: ${esc(error.message)}</p>`;
+    }
+}
+
+function filterAttendees() {
+    const q = $("attendeeSearch").value.toLowerCase();
+
+    document.querySelectorAll("#attendeeRows tr").forEach(row => {
+        row.style.display = row.dataset.search.includes(q) ? "" : "none";
+    });
+}
+
+async function exportAttendees(id) {
+    if (!isManager(events.find(e => e.id === id))) {
+        return toast("Access denied.");
+    }
+
+    try {
+        const snap = await db.collection("eventRegistrations")
+            .where("eventId","==",id)
+            .get();
+
+        const rows = [
+            ["Name","Email","Phone","Status","Registration date"],
+            ...snap.docs.map(d => {
+                const x = d.data();
+                return [
+                    x.attendeeName || "",
+                    x.attendeeEmail || "",
+                    x.attendeePhone || "",
+                    x.status || "",
+                    formatDate(x.createdAt)
+                ];
+            })
+        ];
+
+        const csv = rows.map(row =>
+            row.map(value => `"${String(value).replace(/"/g,'""')}"`).join(",")
+        ).join("\n");
+
+        const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = "notifyus-attendees.csv";
+        a.click();
+
+        URL.revokeObjectURL(url);
+        toast("Attendee list exported.");
+
+    } catch (error) {
+        toast("Export failed: " + error.message);
+    }
+}
+
+
+/* =====================================================
+   17. QR CHECK-IN
+===================================================== */
+
+let html5Scanner = null;
+
+function openScanner(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isManager(event)) {
+        return toast("You are not authorised to check in attendees.");
+    }
+
+    modal(`
+        <div class="modal-head">
+            <h3>Event check-in</h3>
+            <button class="close" onclick="stopScanner();closeModal()">×</button>
+        </div>
+
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">
+            ${esc(event.title)}
+        </p>
+
+        <div id="qr-reader" style="width:100%"></div>
+
+        <div class="field" style="margin-top:15px">
+            <label>Or enter ticket ID manually</label>
+            <input id="manualTicket" placeholder="Ticket ID">
+        </div>
+
+        <button class="primary" style="width:100%"
+                onclick="validateTicket('${id}',$('manualTicket').value)">
+            Verify and check in
+        </button>
+
+        <div id="checkinResult" style="margin-top:12px"></div>
+    `);
+
+    setTimeout(() => startScanner(id),300);
+}
+
+async function startScanner(eventId) {
+    if (!window.Html5Qrcode) {
+        toast("QR scanner library unavailable.");
+        return;
+    }
+
+    try {
+        html5Scanner = new Html5Qrcode("qr-reader");
+
+        await html5Scanner.start(
+            {facingMode:"environment"},
+            {
+                fps:10,
+                qrbox:{width:230,height:230}
+            },
+            decodedText => {
+                const input = $("manualTicket");
+                if (input) input.value = decodedText;
+
+                stopScanner();
+                validateTicket(eventId,decodedText);
+            },
+            () => {}
+        );
+
+    } catch (error) {
+        console.error(error);
+        toast("Camera unavailable. Use manual ticket entry.");
+    }
+}
+
+async function stopScanner() {
+    if (!html5Scanner) return;
+
+    try {
+        if (html5Scanner.isScanning) {
+            await html5Scanner.stop();
+        }
+        html5Scanner.clear();
+    } catch (error) {
+        console.warn(error);
+    }
+
+    html5Scanner = null;
+}
+
+async function validateTicket(eventId,ticketId) {
+    const result = $("checkinResult");
+
+    if (!ticketId || !ticketId.trim()) {
+        return toast("Enter a ticket ID.");
+    }
+
+    if (!isManager(events.find(e => e.id === eventId))) {
+        return toast("Access denied.");
+    }
+
+    if (result) result.innerHTML = "Verifying ticket...";
+
+    try {
+        const ref = db.collection("eventTickets").doc(ticketId.trim());
+
+        await db.runTransaction(async transaction => {
+            const snap = await transaction.get(ref);
+
+            if (!snap.exists) throw new Error("Ticket does not exist.");
+
+            const ticket = snap.data();
+
+            if (ticket.eventId !== eventId) {
+                throw new Error("This ticket belongs to another event.");
+            }
+
+            if (ticket.status !== "valid") {
+                throw new Error("This ticket is not valid.");
+            }
+
+            if (ticket.checkedIn) {
+                throw new Error("This ticket has already been used.");
+            }
+
+            transaction.update(ref,{
+                checkedIn:true,
+                checkedInAt:FV.serverTimestamp(),
+                checkedInBy:currentUser.uid
+            });
+        });
+
+        if (result) {
+            result.innerHTML = `
+                <div style="padding:13px;background:#e8f6ed;color:#16834a;border-radius:10px">
+                    <b>Check-in recorded successfully.</b>
+                </div>
+            `;
+        }
+
+        toast("Attendee checked in.");
+
+    } catch (error) {
+        if (result) {
+            result.innerHTML = `
+                <div style="padding:13px;background:#fff0f0;color:#c22;border-radius:10px">
+                    <b>${esc(error.message)}</b>
+                </div>
+            `;
+        }
+
+        toast(error.message);
+    }
+}
+
+
+/* =====================================================
+   18. ANNOUNCEMENTS
+===================================================== */
+
+function openAnnouncement(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isManager(event)) {
+        return toast("Access denied.");
+    }
+
+    modal(`
+        <div class="modal-head">
+            <h3>Event announcement</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <form onsubmit="publishAnnouncement(event,'${id}')">
+            <div class="field">
+                <label>Announcement title</label>
+                <input id="announcementTitle" required maxlength="120">
+            </div>
+
+            <div class="field">
+                <label>Message</label>
+                <textarea id="announcementBody" required></textarea>
+            </div>
+
+            <button class="primary" style="width:100%">
+                Publish announcement
+            </button>
+        </form>
+    `);
+}
+
+async function publishAnnouncement(e,id) {
+    e.preventDefault();
+
+    const event = events.find(x => x.id === id);
+
+    if (!event || !isManager(event)) return toast("Access denied.");
+
+    try {
+        await db.collection("eventMessages").add({
+            eventId:id,
+            title:$("announcementTitle").value.trim(),
+            message:$("announcementBody").value.trim(),
+            senderId:currentUser.uid,
+            senderName:userProfile.fullName || "Event organiser",
+            type:"announcement",
+            createdAt:FV.serverTimestamp()
+        });
+
+        closeModal();
+        toast("Announcement published.");
+
+    } catch (error) {
+        toast("Announcement failed: " + error.message);
+    }
+}
+
+
+/* =====================================================
+   19. ANALYTICS
+===================================================== */
+
+async function loadEventAnalytics(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isManager(event)) {
+        return toast("Access denied.");
+    }
+
+    const box = $("managementContent");
+    box.innerHTML = `<div class="loading">Calculating event statistics...</div>`;
+
+    try {
+        const [registrations,tickets] = await Promise.all([
+            db.collection("eventRegistrations")
+                .where("eventId","==",id).get(),
+
+            db.collection("eventTickets")
+                .where("eventId","==",id).get()
+        ]);
+
+        const registered = registrations.size;
+        const checked = tickets.docs.filter(d => d.data().checkedIn).length;
+        const pending = registrations.docs.filter(d => d.data().status === "pending").length;
+
+        box.innerHTML = `
+            <h3 style="font-size:14px;margin-bottom:12px">Event analytics</h3>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong>${registered}</strong>
+                    <small>Total registrations</small>
+                </div>
+                <div class="stat">
+                    <strong>${tickets.size}</strong>
+                    <small>Tickets issued</small>
+                </div>
+                <div class="stat">
+                    <strong>${checked}</strong>
+                    <small>Checked in</small>
+                </div>
+                <div class="stat">
+                    <strong>${pending}</strong>
+                    <small>Pending approval</small>
+                </div>
+            </div>
+
+            <div style="margin-top:15px">
+                <p style="font-size:11px;margin-bottom:6px">Attendance rate</p>
+                <div class="pb" style="height:12px;background:#eee;border-radius:20px;overflow:hidden">
+                    <div style="height:100%;width:${tickets.size ? checked/tickets.size*100 : 0}%;background:#16834a"></div>
+                </div>
+                <small style="color:var(--muted)">
+                    ${tickets.size ? Math.round(checked/tickets.size*100) : 0}% of issued tickets checked in.
+                </small>
+            </div>
+        `;
+
+    } catch (error) {
+        box.innerHTML = `<p class="empty">Analytics failed: ${esc(error.message)}</p>`;
+    }
+}
+
+
+/* =====================================================
+   20. FEEDBACK
+===================================================== */
+
+async function loadEventFeedback(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isManager(event)) {
+        return toast("Access denied.");
+    }
+
+    const box = $("managementContent");
+    box.innerHTML = `<div class="loading">Loading feedback...</div>`;
+
+    try {
+        const snap = await db.collection("eventFeedback")
+            .where("eventId","==",id)
+            .get();
+
+        box.innerHTML = `
+            <h3 style="font-size:14px;margin-bottom:12px">Event feedback</h3>
+
+            ${snap.docs.map(doc => {
+                const x = doc.data();
+
+                return `
+                    <div class="ticket-row">
+                        <div>
+                            <strong>${esc(x.name || "Attendee")}</strong>
+                            <small>${esc(x.comment || "")}</small>
+                        </div>
+                        <span class="status">${Number(x.rating || 0)}/5</span>
+                    </div>
+                `;
+            }).join("") || showEmpty("chat-centered-text","No feedback yet","Feedback submitted by attendees will appear here.")}
+        `;
+
+    } catch (error) {
+        box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
+    }
+}
+
+function openFeedback(id) {
+    modal(`
+        <div class="modal-head">
+            <h3>Share your feedback</h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <form onsubmit="submitFeedback(event,'${id}')">
+            <div class="field">
+                <label>Rating</label>
+                <select id="feedbackRating" required>
+                    <option value="">Select rating</option>
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Very good</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="1">1 - Poor</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Your comments</label>
+                <textarea id="feedbackComment" placeholder="Tell us about your experience..."></textarea>
+            </div>
+
+            <button class="primary" style="width:100%">Submit feedback</button>
+        </form>
+    `);
+}
+
+async function submitFeedback(e,id) {
+    e.preventDefault();
+
+    try {
+        const ref = db.collection("eventFeedback")
+            .doc(`${id}_${currentUser.uid}`);
+
+        await ref.set({
+            eventId:id,
+            userId:currentUser.uid,
+            name:userProfile.fullName || "Attendee",
+            rating:Number($("feedbackRating").value),
+            comment:$("feedbackComment").value.trim(),
+            createdAt:FV.serverTimestamp()
+        });
+
+        closeModal();
+        toast("Thank you for your feedback.");
+
+    } catch (error) {
+        toast("Could not submit feedback: " + error.message);
+    }
+}
+
+
+/* =====================================================
+   21. CALENDAR
+===================================================== */
+
+function calendarPage() {
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+
+    const first = new Date(year,month,1);
+    const days = new Date(year,month+1,0).getDate();
+    const offset = first.getDay();
+
+    const cells = [];
+
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day => {
+        cells.push(`<div class="day">${day}</div>`);
+    });
+
+    for (let i=0;i<offset;i++) {
+        cells.push(`<div></div>`);
+    }
+
+    for (let day=1;day<=days;day++) {
+        const found = events.some(e => {
+            const d = toDate(e.startAt);
+            return d &&
+                d.getFullYear()===year &&
+                d.getMonth()===month &&
+                d.getDate()===day &&
+                e.visibility !== "private";
+        });
+
+        cells.push(`
+            <div class="${found?"has-event":""}">
+                ${day}
+                ${found?'<span style="display:block;font-size:8px">● Event</span>':""}
+            </div>
+        `);
+    }
+
+    const monthEvents = events.filter(e => {
+        const d = toDate(e.startAt);
+        return d && d.getFullYear()===year && d.getMonth()===month &&
+            e.visibility !== "private";
+    }).sort((a,b) => toDate(a.startAt)-toDate(b.startAt));
+
+    return `
+        <div class="section-title">
+            <h3>Event calendar</h3>
+            <small>${calendarDate.toLocaleString([],{month:"long",year:"numeric"})}</small>
+        </div>
+
+        <div class="panel">
+            <div class="row" style="margin-bottom:12px">
+                <button class="secondary" onclick="changeMonth(-1)">← Previous</button>
+                <b style="font-size:13px">
+                    ${calendarDate.toLocaleString([],{month:"long",year:"numeric"})}
+                </b>
+                <button class="secondary" onclick="changeMonth(1)">Next →</button>
+            </div>
+
+            <div class="calendar">
+                ${cells.join("")}
+            </div>
+
+            <p style="font-size:10px;color:var(--muted);margin-top:12px">
+                Blue highlighted dates have public events.
+            </p>
+        </div>
+
+        <section>
+            <div class="section-title">
+                <h3>Events this month</h3>
+                <small>${monthEvents.length} event(s)</small>
+            </div>
+
+            <div class="grid">
+                ${monthEvents.map(eventCard).join("") ||
+                    showEmpty("calendar-blank","No events this month","Check another month.")}
+            </div>
+        </section>
+    `;
+}
+
+function changeMonth(amount) {
+    calendarDate.setMonth(calendarDate.getMonth()+amount);
+    render();
+}
+
+
+/* =====================================================
+   22. CANCEL EVENT
+===================================================== */
+
+async function cancelEvent(id) {
+    const event = events.find(e => e.id === id);
+
+    if (!event || !isOwner(event)) {
+        return toast("Only the event owner can cancel it.");
+    }
+
+    if (!confirm("Are you sure you want to cancel this event?")) return;
+
+    try {
+        await db.collection("events").doc(id).update({
+            status:"cancelled",
+            cancelledAt:FV.serverTimestamp(),
+            updatedAt:FV.serverTimestamp()
+        });
+
+        toast("Event cancelled.");
+        selectedManagementEvent = null;
+        render();
+
+    } catch (error) {
+        toast("Could not cancel event: " + error.message);
+    }
+}
+
+
+/* =====================================================
+   23. APPROVE REGISTRATION
+===================================================== */
+
+async function approveRegistration(registrationId,eventId) {
+    const event = events.find(e => e.id === eventId);
+
+    if (!event || !isManager(event)) {
+        return toast("Access denied.");
+    }
+
+    const registrationRef = db.collection("eventRegistrations")
+        .doc(registrationId);
+
+    const ticketRef = db.collection("eventTickets").doc();
+
+    try {
+        await db.runTransaction(async transaction => {
+            const registrationSnap = await transaction.get(registrationRef);
+
+            if (!registrationSnap.exists) {
+                throw new Error("Registration not found.");
+            }
+
+            const registration = registrationSnap.data();
+
+            if (registration.status !== "pending") {
+                throw new Error("This registration is no longer pending.");
+            }
+
+            transaction.update(registrationRef,{
+                status:"registered",
+                approvedAt:FV.serverTimestamp(),
+                approvedBy:currentUser.uid
+            });
+
+            transaction.set(ticketRef,{
+                eventId,
+                userId:registration.userId,
+                registrationId,
+                attendeeName:registration.attendeeName,
+                attendeeEmail:registration.attendeeEmail,
+                ticketType:"free",
+                status:"valid",
+                checkedIn:false,
+                createdAt:FV.serverTimestamp()
+            });
+        });
+
+        toast("Registration approved.");
+
+    } catch (error) {
+        toast(error.message || "Approval failed.");
+    }
+}
+
+
+/* =====================================================
+   24. CATEGORY AND SEARCH HELPERS
+===================================================== */
+
+function getVisibleEvents() {
+    return events.filter(e =>
+        e.visibility !== "private" &&
+        e.status !== "cancelled"
+    );
+}
+
+
+/* =====================================================
+   25. EVENT DEEP LINKS
+===================================================== */
+
+function loadEventFromURL() {
+    const id = new URLSearchParams(location.search).get("id");
+
+    if (!id) return;
+
+    const event = events.find(e => e.id === id);
+
+    if (event) {
+        selectedEvent = id;
+        render();
+    }
+}
+
+
+/* =====================================================
+   26. STARTUP
+===================================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+    $("eventCoverFile")?.addEventListener("change", function() {
+        const file = this.files[0];
+        if (!file) return;
+
+        const preview = $("coverPreview");
+        if (!preview) return;
+
+        const url = URL.createObjectURL(file);
+
+        preview.innerHTML = `
+            <img src="${url}" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px">
+        `;
+    });
+});
+
+const originalRender = render;
+
+render = function() {
+    originalRender();
+
+    const id = new URLSearchParams(location.search).get("id");
+
+    if (id && !selectedEvent && activeTab === "discover") {
+        const found = events.find(e => e.id === id);
+
+        if (found) {
+            selectedEvent = id;
+            originalRender();
+        }
+    }
+};
+</script>
+
+</body>
+</html>

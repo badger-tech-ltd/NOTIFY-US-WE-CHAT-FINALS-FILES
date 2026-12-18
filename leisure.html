@@ -25,12 +25,16 @@
     padding: 0;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: Arial, Helvetica, sans-serif;
     background: var(--background);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 90px;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ================= HEADER ================= */
@@ -61,6 +65,7 @@ body {
 .brand-logo {
     width: 43px;
     height: 43px;
+    flex-shrink: 0;
     border-radius: 50%;
     object-fit: cover;
 }
@@ -86,6 +91,7 @@ body {
     display: flex;
     align-items: center;
     gap: 7px;
+    flex-shrink: 0;
 }
 
 .icon-btn {
@@ -102,6 +108,8 @@ body {
     font-size: 19px;
     cursor: pointer;
     position: relative;
+    flex-shrink: 0;
+    transition: background .2s ease, color .2s ease;
 }
 
 .icon-btn:hover {
@@ -112,7 +120,7 @@ body {
 .ai-symbol {
     font-size: 13px;
     font-weight: 800;
-    color: #2478e8;
+    color: var(--primary);
 }
 
 .bell-btn .badge {
@@ -133,6 +141,7 @@ body {
     border-radius: 20px;
     font-size: 11px;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .install-app-btn[hidden] {
@@ -170,56 +179,72 @@ body {
 
 main {
     width: 100%;
-    max-width: 1250px;
+    max-width: 1450px;
     margin: auto;
-    padding: 25px 4% 40px;
+    padding: clamp(20px, 3vw, 40px) 4%;
 }
 
 .page-heading {
-    margin-bottom: 20px;
+    margin-bottom: clamp(17px, 2.5vw, 27px);
 }
 
 .page-heading h2 {
-    font-size: 23px;
+    font-size: clamp(20px, 2.5vw, 27px);
     font-weight: 750;
     margin-bottom: 6px;
 }
 
 .page-heading p {
-    font-size: 13px;
+    font-size: clamp(12px, 1.2vw, 14px);
     color: var(--muted);
-    line-height: 1.5;
+    line-height: 1.6;
+}
+
+/* ================= DYNAMIC CARD GRID ================= */
+
+.leisure-grid {
+    display: grid;
+
+    /* Automatically fits as many cards as the screen allows */
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 210px), 1fr)
+    );
+
+    gap: clamp(10px, 1.8vw, 22px);
+    width: 100%;
+    align-items: stretch;
 }
 
 /* ================= CARDS ================= */
 
-.leisure-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 13px;
-}
-
 .leisure-card {
     display: block;
     position: relative;
+    width: 100%;
     min-width: 0;
     aspect-ratio: 0.88 / 1;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: clamp(10px, 1.2vw, 17px);
     background: #dce5f0;
     text-decoration: none;
     color: #fff;
     border: none;
     cursor: pointer;
     box-shadow: 0 3px 12px rgba(22, 42, 70, .08);
-    transition: transform .2s ease, box-shadow .2s ease;
+    transition: transform .25s ease, box-shadow .25s ease;
     text-align: left;
     font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .leisure-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(22, 42, 70, .15);
+    transform: translateY(-4px);
+    box-shadow: 0 9px 24px rgba(22, 42, 70, .16);
+}
+
+.leisure-card:active {
+    transform: scale(.98);
 }
 
 .leisure-card img {
@@ -229,11 +254,11 @@ main {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform .4s ease;
+    transition: transform .45s ease;
 }
 
 .leisure-card:hover img {
-    transform: scale(1.05);
+    transform: scale(1.06);
 }
 
 .leisure-card::after {
@@ -242,9 +267,9 @@ main {
     inset: 0;
     background: linear-gradient(
         to top,
-        rgba(0, 0, 0, .82) 0%,
-        rgba(0, 0, 0, .25) 45%,
-        rgba(0, 0, 0, 0) 75%
+        rgba(0, 0, 0, .85) 0%,
+        rgba(0, 0, 0, .30) 45%,
+        rgba(0, 0, 0, 0) 78%
     );
     z-index: 1;
 }
@@ -252,32 +277,32 @@ main {
 .card-content {
     position: absolute;
     z-index: 2;
-    left: 10px;
-    right: 7px;
-    bottom: 11px;
+    left: clamp(9px, 1.3vw, 18px);
+    right: 9px;
+    bottom: clamp(10px, 1.4vw, 18px);
     pointer-events: none;
 }
 
 .card-content h3 {
-    font-size: 14px;
+    font-size: clamp(12px, 1.5vw, 19px);
     font-weight: 750;
-    line-height: 1.2;
-    margin-bottom: 4px;
+    line-height: 1.25;
+    margin-bottom: 5px;
 }
 
 .card-content p {
-    font-size: 10px;
-    line-height: 1.35;
-    color: rgba(255,255,255,.85);
+    font-size: clamp(9px, 1vw, 13px);
+    line-height: 1.4;
+    color: rgba(255,255,255,.88);
 }
 
 .coming-tag {
     display: inline-block;
-    margin-top: 6px;
-    padding: 4px 7px;
+    margin-top: 7px;
+    padding: 4px 8px;
     border-radius: 20px;
     background: rgba(255,255,255,.2);
-    font-size: 8px;
+    font-size: 9px;
     font-weight: 750;
     letter-spacing: .4px;
     text-transform: uppercase;
@@ -298,7 +323,7 @@ main {
 .floating-menu-btn {
     position: fixed;
     left: 14px;
-    bottom: 105px;
+    bottom: calc(105px + env(safe-area-inset-bottom, 0px));
     z-index: 150;
     width: 47px;
     height: 47px;
@@ -319,7 +344,7 @@ main {
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 68px;
+    min-height: 68px;
     background: #fff;
     border-top: 1px solid var(--border);
     display: flex;
@@ -401,6 +426,7 @@ main {
         opacity: 0;
         transform: scale(.94);
     }
+
     to {
         opacity: 1;
         transform: scale(1);
@@ -438,42 +464,17 @@ main {
     cursor: pointer;
 }
 
-/* ================= RESPONSIVE ================= */
+/* ================= SMALL SCREEN ADJUSTMENTS ================= */
 
-@media (min-width: 700px) {
-    main {
-        padding-top: 35px;
-    }
-
-    .leisure-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
-    }
-
-    .card-content {
-        left: 17px;
-        bottom: 17px;
-    }
-
-    .card-content h3 {
-        font-size: 19px;
-    }
-
-    .card-content p {
-        font-size: 13px;
-    }
-}
-
-@media (min-width: 1100px) {
-    .leisure-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 370px) {
+@media (max-width: 420px) {
     #topHeader {
         padding-left: 3%;
         padding-right: 3%;
+        gap: 5px;
+    }
+
+    .brand-container {
+        gap: 6px;
     }
 
     .brand-logo {
@@ -499,28 +500,48 @@ main {
         font-size: 17px;
     }
 
-    .leisure-grid {
-        gap: 8px;
+    .install-app-btn {
+        padding: 8px 9px;
+        font-size: 10px;
     }
 
-    .leisure-card {
-        border-radius: 10px;
+    main {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    .leisure-grid {
+        gap: 9px;
     }
 
     .card-content {
-        left: 7px;
-        bottom: 8px;
+        left: 8px;
+        right: 6px;
+        bottom: 9px;
     }
 
     .card-content h3 {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .card-content p {
-        font-size: 8px;
+        font-size: 9px;
+    }
+}
+
+/* ================= ACCESSIBILITY ================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }
 </style>
+
 </head>
 
 <body>

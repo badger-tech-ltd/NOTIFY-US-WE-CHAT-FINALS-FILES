@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Notify Us We Chat | Movies</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+:root {
+    --bg: #080b12;
+    --panel: #111827;
+    --white: #fff;
+    --muted: #a8b0bf;
+    --blue: #3985ff;
+    --red: #ff315d;
+    --green: #17c964;
+    --header-height: 66px;
+    --search-height: 65px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: Inter, sans-serif;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* HEADER */
+
+.top-header {
+    height: var(--header-height);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    background: rgba(10, 14, 23, .97);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    backdrop-filter: blur(15px);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.brand-logo {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.brand-copy h1 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.4px;
+    white-space: nowrap;
+}
+
+.brand-copy p {
+    font-size: 10px;
+    color: #aab3c4;
+    margin-top: 3px;
+}
+
+/* SEARCH */
+
+.search-area {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    height: var(--search-height);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    background: rgba(12,17,28,.97);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.search-box {
+    height: 43px;
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 25px;
+    background: #1a2231;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 9px;
+}
+
+.search-box i {
+    color: #aab4c4;
+    font-size: 18px;
+}
+
+.search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    color: white;
+    font-size: 13px;
+}
+
+.search-box input::placeholder {
+    color: #929cad;
+}
+
+.search-button {
+    height: 42px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--blue);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background .2s;
+}
+
+.search-button:hover {
+    background: #2d74e6;
+}
+
+.search-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* FEED */
+
+#videoFeed {
+    position: fixed;
+    top: calc(var(--header-height) + var(--search-height));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    background: #000;
+}
+
+#videoFeed::-webkit-scrollbar {
+    display: none;
+}
+
+.video-card {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    position: relative;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow: hidden;
+    background: #000;
+}
+
+.video-card video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+.video-card .video-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.video-card .poster-hidden {
+    display: none;
+}
+
+.video-card .gradient {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,.12),
+        transparent 20%,
+        transparent 65%,
+        rgba(0,0,0,.55) 100%
+    );
+}
+
+/* PLAY CONTROL */
+
+.center-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    z-index: 5;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.48);
+    border: 1px solid rgba(255,255,255,.3);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 33px;
+    backdrop-filter: blur(7px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+}
+
+.video-card.paused .center-play {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* SIDE ACTIONS */
+
+.side-actions {
+    position: absolute;
+    right: 12px;
+    bottom: 66px;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 19px;
+}
+
+.side-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    color: white;
+    border: 0;
+    min-width: 48px;
+}
+
+.side-action .action-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(24,29,40,.67);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.13);
+    font-size: 23px;
+    transition: transform .15s;
+}
+
+.side-action:active .action-icon {
+    transform: scale(.87);
+}
+
+.side-action .action-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-shadow: 0 1px 4px #000;
+}
+
+.side-action.liked .action-icon {
+    color: var(--red);
+}
+
+.side-action.liked .action-icon i {
+    font-weight: bold;
+}
+
+.side-action.like-action .action-icon {
+    background: rgba(24,29,40,.67);
+}
+
+.side-action[hidden] {
+    display: none !important;
+}
+
+/* BOTTOM: ONLY VIDEO TIME */
+
+.video-time {
+    position: absolute;
+    left: 14px;
+    bottom: 19px;
+    z-index: 8;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(8px);
+}
+
+/* PROGRESS */
+
+.progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 10;
+    background: rgba(255,255,255,.17);
+}
+
+.progress-value {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+}
+
+/* DETAILS BOTTOM SHEET */
+
+.sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,.65);
+    opacity: 0;
+    visibility: hidden;
+    transition: .25s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.sheet-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.details-sheet {
+    width: 100%;
+    max-width: 650px;
+    max-height: 76vh;
+    overflow-y: auto;
+    padding: 12px 20px 35px;
+    background: #121b2a;
+    border-radius: 23px 23px 0 0;
+    transform: translateY(100%);
+    transition: transform .3s ease;
+}
+
+.sheet-overlay.open .details-sheet {
+    transform: translateY(0);
+}
+
+.sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 5px;
+    background: #566173;
+    margin: 0 auto 22px;
+}
+
+.details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.details-header h2 {
+    font-size: 18px;
+}
+
+.close-sheet {
+    border: 0;
+    color: white;
+    background: #293448;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    font-size: 19px;
+}
+
+.details-description {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #d1d7e2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.details-meta {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.meta-chip {
+    background: #202d42;
+    color: #c7d5e9;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 11px;
+}
+
+/* LOADING AND EMPTY */
+
+.feed-message {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+    text-align: center;
+    color: #aab4c4;
+    gap: 12px;
+}
+
+.feed-message i {
+    font-size: 48px;
+    color: #60718c;
+}
+
+.feed-message h2 {
+    font-size: 18px;
+    color: white;
+}
+
+.feed-message p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.feed-message button {
+    background: var(--blue);
+    color: white;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 24px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.spinner {
+    width: 29px;
+    height: 29px;
+    border: 3px solid rgba(255,255,255,.2);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* TOAST */
+
+#toast {
+    position: fixed;
+    z-index: 300;
+    left: 50%;
+    bottom: 25px;
+    transform: translateX(-50%);
+    background: #253249;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 25px;
+    font-size: 12px;
+    display: none;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,.4);
+}
+
+/* RESPONSIVE */
+
+@media (min-width: 760px) {
+    #videoFeed {
+        background: #05070b;
+    }
+
+    .video-card {
+        max-width: 900px;
+        margin: 0 auto;
+        border-left: 1px solid rgba(255,255,255,.05);
+        border-right: 1px solid rgba(255,255,255,.05);
+    }
+
+    .side-actions {
+        right: 22px;
+    }
+
+    .video-time {
+        left: 22px;
+    }
+}
+
+@media (max-height: 570px) {
+    .side-actions {
+        gap: 9px;
+        bottom: 45px;
+    }
+
+    .side-action .action-icon {
+        width: 38px;
+        height: 38px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="top-header">
+    <div class="brand" onclick="window.location.href='index.html'">
+        <img
+            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+            class="brand-logo"
+            alt="NotifyUs Logo"
+        >
+
+        <div class="brand-copy">
+            <h1>Notify Us We Chat</h1>
+            <p>Everything in one app</p>
+        </div>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<section class="search-area">
+    <div class="search-box">
+        <i class="ph ph-magnifying-glass"></i>
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search movies and videos..."
+            autocomplete="off"
+        >
+    </div>
+
+    <button class="search-button" id="searchButton">
+        Search
+    </button>
+</section>
+
+<!-- VIDEO FEED -->
+<main id="videoFeed">
+    <div class="feed-message">
+        <div class="spinner"></div>
+        <p>Preparing your movie experience...</p>
+    </div>
+</main>
+
+<!-- DETAILS -->
+<div class="sheet-overlay" id="detailsOverlay">
+    <div class="details-sheet">
+        <div class="sheet-handle"></div>
+
+        <div class="details-header">
+            <h2>Video details</h2>
+            <button class="close-sheet" id="closeDetails">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <h3 id="detailsTitle" style="font-size:16px;margin-bottom:12px;"></h3>
+
+        <div class="details-description" id="detailsDescription">
+            No description available.
+        </div>
+
+        <div class="details-meta" id="detailsMeta"></div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   1. FIREBASE
+===================================================== */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const FV = firebase.firestore.FieldValue;
+
+
+/* =====================================================
+   2. STATE
+===================================================== */
+
+const BATCH_SIZE = 30;
+
+let currentUser = null;
+let userProfile = {};
+
+let videos = [];
+let seenVideos = new Set();
+
+let currentPage = 1;
+let currentQuery = "";
+let loading = false;
+let hasMore = true;
+let activeCard = null;
+
+let profileSearchTerms = [];
+let searchGeneration = 0;
+
+let notifyCatalogueCache = null; // session-level cache
+const archiveMetaCache = new Map(); // identifier -> { url, duration, fileName }
+
+const feed = document.getElementById("videoFeed");
+const searchInput = document.getElementById("searchInput");
+const searchButton = document.getElementById("searchButton");
+const detailsOverlay = document.getElementById("detailsOverlay");
+
+const videoObserver = new IntersectionObserver(
+    handleVideoVisibility,
+    {
+        root: feed,
+        threshold: [0, .35, .65, .9]
+    }
+);
+
+
+/* =====================================================
+   3. HELPERS
+===================================================== */
+
+function toast(message) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.style.display = "block";
+
+    clearTimeout(window.notifyToastTimer);
+
+    window.notifyToastTimer = setTimeout(() => {
+        el.style.display = "none";
+    }, 2800);
+}
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatCount(value = 0) {
+    value = Number(value) || 0;
+
+    if (value >= 1000000) {
+        return (value / 1000000).toFixed(1) + "M";
+    }
+
+    if (value >= 1000) {
+        return (value / 1000).toFixed(1) + "K";
+    }
+
+    return String(value);
+}
+
+function getVideoKey(video) {
+    return video.source === "archive"
+        ? "archive_" + video.identifier
+        : "notifyus_" + video.id;
+}
+
+function getVideoDuration(seconds) {
+    seconds = Math.floor(Number(seconds) || 0);
+
+    if (!seconds || !Number.isFinite(seconds)) return "--:--";
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    if (hours > 0) {
+        return `${hours}:${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
+    }
+
+    return `${minutes}:${String(secs).padStart(2,"0")}`;
+}
+
+function extractTextValues(value, output = []) {
+    if (typeof value === "string") {
+        const clean = value.trim();
+
+        if (clean.length > 2 && clean.length < 100) {
+            output.push(clean);
+        }
+    } else if (Array.isArray(value)) {
+        value.forEach(item => extractTextValues(item, output));
+    } else if (value && typeof value === "object") {
+        Object.values(value).forEach(item =>
+            extractTextValues(item, output)
+        );
+    }
+
+    return output;
+}
+
+function isDownloadAllowed(video) {
+    return video.downloadAllowed === true ||
+           video.rightsApproved === true ||
+           video.allowDownload === true;
+}
+
+
+/* =====================================================
+   4. PERSONALISE SEARCH USING PROFILE
+===================================================== */
+
+function buildProfileSearchTerms(profile) {
+    // Match the profile.html / edit-complete-profile.html schema.
+    // NOTE: fullName, email, nickname, website are explicitly excluded.
+    const preferredFields = [
+        "interests",
+        "hobbies",
+        "favoriteGenres",
+        "favouriteGenres",
+        "preferredGenres",
+        "moviePreferences",
+        "contentPreferences",
+        "favoriteMovies",
+        "favouriteMovies",
+        "country",
+        "location",
+        "profession",
+        "education",
+        "course",
+        "program",
+        "studyProgram",
+        "bio",
+        "languages",
+        "skills"
+    ];
+
+    const values = [];
+
+    preferredFields.forEach(field => {
+        if (profile[field] !== undefined && profile[field] !== null) {
+            extractTextValues(profile[field], values);
+        }
+    });
+
+    const unique = [...new Set(
+        values.map(value => value.toLowerCase())
+    )];
+
+    return unique.slice(0, 12);
+}
+
+function buildPersonalSearch() {
+    if (!profileSearchTerms.length) return "";
+
+    return profileSearchTerms.slice(0, 4).join(" ");
+}
+
+
+/* =====================================================
+   5. AUTHENTICATION AND PROFILE
+===================================================== */
+
+auth.onAuthStateChanged(async user => {
+
+    currentUser = user;
+
+    if (!user) {
+        feed.innerHTML = `
+            <div class="feed-message">
+                <i class="ph ph-user-circle"></i>
+                <h2>Sign in to NotifyUs</h2>
+                <p>Please sign in to access your personalised movie feed.</p>
+                <button onclick="location.href='login.html'">Sign in</button>
+            </div>
+        `;
+        return;
+    }
+
+    try {
+
+        const profileSnap = await db.collection("users")
+            .doc(user.uid)
+            .get();
+
+        userProfile = profileSnap.exists
+            ? profileSnap.data()
+            : {};
+
+        profileSearchTerms = buildProfileSearchTerms(userProfile);
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+        userProfile = {};
+        profileSearchTerms = [];
+    }
+
+    await loadVideos(true);
+    tryOpenSharedVideo();
+});
+
+
+/* =====================================================
+   6. ARCHIVE SEARCH
+===================================================== */
+
+async function searchArchive(query, page) {
+
+    const url = new URL(
+        "https://archive.org/advancedsearch.php"
+    );
+
+    let searchExpression = "mediatype:movies";
+
+    const effectiveQuery = query || buildPersonalSearch();
+
+    if (effectiveQuery) {
+
+        const words = effectiveQuery
+            .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+            .split(/\s+/)
+            .filter(word => word.length > 1)
+            .slice(0, 5);
+
+        if (words.length) {
+            searchExpression += " AND (" +
+                words.map(word =>
+                    `title:${word} OR description:${word}`
+                ).join(" OR ") +
+                ")";
+        }
+    }
+
+    url.searchParams.set("q", searchExpression);
+
+    [
+        "identifier",
+        "title",
+        "description",
+        "year",
+        "creator",
+        "licenseurl"
+    ].forEach(field => {
+        url.searchParams.append("fl[]", field);
+    });
+
+    url.searchParams.set("rows", String(BATCH_SIZE));
+    url.searchParams.set("page", String(page));
+    url.searchParams.set("output", "json");
+    url.searchParams.append("sort[]", "downloads desc");
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Unable to search the video catalogue.");
+    }
+
+    const data = await response.json();
+
+    return {
+        results: data.response?.docs || [],
+        total: data.response?.numFound || 0
+    };
+}
+
+
+/* =====================================================
+   7. FIRESTORE MOVIE CATALOGUE
+===================================================== */
+
+async function searchNotifyUsVideos(query) {
+
+    if (notifyCatalogueCache === null) {
+        try {
+            const snapshot = await db.collection("movies")
+                .where("status", "==", "published")
+                .orderBy("createdAt", "desc")
+                .limit(100)
+                .get();
+
+            notifyCatalogueCache = snapshot.docs.map(doc => ({
+                ...doc.data(),
+                id: doc.id,
+                source: "notifyus"
+            }));
+        } catch (error) {
+            console.warn("NotifyUs catalogue unavailable:", error);
+            notifyCatalogueCache = [];
+        }
+    }
+
+    let results = [...notifyCatalogueCache];
+
+    if (query) {
+        const term = query.toLowerCase();
+
+        results = results.filter(video => {
+            const searchable = [
+                video.title,
+                video.description,
+                video.genre,
+                video.category,
+                video.tags,
+                video.language
+            ];
+
+            return searchable.some(value =>
+                extractTextValues(value, [])
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(term)
+            );
+        });
+    } else if (profileSearchTerms.length) {
+        results.sort((a, b) => {
+            const score = video => {
+                const text = [
+                    video.title,
+                    video.description,
+                    video.genre,
+                    video.category,
+                    video.tags,
+                    video.language
+                ].join(" ").toLowerCase();
+
+                return profileSearchTerms.reduce(
+                    (total, term) =>
+                        total + (text.includes(term.toLowerCase()) ? 1 : 0),
+                    0
+                );
+            };
+
+            return score(b) - score(a);
+        });
+    }
+
+    return results;
+}
+
+
+/* =====================================================
+   8. GET VIDEO FILE FROM ARCHIVE METADATA
+===================================================== */
+
+async function getArchiveVideoFile(identifier) {
+
+    if (archiveMetaCache.has(identifier)) {
+        return archiveMetaCache.get(identifier);
+    }
+
+    const response = await fetch(
+        `https://archive.org/metadata/${encodeURIComponent(identifier)}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Video metadata unavailable.");
+    }
+
+    const metadata = await response.json();
+
+    const files = (metadata.files || []).filter(file => {
+        const name = (file.name || "").toLowerCase();
+
+        return (
+            name.endsWith(".mp4") ||
+            name.endsWith(".webm") ||
+            name.endsWith(".ogv") ||
+            name.endsWith(".ogg")
+        );
+    });
+
+    const selected = files.find(file =>
+        file.name.toLowerCase().endsWith(".mp4")
+    ) || files.find(file =>
+        file.name.toLowerCase().endsWith(".webm")
+    ) || files[0];
+
+    if (!selected) {
+        throw new Error("No browser-playable video file.");
+    }
+
+    const filename = selected.name
+        .split("/")
+        .map(part => encodeURIComponent(part))
+        .join("/");
+
+    const info = {
+        url: `https://archive.org/download/${encodeURIComponent(identifier)}/${filename}`,
+        duration: Number(selected.length) || 0,
+        fileName: selected.name,
+        format: selected.format || ""
+    };
+
+    archiveMetaCache.set(identifier, info);
+    return info;
+}
+
+
+/* =====================================================
+   9. NORMALISE VIDEO RECORDS
+===================================================== */
+
+function normaliseArchiveVideo(item) {
+    return {
+        id: item.identifier,
+        identifier: item.identifier,
+        title: item.title || "Untitled video",
+        description: item.description || "No description available.",
+        year: item.year || "",
+        creator: item.creator || "",
+        licenseurl: item.licenseurl || "",
+        source: "archive",
+        duration: 0,
+        videoUrl: "",
+        posterUrl: "",
+        downloadAllowed: false
+    };
+}
+
+function normaliseNotifyUsVideo(item) {
+    return {
+        ...item,
+        id: item.id,
+        title: item.title || "Untitled video",
+        description: item.description || "",
+        videoUrl: item.playbackUrl || item.videoUrl || item.videoURL || item.streamUrl || "",
+        posterUrl: item.posterUrl || item.thumbnailUrl || item.thumbnail || "",
+        duration: Number(item.duration || 0),
+        source: "notifyus",
+        downloadAllowed: isDownloadAllowed(item)
+    };
+}
+
+
+/* =====================================================
+   10. LOAD VIDEO BATCHES
+===================================================== */
+
+async function loadVideos(reset = false) {
+
+    if (loading) return;
+    if (!hasMore && !reset) return;
+
+    loading = true;
+
+    const thisGeneration = searchGeneration;
+
+    if (reset) {
+        currentPage = 1;
+        hasMore = true;
+        seenVideos.clear();
+        videos = [];
+        activeCard = null;
+
+        // Disconnect observer before resetting DOM to avoid leaks
+        document.querySelectorAll(".video-card").forEach(card => {
+            const p = card.querySelector("video");
+            if (p) p.pause();
+            videoObserver.unobserve(card);
+        });
+
+        feed.innerHTML = `
+            <div class="feed-message">
+                <div class="spinner"></div>
+                <p>Finding videos for you...</p>
+            </div>
+        `;
+    }
+
+    try {
+
+        const archivePromise = searchArchive(
+            currentQuery,
+            currentPage
+        );
+
+        let notifyVideos = [];
+
+        if (currentPage === 1 || currentQuery) {
+            try {
+                notifyVideos = await searchNotifyUsVideos(currentQuery);
+            } catch (error) {
+                console.warn("NotifyUs catalogue:", error);
+            }
+        }
+
+        const archiveData = await archivePromise;
+
+        // If another search was started while this one was loading, ignore it
+        if (thisGeneration !== searchGeneration) {
+            loading = false;
+            return;
+        }
+
+        const archiveVideos = archiveData.results
+            .map(normaliseArchiveVideo);
+
+        let combined = [
+            ...notifyVideos.map(normaliseNotifyUsVideo),
+            ...archiveVideos
+        ];
+
+        // Deduplicate
+        combined = combined.filter(video => {
+            const key = getVideoKey(video);
+
+            if (!key || seenVideos.has(key)) return false;
+
+            seenVideos.add(key);
+            return true;
+        });
+
+        if (reset) feed.innerHTML = "";
+
+        combined.forEach(video => {
+            videos.push(video);
+            createVideoCard(video);
+        });
+
+        hasMore = archiveData.results.length === BATCH_SIZE;
+        currentPage++;
+
+        if (!videos.length) {
+            feed.innerHTML = `
+                <div class="feed-message">
+                    <i class="ph ph-film-slate"></i>
+                    <h2>No videos found</h2>
+                    <p>Try searching another title or topic.</p>
+                </div>
+            `;
+        }
+
+    } catch (error) {
+
+        console.error("Video loading error:", error);
+
+        if (!videos.length) {
+            feed.innerHTML = `
+                <div class="feed-message">
+                    <i class="ph ph-warning-circle"></i>
+                    <h2>Unable to load videos</h2>
+                    <p>Check your connection and try again.</p>
+                    <button onclick="loadVideos(true)">Try again</button>
+                </div>
+            `;
+        }
+
+    } finally {
+        loading = false;
+    }
+}
+
+
+/* =====================================================
+   11. CREATE VIDEO CARD
+===================================================== */
+
+function createVideoCard(video) {
+
+    const key = getVideoKey(video);
+
+    const card = document.createElement("section");
+
+    card.className = "video-card paused";
+    card.dataset.key = key;
+
+    const canDownload = !!video.downloadAllowed;
+
+    card.innerHTML = `
+        <video
+            playsinline
+            preload="none"
+            webkit-playsinline
+            disablepictureinpicture
+            controlslist="nodownload"
+        ></video>
+
+        <img class="video-poster"
+             alt=""
+             style="display:none;">
+
+        <div class="gradient"></div>
+
+        <button class="center-play" aria-label="Play video">
+            <i class="ph ph-play-fill"></i>
+        </button>
+
+        <div class="side-actions">
+
+            <button class="side-action like-action">
+                <span class="action-icon">
+                    <i class="ph ph-heart"></i>
+                </span>
+                <span class="action-label like-count">0</span>
+            </button>
+
+            <button class="side-action share-action">
+                <span class="action-icon">
+                    <i class="ph ph-share-network"></i>
+                </span>
+                <span class="action-label share-count">0</span>
+            </button>
+
+            <button class="side-action download-action" ${canDownload ? "" : "hidden"}>
+                <span class="action-icon">
+                    <i class="ph ph-download-simple"></i>
+                </span>
+                <span class="action-label">Download</span>
+            </button>
+
+            <button class="side-action details-action">
+                <span class="action-icon">
+                    <i class="ph ph-info"></i>
+                </span>
+                <span class="action-label">Details</span>
+            </button>
+
+        </div>
+
+        <div class="video-time">--:--</div>
+
+        <div class="progress-track">
+            <div class="progress-value"></div>
+        </div>
+    `;
+
+    feed.appendChild(card);
+
+    card._videoData = video;
+
+    const player = card.querySelector("video");
+
+    card.querySelector(".center-play").addEventListener("click", () => {
+        togglePlayback(card);
+    });
+
+    player.addEventListener("click", () => {
+        togglePlayback(card);
+    });
+
+    player.addEventListener("dblclick", () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+        } else {
+            player.requestFullscreen?.().catch(() => {});
+        }
+    });
+
+    player.addEventListener("loadedmetadata", () => {
+        video.duration = player.duration || video.duration;
+        card.querySelector(".video-time").textContent =
+            getVideoDuration(video.duration);
+    });
+
+    player.addEventListener("timeupdate", () => {
+        const duration = player.duration;
+        if (!duration || !Number.isFinite(duration)) return;
+        const percent = (player.currentTime / duration) * 100;
+        card.querySelector(".progress-value").style.width = percent + "%";
+    });
+
+    player.addEventListener("play", () => {
+        card.classList.remove("paused");
+    });
+
+    player.addEventListener("pause", () => {
+        card.classList.add("paused");
+    });
+
+    player.addEventListener("error", () => {
+        card.classList.add("paused");
+        card.querySelector(".video-time").textContent = "--:--";
+    });
+
+    card.querySelector(".like-action").onclick = () =>
+        toggleLike(video, card);
+
+    card.querySelector(".share-action").onclick = () =>
+        shareVideo(video, card);
+
+    if (canDownload) {
+        card.querySelector(".download-action").onclick = () =>
+            downloadVideo(video);
+    }
+
+    card.querySelector(".details-action").onclick = () =>
+        openDetails(video);
+
+    videoObserver.observe(card);
+
+    loadVideoStats(video, card);
+}
+
+
+/* =====================================================
+   12. LOAD VIDEO INTO PLAYER
+===================================================== */
+
+async function prepareVideo(video, card) {
+
+    const player = card.querySelector("video");
+
+    if (player.dataset.ready === "true") {
+        // Already loaded — just try to play
+        player.play().catch(() => card.classList.add("paused"));
+        return;
+    }
+
+    if (player.dataset.ready === "loading") return;
+
+    player.dataset.ready = "loading";
+
+    try {
+
+        if (video.source === "archive") {
+            const file = await getArchiveVideoFile(video.identifier);
+            video.videoUrl = file.url;
+            if (!video.duration) video.duration = file.duration;
+        }
+
+        if (!video.videoUrl) {
+            throw new Error("No playable video URL is available.");
+        }
+
+        player.src = video.videoUrl;
+        player.load();
+        player.dataset.ready = "true";
+
+        if (video.duration) {
+            card.querySelector(".video-time").textContent =
+                getVideoDuration(video.duration);
+        }
+
+        // Browsers require muted autoplay in most cases
+        player.muted = true;
+        player.play().catch(() => card.classList.add("paused"));
+
+    } catch (error) {
+
+        console.warn("Unable to prepare video:", error);
+
+        player.dataset.ready = "false";
+        card.classList.add("paused");
+        card.querySelector(".video-time").textContent = "--:--";
+
+        toast("This video is currently unavailable.");
+    }
+}
+
+
+/* =====================================================
+   13. AUTOPLAY ACTIVE VIDEO
+===================================================== */
+
+function handleVideoVisibility(entries) {
+
+    entries.forEach(entry => {
+
+        const card = entry.target;
+        const player = card.querySelector("video");
+
+        if (entry.intersectionRatio >= .7) {
+
+            activeCard = card;
+
+            document.querySelectorAll(".video-card").forEach(other => {
+                if (other === card) return;
+                const otherPlayer = other.querySelector("video");
+                if (otherPlayer) otherPlayer.pause();
+            });
+
+            prepareVideo(card._videoData, card);
+
+        } else if (player && player.dataset.ready === "true") {
+            player.pause();
+        }
+    });
+}
+
+function togglePlayback(card) {
+
+    const player = card.querySelector("video");
+
+    if (!player.src || player.dataset.ready !== "true") {
+        prepareVideo(card._videoData, card);
+        return;
+    }
+
+    if (player.paused) {
+        player.play().catch(() => {});
+    } else {
+        player.pause();
+    }
+}
+
+
+/* =====================================================
+   14. FIRESTORE STATISTICS
+===================================================== */
+
+async function loadVideoStats(video, card) {
+
+    const key = getVideoKey(video);
+
+    try {
+
+        const statsRef = db.collection("movieStats").doc(key);
+
+        const [statsSnap, likeSnap] = await Promise.all([
+            statsRef.get(),
+            currentUser
+                ? statsRef.collection("likes").doc(currentUser.uid).get()
+                : Promise.resolve(null)
+        ]);
+
+        const stats = statsSnap.exists ? statsSnap.data() : {};
+
+        card.querySelector(".like-count").textContent =
+            formatCount(stats.likes || 0);
+
+        card.querySelector(".share-count").textContent =
+            formatCount(stats.shares || 0);
+
+        if (likeSnap && likeSnap.exists) {
+            const button = card.querySelector(".like-action");
+            button.classList.add("liked");
+            button.querySelector("i").className = "ph-fill ph-heart";
+        }
+
+    } catch (error) {
+        console.warn("Stats loading failed:", error);
+    }
+}
+
+
+/* =====================================================
+   15. LIKE AND UNLIKE
+===================================================== */
+
+async function toggleLike(video, card) {
+
+    if (!currentUser) {
+        toast("Sign in to like videos.");
+        return;
+    }
+
+    const key = getVideoKey(video);
+    const statsRef = db.collection("movieStats").doc(key);
+    const likeRef = statsRef.collection("likes").doc(currentUser.uid);
+
+    const button = card.querySelector(".like-action");
+    button.disabled = true;
+
+    try {
+
+        let liked = false;
+        let newCount = 0;
+
+        await db.runTransaction(async transaction => {
+
+            const likeSnap = await transaction.get(likeRef);
+            const statsSnap = await transaction.get(statsRef);
+
+            const currentLikes = statsSnap.exists
+                ? Number(statsSnap.data().likes || 0)
+                : 0;
+
+            if (likeSnap.exists) {
+                transaction.delete(likeRef);
+                newCount = Math.max(0, currentLikes - 1);
+                transaction.set(statsRef, {
+                    likes: newCount,
+                    updatedAt: FV.serverTimestamp()
+                }, { merge: true });
+                liked = false;
+            } else {
+                transaction.set(likeRef, {
+                    uid: currentUser.uid,
+                    createdAt: FV.serverTimestamp()
+                });
+                newCount = currentLikes + 1;
+                transaction.set(statsRef, {
+                    likes: newCount,
+                    updatedAt: FV.serverTimestamp()
+                }, { merge: true });
+                liked = true;
+            }
+        });
+
+        button.classList.toggle("liked", liked);
+        button.querySelector("i").className =
+            liked ? "ph-fill ph-heart" : "ph ph-heart";
+
+        card.querySelector(".like-count").textContent = formatCount(newCount);
+
+    } catch (error) {
+        console.error("Like error:", error);
+        toast("Could not update your like.");
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+/* =====================================================
+   16. SHARE
+===================================================== */
+
+async function shareVideo(video, card) {
+
+    const key = getVideoKey(video);
+
+    const shareUrl = new URL(location.href);
+    shareUrl.search = "";
+    shareUrl.searchParams.set(
+        "video",
+        video.source === "archive" ? video.identifier : video.id
+    );
+
+    const url = shareUrl.toString();
+
+    try {
+
+        if (navigator.share) {
+            await navigator.share({
+                title: video.title || "NotifyUs Movies",
+                text: "Watch this video on NotifyUs.",
+                url
+            });
+        } else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(url);
+            toast("Video link copied.");
+        } else {
+            toast("Sharing is not available in this browser.");
+            return;
+        }
+
+        const statsRef = db.collection("movieStats").doc(key);
+
+        await statsRef.set({
+            shares: FV.increment(1),
+            updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+
+        await statsRef.collection("shareEvents").add({
+            uid: currentUser?.uid || null,
+            createdAt: FV.serverTimestamp()
+        });
+
+        const countEl = card.querySelector(".share-count");
+        const count = Number(countEl.textContent.replace(/[^\d]/g, "")) || 0;
+        countEl.textContent = formatCount(count + 1);
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("Share error:", error);
+            toast("Unable to share this video.");
+        }
+    }
+}
+
+
+/* =====================================================
+   17. DOWNLOAD
+===================================================== */
+
+async function downloadVideo(video) {
+
+    if (!video.downloadAllowed) {
+        toast("Downloading is not permitted for this video.");
+        return;
+    }
+
+    try {
+
+        if (!video.videoUrl && video.source === "archive") {
+            const file = await getArchiveVideoFile(video.identifier);
+            video.videoUrl = file.url;
+        }
+
+        if (!video.videoUrl) {
+            toast("Download is not available for this video.");
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = video.videoUrl;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.download = "";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+    } catch (error) {
+        console.error("Download error:", error);
+        toast("Download is currently unavailable.");
+    }
+}
+
+
+/* =====================================================
+   18. DETAILS
+===================================================== */
+
+function openDetails(video) {
+
+    document.getElementById("detailsTitle").textContent =
+        video.title || "Video details";
+
+    document.getElementById("detailsDescription").textContent =
+        video.description || "No description available.";
+
+    const meta = document.getElementById("detailsMeta");
+    meta.innerHTML = "";
+
+    const values = [
+        video.year,
+        video.creator,
+        video.genre,
+        video.category,
+        video.language
+    ].filter(Boolean);
+
+    values.forEach(value => {
+        const chip = document.createElement("span");
+        chip.className = "meta-chip";
+        chip.textContent = String(value);
+        meta.appendChild(chip);
+    });
+
+    detailsOverlay.classList.add("open");
+}
+
+function closeDetails() {
+    detailsOverlay.classList.remove("open");
+}
+
+document.getElementById("closeDetails")
+    .addEventListener("click", closeDetails);
+
+detailsOverlay.addEventListener("click", event => {
+    if (event.target === detailsOverlay) closeDetails();
+});
+
+
+/* =====================================================
+   19. SEARCH
+===================================================== */
+
+async function runSearch() {
+
+    currentQuery = searchInput.value.trim();
+
+    searchGeneration++;
+
+    await loadVideos(true);
+}
+
+searchButton.addEventListener("click", runSearch);
+
+searchInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") runSearch();
+});
+
+
+/* =====================================================
+   20. INFINITE SCROLL
+===================================================== */
+
+feed.addEventListener("scroll", () => {
+    const remaining =
+        feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+
+    if (remaining < 1000 && !loading && hasMore) {
+        loadVideos(false);
+    }
+});
+
+
+/* =====================================================
+   21. OPEN A SHARED VIDEO (non-destructive)
+===================================================== */
+
+let sharedVideoHandled = false;
+
+async function tryOpenSharedVideo() {
+
+    if (sharedVideoHandled) return;
+    sharedVideoHandled = true;
+
+    const requested = new URLSearchParams(location.search)
+        .get("video");
+
+    if (!requested) return;
+
+    try {
+
+        // 1. Try NotifyUs catalogue first
+        const notifySnap = await db.collection("movies")
+            .doc(requested)
+            .get();
+
+        if (notifySnap.exists && notifySnap.data().status === "published") {
+
+            const video = normaliseNotifyUsVideo({
+                ...notifySnap.data(),
+                id: notifySnap.id
+            });
+
+            // Prepend to feed so it's the first card, but keep the rest
+            const card = document.createElement("section");
+            feed.prepend(card);
+            card.remove(); // we'll just call loadVideos with this override
+
+            // Simplest: clear and load just this video first
+            searchGeneration++;
+            document.querySelectorAll(".video-card").forEach(c => {
+                videoObserver.unobserve(c);
+                c.remove();
+            });
+            videos = [];
+            seenVideos.clear();
+
+            videos.push(video);
+            createVideoCard(video);
+            return;
+        }
+
+        // 2. Otherwise it must be an archive identifier
+        const response = await fetch(
+            "https://archive.org/metadata/" +
+            encodeURIComponent(requested)
+        );
+
+        if (!response.ok) return;
+
+        const metadata = await response.json();
+        if (!metadata.metadata) return;
+
+        const video = normaliseArchiveVideo({
+            identifier: requested,
+            title: metadata.metadata.title,
+            description: metadata.metadata.description,
+            year: metadata.metadata.year,
+            creator: metadata.metadata.creator,
+            licenseurl: metadata.metadata.licenseurl
+        });
+
+        searchGeneration++;
+        document.querySelectorAll(".video-card").forEach(c => {
+            videoObserver.unobserve(c);
+            c.remove();
+        });
+        videos = [];
+        seenVideos.clear();
+
+        videos.push(video);
+        createVideoCard(video);
+
+    } catch (error) {
+        console.warn("Shared video could not be opened:", error);
+    }
+}
+
+
+/* =====================================================
+   22. CLEANUP
+===================================================== */
+
+window.addEventListener("beforeunload", () => {
+    document.querySelectorAll(".video-card").forEach(card => {
+        const p = card.querySelector("video");
+        if (p) p.pause();
+        videoObserver.unobserve(card);
+    });
+});
+
+</script>
+</body>
+</html>

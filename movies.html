@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d3a">
+<title>Movies | Notify Us We Chat</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#000;--gray:#666;--light-gray:#E5E5E5;--primary-blue:#1a73e8;--error-red:#d32f2f;--header-height:65px;
+--bg:#15111c;--panel:#1f1928;--panel2:#2a2236;--ink:#f4efe8;--mute:#a79eb4;--line:#38304a;--gold:#f2a93b;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;overflow-x:hidden}
+button,input{font-family:inherit;color:inherit}button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* NotifyUs header (same as index.html) */
+header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:rgba(255,255,255,.98);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;border-bottom:1px solid var(--light-gray)}
+.brand-container{display:flex;align-items:center;gap:10px;cursor:pointer}
+.brand-logo{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.brand-text h1{font-size:16px;font-weight:800;letter-spacing:-.5px;line-height:1.1;color:var(--primary-blue)}
+.brand-text p{font-size:10px;color:var(--gray);font-weight:500;margin-top:1px}
+.hp{font-size:13px;font-weight:700;color:var(--black)}
+main{max-width:1240px;margin:0 auto;padding:calc(var(--header-height) + 12px) 14px 70px}
+#q{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:10px 16px;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.chip{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--gold);color:#1b1206;border-color:var(--gold);font-weight:700}
+.note{font-size:12px;color:var(--mute);margin:2px 0 12px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;background:var(--panel);border-radius:var(--r);overflow:hidden;margin-bottom:20px;border:1px solid var(--line)}
+.hero img{width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;display:block}
+.hero>div{padding:20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.hero h2{font-size:26px;line-height:1.15;font-weight:800}.hero p{color:var(--mute)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.th{position:relative;aspect-ratio:16/9;background:var(--panel2);display:block;width:100%;padding:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;right:8px;bottom:8px;background:#000b;border-radius:6px;padding:1px 7px;font-size:12px}
+.cb{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{font-size:15px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cb p{color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12px;color:var(--mute)}
+.act{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+.btn.go{background:var(--gold);color:#1b1206;border-color:var(--gold);font-weight:700}
+.like[aria-pressed=true]{color:#ff6b70;border-color:#ff6b70}.like[aria-pressed=true] i{animation:pop .3s}
+.like i{font-style:normal;display:inline-block}
+@keyframes pop{50%{transform:scale(1.5)}}
+.sk{aspect-ratio:16/13;border-radius:var(--r);background:linear-gradient(90deg,#221b2d,#2e2540,#221b2d);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.msg{padding:22px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r);margin:14px 0}
+.msg.err{color:#ffb4b6;border-color:var(--error-red)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:0;width:min(860px,96vw);max-height:94vh}
+dialog::backdrop{background:#000c}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dh b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db{padding:14px;overflow:auto;max-height:80vh}
+.pw{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.pw iframe,.pw>div{position:absolute;inset:0;width:100%;height:100%}
+.pm{padding:12px 0;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:9px 16px;border-radius:99px;display:none;z-index:200;max-width:92vw}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-container" onclick="window.location.reload()">
+    <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo" class="brand-logo">
+    <div class="brand-text"><h1>Notify Us We Chat</h1><p>Everything in one app</p></div>
+  </div>
+  <div class="hp">Movies</div>
+</header>
+<main>
+<input id="q" type="search" placeholder="Search movies" aria-label="Search movies">
+<div class="chips" id="cats" role="group" aria-label="Categories"></div>
+<div class="note" id="fbs"></div>
+<div id="hero"></div>
+<div class="grid" id="grid"></div>
+<div id="state" aria-live="polite"></div>
+<div id="sentinel" style="height:1px"></div>
+</main>
+
+<dialog id="info" aria-labelledby="it"><div class="dh"><b id="it"></b><button class="btn" data-close="info">Close</button></div><div class="db" id="ib"></div></dialog>
+<dialog id="play" aria-labelledby="pt"><div class="dh"><b id="pt"></b><button class="btn" id="pc">Close</button></div><div class="db"><div class="pw"><div id="ytp"></div></div><div class="pm" id="pm"></div></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ===== Firebase: same project config and guard as index.html ===== */
+const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
+
+const CFG={API:"/.netlify/functions/movies",BATCH:20,MIN_MIN:40,CACHE_MIN:30,PROGRESS_MS:30000};
+const CATS=[["All movies","full movie"],["Action","full action movie"],["Comedy","full comedy movie"],["Drama","full drama movie"],["Horror","full horror movie"],["Romance","full romance movie"],["Thriller","full thriller movie"],["Adventure","full adventure movie"],["Sci-Fi","full science fiction movie"],["Documentary","full documentary"],["African","full African movie"],["Nigerian","full Nigerian movie"],["Ghanaian","full Ghanaian movie"],["Ugandan","full Ugandan movie"],["Indian","full Indian movie"],["Classic","classic full movie"]];
+const SPECIAL=[["Most liked","fs:likesCount"],["Recently added","fs:discoveredAt"]];
+const BAD=/trailer|teaser|\bclip\b|scene|highlights?|behind the scenes|review|reaction/i;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={mode:"fs:likesCount",tok:"",last:null,done:false,busy:false,seen:new Set(),items:[],buf:[],gen:0,likes:new Set(),counts:{},known:new Set(),uid:null,lock:new Set(),tracked:new Set()};
+
+/* ===== Backend ===== */
+async function call(params){
+  const qs=new URLSearchParams(params).toString(),key="nu_mv:"+qs;
+  try{const c=JSON.parse(sessionStorage.getItem(key));if(c&&c.e>Date.now())return c.d}catch(e){}
+  if(!navigator.onLine)throw new Error("You are offline. Reconnect to load movies.");
+  let r;try{r=await fetch(CFG.API+"?"+qs,{headers:{Accept:"application/json"}})}catch(e){throw new Error("Could not reach the movies backend.")}
+  const j=await r.json().catch(()=>null);
+  if(!j)throw new Error("The movies backend returned an unreadable response ("+r.status+").");
+  const er=j.error||j.errors||(j.success===false?j.message:null);
+  if(!r.ok||er){const m=typeof er==="string"?er:er&&(er.message||JSON.stringify(er))||"Backend error "+r.status;
+    throw new Error(/quota/i.test(m)||r.status===429?"The YouTube quota for today is used up. Movies already loaded stay available; try again later.":m)}
+  try{sessionStorage.setItem(key,JSON.stringify({e:Date.now()+CFG.CACHE_MIN*60000,d:j}))}catch(e){}
+  return j;
+}
+const secs=d=>{if(typeof d==="number")return d;const m=/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d||"");return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
+const iso=v=>v&&v.toDate?v.toDate().toISOString():(v||"");
+/* Search results already carry the details needed for cards (no extra details call). */
+function norm(v){const sn=v.snippet||v,t=sn.thumbnails||{};
+  return{id:(v.id&&v.id.videoId)||(typeof v.id==="string"?v.id:"")||v.videoId,title:sn.title||"",desc:sn.description||"",chId:sn.channelId||v.channelId||"",ch:sn.channelTitle||v.channelTitle||"",
+   thumb:v.thumbnail||(t.high||t.medium||t.default||{}).url||"",dur:secs(v.durationSeconds||(v.contentDetails&&v.contentDetails.duration)||v.duration),pub:iso(sn.publishedAt||v.publishedAt),
+   embed:v.isEmbeddable!==undefined?v.isEmbeddable!==false:!(v.status&&v.status.embeddable===false)}}
+function fromDoc(id,d){return{id,title:d.title||"",desc:d.description||"",chId:d.channelId||"",ch:d.channelTitle||"",thumb:d.thumbnail||"",dur:+d.durationSeconds||secs(d.duration),pub:iso(d.publishedAt),embed:d.isEmbeddable!==false}}
+const eligible=m=>/^[\w-]{11}$/.test(m.id)&&m.dur>=CFG.MIN_MIN*60&&!BAD.test(m.title);
+const fmtDur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+"h "+String(m).padStart(2,"0")+"m":m+" min"};
+const year=p=>p?new Date(p).getFullYear():"";
+const short=d=>(d||"").replace(/\s+/g," ").trim();
+const chunk=(a,n)=>a.reduce((r,x,i)=>(i%n?r[r.length-1].push(x):r.push([x]),r),[]);
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",3500)}
+
+/* ===== Firestore: catalogue, likes, activity ===== */
+const catalogDoc=(m,likes)=>({videoId:m.id,title:m.title,description:m.desc,shortDescription:short(m.desc).slice(0,160),channelId:m.chId,channelTitle:m.ch,thumbnail:m.thumb,durationSeconds:m.dur,duration:fmtDur(m.dur),publishedAt:m.pub||null,isEmbeddable:m.embed,verificationStatus:"unverified",likesCount:likes,discoveredAt:FV.serverTimestamp(),createdAt:FV.serverTimestamp(),updatedAt:FV.serverTimestamp()});
+async function sync(ms){ /* read counts + own likes, then create missing catalogue records */
+  const ids=ms.map(m=>m.id);
+  try{for(const c of chunk(ids,10)){
+      const s=await db.collection("movies").where(firebase.firestore.FieldPath.documentId(),"in",c).get();
+      s.forEach(d=>{S.known.add(d.id);S.counts[d.id]=+d.data().likesCount||0});
+      if(S.uid){const l=await db.collection("movieLikes").where("userId","==",S.uid).where("videoId","in",c).get();l.forEach(d=>S.likes.add(d.data().videoId))}}
+    paintLikes();
+    if(S.uid){const miss=ms.filter(m=>!S.known.has(m.id));
+      for(const c of chunk(miss,400)){const b=db.batch();c.forEach(m=>{b.set(db.collection("movies").doc(m.id),catalogDoc(m,0));S.known.add(m.id)});await b.commit()}}
+  }catch(e){console.warn("Catalogue sync:",e.message)}}
+async function toggleLike(id){
+  if(!S.uid)return toast("Sign in to NotifyUs to like movies.");
+  if(S.lock.has(id))return;S.lock.add(id);setLikeDisabled(id,true);
+  const m=S.items.find(x=>x.id===id);
+  try{const r=await db.runTransaction(async t=>{
+      const mr=db.collection("movies").doc(id),lr=db.collection("movieLikes").doc(id+"_"+S.uid);
+      const [ms,ls]=await Promise.all([t.get(mr),t.get(lr)]),cnt=ms.exists?(+ms.data().likesCount||0):0;
+      if(ls.exists){t.delete(lr);const n=Math.max(0,cnt-1);ms.exists&&t.update(mr,{likesCount:n});return{liked:false,count:n}}
+      t.set(lr,{videoId:id,userId:S.uid,createdAt:FV.serverTimestamp()});
+      if(ms.exists)t.update(mr,{likesCount:cnt+1});else t.set(mr,catalogDoc(m,1));
+      return{liked:true,count:cnt+1}});
+    r.liked?S.likes.add(id):S.likes.delete(id);S.counts[id]=r.count;S.known.add(id);paintLikes();
+  }catch(e){console.warn(e);toast("Could not save your like. Please try again.")}
+  finally{S.lock.delete(id);setLikeDisabled(id,false)}}
+const setLikeDisabled=(id,v)=>document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>b.disabled=v);
+function paintLikes(){document.querySelectorAll("[data-like]").forEach(b=>{const id=b.dataset.like;b.setAttribute("aria-pressed",S.likes.has(id));b.querySelector("span").textContent=S.counts[id]||0})}
+function track(type,m){ /* once per movie per session */
+  const k=type+m.id;if(!S.uid||S.tracked.has(k))return;S.tracked.add(k);
+  db.collection("movieActivity").add({type,videoId:m.id,title:m.title,userId:S.uid,createdAt:FV.serverTimestamp()}).catch(()=>{})}
+auth.onAuthStateChanged(u=>{S.uid=u?u.uid:null;S.likes.clear();
+  $("#fbs").textContent=u?"":"Sign in to NotifyUs to like movies and keep your watch history.";
+  if(S.items.length)sync(S.items)});
+
+/* ===== Rendering ===== */
+const likeBtn=m=>'<button class="btn like" data-like="'+m.id+'" aria-pressed="'+S.likes.has(m.id)+'" aria-label="Like"><i>♥</i> <span>'+(S.counts[m.id]||0)+"</span></button>";
+const card=m=>'<article class="card"><button class="th" data-watch="'+m.id+'" aria-label="Watch '+esc(m.title)+'"><img loading="lazy" alt="" src="'+esc(m.thumb)+'"><span class="dur">'+fmtDur(m.dur)+'</span></button><div class="cb"><h3>'+esc(m.title)+"</h3><p>"+esc(short(m.desc)||"No description available.")+'</p><div class="meta">'+esc(m.ch||"Unknown channel")+(m.pub?" · "+year(m.pub):"")+'</div><div class="act">'+likeBtn(m)+'<button class="btn" data-more="'+m.id+'">Read more</button></div></div></article>';
+function heroFill(){const m=S.items[0],h=$("#hero");if(!m){h.innerHTML="";h.dataset.id="";return}if(h.dataset.id===m.id)return;h.dataset.id=m.id;
+  h.innerHTML='<section class="hero" aria-label="Featured movie"><img alt="" src="'+esc(m.thumb)+'"><div><h2>'+esc(m.title)+'</h2><p>'+esc(short(m.desc).slice(0,160))+'</p><div class="meta">'+esc(m.ch)+" · "+fmtDur(m.dur)+'</div><div class="act"><button class="btn go" data-watch="'+m.id+'">Watch movie</button><button class="btn" data-more="'+m.id+'">Read more</button></div></div></section>'}
+const skels=n=>'<div class="grid">'+'<div class="sk"></div>'.repeat(n)+"</div>";
+const setState=h=>{$("#state").innerHTML=h};
+
+/* ===== Loading: ~20 per batch, buffered, source = Firestore ranking or YouTube discovery ===== */
+async function fetchMore(){
+  if(S.mode.startsWith("fs:")){
+    const f=S.mode.slice(3);let q=db.collection("movies").orderBy(f,"desc").limit(CFG.BATCH);if(S.last)q=q.startAfter(S.last);
+    const s=await q.get();if(s.docs.length)S.last=s.docs[s.docs.length-1];if(s.size<CFG.BATCH)S.done=true;
+    return s.docs.map(d=>{S.known.add(d.id);S.counts[d.id]=+d.data().likesCount||0;return fromDoc(d.id,d.data())})}
+  const p={action:"search",q:S.mode,limit:CFG.BATCH};if(S.tok)p.pageToken=S.tok;
+  const j=await call(p);S.tok=j.nextPageToken||j.pageToken||"";if(!S.tok)S.done=true;
+  return(j.movies||j.items||j.results||[]).map(norm).filter(eligible)}
+async function loadBatch(){
+  if(S.busy||S.done&&!S.buf.length)return;S.busy=true;const gen=S.gen;
+  setState(skels(S.items.length?4:8));
+  try{
+    let guard=0;
+    while(S.buf.length<CFG.BATCH&&!S.done&&guard++<3){
+      const ms=await fetchMore();if(gen!==S.gen)return;
+      for(const m of ms){if(m.id&&!S.seen.has(m.id)){S.seen.add(m.id);S.buf.push(m)}}}
+    if(gen!==S.gen)return;
+    const out=S.buf.splice(0,CFG.BATCH);
+    if(!out.length&&S.mode.startsWith("fs:")&&!S.items.length&&S.mode==="fs:likesCount"){ /* empty catalogue: discover */
+      S.busy=false;return switchMode(CATS[0][1],true)}
+    S.items.push(...out);$("#grid").insertAdjacentHTML("beforeend",out.map(card).join(""));heroFill();
+    if(!S.mode.startsWith("fs:"))sync(out);
+    setState(!S.items.length?'<div class="msg">No movies found yet. Try another category or search term.</div>':(S.done&&!S.buf.length)?'<div class="msg">You have reached the end of the results.</div>':"");
+  }catch(e){if(gen===S.gen)setState('<div class="msg err" role="alert">'+esc(e.message)+'<br><button class="btn" id="retry" style="margin-top:8px">Retry</button></div>')}
+  finally{if(gen===S.gen)S.busy=false}}
+function switchMode(mode,keepChips){
+  S.gen++;Object.assign(S,{mode,tok:"",last:null,done:false,busy:false,seen:new Set(),items:[],buf:[]}); /* busy reset: no stuck loading */
+  $("#grid").innerHTML="";heroFill();window.scrollTo(0,0);
+  if(!keepChips)document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  else document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  loadBatch()}
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&S.items.length)loadBatch()},{rootMargin:"600px"}).observe($("#sentinel"));
+
+/* ===== Categories and search ===== */
+$("#cats").innerHTML=[...SPECIAL,...CATS.map(c=>[c[0],c[1]])].map(c=>'<button class="chip" data-mode="'+esc(c[1])+'" aria-pressed="'+(c[1]===S.mode)+'">'+esc(c[0])+"</button>").join("");
+let dt;$("#q").addEventListener("input",e=>{clearTimeout(dt);dt=setTimeout(()=>{const v=e.target.value.trim();
+  if(v.length>=3){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed","false"));switchMode(v+" full movie",true);document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed","false"))}
+  else if(!v)switchMode(SPECIAL[0][1])},600)});
+
+/* ===== Read more ===== */
+function openInfo(m){track("readMore",m);$("#it").textContent=m.title;
+  $("#ib").innerHTML='<p style="white-space:pre-line;color:var(--mute)">'+esc(m.desc||"No description available.")+'</p><div class="meta" style="margin:10px 0;line-height:1.9">Channel: '+esc(m.ch||"Unknown")+"<br>Duration: "+fmtDur(m.dur)+"<br>Published: "+(m.pub?esc(new Date(m.pub).toLocaleDateString()):"Unknown")+"<br>Genre: Unknown<br>Source status: not verified by NotifyUs</div>"+'<div class="act">'+likeBtn(m)+'<button class="btn go" data-watch="'+m.id+'">Watch movie</button></div>';
+  $("#info").showModal()}
+
+/* ===== Official YouTube player ===== */
+let yt=null,ytReady=null,cur=null,tick=null,lastSave=0;
+const ytApi=()=>ytReady||(ytReady=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{ytReady=null;rej(new Error("The YouTube player could not be loaded."))};document.head.appendChild(s)}));
+const ERR={2:"This video link is invalid.",5:"The player hit a playback problem. Try again.",100:"This video is unavailable or private.",101:"The owner does not allow this movie to be played inside NotifyUs.",150:"The owner does not allow this movie to be played inside NotifyUs.",153:"The player could not identify this site, so playback is blocked."};
+async function openPlayer(m){
+  cur=m;lastSave=0;$("#pt").textContent=m.title;$("#pm").textContent="Loading player…";
+  if(!$("#play").open)$("#play").showModal();if($("#info").open)$("#info").close();
+  if(!m.embed){$("#pm").textContent="The owner does not allow this movie to be played inside NotifyUs.";return}
+  let start=0;if(S.uid){try{const d=await db.collection("movieHistory").doc(S.uid+"_"+m.id).get();if(d.exists&&!d.data().completed)start=Math.floor(d.data().position||0)}catch(e){}}
+  try{await ytApi()}catch(e){if(cur===m)$("#pm").textContent=e.message;return}
+  if(cur!==m)return;destroyPlayer();$(".pw").innerHTML='<div id="ytp"></div>';
+  yt=new YT.Player("ytp",{videoId:m.id,playerVars:{autoplay:1,rel:0,playsinline:1,start,origin:location.origin},events:{
+   onReady:()=>{$("#pm").textContent=(m.ch||"")+" · "+fmtDur(m.dur)},
+   onStateChange:e=>{if(e.data===1){track("playStart",m);historyWrite(false,true);clearInterval(tick);tick=setInterval(()=>historyWrite(false),CFG.PROGRESS_MS)}
+     else{clearInterval(tick);if(e.data===2)historyWrite(false);if(e.data===0){historyWrite(true);nextUp()}}},
+   onError:e=>{$("#pm").textContent=ERR[e.data]||"This movie cannot be played here."}}})}
+function historyWrite(done,starting){
+  if(!yt||!yt.getCurrentTime||!cur||!S.uid||(!done&&!starting&&Date.now()-lastSave<3000))return;lastSave=Date.now();
+  try{const pos=yt.getCurrentTime(),d=yt.getDuration()||cur.dur;
+   const doc={userId:S.uid,videoId:cur.id,title:cur.title,position:Math.floor(pos),duration:Math.floor(d),progress:d?Math.min(100,Math.round(pos/d*100)):0,completed:!!done||(d>0&&pos/d>.95),updatedAt:FV.serverTimestamp()};
+   if(starting)doc.lastStartedAt=FV.serverTimestamp();if(done)doc.completedAt=FV.serverTimestamp();
+   db.collection("movieHistory").doc(S.uid+"_"+cur.id).set(doc,{merge:true}).catch(()=>{});if(done)track("complete",cur)}catch(e){}}
+function nextUp(){const i=S.items.findIndex(x=>x.id===cur.id),n=S.items[i+1];if(n)$("#pm").innerHTML='Finished. <button class="btn go" data-watch="'+n.id+'">Up next: '+esc(n.title)+"</button>"}
+function destroyPlayer(){clearInterval(tick);if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}yt=null}
+function closePlayer(){historyWrite(false);destroyPlayer();cur=null;$("#play").close()}
+$("#pc").onclick=closePlayer;$("#play").addEventListener("cancel",e=>{e.preventDefault();closePlayer()});
+window.addEventListener("pagehide",()=>historyWrite(false));
+
+/* ===== Events ===== */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-mode],[data-watch],[data-more],[data-like],[data-close],#retry");if(!t)return;
+  if(t.id==="retry"){S.busy=false;return loadBatch()}
+  if(t.dataset.mode){$("#q").value="";return switchMode(t.dataset.mode)}
+  if(t.dataset.close)return $("#"+t.dataset.close).close();
+  if(t.dataset.like)return toggleLike(t.dataset.like);
+  const m=S.items.find(x=>x.id===(t.dataset.watch||t.dataset.more))||(cur&&S.items.find(x=>x.id===cur.id));if(!m)return;
+  t.dataset.watch?openPlayer(m):openInfo(m)});
+loadBatch();
+</script>
+</body>
+</html>
