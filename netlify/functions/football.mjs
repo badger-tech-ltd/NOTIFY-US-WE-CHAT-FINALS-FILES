@@ -1,315 +1,614 @@
 
-import { getStore } from "@netlify/blobs";
+/* =========================================================
+   NOTIFYUS LIVE FOOTBALL - YOUTUBE API BACKEND
 
-const API_BASE = "https://v3.football.api-sports.io";
-const CACHE_NAME = "notifyus-football-cache";
-const store = getStore(CACHE_NAME);
+   File: netlify/functions/football-live.mjs
 
-const ALLOWED_ENDPOINTS = new Set([
-    "/status",
-    "/timezone",
-    "/countries",
-    "/leagues",
-    "/leagues/seasons",
-    "/teams",
-    "/teams/statistics",
-    "/teams/seasons",
-    "/teams/countries",
-    "/venues",
-    "/standings",
-    "/fixtures",
-    "/fixtures/statistics",
-    "/fixtures/events",
-    "/fixtures/lineups",
-    "/fixtures/players",
-    "/fixtures/headtohead",
-    "/injuries",
-    "/predictions",
-    "/coachs",
-    "/players",
-    "/players/profiles",
-    "/players/teams",
-    "/players/squads",
-    "/players/topscorers",
-    "/players/topassists",
-    "/players/topyellowcards",
-    "/players/topredcards",
-    "/transfers",
-    "/trophies",
-    "/sidelined",
-    "/odds",
-    "/odds/live"
-]);
+   Environment variable:
+   YOUTUBE_V3_API_KEY
 
-const ALLOWED_PARAMS = new Set([
-    "id", "ids", "live", "date", "league", "season",
-    "team", "last", "next", "from", "to", "round",
-    "status", "venue", "timezone", "search", "country",
-    "code", "name", "city", "current", "page", "player",
-    "type", "fixture", "h2h", "bookmaker", "bet",
-    "event", "coach", "limit"
-]);
+   Supported actions:
+   discover
+   search
+   details
 
-function json(data, status = 200, headers = {}) {
-    return new Response(JSON.stringify(data), {
-        status,
+   Purpose:
+   - Discover live football broadcasts.
+   - Verify that videos are actually live.
+   - Exclude ended, upcoming and non-embeddable broadcasts.
+   - Return video and channel information.
+   - Cache results to reduce YouTube API usage.
+========================================================= */
+
+const API_BASE = "https://www.googleapis.com/youtube/v3";
+
+const REQUEST_TIMEOUT_MS = 15000;
+const CACHE_TTL_MS = 45000;
+const MAX_CACHE_SIZE = 100;
+
+const localCache = new Map();
+const inFlight = new Map();
+
+/* =========================================================
+   1. RESPONSE HELPERS
+========================================================= */
+
+function response(data, statusCode = 200) {
+    return {
+        statusCode,
         headers: {
             "Content-Type": "application/json; charset=utf-8",
             "Cache-Control": "no-store",
-            "X-Content-Type-Options": "nosniff",
-            ...headers
-        }
-    });
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type"
+        },
+        body: JSON.stringify(data)
+    };
 }
 
-function fail(message, status = 400, code = "BAD_REQUEST") {
-    return json({
-        get: null,
-        errors: { code, message },
-        results: 0,
-        response: []
-    }, status);
-}
+function getApiKey() {
+    const key = process.env.YOUTUBE_V3_API_KEY;
 
-// Cache duration depends on how frequently the information changes.
-function cacheDuration(endpoint, params) {
-    if (endpoint === "/status") return 60;
-
-    if (endpoint === "/fixtures" && params.has("live")) {
-        return 25;
-    }
-
-    if (
-        endpoint === "/fixtures/events" ||
-        endpoint === "/fixtures/statistics" ||
-        endpoint === "/fixtures/players"
-    ) return 45;
-
-    if (endpoint === "/fixtures/lineups") return 90;
-
-    if (endpoint === "/fixtures" && params.has("date")) {
-        const date = params.get("date");
-        const today = new Date().toISOString().slice(0, 10);
-
-        return date < today ? 21600 : 300;
-    }
-
-    if (endpoint === "/fixtures") return 300;
-
-    if (
-        endpoint === "/standings" ||
-        endpoint === "/teams/statistics"
-    ) return 3600;
-
-    if (endpoint.startsWith("/players/top")) return 21600;
-
-    if (
-        endpoint === "/leagues" ||
-        endpoint === "/teams" ||
-        endpoint === "/players" ||
-        endpoint === "/countries" ||
-        endpoint === "/venues" ||
-        endpoint === "/timezone"
-    ) return 86400;
-
-    return 600;
-}
-
-function makeCacheKey(endpoint, params) {
-    const query = [...params.entries()]
-        .sort(([a, av], [b, bv]) =>
-            a.localeCompare(b) || av.localeCompare(bv)
-        )
-        .map(([k, v]) =>
-            `${encodeURIComponent(k)}=${encodeURIComponent(v)}`
-        )
-        .join("&");
-
-    return `football:v1:${endpoint}?${query}`;
-}
-
-async function getCached(key) {
-    try {
-        const saved = await store.get(key, { type: "json" });
-
-        if (saved && saved.expiresAt > Date.now()) {
-            return saved.data;
-        }
-
-        if (saved) {
-            await store.delete(key);
-        }
-    } catch (error) {
-        console.error("Football cache read error:", error);
-    }
-
-    return null;
-}
-
-async function saveCached(key, data, seconds) {
-    try {
-        await store.set(key, JSON.stringify({
-            expiresAt: Date.now() + seconds * 1000,
-            data
-        }));
-    } catch (error) {
-        console.error("Football cache save error:", error);
-    }
-}
-
-async function fetchProvider(endpoint, params) {
-    const apiKey = process.env.FOOTBALL_API_KEY;
-
-    if (!apiKey) {
-        throw Object.assign(
-            new Error("FOOTBALL_API_KEY is missing from Netlify."),
-            { status: 503, code: "MISSING_API_KEY" }
+    if (!key) {
+        const error = new Error(
+            "YOUTUBE_V3_API_KEY is missing from Netlify environment variables."
         );
+
+        error.statusCode = 503;
+        throw error;
     }
 
-    const url = new URL(API_BASE + endpoint);
+    return key;
+}
 
-    for (const [key, value] of params.entries()) {
-        url.searchParams.append(key, value);
+function cleanText(value, max = 200) {
+    return String(value || "").trim().slice(0, max);
+}
+
+function validVideoId(value) {
+    return /^[a-zA-Z0-9_-]{11}$/.test(
+        String(value || "")
+    );
+}
+
+/* =========================================================
+   2. CACHE SYSTEM
+========================================================= */
+
+function getCache(key) {
+    const cached = localCache.get(key);
+
+    if (!cached) return null;
+
+    if (cached.expiresAt <= Date.now()) {
+        localCache.delete(key);
+        return null;
     }
+
+    return cached.data;
+}
+
+function setCache(key, data) {
+    localCache.set(key, {
+        data,
+        expiresAt: Date.now() + CACHE_TTL_MS
+    });
+
+    if (localCache.size > MAX_CACHE_SIZE) {
+        const firstKey = localCache.keys().next().value;
+
+        if (firstKey) {
+            localCache.delete(firstKey);
+        }
+    }
+}
+
+async function cachedRequest(cacheKey, callback) {
+    const cached = getCache(cacheKey);
+
+    if (cached) {
+        return {
+            data: cached,
+            cache: "HIT"
+        };
+    }
+
+    if (inFlight.has(cacheKey)) {
+        const data = await inFlight.get(cacheKey);
+
+        return {
+            data,
+            cache: "COALESCED"
+        };
+    }
+
+    const task = (async () => {
+        const data = await callback();
+
+        setCache(cacheKey, data);
+
+        return data;
+    })();
+
+    inFlight.set(cacheKey, task);
+
+    try {
+        const data = await task;
+
+        return {
+            data,
+            cache: "MISS"
+        };
+
+    } finally {
+        inFlight.delete(cacheKey);
+    }
+}
+
+/* =========================================================
+   3. YOUTUBE API REQUEST
+========================================================= */
+
+async function youtubeRequest(endpoint, params = {}) {
+    const url = new URL(`${API_BASE}/${endpoint}`);
+
+    Object.entries({
+        ...params,
+        key: getApiKey()
+    }).forEach(([name, value]) => {
+
+        if (
+            value !== undefined &&
+            value !== null &&
+            value !== ""
+        ) {
+            url.searchParams.set(name, String(value));
+        }
+
+    });
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
 
-    let response;
+    const timeout = setTimeout(
+        () => controller.abort(),
+        REQUEST_TIMEOUT_MS
+    );
 
     try {
-        response = await fetch(url, {
+        const res = await fetch(url.toString(), {
             method: "GET",
-            headers: {
-                "x-apisports-key": apiKey,
-                "Accept": "application/json"
-            },
             signal: controller.signal
         });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+            const error = new Error(
+                data?.error?.message ||
+                "YouTube API request failed."
+            );
+
+            error.statusCode = res.status || 502;
+            error.youtubeError = data?.error;
+
+            throw error;
+        }
+
+        return data;
+
     } catch (error) {
-        throw Object.assign(
-            new Error(
-                error.name === "AbortError"
-                    ? "Football provider timed out."
-                    : "Could not connect to football provider."
-            ),
-            {
-                status: 502,
-                code: "UPSTREAM_CONNECTION_ERROR"
-            }
-        );
+
+        if (error.name === "AbortError") {
+            const timeoutError = new Error(
+                "YouTube API request timed out."
+            );
+
+            timeoutError.statusCode = 504;
+
+            throw timeoutError;
+        }
+
+        throw error;
+
     } finally {
         clearTimeout(timeout);
     }
-
-    const body = await response.text();
-
-    let data;
-
-    try {
-        data = JSON.parse(body);
-    } catch {
-        throw Object.assign(
-            new Error("Football provider returned invalid JSON."),
-            { status: 502, code: "INVALID_PROVIDER_RESPONSE" }
-        );
-    }
-
-    if (!response.ok) {
-        throw Object.assign(
-            new Error(`Football provider returned HTTP ${response.status}.`),
-            {
-                status: response.status === 429 ? 429 : 502,
-                code: "PROVIDER_HTTP_ERROR",
-                provider: data
-            }
-        );
-    }
-
-    if (data.errors && Object.keys(data.errors).length) {
-        const message = JSON.stringify(data.errors);
-
-        throw Object.assign(
-            new Error(message),
-            {
-                status: /limit|quota|rate/i.test(message) ? 429 : 502,
-                code: "PROVIDER_API_ERROR",
-                provider: data
-            }
-        );
-    }
-
-    return data;
 }
 
-export default async function handler(request) {
-    if (request.method !== "GET") {
-        return fail("Only GET requests are supported.", 405, "METHOD_NOT_ALLOWED");
+/* =========================================================
+   4. FOOTBALL CONTENT FILTER
+========================================================= */
+
+const FOOTBALL_KEYWORDS = [
+    "football",
+    "soccer",
+    "premier league",
+    "champions league",
+    "uefa",
+    "fifa",
+    "world cup",
+    "europa league",
+    "conference league",
+    "la liga",
+    "serie a",
+    "bundesliga",
+    "ligue 1",
+    "fa cup",
+    "carabao cup",
+    "afcon",
+    "africa cup of nations",
+    "caf",
+    "epl",
+    "live match",
+    "football match",
+    "soccer match",
+    "matchday",
+    "women's football",
+    "women football"
+];
+
+function isFootballContent(video) {
+    const title = video.snippet?.title || "";
+    const description = video.snippet?.description || "";
+    const channel = video.snippet?.channelTitle || "";
+
+    const text = `${title} ${description} ${channel}`
+        .toLowerCase();
+
+    return FOOTBALL_KEYWORDS.some(keyword =>
+        text.includes(keyword)
+    );
+}
+
+/* =========================================================
+   5. FORMAT LIVE VIDEO
+========================================================= */
+
+function formatLiveVideo(video) {
+    const snippet = video.snippet || {};
+    const details = video.liveStreamingDetails || {};
+    const statistics = video.statistics || {};
+    const status = video.status || {};
+
+    return {
+        videoId: video.id,
+
+        title: snippet.title || "",
+
+        description: snippet.description || "",
+
+        channelId: snippet.channelId || "",
+
+        channelTitle: snippet.channelTitle || "",
+
+        publishedAt: snippet.publishedAt || null,
+
+        thumbnails: snippet.thumbnails || {},
+
+        liveBroadcastContent:
+            snippet.liveBroadcastContent || "none",
+
+        actualStartTime:
+            details.actualStartTime || null,
+
+        actualEndTime:
+            details.actualEndTime || null,
+
+        scheduledStartTime:
+            details.scheduledStartTime || null,
+
+        concurrentViewers: Number(
+            details.concurrentViewers || 0
+        ),
+
+        views: Number(
+            statistics.viewCount || 0
+        ),
+
+        likes: Number(
+            statistics.likeCount || 0
+        ),
+
+        embeddable: status.embeddable === true,
+
+        privacyStatus:
+            status.privacyStatus || "unknown",
+
+        live: (
+            snippet.liveBroadcastContent === "live" &&
+            Boolean(details.actualStartTime) &&
+            !details.actualEndTime
+        ),
+
+        watchUrl:
+            `https://www.youtube.com/watch?v=${video.id}`,
+
+        embedUrl:
+            `https://www.youtube.com/embed/${video.id}`
+    };
+}
+
+/* =========================================================
+   6. VERIFY LIVE VIDEOS
+========================================================= */
+
+async function verifyLiveVideos(videoIds) {
+    const ids = [
+        ...new Set(
+            videoIds.filter(validVideoId)
+        )
+    ].slice(0, 50);
+
+    if (!ids.length) {
+        return [];
     }
 
-    const url = new URL(request.url);
-    const endpoint = url.searchParams.get("endpoint");
+    const result = await youtubeRequest("videos", {
+        part: "snippet,liveStreamingDetails,statistics,status",
+        id: ids.join(",")
+    });
 
-    if (!endpoint || !ALLOWED_ENDPOINTS.has(endpoint)) {
-        return fail("Invalid or unsupported football endpoint.", 400, "INVALID_ENDPOINT");
-    }
+    return (result.items || [])
+        .map(formatLiveVideo)
 
-    const params = new URLSearchParams();
+        .filter(video =>
 
-    for (const [key, value] of url.searchParams.entries()) {
-        if (key === "endpoint") continue;
+            // Must currently be live.
+            video.live === true &&
 
-        if (!ALLOWED_PARAMS.has(key)) {
-            return fail(`Unsupported parameter: ${key}`, 400, "INVALID_PARAMETER");
+            // Must be public.
+            video.privacyStatus === "public" &&
+
+            // Must be playable in an embedded player.
+            video.embeddable === true &&
+
+            // Must be football-related.
+            isFootballContent(video)
+
+        );
+}
+
+/* =========================================================
+   7. DISCOVER LIVE FOOTBALL
+========================================================= */
+
+async function discoverFootball(params) {
+
+    const query = cleanText(
+        params.q || "football live match",
+        150
+    );
+
+    const region = /^[A-Z]{2}$/i.test(
+        cleanText(params.region, 2)
+    )
+        ? cleanText(params.region, 2).toUpperCase()
+        : "UG";
+
+    const limit = Math.min(
+        Math.max(
+            parseInt(params.limit || "12", 10) || 12,
+            1
+        ),
+        50
+    );
+
+    const order = [
+        "relevance",
+        "date",
+        "viewCount",
+        "rating"
+    ].includes(params.order)
+        ? params.order
+        : "relevance";
+
+    const cacheKey = [
+        "discover",
+        query.toLowerCase(),
+        region,
+        limit,
+        order,
+        params.pageToken || ""
+    ].join(":");
+
+    const cachedResult = await cachedRequest(
+        cacheKey,
+        async () => {
+
+            /* -----------------------------------------
+               A. SEARCH LIVE YOUTUBE BROADCASTS
+            ----------------------------------------- */
+
+            const search = await youtubeRequest("search", {
+                part: "snippet",
+
+                q: query,
+
+                type: "video",
+
+                eventType: "live",
+
+                videoEmbeddable: "true",
+
+                maxResults: limit,
+
+                order,
+
+                regionCode: region,
+
+                safeSearch: "moderate",
+
+                pageToken: params.pageToken || undefined
+            });
+
+            const ids = (search.items || [])
+                .map(item => item.id?.videoId)
+                .filter(validVideoId);
+
+            /* -----------------------------------------
+               B. VERIFY ACTUAL LIVE STATUS
+            ----------------------------------------- */
+
+            const videos = await verifyLiveVideos(ids);
+
+            return {
+                success: true,
+
+                query,
+
+                region,
+
+                total: videos.length,
+
+                videos,
+
+                liveStreams: videos,
+
+                nextPageToken:
+                    search.nextPageToken || null,
+
+                pageInfo: search.pageInfo || null,
+
+                checkedAt: new Date().toISOString()
+            };
         }
+    );
 
-        if (value.length > 120 || /[\r\n]/.test(value)) {
-            return fail(`Invalid value for ${key}.`, 400, "INVALID_VALUE");
+    return response({
+        ...cachedResult.data,
+        cache: cachedResult.cache
+    });
+}
+
+/* =========================================================
+   8. SEARCH LIVE FOOTBALL
+   GET ?action=search&q=football live match
+========================================================= */
+
+async function searchFootball(params) {
+    return discoverFootball(params);
+}
+
+/* =========================================================
+   9. GET LIVE VIDEO DETAILS
+   GET ?action=details&id=VIDEO_ID
+========================================================= */
+
+async function liveVideoDetails(params) {
+
+    const id = cleanText(params.id, 20);
+
+    if (!validVideoId(id)) {
+        return response({
+            success: false,
+            error: "A valid YouTube video ID is required."
+        }, 400);
+    }
+
+    const cacheKey = `details:${id}`;
+
+    const cachedResult = await cachedRequest(
+        cacheKey,
+        async () => {
+
+            const result = await youtubeRequest("videos", {
+                part: "snippet,liveStreamingDetails,statistics,status",
+                id
+            });
+
+            const video = result.items?.[0];
+
+            if (!video) {
+                return {
+                    success: false,
+                    error: "Live video not found or unavailable."
+                };
+            }
+
+            const formatted = formatLiveVideo(video);
+
+            return {
+                success: true,
+                video: formatted
+            };
         }
+    );
 
-        params.append(key, value);
+    return response({
+        ...cachedResult.data,
+        cache: cachedResult.cache
+    }, cachedResult.data.success ? 200 : 404);
+}
+
+/* =========================================================
+   10. MAIN NETLIFY HANDLER
+========================================================= */
+
+export const handler = async (event) => {
+
+    if (event.httpMethod === "OPTIONS") {
+        return response({
+            success: true
+        });
     }
 
-    if ([...params].length > 25) {
-        return fail("Too many query parameters.", 400, "TOO_MANY_PARAMETERS");
+    if (event.httpMethod !== "GET") {
+        return response({
+            success: false,
+            error: "Only GET requests are supported."
+        }, 405);
     }
-
-    const key = makeCacheKey(endpoint, params);
 
     try {
-        const cached = await getCached(key);
 
-        if (cached) {
-            return json(cached, 200, {
-                "X-Football-Cache": "HIT"
-            });
+        const params = event.queryStringParameters || {};
+
+        const action = cleanText(
+            params.action || "discover",
+            30
+        ).toLowerCase();
+
+        switch (action) {
+
+            case "discover":
+                return await discoverFootball(params);
+
+            case "search":
+                return await searchFootball(params);
+
+            case "details":
+                return await liveVideoDetails(params);
+
+            default:
+                return response({
+                    success: false,
+
+                    error: "Invalid action.",
+
+                    availableActions: [
+                        "discover",
+                        "search",
+                        "details"
+                    ]
+                }, 400);
         }
-
-        const data = await fetchProvider(endpoint, params);
-
-        await saveCached(
-            key,
-            data,
-            cacheDuration(endpoint, params)
-        );
-
-        return json(data, 200, {
-            "X-Football-Cache": "MISS"
-        });
 
     } catch (error) {
-        console.error("NotifyUs football server:", error);
 
-        return json({
-            get: null,
-            errors: {
-                code: error.code || "FOOTBALL_SERVER_ERROR",
-                message: error.message || "Football service is temporarily unavailable."
-            },
-            results: 0,
-            response: [],
-            ...(error.provider ? { provider: error.provider } : {})
-        }, error.status || 500);
+        console.error(
+            "NotifyUs Live Football Error:",
+            error
+        );
+
+        return response({
+            success: false,
+
+            error: error.message ||
+                "Live football service is temporarily unavailable.",
+
+            details: error.youtubeError || undefined
+
+        }, error.statusCode || 500);
     }
-}
+};
