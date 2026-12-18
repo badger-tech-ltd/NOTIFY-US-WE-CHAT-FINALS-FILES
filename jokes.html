@@ -81,7 +81,64 @@ async function runSearch(query){const gen=++generation;const q=query.trim();curr
 function shareText(j){return `${j.text}${j.delivery?'\n'+j.delivery:''}\n\n#NOTIFY`;}
 async function shareJoke(id){const j=jokeStore.get(id);if(!j)return;const text=shareText(j);if(navigator.share){try{await navigator.share({title:'NOTIFY US WE CHAT Jokes',text});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text);toast('Joke copied to share');}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Joke copied to share');}}
 function wrapText(ctx,text,maxWidth){const words=text.split(/\s+/);const lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);return lines;}
-async function downloadJoke(id,button){const j=jokeStore.get(id);if(!j)return;if(button)button.disabled=true;try{const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;const ctx=canvas.getContext('2d');ctx.fillStyle='#f1f3f5';ctx.fillRect(0,0,1080,1080);ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(65,65,950,950,34);ctx.fill();ctx.strokeStyle='#e5e8eb';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#0f2942';ctx.fillRect(65,65,950,13);ctx.textAlign='center';ctx.fillStyle='#2563a8';ctx.font='700 30px Inter,Arial';ctx.fillText('NOTIFY US WE CHAT Jokes',540,160);ctx.font='48px Arial';ctx.fillText('😂',540,245);const text=j.text+(j.delivery?'\n\n'+j.delivery:'');let size=55,lines=[];for(;size>=30;size-=2){ctx.font=`500 ${size}px Georgia,serif`;lines=wrapText(ctx,text,800);if(lines.length*size*1.4<590)break;}ctx.font=`500 ${size}px Georgia,serif`;ctx.fillStyle='#132230';ctx.textBaseline='middle';const lineHeight=size*1.4;let y=535-(lines.length-1)*lineHeight/2;lines.forEach(line=>{ctx.fillText(line,540,y,820);y+=lineHeight;});ctx.textBaseline='alphabetic';ctx.fillStyle='#2563a8';ctx.font='700 28px Inter,Arial';ctx.fillText('#NOTIFY',540,925);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Image export failed');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='NOTIFY-US-WE-CHAT-Jokes.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Joke image downloaded');}catch(e){console.error(e);toast('Could not create joke image');}finally{if(button)button.disabled=false;}}
+async function downloadJoke(id,button){
+  const j=jokeStore.get(id);
+  if(!j)return;
+  if(button)button.disabled=true;
+  try{
+    const canvas=document.createElement('canvas');
+    canvas.width=1080;canvas.height=1080;
+    const ctx=canvas.getContext('2d');
+
+    // Card background
+    ctx.fillStyle='#f1f3f5';ctx.fillRect(0,0,1080,1080);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(55,55,970,970,36);ctx.fill();
+    ctx.strokeStyle='#e5e8eb';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#0f2942';ctx.beginPath();ctx.roundRect(55,55,970,15,8);ctx.fill();
+
+    // NotifyUs logo and website branding
+    const logoUrl='https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg';
+    const logo=new Image();logo.crossOrigin='anonymous';
+    const logoLoaded=new Promise(resolve=>{logo.onload=()=>resolve(true);logo.onerror=()=>resolve(false);});
+    logo.src=logoUrl;
+    const hasLogo=await logoLoaded;
+    if(hasLogo){
+      ctx.save();ctx.beginPath();ctx.arc(132,157,43,0,Math.PI*2);ctx.closePath();ctx.clip();
+      ctx.drawImage(logo,89,114,86,86);ctx.restore();
+    }else{
+      ctx.fillStyle='#0f2942';ctx.beginPath();ctx.arc(132,157,43,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='700 42px Inter,Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',132,158);ctx.textBaseline='alphabetic';
+    }
+    ctx.textAlign='left';ctx.fillStyle='#0f2942';ctx.font='700 31px Inter,Arial';
+    ctx.fillText('Notify Us We Chat',198,151);
+    ctx.fillStyle='#2563a8';ctx.font='600 22px Inter,Arial';
+    ctx.fillText('notifyuswechat.com',198,184);
+
+    // Joke content
+    ctx.textAlign='center';ctx.fillStyle='#2563a8';ctx.font='700 25px Inter,Arial';
+    ctx.fillText('A LITTLE LAUGHTER GOES A LONG WAY',540,300);
+    ctx.font='54px Arial';ctx.fillText('😂',540,385);
+    const text=j.text+(j.delivery?'\n\n'+j.delivery:'');
+    let size=55,lines=[];
+    for(;size>=30;size-=2){ctx.font=`500 ${size}px Georgia,serif`;lines=wrapText(ctx,text,800);if(lines.length*size*1.4<500)break;}
+    ctx.font=`500 ${size}px Georgia,serif`;ctx.fillStyle='#132230';ctx.textBaseline='middle';
+    const lineHeight=size*1.4;let y=650-(lines.length-1)*lineHeight/2;
+    lines.forEach(line=>{ctx.fillText(line,540,y,820);y+=lineHeight;});
+    ctx.textBaseline='alphabetic';
+
+    // Footer branding
+    ctx.strokeStyle='#e5e8eb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(135,900);ctx.lineTo(945,900);ctx.stroke();
+    ctx.fillStyle='#2563a8';ctx.font='700 28px Inter,Arial';ctx.fillText('#NOTIFY',540,955);
+    ctx.fillStyle='#5a6b7c';ctx.font='500 20px Inter,Arial';ctx.fillText('notifyuswechat.com',540,990);
+
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw new Error('Image export failed');
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download='NotifyUs-We-Chat-Joke.png';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Joke image downloaded');
+  }catch(e){console.error(e);toast('Could not create joke image');}
+  finally{if(button)button.disabled=false;}
+}
 function submitSearch(){clearTimeout(searchTimer);runSearch($('searchInput').value);}
 $('searchSubmit').addEventListener('click',submitSearch);
 $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitSearch();}});
