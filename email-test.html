@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotifyUs Email Test</title>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #123b70;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>NotifyUs Email Service Test</h2>
+
+    <p>Recipient: byamukamambabazimentor@gmail.com</p>
+
+    <div class="cf-turnstile"
+         data-sitekey="0x4AAAAAAG2te920lxHl6MRJ"
+         data-callback="turnstileSuccess"
+         data-expired-callback="turnstileExpired">
+    </div>
+
+    <br>
+
+    <button id="sendBtn" disabled onclick="sendTestEmail()">
+        Send Test Email
+    </button>
+
+    <div id="result"></div>
+
+    <script>
+        let turnstileToken = "";
+
+        const sendBtn = document.getElementById("sendBtn");
+        const result = document.getElementById("result");
+
+        function turnstileSuccess(token) {
+            turnstileToken = token;
+            sendBtn.disabled = false;
+        }
+
+        function turnstileExpired() {
+            turnstileToken = "";
+            sendBtn.disabled = true;
+        }
+
+        async function sendTestEmail() {
+            if (!turnstileToken) {
+                result.textContent = "Complete security verification first.";
+                return;
+            }
+
+            sendBtn.disabled = true;
+            result.textContent = "Sending test email...";
+
+            try {
+                const response = await fetch(
+                    "/.netlify/functions/resend-emails",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            to: "byamukamambabazimentor@gmail.com",
+                            subject: "NotifyUs Email Service Test",
+                            text: "Congratulations! Your NotifyUs We Chat email service has successfully sent this test email through Resend and Netlify Functions.",
+                            turnstileToken: turnstileToken
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                result.textContent = JSON.stringify(data, null, 2);
+
+                if (response.ok && data.success) {
+                    result.textContent =
+                        "SUCCESS! Email accepted by Resend.\n" +
+                        JSON.stringify(data, null, 2);
+                }
+
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            } finally {
+                turnstileToken = "";
+                sendBtn.disabled = true;
+
+                if (window.turnstile) {
+                    window.turnstile.reset();
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
