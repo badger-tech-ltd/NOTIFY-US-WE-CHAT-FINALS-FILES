@@ -454,12 +454,14 @@ h2 { font-size: clamp(25px, 4vw, 35px); font-weight: 800; letter-spacing: -1px; 
 "use strict";
 /* ===== CONFIG ===== */
 const CFG={
-  YT_KEY:"",            /* YouTube Data API v3 browser key, restricted to this API and to your site's HTTP referrers */
-  REGION:"UG",          /* regionCode for default discovery; set "" to remove */
-  DISCOVER_MIN:15,      /* minutes between full discovery searches (100 quota units each) */
-  RECHECK_MIN:2,        /* minutes between cheap status re-checks (1 unit) */
-  PAGE:12,CACHE_MIN:10,
-  QUERIES:["football live match","soccer live match"]};
+  API_URL:"/.netlify/functions/football-live",
+  REGION:"UG",
+  DISCOVER_MIN:15,
+  RECHECK_MIN:2,
+  PAGE:12,
+  CACHE_MIN:10,
+  QUERIES:["football live match","soccer live match"]
+};
 const FILTERS=[["All live football","all",null],["Club football","club",null],["International","intl",null],["African","afr",null],["European","eur",null],["Premier League","pl","Premier League live"],["Champions League","ucl","UEFA Champions League live"]];
 const FOOT=/foot ?ball|soccer|premier league|champions league|europa league|conference league|la ?liga|serie a|bundesliga|ligue 1|\bcaf\b|afcon|world cup|\bfifa\b|\buefa\b|\bfc\b|\bsc\b|\bmls\b|cecafa|\bchan\b|eredivisie|primeira|friendly/i;
 const BAD=/efootball|\bpes\b|fc ?2\d|fifa ?2\d|gameplay|simulation|\bps[45]\b|xbox|console|mobile game|roblox|minecraft|tutorial|how to|highlights|reaction|watch ?along|live ?commentary|commentary only|radio|podcast|talk ?show|analysis|predictions?|news/i;
@@ -474,40 +476,103 @@ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
 const S={pool:new Map(),filter:"all",text:"",shown:CFG.PAGE,busy:false,lastDisc:0,lastChk:0,ran:new Set(),user:null,me:{name:"Fan",photo:""},subs:new Map(),active:null,started:false};
 
-/* ===== YouTube Data API (direct, referrer-restricted key; cached briefly in this browser) ===== */
-async function yt(path,p,ttlMin){
-  if(!CFG.YT_KEY){const e=new Error("Live discovery is not configured yet. Add a restricted YouTube Data API key to CFG.YT_KEY.");e.cfg=true;throw e}
-  const qs=new URLSearchParams(p).toString(),ck="nu_lv:"+path+"?"+qs;
-  try{const c=JSON.parse(sessionStorage.getItem(ck));if(c&&c.e>Date.now())return c.d}catch(e){}
-  if(!navigator.onLine)throw new Error("You are offline.");
-  let r;try{r=await fetch("https://www.googleapis.com/youtube/v3/"+path+"?"+qs+"&key="+encodeURIComponent(CFG.YT_KEY))}catch(e){throw new Error("Could not reach YouTube. Check your connection.")}
-  const j=await r.json().catch(()=>null);
-  if(!j||j.error){const reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;
-    throw new Error(reason==="quotaExceeded"?"The YouTube quota for today is used up. Live results already shown stay available; try again later.":(j&&j.error&&j.error.message)||"YouTube returned an error ("+r.status+").")}
-  try{sessionStorage.setItem(ck,JSON.stringify({e:Date.now()+ttlMin*60000,d:j}))}catch(e){}
-  return j}
-const chunk=(a,n)=>a.reduce((r,x,i)=>(i%n?r[r.length-1].push(x):r.push([x]),r),[]);
-/* Verification: a video counts only if videos.list says it is live right now (started, not ended) and it looks like football. */
-async function verify(ids){
-  const out=new Map(),seen=new Set();
-  for(const c of chunk(ids,50)){
-    const j=await yt("videos",{part:"snippet,liveStreamingDetails,status,statistics",id:c.join(",")},0.5);
-    for(const v of j.items||[]){seen.add(v.id);const sn=v.snippet||{},l=v.liveStreamingDetails||{},t=(sn.title||"")+" "+(sn.channelTitle||"");
-      const live=sn.liveBroadcastContent==="live"&&l.actualStartTime&&!l.actualEndTime;
-      if(live&&FOOT.test(t)&&!BAD.test(t))out.set(v.id,{id:v.id,title:sn.title,ch:sn.channelTitle,chId:sn.channelId,thumb:((sn.thumbnails||{}).high||(sn.thumbnails||{}).medium||{}).url||"",
-        viewers:l.concurrentViewers!=null?+l.concurrentViewers:null,embed:!(v.status&&v.status.embeddable===false),comp:(COMPS.find(c=>c[0].test(sn.title))||[])[1]||""})}}
-  return{live:out,seen}}
-async function discover(queries,userQ){
-  const ids=new Set();
-  for(const q of queries){
-    const p={part:"snippet",type:"video",eventType:"live",maxResults:50,q};if(CFG.REGION&&!userQ)p.regionCode=CFG.REGION;
-    const j=await yt("search",p,CFG.CACHE_MIN);(j.items||[]).forEach(i=>i.id&&i.id.videoId&&ids.add(i.id.videoId))}
-  if(!ids.size)return;
-  const {live}=await verify([...ids]);live.forEach((v,id)=>S.pool.set(id,v))}
-async function recheck(){
-  const ids=[...S.pool.keys()];if(!ids.length)return;
-  const {live}=await verify(ids);
-  for(const id of ids){if(live.has(id))S.pool.set(id,live.get(id));else S.pool.delete(id)}}
+/* ===== Secure YouTube access through the Netlify backend ===== */
+async function footballApi(action, params={}) {
+  if (!navigator.onLine) throw new Error("You are offline.");
+
+  const qs = new URLSearchParams({action, ...params});
+  let response;
+
+  try {
+    response = await fetch(CFG.API_URL + "?" + qs.toString(), {
+      method: "GET",
+      headers: {"Accept":"application/json"}
+    });
+  } catch (error) {
+    throw new Error("Could not reach the live football service. Check your connection.");
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok || !data || data.success === false) {
+    throw new Error(
+      data?.error ||
+      "The live football service returned an error (" + response.status + ")."
+    );
+  }
+
+  return data;
+}
+
+function mapBackendVideo(video) {
+  const thumbs = video.thumbnails || {};
+  const thumb =
+    thumbs.maxres?.url ||
+    thumbs.high?.url ||
+    thumbs.medium?.url ||
+    thumbs.default?.url ||
+    "";
+
+  const title = video.title || "";
+  const comp = (COMPS.find(c => c[0].test(title)) || [])[1] || "";
+
+  return {
+    id: video.videoId,
+    title,
+    ch: video.channelTitle || "YouTube channel",
+    chId: video.channelId || "",
+    thumb,
+    viewers: video.concurrentViewers != null
+      ? Number(video.concurrentViewers)
+      : null,
+    embed: video.embeddable === true,
+    comp
+  };
+}
+
+async function discover(queries, userQ) {
+  const unique = new Map();
+
+  for (const query of queries) {
+    const data = await footballApi("discover", {
+      q: query,
+      region: CFG.REGION,
+      limit: "50",
+      order: "relevance"
+    });
+
+    (data.videos || data.liveStreams || []).forEach(video => {
+      const mapped = mapBackendVideo(video);
+      if (mapped.id) unique.set(mapped.id, mapped);
+    });
+  }
+
+  unique.forEach((video, id) => S.pool.set(id, video));
+}
+
+async function recheck() {
+  const ids = [...S.pool.keys()];
+  if (!ids.length) return;
+
+  const data = await footballApi("verify", {
+    ids: ids.join(",")
+  });
+
+  const stillLive = new Map(
+    (data.videos || []).map(video => {
+      const mapped = mapBackendVideo(video);
+      return [mapped.id, mapped];
+    })
+  );
+
+  for (const id of ids) {
+    if (stillLive.has(id)) {
+      S.pool.set(id, stillLive.get(id));
+    } else {
+      S.pool.delete(id);
+    }
+  }
+}
 
 /* ===== Refresh loop (no overlap, hidden tabs skipped) ===== */
 async function run(kind,queries,userQ){
@@ -534,7 +599,7 @@ function render(){
   show.forEach(v=>{const ex=g.querySelector('.card[data-id="'+v.id+'"]');
     if(ex)ex.querySelector("[data-meta]").innerHTML=meta(v);else g.insertAdjacentHTML("beforeend",cardHtml(v))});
   $("#more").hidden=list.length<=S.shown;
-  $("#stat").textContent=(list.length?list.length+" live now":"")+" · Last updated "+(S.lastChk?new Date(S.lastChk).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"–")+" · Discovery uses YouTube search, so it may not list every live match worldwide.";
+  $("#stat").textContent=(list.length?list.length+" live now":"")+" · Last updated "+(S.lastChk?new Date(S.lastChk).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"–")+" · Live broadcasts are verified by YouTube; availability varies by region.";
   if(!list.length&&!S.busy)$("#state").innerHTML='<div class="msg">No verified live football broadcasts right now'+(S.text||S.filter!=="all"?" for this search or filter":"")+'. Try Refresh later or search for another club or competition.</div>';
   else if(list.length&&!$("#state").querySelector(".err"))$("#state").innerHTML=""}
 function cleanup(id){if(S.active&&S.active.id===id)stopPlayer();const u=S.subs.get(id);if(u){u();S.subs.delete(id)}}
