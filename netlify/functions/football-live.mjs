@@ -11,13 +11,15 @@
    discover
    search
    details
+   verify
 
-   Purpose:
-   - Discover live football broadcasts.
-   - Verify that videos are actually live.
-   - Exclude ended, upcoming and non-embeddable broadcasts.
-   - Return video and channel information.
-   - Cache results to reduce YouTube API usage.
+   FEATURES:
+   - Global live football discovery.
+   - No country or region restriction.
+   - Verifies that videos are actually live.
+   - Excludes ended, upcoming and non-embeddable broadcasts.
+   - Returns video and channel information.
+   - Caches results to reduce YouTube API usage.
 ========================================================= */
 
 const API_BASE = "https://www.googleapis.com/youtube/v3";
@@ -370,7 +372,7 @@ async function verifyLiveVideos(videoIds) {
 }
 
 /* =========================================================
-   7. DISCOVER LIVE FOOTBALL
+   7. DISCOVER LIVE FOOTBALL WORLDWIDE
 ========================================================= */
 
 async function discoverFootball(params) {
@@ -379,12 +381,6 @@ async function discoverFootball(params) {
         params.q || "football live match",
         150
     );
-
-    const region = /^[A-Z]{2}$/i.test(
-        cleanText(params.region, 2)
-    )
-        ? cleanText(params.region, 2).toUpperCase()
-        : "UG";
 
     const limit = Math.min(
         Math.max(
@@ -406,7 +402,6 @@ async function discoverFootball(params) {
     const cacheKey = [
         "discover",
         query.toLowerCase(),
-        region,
         limit,
         order,
         params.pageToken || ""
@@ -435,8 +430,6 @@ async function discoverFootball(params) {
 
                 order,
 
-                regionCode: region,
-
                 safeSearch: "moderate",
 
                 pageToken: params.pageToken || undefined
@@ -456,8 +449,6 @@ async function discoverFootball(params) {
                 success: true,
 
                 query,
-
-                region,
 
                 total: videos.length,
 
@@ -491,7 +482,55 @@ async function searchFootball(params) {
 }
 
 /* =========================================================
-   9. GET LIVE VIDEO DETAILS
+   9. VERIFY LIVE VIDEOS
+   GET ?action=verify&ids=VIDEO_ID,VIDEO_ID
+========================================================= */
+
+async function verifyVideosAction(params) {
+
+    const rawIds = cleanText(
+        params.ids || params.id,
+        1000
+    )
+        .split(",")
+        .map(id => id.trim())
+        .filter(validVideoId);
+
+    const ids = [...new Set(rawIds)].slice(0, 50);
+
+    if (!ids.length) {
+        return response({
+            success: false,
+            error: "Provide one or more valid YouTube video IDs."
+        }, 400);
+    }
+
+    const cacheKey = `verify:${ids.slice().sort().join(",")}`;
+
+    const cachedResult = await cachedRequest(
+        cacheKey,
+        async () => {
+
+            const videos = await verifyLiveVideos(ids);
+
+            return {
+                success: true,
+                total: videos.length,
+                videos,
+                liveStreams: videos,
+                checkedAt: new Date().toISOString()
+            };
+        }
+    );
+
+    return response({
+        ...cachedResult.data,
+        cache: cachedResult.cache
+    });
+}
+
+/* =========================================================
+   10. GET LIVE VIDEO DETAILS
    GET ?action=details&id=VIDEO_ID
 ========================================================= */
 
@@ -542,7 +581,7 @@ async function liveVideoDetails(params) {
 }
 
 /* =========================================================
-   10. MAIN NETLIFY HANDLER
+   11. MAIN NETLIFY HANDLER
 ========================================================= */
 
 export const handler = async (event) => {
@@ -580,6 +619,9 @@ export const handler = async (event) => {
             case "details":
                 return await liveVideoDetails(params);
 
+            case "verify":
+                return await verifyVideosAction(params);
+
             default:
                 return response({
                     success: false,
@@ -589,7 +631,8 @@ export const handler = async (event) => {
                     availableActions: [
                         "discover",
                         "search",
-                        "details"
+                        "details",
+                        "verify"
                     ]
                 }, 400);
         }
