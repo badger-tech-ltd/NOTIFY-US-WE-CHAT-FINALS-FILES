@@ -2,20 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#123b63">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2942">
 <title>NotifyUs Advice — Notify Us We Chat</title>
 
-<!-- Static Open Graph tags. Per-advice previews require server-side rendering. -->
-<meta property="og:title" content="NotifyUs Advice — Practical wisdom, one slip at a time">
-<meta property="og:description" content="Discover practical advice on life, career, money, relationships and more. Everything in one app.">
-<meta property="og:image" content="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
+<!-- Static Open Graph tags. Per-advice previews require server-side rendering; client-side JS cannot dynamically alter unfurled social previews. -->
+<meta property="og:title" content="NotifyUs Advice">
+<meta property="og:description" content="Thoughtful advice, practical wisdom and perspectives for everyday life, learning, leadership and professional growth.">
+<meta property="og:image" content="https://raw.githubusercontent.com/badger-tech-ltd/SANDBOX-FOR-NOTIFY-US-WE-CHAT/main/advice%20and%20motivation%20illustration.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://notifyuswechat.com/advice.html">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NotifyUs Advice">
+<meta name="twitter:description" content="Thoughtful advice, practical wisdom and perspectives for everyday life, learning, leadership and professional growth.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/badger-tech-ltd/SANDBOX-FOR-NOTIFY-US-WE-CHAT/main/advice%20and%20motivation%20illustration.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -24,653 +28,617 @@
 
 <style>
 :root {
-    --primary: #123b63;
-    --primary-light: #eaf2fa;
-    --accent: #2878c7;
-    --background: #f4f7fb;
+    --navy: #0f2942;
+    --navy-soft: #1d4368;
+    --blue: #2563a8;
+    --blue-tint: #eef4fa;
+    --bg: #f1f3f5;
     --surface: #ffffff;
-    --text: #172b3a;
-    --muted: #718096;
-    --border: #e5ebf1;
-    --success: #16845b;
-    --danger: #bd3030;
-    --gold: #e3a322;
-    --shadow: 0 8px 28px rgba(20, 45, 70, .07);
+    --card-surround: #eef0f2;
+    --ink: #132230;
+    --muted: #5a6b7c;
+    --line: #dfe6ee;
+    --shadow-sm: 0 1px 2px rgba(15, 41, 66, .04);
+    --shadow-md: 0 10px 28px rgba(15, 41, 66, .06);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { scroll-behavior: smooth; }
+
 body {
-    font-family: Inter, Arial, sans-serif;
-    background: var(--background);
-    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
     min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
-button, input, textarea, select { font: inherit; }
+button, input { font: inherit; }
 button { cursor: pointer; }
 
 /* HEADER */
 
 .topbar {
-    background: var(--primary);
-    color: white;
-    padding: 14px 5%;
+    background: var(--navy);
+    color: #fff;
+    height: 60px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 15px;
+    gap: 12px;
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 2px 14px rgba(18, 59, 99, .18);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
 .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    cursor: pointer;
     min-width: 0;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
 }
 
 .brand-logo {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
     background: #fff;
     object-fit: cover;
     flex-shrink: 0;
 }
 
-.brand-copy { min-width: 0; }
-.brand-copy h2 { font-size: 15px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
-.brand-copy small { display: block; opacity: .75; font-size: 10px; margin-top: 2px; }
-
-.header-actions { display: flex; gap: 7px; flex-shrink: 0; }
-.header-btn {
-    border: 1px solid rgba(255,255,255,.35);
-    color: white;
-    background: transparent;
-    padding: 8px 12px;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: background .15s;
-}
-.header-btn:hover { background: rgba(255,255,255,.12); }
-
-/* CONTAINER */
-
-.container {
-    width: min(1100px, 94%);
-    margin: 0 auto;
-    padding: 24px 0 60px;
-}
-
-.intro { margin-bottom: 22px; }
-.intro h1 { font-size: clamp(23px, 3.5vw, 32px); margin-bottom: 8px; color: var(--primary); letter-spacing: -.4px; }
-.intro p { color: var(--muted); line-height: 1.6; font-size: 13.5px; }
-
-/* DAILY CARD */
-
-.daily-card {
-    background: linear-gradient(125deg, #123b63, #236da8);
-    border-radius: 20px;
-    padding: 26px;
-    color: white;
-    position: relative;
+.brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    white-space: nowrap;
     overflow: hidden;
-    margin-bottom: 24px;
-    box-shadow: var(--shadow);
-    min-height: 220px;
+    text-overflow: ellipsis;
 }
-.daily-card::after {
-    content: "✦";
-    position: absolute;
-    right: 30px;
-    top: -25px;
-    font-size: 150px;
-    opacity: .09;
-}
-.daily-label {
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: .85;
-    margin-bottom: 15px;
-    font-weight: 700;
-}
-.daily-card h2 {
-    font-size: 21px;
-    line-height: 1.5;
-    max-width: 760px;
-    margin-bottom: 14px;
-    position: relative;
-    z-index: 1;
-    font-weight: 700;
-}
-.daily-card p { font-size: 12.5px; opacity: .85; }
-.daily-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px; position: relative; z-index: 1; }
 
-/* BUTTONS */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
 
-.btn {
-    border: 0;
-    padding: 10px 15px;
+.icon-btn {
+    width: 38px;
+    height: 38px;
     border-radius: 9px;
-    font-size: 12.5px;
-    font-weight: 700;
-    transition: transform .12s, filter .12s;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .05);
+    color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    white-space: nowrap;
+    font-size: 18px;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease;
 }
-.btn:hover { transform: translateY(-1px); filter: brightness(.96); }
-.btn:active { transform: scale(.97); }
-.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.btn-white { background: white; color: var(--primary); }
-.btn-outline-white { background: transparent; color: white; border: 1px solid rgba(255,255,255,.55); }
-.btn-primary { background: var(--primary); color: white; }
-.btn-light { background: var(--primary-light); color: var(--primary); }
-.btn-danger { background: #fff0f0; color: var(--danger); border: 1px solid #ffd5d5; }
-.btn-small { padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
-.btn-full { width: 100%; }
 
-/* SECTION */
+.icon-btn:hover {
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .34);
+}
 
-.section-heading {
-    display: flex;
-    justify-content: space-between;
+.signup-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--navy);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    margin: 24px 0 14px;
+    justify-content: center;
 }
-.section-heading h2 { font-size: 18px; color: var(--primary); letter-spacing: -.2px; }
-.section-heading span { font-size: 12px; color: var(--muted); }
+.signup-btn:hover { background: #eaf1f8; }
 
-/* CATEGORY GRID */
+/* LAYOUT */
 
-.category-grid {
+.container {
+    width: min(1040px, 92%);
+    margin: 0 auto;
+    padding: 28px 0 56px;
+}
+
+/* EDITORIAL INTRO */
+
+.intro {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 10px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(180px, 260px);
+    align-items: center;
+    gap: 28px;
     margin-bottom: 22px;
 }
-.category {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 15px 12px;
-    text-align: left;
-    cursor: pointer;
-    transition: all .18s;
-}
-.category:hover,
-.category.active {
-    border-color: var(--accent);
-    background: var(--primary-light);
-    transform: translateY(-2px);
-}
-.category .emoji { font-size: 22px; display: block; margin-bottom: 8px; }
-.category strong { display: block; font-size: 12.5px; margin-bottom: 3px; font-weight: 700; }
-.category small { color: var(--muted); font-size: 10.5px; line-height: 1.35; }
 
-/* TOOLBAR */
+.intro-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 8px;
+}
 
-.toolbar { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 14px; }
-.search-box { flex: 1; min-width: 200px; position: relative; }
-.search-box input {
+.intro h1 {
+    font-family: "Newsreader", Georgia, serif;
+    font-size: clamp(26px, 3.6vw, 36px);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -.02em;
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.intro p {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 56ch;
+}
+
+.intro-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.intro-illustration {
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: white;
-    outline: none;
-    font-size: 13.5px;
-}
-.search-box input:focus { border-color: var(--accent); }
-select {
-    padding: 11px 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: white;
-    color: var(--text);
-    outline: none;
-    font-size: 13px;
+    max-width: 240px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--blue-tint);
+    padding: 8px;
+    border: 1px solid var(--line);
+    display: block;
 }
 
-/* ADVICE GRID */
+/* SHARED LINK NOTICE */
+
+.shared-notice {
+    background: var(--blue-tint);
+    border: 1px solid #c9dcef;
+    color: var(--navy);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.shared-notice button {
+    border: 0;
+    background: transparent;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* SEARCH */
+
+.search-wrap {
+    position: relative;
+    margin-bottom: 22px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 18px;
+    pointer-events: none;
+}
+
+.search-submit {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+.search-submit:hover { background: var(--navy-soft); }
+.search-submit:focus-visible, .signup-btn:focus-visible { outline: 3px solid #8db8e5; outline-offset: 2px; }
+
+.search-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 88px 0 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14.5px;
+    outline: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.search-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 168, .12);
+}
+
+.search-clear {
+    position: absolute;
+    right: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.search-clear:hover {
+    background: var(--blue-tint);
+    color: var(--navy);
+}
+
+/* FEED */
+
+.feed-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.feed-meta strong {
+    color: var(--navy);
+    font-size: 13.5px;
+    font-weight: 700;
+}
 
 .advice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
 }
 
 .advice-card {
-    background: white;
-    border: 1px solid var(--border);
+    background: #ffffff;
+    border: 1px solid #e5e8eb;
     border-radius: 14px;
-    padding: 18px;
-    box-shadow: 0 3px 12px rgba(20,45,70,.025);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
-    transition: transform .18s, box-shadow .18s;
-}
-
-.card-top {
-    display: flex;
     justify-content: space-between;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 12px;
+    gap: 20px;
+    transition: border-color .18s ease, box-shadow .18s ease;
 }
-.tag {
-    background: var(--primary-light);
-    color: var(--primary);
-    border-radius: 20px;
-    padding: 5px 9px;
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-}
-.tag.source {
-    background: #f7f9fc;
-    color: var(--muted);
-    text-transform: none;
-    font-weight: 700;
-    font-size: 9.5px;
-}
-.favorite-btn {
-    border: 0;
-    background: transparent;
-    font-size: 20px;
-    color: #aab5c0;
-    padding: 2px 4px;
-}
-.favorite-btn.saved { color: var(--gold); }
-.favorite-btn:hover { color: var(--gold); }
 
-.advice-card .advice-text {
-    font-size: 15px;
+.advice-card:hover {
+    border-color: #c7d5e4;
+    box-shadow: var(--shadow-md);
+}
+
+.advice-text {
+    font-family: "Newsreader", Georgia, serif;
+    font-size: clamp(18px, 1.55vw, 21px);
+    font-weight: 500;
     line-height: 1.55;
-    color: var(--text);
-    margin-bottom: 10px;
-    font-weight: 600;
-    letter-spacing: -.1px;
+    color: var(--ink);
     overflow-wrap: anywhere;
 }
-.advice-card .advice-id {
-    font-size: 11px;
-    color: var(--muted);
-    font-family: 'Courier New', monospace;
-    margin-bottom: 12px;
-}
+
 .card-actions {
-    border-top: 1px solid var(--border);
-    margin-top: 12px;
-    padding-top: 12px;
     display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.action-btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--navy);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
-    flex-wrap: wrap;
+    transition: background .15s ease, border-color .15s ease;
 }
 
-/* FALLBACK BANNER */
-
-.fallback-banner {
-    background: #fff7df;
-    border-left: 4px solid var(--gold);
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 12px;
-    color: #7a5c16;
-    margin-bottom: 12px;
-    line-height: 1.5;
-    display: none;
+.action-btn:hover:not(:disabled) {
+    background: var(--blue-tint);
+    border-color: #bdd1e6;
 }
-.fallback-banner.show { display: block; }
 
-/* EMPTY & LOADING */
+.action-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
 
-.empty-state {
+/* STATES & PAGINATION */
+
+.state-box {
     grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 36px 22px;
     text-align: center;
-    padding: 35px 15px;
     color: var(--muted);
-    background: white;
-    border-radius: 13px;
-    border: 1px dashed var(--border);
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1.6;
 }
-.empty-state i { font-size: 34px; display: block; margin-bottom: 10px; color: #c1c9d6; }
-.empty-state strong { color: var(--text); font-size: 14px; }
 
-.loading-state {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 35px 15px;
-    color: var(--muted);
+.state-box strong {
+    display: block;
+    color: var(--navy);
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.retry-btn {
+    margin-top: 14px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 9px;
+    border: 0;
+    background: var(--navy);
+    color: #fff;
     font-size: 13px;
+    font-weight: 600;
 }
+
+.feed-tail {
+    margin-top: 24px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.loader-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
 .spinner {
-    display: inline-block;
-    width: 22px;
-    height: 22px;
-    border: 3px solid #e5ebf1;
-    border-top-color: var(--accent);
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid var(--line);
+    border-top-color: var(--navy);
     border-radius: 50%;
-    animation: spin .8s linear infinite;
-    margin-bottom: 10px;
+    animation: spin .75s linear infinite;
 }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* PANEL */
-
-.panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 20px;
-    margin-top: 24px;
-}
-.panel h2 { font-size: 17px; color: var(--primary); margin-bottom: 7px; display: flex; align-items: center; gap: 7px; }
-.panel > p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
-
-textarea {
-    width: 100%;
-    min-height: 100px;
-    resize: vertical;
-    border: 1px solid var(--border);
+.load-more-btn {
+    height: 40px;
+    padding: 0 20px;
     border-radius: 10px;
-    padding: 12px 14px;
-    outline: none;
-    line-height: 1.55;
-    font-size: 13.5px;
-    color: var(--text);
-    font-family: inherit;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
 }
-textarea:focus { border-color: var(--accent); }
 
-.reflection-tools {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 11px;
-    flex-wrap: wrap;
-    align-items: center;
+.load-more-btn:hover {
+    background: var(--blue-tint);
+    border-color: #bdd1e6;
 }
-.reflection-list { margin-top: 16px; display: grid; gap: 10px; }
-.reflection {
-    padding: 13px;
-    background: #f7f9fc;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-}
-.reflection small { display: block; color: var(--muted); margin-bottom: 7px; font-size: 11px; }
-.reflection p { font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-.reflection .linked-advice {
-    font-size: 11.5px;
+
+/* FOOTER */
+
+.footer {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 24px 20px;
+    text-align: center;
     color: var(--muted);
-    font-style: italic;
-    margin-bottom: 6px;
-    padding-left: 8px;
-    border-left: 2px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1.65;
 }
-.reflection button { margin-top: 8px; }
+
+.footer strong {
+    color: var(--navy);
+    font-weight: 700;
+}
 
 /* TOAST */
 
 .toast {
     position: fixed;
-    bottom: 20px;
+    bottom: 22px;
     left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: #172b3a;
-    color: white;
-    padding: 12px 18px;
+    transform: translate(-50%, 90px);
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
     border-radius: 9px;
     font-size: 13px;
-    z-index: 400;
-    transition: .3s;
+    font-weight: 500;
     opacity: 0;
-    max-width: 90%;
+    transition: transform .24s ease, opacity .24s ease;
+    z-index: 300;
+    pointer-events: none;
+    max-width: 90vw;
     text-align: center;
 }
-.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-/* FOOTER */
-
-.footer {
-    text-align: center;
-    padding: 28px 15px;
-    color: var(--muted);
-    font-size: 11.5px;
-    line-height: 1.8;
+.toast.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
 }
 
 .hidden { display: none !important; }
 
-/* API INFO BAR */
-
-.api-info {
-    background: #f7f9fc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 11.5px;
-    color: var(--muted);
-    line-height: 1.5;
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.api-info i { font-size: 16px; color: var(--accent); flex-shrink: 0; }
-
 /* RESPONSIVE */
 
-@media (max-width: 700px) {
-    .category-grid { grid-template-columns: repeat(2, 1fr); }
-    .advice-grid { grid-template-columns: 1fr; }
-    .topbar { padding: 12px 4%; }
-    .header-btn { padding: 7px 9px; font-size: 11.5px; }
-    .brand-copy h2 { font-size: 14px; }
-    .brand-copy small { font-size: 9.5px; }
-    .daily-card { padding: 20px; }
-    .daily-card h2 { font-size: 17px; }
+@media (max-width: 820px) {
+    .intro {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 18px;
+    }
+
+    .intro-media {
+        justify-content: flex-start;
+    }
+
+    .intro-illustration {
+        max-width: 220px;
+    }
 }
 
-/* DEEP LINK OVERLAY */
+@media (max-width: 680px) {
+    .topbar {
+        padding: 0 14px;
+    }
 
-.deep-link-banner {
-    background: #e6f7ee;
-    border: 1px solid #bcecd0;
-    color: #0c7a43;
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    font-weight: 600;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-.deep-link-banner button {
-    border: 0;
-    background: transparent;
-    color: #0c7a43;
-    font-size: 16px;
-    padding: 2px 6px;
+    .brand-name {
+        font-size: 13.5px;
+    }
+
+    .container {
+        width: 94%;
+        padding: 20px 0 48px;
+    }
+
+    .advice-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .advice-card {
+        padding: 20px;
+    }
 }
 </style>
 </head>
 <body>
 
 <header class="topbar">
-    <div class="brand" onclick="location.href='index.html'">
+    <a class="brand" href="index.html" aria-label="Notify Us We Chat Home">
         <img
             src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
             class="brand-logo"
             alt="NotifyUs"
         >
-        <div class="brand-copy">
-            <h2>Notify Us We Chat</h2>
-            <small>Everything in one app.</small>
-        </div>
-    </div>
+        <span class="brand-name">NotifyUs Advice</span>
+    </a>
+
     <div class="header-actions">
-        <button class="header-btn" onclick="showFavorites()">
-            <i class="ph ph-star"></i> Favourites
-        </button>
-        <button class="header-btn" onclick="location.href='index.html'">
-            <i class="ph ph-house"></i> Home
-        </button>
+        <a id="signupBtn" class="signup-btn hidden" href="signup.html">Sign Up</a>
+        <a class="icon-btn" href="leisure.html" aria-label="Back to Leisure" title="Back to Leisure">
+            <i class="ph ph-arrow-left"></i>
+        </a>
     </div>
 </header>
 
 <main class="container">
 
-    <section class="intro">
-        <h1>A little advice can change a lot.</h1>
-        <p>
-            Discover genuine advice from the Advice Slip API — practical,
-            human-written wisdom for life, work and relationships.
-            Everything in one app.
-        </p>
-    </section>
-
-    <!-- Deep-link banner (shown when ?id=... is present) -->
-    <div id="deepLinkBanner" class="deep-link-banner hidden">
-        <span><i class="ph ph-share-network"></i> You opened a shared advice.</span>
-        <button onclick="clearDeepLink()" title="Dismiss">×</button>
+    <div id="sharedNotice" class="shared-notice hidden" role="status">
+        <span><i class="ph ph-link"></i> Viewing a shared piece of advice.</span>
+        <button type="button" id="clearSharedBtn">Browse random advice</button>
     </div>
 
-    <!-- DAILY ADVICE -->
-    <section class="daily-card">
-        <div class="daily-label">✦ Your daily advice</div>
-        <h2 id="dailyAdvice">Loading today's advice...</h2>
-        <p id="dailyMeta">—</p>
+    <div class="search-wrap">
+        <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search for advice..."
+            aria-label="Search for advice"
+            autocomplete="off"
+        >
 
-        <div class="daily-actions">
-            <button class="btn btn-white" onclick="newRandomAdvice()">
-                <i class="ph ph-arrows-clockwise"></i> New advice
-            </button>
-            <button class="btn btn-outline-white" onclick="saveDailyAdvice()">
-                <i class="ph ph-star"></i> <span id="dailySaveLabel">Save</span>
-            </button>
-            <button class="btn btn-outline-white" onclick="shareDailyAdvice()">
-                <i class="ph ph-share-network"></i> Share
-            </button>
-        </div>
-    </section>
+        <button type="button" id="searchSubmit" class="search-submit" aria-label="Search advice" title="Search advice">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        </button>
 
-    <!-- FALLBACK BANNER -->
-    <div class="fallback-banner" id="fallbackBanner">
-        <strong>Offline mode</strong> — the Advice Slip API is currently unreachable.
-        These items are a small fallback set and are clearly marked.
+        <button
+            type="button"
+            id="searchClear"
+            class="search-clear hidden"
+            aria-label="Clear search"
+            title="Clear search"
+        >
+            <i class="ph ph-x"></i>
+        </button>
     </div>
 
-    <!-- CATEGORIES -->
-    <div class="section-heading">
-        <h2>Explore by NotifyUs topic</h2>
-        <span>Categories are our local classification</span>
+    <div class="feed-meta">
+        <strong id="feedHeading">Selected advice</strong>
+        <span id="feedCount" class="hidden"></span>
     </div>
 
-    <section class="category-grid" id="categoryGrid"></section>
+    <section class="advice-grid" id="adviceGrid" aria-live="polite"></section>
 
-    <!-- SEARCH + RESULTS -->
-    <div class="section-heading">
-        <h2 id="listTitle">Discover advice</h2>
-        <span id="adviceCount"></span>
-    </div>
-
-    <div class="toolbar">
-        <div class="search-box">
-            <input
-                type="search"
-                id="searchInput"
-                placeholder="Search advice (uses Advice Slip search API)..."
-                oninput="handleSearchInput()"
-            >
-        </div>
-        <select id="sortSelect" onchange="renderAdviceList()">
-            <option value="default">Recommended</option>
-            <option value="az">Alphabetical</option>
-        </select>
-    </div>
-
-    <section class="advice-grid" id="adviceGrid"></section>
-
-    <!-- API INFO -->
-    <div class="api-info">
-        <i class="ph ph-info"></i>
-        <span>
-            Advice content is fetched live from the public Advice Slip API
-            (adviceslip.com). Some topics may have fewer results because the
-            API does not supply categories — NotifyUs classifies slips locally
-            using keyword matching.
-        </span>
-    </div>
-
-    <!-- FAVOURITES (shown when clicking header button) -->
-    <section class="panel hidden" id="favoritesPanel">
-        <h2><i class="ph ph-star"></i> Your favourite advice</h2>
-        <p>Advice you have saved for later.</p>
-        <div class="advice-grid" id="favoritesGrid"></div>
-    </section>
-
-    <!-- REFLECTIONS -->
-    <section class="panel">
-        <h2><i class="ph ph-pencil-simple"></i> Your personal reflections</h2>
-        <p>
-            Write down lessons, goals, thoughts or decisions inspired by the
-            advice you read. Your reflections are saved privately on this device.
-        </p>
-
-        <textarea id="reflectionInput" placeholder="What have you learned? What action will you take?"></textarea>
-
-        <div class="reflection-tools">
-            <span style="font-size:12px; color:var(--muted);" id="reflectionMeta">
-                Reflections are stored privately on this device.
-            </span>
-            <button class="btn btn-primary" onclick="saveReflection()">
-                <i class="ph ph-check-circle"></i> Save reflection
-            </button>
-        </div>
-
-        <div class="reflection-list" id="reflectionList"></div>
-    </section>
-
+    <div class="feed-tail" id="feedTail"></div>
 </main>
 
 <footer class="footer">
     <strong>Notify Us We Chat</strong><br>
-    Everything in one app.<br>
-    Advice to inspire better decisions and personal growth.
-    <br><br>
-    <span style="font-size:11px;">
-        Advice content is provided by adviceslip.com. NotifyUs does not
-        endorse or guarantee any advice. This page is for general
-        educational and personal development purposes only and is not
-        a substitute for professional medical, legal or financial guidance.
-    </span>
+    Everything in one app.
 </footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =====================================================
-   1. FIREBASE (optional — favourites/reflections sync)
+   1. FIREBASE & CONFIGURATION
 ===================================================== */
 
 const firebaseConfig = {
@@ -680,757 +648,752 @@ const firebaseConfig = {
     projectId: "notify-us-we-chat",
     storageBucket: "notify-us-we-chat.firebasestorage.app",
     messagingSenderId: "791536387032",
-    appId: "791536387032"
+    appId: "1:791536387032"
 };
 
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
 const auth = firebase.auth();
 const db = firebase.firestore();
-const FV = firebase.firestore.FieldValue;
-
-const $ = id => document.getElementById(id);
 
 const SITE_URL = "https://notifyuswechat.com";
 const ADVICE_PAGE = "advice.html";
-
 const API_BASE = "https://api.adviceslip.com";
+const LOGO_URL = "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+const PAGE_SIZE = 10;
+const ADVICE_STORAGE_KEY = "notifyus_advice_library_v1";
+const MAX_LOCAL_ADVICES = 5000;
 
-
-/* =====================================================
-   2. LOCAL CATEGORIES — keyword-based classification
-===================================================== */
-
-const CATEGORIES = [
-    { key: "All",           label: "All advice",           emoji: "🌟", hint: "Every slip",          keywords: [] },
-    { key: "Life",          label: "Life & wisdom",         emoji: "🦉", hint: "Practical life lessons", keywords: ["life", "wisdom", "journey", "future", "past", "grow", "change", "better", "happy", "happiness"] },
-    { key: "Love",          label: "Love & relationships",  emoji: "❤️", hint: "People & connection",   keywords: ["love", "relationship", "partner", "friend", "family", "heart", "marriage", "dating", "trust"] },
-    { key: "Work",          label: "Work & career",         emoji: "🚀", hint: "Career & professional", keywords: ["work", "career", "job", "boss", "money", "business", "success", "opportunity", "skill", "profession"] },
-    { key: "Growth",        label: "Growth & confidence",   emoji: "💪", hint: "Believe in yourself",   keywords: ["confidence", "believe", "courage", "fear", "brave", "yourself", "self", "strength", "power", "start"] },
-    { key: "Mind",          label: "Mind & wellbeing",      emoji: "🌿", hint: "Take care of yourself", keywords: ["mind", "happy", "peace", "rest", "stress", "calm", "health", "sleep", "relax", "wellbeing"] },
-    { key: "Money",         label: "Money & habits",        emoji: "💰", hint: "Wise decisions",        keywords: ["money", "save", "spend", "buy", "rich", "poor", "wealth", "invest", "debt", "cost"] },
-    { key: "Study",         label: "Study & learning",      emoji: "📚", hint: "Academic growth",       keywords: ["learn", "study", "read", "book", "school", "student", "teacher", "exam", "knowledge", "education"] },
-    { key: "Discipline",    label: "Discipline & habits",   emoji: "🎯", hint: "Do more, stress less",  keywords: ["discipline", "habit", "time", "plan", "focus", "routine", "patience", "persist", "effort", "practice"] },
-    { key: "Social",        label: "Social & citizenship",  emoji: "🌍", hint: "Kindness & community",  keywords: ["people", "society", "community", "kind", "help", "respect", "give", "share", "others", "world"] }
-];
-
-function classifyAdvice(text) {
-    const lower = (text || "").toLowerCase();
-    const scores = {};
-
-    CATEGORIES.forEach(cat => {
-        if (!cat.keywords.length) return;
-        let score = 0;
-        cat.keywords.forEach(k => {
-            if (lower.includes(k)) score++;
-        });
-        if (score > 0) scores[cat.key] = score;
-    });
-
-    const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
-    return best ? best[0] : "Life";
-}
-
+const $ = id => document.getElementById(id);
 
 /* =====================================================
-   3. STATE
+   2. STATE
 ===================================================== */
 
 let currentUser = null;
-let userProfile = {};
-
-let selectedCategory = "All";
-let currentSearchQuery = "";
+let currentQuery = "";
 let searchTimer = null;
-let renderGen = 0;
+let feedGeneration = 0;
 
-let dailyAdvice = null;       // { id, advice }
-let sessionSeen = new Set();  // slip IDs seen this session
+let feedItems = [];
+let seenIds = new Set();
+let isLoadingBatch = false;
+let isSharedMode = false;
+let hasMoreRandom = true;
+let observer = null;
 
-let favourites = [];          // [{ id, advice, addedAt }]
-let reflections = [];         // [{ id, text, linkedAdviceId, linkedAdviceText, createdAt, updatedAt }]
-
-let adviceCache = new Map();  // id -> { id, advice }
-
-const FALLBACK_ADVICE = [
-    { id: "fb1", advice: "The best time to plant a tree was twenty years ago. The second best time is now.", fallback: true },
-    { id: "fb2", advice: "You do not need everyone's approval to live your own life well.", fallback: true },
-    { id: "fb3", advice: "Small consistent actions beat occasional dramatic effort.", fallback: true }
-];
-
+const adviceStore = new Map();
+let logoImagePromise = null;
 
 /* =====================================================
-   4. STORAGE
+   3. HELPERS
 ===================================================== */
 
-const LS = {
-    favourites:    "notifyus_advice_favourites_v4",
-    reflections:   "notifyus_advice_reflections_v4",
-    daily:         "notifyus_advice_daily_v4"
-};
-
-function readLS(key, fallback = []) {
-    try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
 }
 
-function writeLS(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-}
-
-
-/* =====================================================
-   5. HELPERS
-===================================================== */
-
-function esc(v) {
-    return String(v ?? "").replace(/[&<>"']/g, c => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    })[c]);
-}
-
-function toast(msg) {
+function toast(message) {
     const el = $("toast");
-    el.textContent = msg;
+    el.textContent = message;
     el.classList.add("show");
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    clearTimeout(window.__adviceToastTimer);
+    window.__adviceToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
 function adviceUrl(id) {
     return `${SITE_URL}/${ADVICE_PAGE}?id=${encodeURIComponent(id)}`;
 }
 
-function adviceShareText(item) {
-    return (
-        item.advice + "\n\n" +
-        "Discover more advice on NotifyUs:\n" +
-        adviceUrl(item.id) + "\n\n" +
-        "Everything in one app — Notify Us We Chat."
-    );
+function loadSavedAdvices() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(ADVICE_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) {
+            saved.forEach(item => {
+                if (item && item.id != null && item.advice) {
+                    adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice) });
+                }
+            });
+        }
+    } catch (error) {
+        console.warn("Could not read saved advice library:", error);
+    }
 }
 
-async function copyText(text) {
+function persistAdviceLibrary() {
+    try {
+        const all = Array.from(adviceStore.values()).slice(-MAX_LOCAL_ADVICES);
+        localStorage.setItem(ADVICE_STORAGE_KEY, JSON.stringify(all));
+    } catch (error) {
+        console.warn("Could not save advice locally:", error);
+        toast("Browser storage is full; some new advice may not be saved");
+    }
+}
+
+function cacheAdvice(item) {
+    if (item && item.id != null && item.advice) {
+        adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice) });
+        persistAdviceLibrary();
+    }
+}
+
+function cacheAdvices(items) {
+    items.forEach(item => {
+        if (item && item.id != null && item.advice) {
+            adviceStore.set(String(item.id), { id: String(item.id), advice: String(item.advice) });
+        }
+    });
+    persistAdviceLibrary();
+}
+
+function formatShareMessage(item) {
+    return `${item.advice}\n\n#NOTIFY`;
+}
+
+async function copyFallback(text) {
     try {
         await navigator.clipboard.writeText(text);
-        toast("Copied to clipboard");
+        toast("Advice copied");
     } catch {
         try {
             const ta = document.createElement("textarea");
             ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
             document.body.appendChild(ta);
             ta.select();
             document.execCommand("copy");
             ta.remove();
-            toast("Copied");
-        } catch { toast("Copy failed"); }
-    }
-}
-
-async function nativeShare(item) {
-    const text = adviceShareText(item);
-    const url = adviceUrl(item.id);
-    if (navigator.share) {
-        try {
-            await navigator.share({ title: "NotifyUs Advice", text, url });
-            return;
-        } catch (e) {
-            if (e.name === "AbortError") return;
+            toast("Advice copied");
+        } catch {
+            toast("Unable to share right now");
         }
     }
-    copyText(text);
 }
 
+async function shareAdvice(id) {
+    const item = adviceStore.get(String(id));
+    if (!item) return;
+
+    const text = formatShareMessage(item);
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: "NOTIFY US WE CHAT Advice",
+                text
+            });
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+        }
+    }
+
+    await copyFallback(text);
+}
 
 /* =====================================================
-   6. ADVICE SLIP API
+   4. CONTENT RETRIEVAL
 ===================================================== */
 
 async function apiGet(path) {
-    const res = await fetch(API_BASE + path, { method: "GET" });
-
-    if (res.status === 429) {
-        throw new Error("Rate limited by the Advice Slip API. Please try again shortly.");
-    }
-    if (!res.ok) {
-        throw new Error("Advice Slip API returned " + res.status);
-    }
-
-    const data = await res.json();
-    return data;
-}
-
-async function fetchRandomAdvice() {
-    const data = await apiGet("/advice");
-    if (!data.slip || !data.slip.id) {
-        throw new Error("Advice Slip API returned no slip.");
-    }
-    return { id: data.slip.id, advice: data.slip.advice };
-}
-
-async function fetchAdviceById(id) {
-    const data = await apiGet("/advice/" + encodeURIComponent(id));
-    if (!data.slip || !data.slip.id) {
-        throw new Error("Slip not found.");
-    }
-    return { id: data.slip.id, advice: data.slip.advice };
-}
-
-async function searchAdvice(query) {
-    const data = await apiGet("/advice/search/" + encodeURIComponent(query));
-    if (!data.slips) return [];
-    return data.slips.map(s => ({ id: s.id, advice: s.advice }));
-}
-
-
-/* =====================================================
-   7. AUTH (optional Firestore sync)
-===================================================== */
-
-auth.onAuthStateChanged(async user => {
-    currentUser = user;
-    if (user) {
-        try {
-            const snap = await db.collection("users").doc(user.uid).get();
-            if (snap.exists) userProfile = snap.data();
-        } catch (e) {}
-    }
-});
-
-
-/* =====================================================
-   8. BOOT
-===================================================== */
-
-document.addEventListener("DOMContentLoaded", async () => {
-    renderCategoryGrid();
-    loadFavourites();
-    loadReflections();
-    handleDeepLink();
-    await initDaily();
-    await loadInitialFeed();
-});
-
-
-/* =====================================================
-   9. DAILY ADVICE
-===================================================== */
-
-function todayKey() {
-    const d = new Date();
-    return d.getFullYear() + "-" +
-           String(d.getMonth() + 1).padStart(2, "0") + "-" +
-           String(d.getDate()).padStart(2, "0");
-}
-
-async function initDaily() {
-    const saved = readLS(LS.daily, null);
-
-    if (saved && saved.date === todayKey() && saved.item) {
-        dailyAdvice = saved.item;
-        displayDaily();
-        return;
-    }
-
-    try {
-        const slip = await fetchRandomAdvice();
-        dailyAdvice = slip;
-        writeLS(LS.daily, { date: todayKey(), item: slip });
-        displayDaily();
-    } catch (err) {
-        console.warn("Daily advice failed:", err);
-        dailyAdvice = FALLBACK_ADVICE[0];
-        displayDaily();
-        $("fallbackBanner").classList.add("show");
-    }
-}
-
-function displayDaily() {
-    if (!dailyAdvice) return;
-    $("dailyAdvice").textContent = dailyAdvice.advice;
-    $("dailyMeta").textContent = "Slip #" + dailyAdvice.id + " · " + classifyLabel(dailyAdvice.advice);
-
-    const saved = favourites.some(f => String(f.id) === String(dailyAdvice.id));
-    $("dailySaveLabel").textContent = saved ? "Saved" : "Save";
-}
-
-function classifyLabel(text) {
-    const key = classifyAdvice(text);
-    const cat = CATEGORIES.find(c => c.key === key);
-    return cat ? cat.label : "General";
-}
-
-async function newRandomAdvice() {
-    const btn = event?.target?.closest("button");
-    if (btn) btn.disabled = true;
-
-    try {
-        let slip = null;
-        let tries = 0;
-
-        do {
-            slip = await fetchRandomAdvice();
-            tries++;
-            if (tries > 5) break;
-        } while (slip && dailyAdvice && String(slip.id) === String(dailyAdvice.id));
-
-        if (!slip) throw new Error("Could not fetch new advice");
-
-        dailyAdvice = slip;
-        writeLS(LS.daily, { date: todayKey(), item: slip });
-        displayDaily();
-
-        // Also add to session-seen
-        sessionSeen.add(String(slip.id));
-        cacheAdvice(slip);
-
-    } catch (err) {
-        console.error(err);
-        toast("Could not fetch new advice. Try again.");
-    } finally {
-        if (btn) btn.disabled = false;
-    }
-}
-
-function saveDailyAdvice() {
-    if (!dailyAdvice) return;
-    toggleFavourite(dailyAdvice);
-    displayDaily();
-}
-
-function shareDailyAdvice() {
-    if (!dailyAdvice) return;
-    nativeShare(dailyAdvice);
-}
-
-
-/* =====================================================
-   10. MAIN FEED
-===================================================== */
-
-async function loadInitialFeed() {
-    // Seed the feed with a handful of slips
-    const grid = $("adviceGrid");
-    grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>Loading advice from the API...</div></div>`;
-
-    try {
-        const seen = new Set();
-        const slips = [];
-
-        // Fetch up to 6 unique slips
-        for (let i = 0; i < 6; i++) {
-            try {
-                const slip = await fetchRandomAdvice();
-                if (seen.has(String(slip.id))) continue;
-                seen.add(String(slip.id));
-                slips.push(slip);
-                cacheAdvice(slip);
-                sessionSeen.add(String(slip.id));
-            } catch (e) { break; }
-        }
-
-        if (!slips.length) throw new Error("Could not load advice.");
-
-        renderAdviceList(slips);
-    } catch (err) {
-        console.error(err);
-        $("fallbackBanner").classList.add("show");
-        renderAdviceList(FALLBACK_ADVICE);
-    }
-}
-
-function cacheAdvice(slip) {
-    if (slip && slip.id) adviceCache.set(String(slip.id), slip);
-}
-
-
-/* =====================================================
-   11. CATEGORY + SEARCH RENDERING
-===================================================== */
-
-function renderCategoryGrid() {
-    const grid = $("categoryGrid");
-    grid.innerHTML = CATEGORIES.map(cat => `
-        <button class="category ${cat.key === selectedCategory ? 'active' : ''}"
-                onclick="selectCategory('${cat.key}')"
-                data-key="${cat.key}">
-            <span class="emoji">${cat.emoji}</span>
-            <strong>${esc(cat.label)}</strong>
-            <small>${esc(cat.hint)}</small>
-        </button>
-    `).join("");
-}
-
-function selectCategory(key) {
-    selectedCategory = key;
-    document.querySelectorAll(".category").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.key === key);
+    const sep = path.includes("?") ? "&" : "?";
+    const res = await fetch(`${API_BASE}${path}${sep}_=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, {
+        method: "GET",
+        cache: "no-store"
     });
 
-    $("listTitle").textContent = key === "All"
-        ? "Discover advice"
-        : CATEGORIES.find(c => c.key === key).label;
+    if (!res.ok) {
+        throw new Error("Request failed");
+    }
 
-    renderAdviceList();
+    return res.json();
 }
 
-function handleSearchInput() {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-        currentSearchQuery = $("searchInput").value.trim();
-        performSearch();
-    }, 600); // debounce to avoid rate limits
+async function fetchRandomSlip() {
+    const data = await apiGet("/advice");
+    if (!data || !data.slip || data.slip.id == null || !data.slip.advice) {
+        throw new Error("Empty response");
+    }
+    return {
+        id: String(data.slip.id),
+        advice: String(data.slip.advice)
+    };
 }
 
-async function performSearch() {
-    const q = currentSearchQuery;
-
-    if (!q) {
-        $("listTitle").textContent = selectedCategory === "All" ? "Discover advice" : CATEGORIES.find(c => c.key === selectedCategory).label;
-        await loadInitialFeed();
-        return;
+async function fetchSlipById(id) {
+    const data = await apiGet(`/advice/${encodeURIComponent(id)}`);
+    if (!data || !data.slip || data.slip.id == null || !data.slip.advice) {
+        throw new Error("Not found");
     }
-
-    const grid = $("adviceGrid");
-    grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>Searching the API for "${esc(q)}"...</div></div>`;
-    $("listTitle").textContent = `Search results for "${q}"`;
-
-    try {
-        const results = await searchAdvice(q);
-        if (!results.length) {
-            grid.innerHTML = `<div class="empty-state">
-                <i class="ph ph-magnifying-glass"></i>
-                <strong>No results found</strong>
-                <p style="margin-top:8px;">Try a different keyword.</p>
-            </div>`;
-            $("adviceCount").textContent = "0 results";
-            return;
-        }
-        results.forEach(cacheAdvice);
-        renderAdviceList(results);
-    } catch (err) {
-        console.error(err);
-        grid.innerHTML = `<div class="empty-state">
-            <i class="ph ph-warning-circle"></i>
-            <strong>Search failed</strong>
-            <p style="margin-top:8px;">${esc(err.message || "Please try again.")}</p>
-        </div>`;
-    }
+    return {
+        id: String(data.slip.id),
+        advice: String(data.slip.advice)
+    };
 }
 
-function renderAdviceList(overrideList) {
-    const grid = $("adviceGrid");
-    const gen = ++renderGen;
-    const sort = $("sortSelect").value;
+async function searchSlips(query) {
+    const needle = query.toLocaleLowerCase();
+    const localMatches = Array.from(adviceStore.values()).filter(item =>
+        item.advice.toLocaleLowerCase().includes(needle)
+    );
 
-    let list;
-    if (overrideList) {
-        list = overrideList;
-    } else if (currentSearchQuery) {
-        // Search results will be handled separately
-        list = [];
-    } else {
-        // Filter session-seen advice by category
-        list = [];
-        sessionSeen.forEach(id => {
-            const slip = adviceCache.get(String(id));
-            if (slip && (selectedCategory === "All" || classifyAdvice(slip.advice) === selectedCategory)) {
-                list.push(slip);
-            }
-        });
-    }
+    // Always search the permanent local library first. If it already has matches,
+    // show them immediately and then optionally enrich from the remote service.
+    if (localMatches.length) return shuffleArray(localMatches);
 
-    if (sort === "az") {
-        list = [...list].sort((a, b) => a.advice.localeCompare(b.advice));
-    }
-
-    $("adviceCount").textContent = list.length + " item" + (list.length === 1 ? "" : "s");
-
-    if (!list.length) {
-        grid.innerHTML = `<div class="empty-state">
-            <i class="ph ph-compass"></i>
-            <strong>No advice in this view yet</strong>
-            <p style="margin-top:8px;">Click "New advice" to fetch more from the API, or try another category.</p>
-        </div>`;
-        return;
-    }
-
-    grid.innerHTML = list.map(item => renderAdviceCard(item)).join("");
+    const data = await apiGet(`/advice/search/${encodeURIComponent(query)}`);
+    if (!data || !Array.isArray(data.slips)) return [];
+    const remote = data.slips
+        .filter(s => s && s.id != null && s.advice)
+        .map(s => ({ id: String(s.id), advice: String(s.advice) }));
+    cacheAdvices(remote);
+    return remote;
 }
 
-function renderAdviceCard(item) {
-    const isSaved = favourites.some(f => String(f.id) === String(item.id));
-    const categoryKey = item.fallback ? "Life" : classifyAdvice(item.advice);
-    const categoryLabel = CATEGORIES.find(c => c.key === categoryKey)?.label || "General";
+function shuffleArray(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
 
+/* =====================================================
+   5. AUTH (preserved)
+===================================================== */
+
+// Keep Firebase login on this browser across refreshes/restarts.
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
+    console.warn("Firebase local auth persistence unavailable:", error);
+});
+
+auth.onAuthStateChanged(user => {
+    currentUser = user || null;
+    updateSignupButton();
+    if (user) {
+        db.collection("users").doc(user.uid).get().catch(() => {});
+    }
+});
+
+function updateSignupButton() {
+    const button = $("signupBtn");
+    if (!button) return;
+    button.classList.toggle("hidden", !(isSharedMode && !currentUser));
+}
+
+/* =====================================================
+   6. RENDERING & INFINITE SCROLL
+===================================================== */
+
+function renderCardHtml(item) {
+    const safeId = esc(item.id);
     return `
-        <div class="advice-card" data-id="${esc(item.id)}">
-            <div class="card-top">
-                <span class="tag">${esc(categoryLabel)}</span>
-                <button class="favorite-btn ${isSaved ? 'saved' : ''}"
-                        onclick="toggleFavouriteById('${esc(item.id)}')"
-                        title="${isSaved ? 'Remove favourite' : 'Save favourite'}">
-                    ${isSaved ? "★" : "☆"}
-                </button>
-            </div>
-            <div class="advice-text">${esc(item.advice)}</div>
-            <div class="advice-id">
-                ${item.fallback ? "NotifyUs fallback" : "Advice Slip #" + esc(item.id)}
-            </div>
+        <article class="advice-card" data-id="${safeId}">
+            <p class="advice-text">${esc(item.advice)}</p>
             <div class="card-actions">
-                <button class="btn btn-light btn-small" onclick="shareAdviceById('${esc(item.id)}')">
-                    <i class="ph ph-share-network"></i> Share
+                <button type="button" class="action-btn" data-action="share" data-id="${safeId}">
+                    <i class="ph ph-share-network"></i>
+                    <span>Share</span>
                 </button>
-                <button class="btn btn-light btn-small" onclick="copyAdviceById('${esc(item.id)}')">
-                    <i class="ph ph-copy"></i> Copy
-                </button>
-                <button class="btn btn-light btn-small" onclick="copyLinkById('${esc(item.id)}')">
-                    <i class="ph ph-link"></i> Copy link
-                </button>
-                <button class="btn btn-light btn-small" onclick="useAsReflection('${esc(item.id)}')">
-                    <i class="ph ph-pencil-simple"></i> Reflect
+                <button type="button" class="action-btn" data-action="download" data-id="${safeId}">
+                    <i class="ph ph-download-simple"></i>
+                    <span>Download</span>
                 </button>
             </div>
-        </div>
+        </article>
     `;
 }
 
+function updateFeedMeta(label, countText) {
+    $("feedHeading").textContent = label;
+    $("feedCount").textContent = "";
+}
 
-/* =====================================================
-   12. DEEP LINK (?id=...)
-===================================================== */
+function renderStateBox(title, body, withRetry = false) {
+    $("adviceGrid").innerHTML = `
+        <div class="state-box">
+            <strong>${esc(title)}</strong>
+            <p>${esc(body)}</p>
+            ${withRetry ? '<button type="button" class="retry-btn" id="retryFeedBtn">Try again</button>' : ""}
+        </div>
+    `;
+    $("feedTail").innerHTML = "";
 
-async function handleDeepLink() {
-    const params = new URLSearchParams(location.search);
-    const id = params.get("id");
-    if (!id) return;
+    const retryBtn = $("retryFeedBtn");
+    if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+            if (currentQuery) runSearch(currentQuery);
+            else resetRandomFeed();
+        });
+    }
+}
 
-    $("deepLinkBanner").classList.remove("hidden");
+function updateTailControl() {
+    const tail = $("feedTail");
+    if (isSharedMode || currentQuery) {
+        tail.innerHTML = "";
+        return;
+    }
+
+    if (isLoadingBatch) {
+        tail.innerHTML = `<div class="loader-inline"><span class="spinner"></span><span>Loading more advice...</span></div>`;
+        return;
+    }
+
+    if (!hasMoreRandom) {
+        tail.innerHTML = "";
+        return;
+    }
+
+    tail.innerHTML = `<button type="button" class="load-more-btn" id="loadMoreBtn">Load more advice</button>`;
+    const btn = $("loadMoreBtn");
+    if (btn) {
+        btn.addEventListener("click", () => loadRandomBatch(PAGE_SIZE, false));
+    }
+}
+
+function setupInfiniteScroll() {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+
+    observer = new IntersectionObserver(entries => {
+        const hit = entries.some(entry => entry.isIntersecting);
+        if (hit && !isLoadingBatch && !currentQuery && !isSharedMode && hasMoreRandom) {
+            loadRandomBatch(PAGE_SIZE, false);
+        }
+    }, { rootMargin: "320px 0px" });
+
+    const sentinel = document.createElement("div");
+    sentinel.id = "scrollSentinel";
+    sentinel.style.width = "100%";
+    sentinel.style.height = "1px";
+    $("feedTail").appendChild(sentinel);
+    observer.observe(sentinel);
+}
+
+async function resetRandomFeed() {
+    const gen = ++feedGeneration;
+    currentQuery = "";
+    isSharedMode = false;
+    updateSignupButton();
+    hasMoreRandom = true;
+    feedItems = [];
+    seenIds.clear();
+    $("sharedNotice").classList.add("hidden");
+    updateFeedMeta("Selected advice", "");
+    const saved = shuffleArray(Array.from(adviceStore.values())).slice(0, PAGE_SIZE);
+    if (saved.length) {
+        feedItems = saved;
+        saved.forEach(item => seenIds.add(String(item.id)));
+        $("adviceGrid").innerHTML = saved.map(renderCardHtml).join("");
+        updateFeedMeta("Your saved advice", "");
+    } else {
+        $("adviceGrid").innerHTML = `
+            <div class="state-box">
+                <div class="loader-inline" style="justify-content:center;">
+                    <span class="spinner"></span>
+                    <span>Selecting advice...</span>
+                </div>
+            </div>
+        `;
+    }
+    $("feedTail").innerHTML = "";
+
+    await loadRandomBatch(PAGE_SIZE, !saved.length, gen);
+}
+
+async function loadRandomBatch(targetCount, isInitial, expectedGen = feedGeneration) {
+    if (isLoadingBatch || currentQuery || isSharedMode) return;
+    isLoadingBatch = true;
+    updateTailControl();
+
+    const collected = [];
+    const attempts = targetCount * 3 + 6;
+    let consecutiveFailures = 0;
+
+    for (let i = 0; i < attempts && collected.length < targetCount; i++) {
+        if (expectedGen !== feedGeneration || currentQuery || isSharedMode) {
+            isLoadingBatch = false;
+            return;
+        }
+        try {
+            const slip = await fetchRandomSlip();
+            consecutiveFailures = 0;
+            if (!seenIds.has(slip.id)) {
+                seenIds.add(slip.id);
+                cacheAdvice(slip);
+                collected.push(slip);
+            }
+        } catch {
+            consecutiveFailures++;
+            if (consecutiveFailures >= 5 && collected.length === 0) break;
+        }
+    }
+
+    if (expectedGen !== feedGeneration || currentQuery || isSharedMode) {
+        isLoadingBatch = false;
+        return;
+    }
+
+    isLoadingBatch = false;
+
+    if (!collected.length) {
+        if (isInitial && !feedItems.length) {
+            renderStateBox(
+                "Advice is temporarily unavailable",
+                "Please check your connection and try again.",
+                true
+            );
+        } else {
+            hasMoreRandom = false;
+            updateTailControl();
+        }
+        return;
+    }
+
+    feedItems.push(...collected);
 
     const grid = $("adviceGrid");
-    grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>Loading advice #${esc(id)}...</div></div>`;
-    $("listTitle").textContent = "Shared advice";
+    if (isInitial) {
+        grid.innerHTML = collected.map(renderCardHtml).join("");
+    } else {
+        grid.insertAdjacentHTML("beforeend", collected.map(renderCardHtml).join(""));
+    }
+
+    updateFeedMeta("Selected advice", "");
+    updateTailControl();
+    setupInfiniteScroll();
+}
+
+async function runSearch(query) {
+    const gen = ++feedGeneration;
+    isSharedMode = false;
+    updateSignupButton();
+    $("sharedNotice").classList.add("hidden");
+
+    const trimmed = query.trim();
+    if (!trimmed) {
+        await resetRandomFeed();
+        return;
+    }
+
+    updateFeedMeta(`Results for "${trimmed}"`, "");
+    $("adviceGrid").innerHTML = `
+        <div class="state-box">
+            <div class="loader-inline" style="justify-content:center;">
+                <span class="spinner"></span>
+                <span>Searching advice...</span>
+            </div>
+        </div>
+    `;
+    $("feedTail").innerHTML = "";
 
     try {
-        const slip = await fetchAdviceById(id);
-        cacheAdvice(slip);
-        sessionSeen.add(String(slip.id));
+        const results = await searchSlips(trimmed);
+        if (gen !== feedGeneration) return;
 
-        grid.innerHTML = renderAdviceCard(slip);
+        const unique = [];
+        const localSeen = new Set();
+        for (const item of shuffleArray(results)) {
+            if (!localSeen.has(item.id)) {
+                localSeen.add(item.id);
+                cacheAdvice(item);
+                unique.push(item);
+            }
+        }
 
-        $("adviceCount").textContent = "1 item";
-    } catch (err) {
-        console.error(err);
-        grid.innerHTML = `<div class="empty-state">
-            <i class="ph ph-warning-circle"></i>
-            <strong>This advice is no longer available</strong>
-            <p style="margin-top:8px;">The shared link may refer to a slip that the Advice Slip API no longer serves.</p>
-            <button class="btn btn-primary" style="margin-top:14px;" onclick="clearDeepLink()">
-                Discover other advice
-            </button>
-        </div>`;
+        feedItems = unique;
+
+        if (!unique.length) {
+            renderStateBox("No matching advice", "Try another word or clear the search field.");
+            updateFeedMeta(`Results for "${trimmed}"`, "");
+            return;
+        }
+
+        $("adviceGrid").innerHTML = unique.map(renderCardHtml).join("");
+        updateFeedMeta(`Results for "${trimmed}"`, "");
+        $("feedTail").innerHTML = "";
+    } catch {
+        if (gen !== feedGeneration) return;
+        renderStateBox("Search unavailable", "Unable to retrieve matching advice right now.", true);
     }
 }
 
-function clearDeepLink() {
-    $("deepLinkBanner").classList.add("hidden");
-    history.replaceState(null, "", location.pathname);
-    $("listTitle").textContent = "Discover advice";
-    loadInitialFeed();
-}
-
-
-/* =====================================================
-   13. FAVOURITES
-===================================================== */
-
-function loadFavourites() {
-    favourites = readLS(LS.favourites, []);
-}
-
-function persistFavourites() {
-    writeLS(LS.favourites, favourites);
-}
-
-function toggleFavourite(slip) {
-    const idStr = String(slip.id);
-    const idx = favourites.findIndex(f => String(f.id) === idStr);
-
-    if (idx >= 0) {
-        favourites.splice(idx, 1);
-        toast("Removed from favourites.");
-    } else {
-        favourites.unshift({
-            id: slip.id,
-            advice: slip.advice,
-            addedAt: new Date().toISOString()
-        });
-        toast("Saved to favourites.");
-    }
-    persistFavourites();
-    displayDaily();
-    renderAdviceList();
-    renderFavourites();
-}
-
-function toggleFavouriteById(id) {
-    const slip = adviceCache.get(String(id));
-    if (!slip) {
-        toast("Advice not available.");
-        return;
-    }
-    toggleFavourite(slip);
-}
-
-function showFavorites() {
-    $("favoritesPanel").classList.remove("hidden");
-    renderFavourites();
-    $("favoritesPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function renderFavourites() {
-    const grid = $("favoritesGrid");
-    if (!grid) return;
-
-    if (!favourites.length) {
-        grid.innerHTML = `<div class="empty-state">
-            <i class="ph ph-star"></i>
-            <strong>No favourites yet</strong>
-            <p style="margin-top:8px;">Tap the star on any advice card to save it here.</p>
-        </div>`;
-        return;
-    }
-
-    grid.innerHTML = favourites.map(f => renderAdviceCard(f)).join("");
-}
-
-
-/* =====================================================
-   14. SHARE + COPY
-===================================================== */
-
-function shareAdviceById(id) {
-    const slip = adviceCache.get(String(id));
-    if (!slip) return;
-    nativeShare(slip);
-}
-
-function copyAdviceById(id) {
-    const slip = adviceCache.get(String(id));
-    if (!slip) return;
-    copyText(slip.advice);
-}
-
-function copyLinkById(id) {
-    const slip = adviceCache.get(String(id));
-    if (!slip) return;
-    copyText(adviceUrl(slip.id));
-}
-
-
-/* =====================================================
-   15. REFLECTIONS
-===================================================== */
-
-function loadReflections() {
-    reflections = readLS(LS.reflections, []);
-}
-
-function persistReflections() {
-    writeLS(LS.reflections, reflections);
-}
-
-function saveReflection() {
-    const text = $("reflectionInput").value.trim();
-    if (!text) {
-        toast("Write something before saving.");
-        return;
-    }
-
-    const linkedSlip = dailyAdvice;
-    const newReflection = {
-        id: "r_" + Date.now(),
-        text,
-        linkedAdviceId: linkedSlip?.id || null,
-        linkedAdviceText: linkedSlip?.advice || null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-    };
-
-    reflections.unshift(newReflection);
-    persistReflections();
-    $("reflectionInput").value = "";
-    renderReflections();
-    toast("Reflection saved.");
-}
-
-function renderReflections() {
-    const container = $("reflectionList");
-    if (!reflections.length) {
-        container.innerHTML = `<div class="empty-state">
-            <i class="ph ph-pencil-simple"></i>
-            <strong>No reflections yet</strong>
-            <p style="margin-top:8px;">Your saved thoughts will appear here.</p>
-        </div>`;
-        return;
-    }
-
-    container.innerHTML = reflections.map(r => `
-        <div class="reflection">
-            ${r.linkedAdviceText ? `<div class="linked-advice">Inspired by: "${esc(r.linkedAdviceText)}"</div>` : ""}
-            <small>${new Date(r.createdAt).toLocaleString()}</small>
-            <p>${esc(r.text)}</p>
-            <button class="btn btn-light btn-small" onclick="copyReflection('${esc(r.id)}')">
-                <i class="ph ph-copy"></i> Copy
-            </button>
-            <button class="btn btn-danger btn-small" onclick="deleteReflection('${esc(r.id)}')">
-                <i class="ph ph-trash"></i> Delete
-            </button>
+async function openSharedId(id) {
+    const gen = ++feedGeneration;
+    isSharedMode = true;
+    updateSignupButton();
+    currentQuery = "";
+    $("searchInput").value = "";
+    $("searchClear").classList.add("hidden");
+    $("sharedNotice").classList.remove("hidden");
+    updateFeedMeta("Shared advice", "");
+    $("adviceGrid").innerHTML = `
+        <div class="state-box">
+            <div class="loader-inline" style="justify-content:center;">
+                <span class="spinner"></span>
+                <span>Loading advice...</span>
+            </div>
         </div>
-    `).join("");
+    `;
+    $("feedTail").innerHTML = "";
+
+    try {
+        const slip = await fetchSlipById(id);
+        if (gen !== feedGeneration) return;
+        cacheAdvice(slip);
+        feedItems = [slip];
+        $("adviceGrid").innerHTML = renderCardHtml(slip);
+        updateFeedMeta("Shared advice", "");
+    } catch {
+        if (gen !== feedGeneration) return;
+        const savedShared = adviceStore.get(String(id));
+        if (savedShared) {
+            feedItems = [savedShared];
+            $("adviceGrid").innerHTML = renderCardHtml(savedShared);
+            updateFeedMeta("Shared advice", "");
+            return;
+        }
+        renderStateBox("Advice unavailable", "This shared link could not be loaded on this device. Ask the sender to share the advice text.", false);
+        $("feedTail").innerHTML = `<button type="button" class="load-more-btn" id="sharedFallbackBtn">Browse random advice</button>`;
+        $("sharedFallbackBtn").addEventListener("click", () => {
+            history.replaceState(null, "", location.pathname);
+            resetRandomFeed();
+        });
+    }
 }
-
-function deleteReflection(id) {
-    if (!confirm("Delete this reflection?")) return;
-    reflections = reflections.filter(r => r.id !== id);
-    persistReflections();
-    renderReflections();
-    toast("Reflection deleted.");
-}
-
-function copyReflection(id) {
-    const r = reflections.find(x => x.id === id);
-    if (r) copyText(r.text);
-}
-
-function useAsReflection(id) {
-    const slip = adviceCache.get(String(id));
-    if (!slip) return;
-
-    $("reflectionInput").value =
-        "Advice: " + slip.advice + "\n\nMy reflection and action:\n";
-    $("reflectionInput").scrollIntoView({ behavior: "smooth", block: "center" });
-    $("reflectionInput").focus();
-    dailyAdvice = slip;
-}
-
 
 /* =====================================================
-   16. RATE-LIMIT FRIENDLY CACHE
+   7. EDITORIAL PNG GENERATOR (WITH WATERMARK)
 ===================================================== */
 
-// Periodic cache cleanup every 15 minutes
-setInterval(() => {
-    if (adviceCache.size > 200) {
-        const keys = [...adviceCache.keys()];
-        const keep = keys.slice(-100);
-        const newCache = new Map();
-        keep.forEach(k => newCache.set(k, adviceCache.get(k)));
-        adviceCache = newCache;
-    }
-}, 15 * 60 * 1000);
+function loadLogoImage() {
+    if (logoImagePromise) return logoImagePromise;
+    logoImagePromise = new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = LOGO_URL;
+    });
+    return logoImagePromise;
+}
 
+function wrapLines(ctx, text, maxWidth) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    const lines = [];
+    let current = "";
+
+    for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth || !current) {
+            current = test;
+        } else {
+            lines.push(current);
+            current = word;
+        }
+    }
+    if (current) lines.push(current);
+    return lines;
+}
+
+async function downloadAdviceImage(id, buttonEl) {
+    const item = adviceStore.get(String(id));
+    if (!item) return;
+
+    if (buttonEl) buttonEl.disabled = true;
+
+    try {
+        const size = 1080;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        // Refined navy/ivory publication background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
+        bgGrad.addColorStop(0, "#ffffff");
+        bgGrad.addColorStop(1, "#f2f6fa");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Top navy editorial rule
+        ctx.fillStyle = "#0f2942";
+        ctx.fillRect(0, 0, size, 14);
+
+        // Subtle inner frame
+        ctx.strokeStyle = "#dce5ef";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(56, 56, size - 112, size - 112);
+
+        // Publication header
+        ctx.fillStyle = "#2563a8";
+        ctx.font = "700 22px Inter, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("NOTIFY US WE CHAT Advice", 112, 138);
+
+        // Auto-fit advice typography
+        const textMaxWidth = size - 224;
+        const topBound = 200;
+        const bottomBound = size - 225;
+        const availableHeight = bottomBound - topBound;
+
+        let fontSize = 54;
+        let lineHeight = 76;
+        let lines = [];
+
+        for (let fs = 56; fs >= 28; fs -= 2) {
+            const lh = Math.round(fs * 1.42);
+            ctx.font = `500 ${fs}px Newsreader, Georgia, serif`;
+            const candidate = wrapLines(ctx, item.advice, textMaxWidth);
+            if (candidate.length * lh <= availableHeight) {
+                fontSize = fs;
+                lineHeight = lh;
+                lines = candidate;
+                break;
+            }
+            lines = candidate;
+            fontSize = fs;
+            lineHeight = lh;
+        }
+
+        ctx.font = `500 ${fontSize}px Newsreader, Georgia, serif`;
+        ctx.fillStyle = "#132230";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const blockHeight = lines.length * lineHeight;
+        let y = topBound + (availableHeight - blockHeight) / 2 + lineHeight / 2;
+
+        for (const line of lines) {
+            ctx.fillText(line, size / 2, y);
+            y += lineHeight;
+        }
+
+        // Discreet watermark strip near bottom
+        const wmY = size - 138;
+        ctx.strokeStyle = "#dfe6ee";
+        ctx.beginPath();
+        ctx.moveTo(112, wmY - 28);
+        ctx.lineTo(size - 112, wmY - 28);
+        ctx.stroke();
+
+        const logo = await loadLogoImage();
+        const logoSize = 44;
+        const logoX = 112;
+        const logoY = wmY - logoSize / 2;
+
+        if (logo) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(logoX, logoY, logoSize, logoSize, 9);
+            ctx.clip();
+            ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+            ctx.restore();
+        }
+
+        const textX = logo ? logoX + logoSize + 14 : 112;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#0f2942";
+        ctx.font = "700 20px Inter, Arial, sans-serif";
+        ctx.fillText("notifyuswechat.com", textX, wmY - 2);
+
+        ctx.fillStyle = "#5a6b7c";
+        ctx.font = "500 18px Inter, Arial, sans-serif";
+        ctx.fillText("@Your Daily Advice", textX, wmY + 23);
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("Export failed");
+
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = `notifyus-advice-${item.id}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+
+        toast("Advice image downloaded");
+    } catch {
+        toast("Unable to generate image");
+    } finally {
+        if (buttonEl) buttonEl.disabled = false;
+    }
+}
+
+/* =====================================================
+   8. EVENTS & BOOT
+===================================================== */
+
+$("adviceGrid").addEventListener("click", event => {
+    const btn = event.target.closest("[data-action]");
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === "share") shareAdvice(id);
+    if (action === "download") downloadAdviceImage(id, btn);
+});
+
+function submitAdviceSearch() {
+    clearTimeout(searchTimer);
+    currentQuery = $("searchInput").value.trim();
+    runSearch(currentQuery);
+}
+
+$("searchSubmit").addEventListener("click", submitAdviceSearch);
+$("searchInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        submitAdviceSearch();
+    }
+});
+
+$("searchInput").addEventListener("input", () => {
+    const val = $("searchInput").value;
+    $("searchClear").classList.toggle("hidden", val.trim().length === 0);
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        currentQuery = val.trim();
+        runSearch(currentQuery);
+    }, 450);
+});
+
+$("searchClear").addEventListener("click", () => {
+    $("searchInput").value = "";
+    $("searchClear").classList.add("hidden");
+    currentQuery = "";
+    if (isSharedMode) {
+        history.replaceState(null, "", location.pathname);
+    }
+    resetRandomFeed();
+});
+
+$("clearSharedBtn").addEventListener("click", () => {
+    history.replaceState(null, "", location.pathname);
+    resetRandomFeed();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadSavedAdvices();
+    const sharedId = new URLSearchParams(location.search).get("id");
+    if (sharedId) {
+        openSharedId(sharedId);
+    } else {
+        resetRandomFeed();
+    }
+});
 </script>
 </body>
 </html>

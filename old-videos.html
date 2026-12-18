@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080b12">
-<title>Notify Us We Chat | Movies</title>
+<title>Notify Us We Chat | Old Videos</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,7 +188,7 @@ button {
 .video-card {
     width: 100%;
     height: 100%;
-    min-height: 300px;
+    min-height: 260px;
     position: relative;
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -228,10 +228,94 @@ button {
     background: linear-gradient(
         to bottom,
         rgba(0,0,0,.12),
-        transparent 20%,
-        transparent 65%,
-        rgba(0,0,0,.55) 100%
+        transparent 18%,
+        transparent 58%,
+        rgba(0,0,0,.78) 100%
     );
+}
+
+/* INDIVIDUAL VIDEO LOADING SPINNER */
+
+.video-loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, .58);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+}
+
+.video-loader.show {
+    display: flex;
+}
+
+.video-loader .spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(255,255,255,.25);
+    border-top-color: #fff;
+}
+
+.video-loader span {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,.92);
+}
+
+/* INDIVIDUAL VIDEO ERROR OVERLAY */
+
+.video-error-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: 82%;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(12, 17, 28, .86);
+    border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(10px);
+    text-align: center;
+}
+
+.video-error-overlay.show {
+    display: flex;
+}
+
+.video-error-overlay i {
+    font-size: 32px;
+    color: #ff6b81;
+}
+
+.video-error-overlay p {
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.5;
+}
+
+.video-retry-btn {
+    border: 0;
+    border-radius: 20px;
+    background: var(--blue);
+    color: #fff;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 /* PLAY CONTROL */
@@ -245,7 +329,7 @@ button {
     width: 68px;
     height: 68px;
     border-radius: 50%;
-    background: rgba(0,0,0,.48);
+    background: rgba(0,0,0,.5);
     border: 1px solid rgba(255,255,255,.3);
     color: white;
     display: grid;
@@ -257,7 +341,7 @@ button {
     transition: opacity .2s;
 }
 
-.video-card.paused .center-play {
+.video-card.paused:not(.loading):not(.has-error) .center-play {
     opacity: 1;
     pointer-events: auto;
 }
@@ -267,12 +351,12 @@ button {
 .side-actions {
     position: absolute;
     right: 12px;
-    bottom: 66px;
+    bottom: 108px;
     z-index: 8;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 19px;
+    gap: 16px;
 }
 
 .side-action {
@@ -287,15 +371,15 @@ button {
 }
 
 .side-action .action-icon {
-    width: 47px;
-    height: 47px;
+    width: 45px;
+    height: 45px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     background: rgba(24,29,40,.67);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,.13);
-    font-size: 23px;
+    font-size: 22px;
     transition: transform .15s;
 }
 
@@ -317,46 +401,216 @@ button {
     font-weight: bold;
 }
 
-.side-action.like-action .action-icon {
-    background: rgba(24,29,40,.67);
-}
-
 .side-action[hidden] {
     display: none !important;
 }
 
-/* BOTTOM: ONLY VIDEO TIME */
+/* BOTTOM: VIDEO TITLE & READ MORE */
 
-.video-time {
+.video-bottom-info {
     position: absolute;
     left: 14px;
-    bottom: 19px;
+    right: 78px;
+    bottom: 66px;
     z-index: 8;
-    color: white;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.video-bottom-title {
+    flex: 1;
+    min-width: 0;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-shadow: 0 1px 6px rgba(0,0,0,.9);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.read-more-btn {
+    pointer-events: auto;
+    flex-shrink: 0;
+    background: rgba(0,0,0,.62);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 18px;
+    padding: 6px 12px;
     font-size: 11px;
     font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 20px;
-    background: rgba(0,0,0,.55);
     backdrop-filter: blur(8px);
+    white-space: nowrap;
+    transition: background .2s, transform .15s;
 }
 
-/* PROGRESS */
+.read-more-btn:hover {
+    background: rgba(0,0,0,.8);
+}
 
-.progress-track {
+.read-more-btn:active {
+    transform: scale(.94);
+}
+
+/* INTERACTIVE VIDEO CONTROLS BAR */
+
+.video-controls {
     position: absolute;
-    bottom: 0;
     left: 0;
     right: 0;
-    height: 3px;
+    bottom: 0;
     z-index: 10;
-    background: rgba(255,255,255,.17);
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.45) 70%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 1;
+    transition: opacity .25s ease;
 }
 
-.progress-value {
-    height: 100%;
-    width: 0%;
+.video-card.controls-hidden .video-controls {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.seek-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.seek-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.28);
+    outline: none;
+    cursor: pointer;
+    accent-color: var(--blue);
+}
+
+.seek-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
     background: var(--blue);
+    border: 2px solid #fff;
+    cursor: pointer;
+}
+
+.time-display {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px rgba(0,0,0,.8);
+}
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.controls-left,
+.controls-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ctrl-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    transition: background .15s, transform .12s;
+}
+
+.ctrl-btn:hover {
+    background: rgba(255,255,255,.24);
+}
+
+.ctrl-btn:active {
+    transform: scale(.9);
+}
+
+.volume-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 64px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.3);
+    outline: none;
+    cursor: pointer;
+    accent-color: #fff;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* FULLSCREEN MODE */
+
+.video-card:fullscreen,
+.video-card:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #000 !important;
+}
+
+.video-card:fullscreen video,
+.video-card:-webkit-full-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.video-card:fullscreen .video-bottom-info,
+.video-card:-webkit-full-screen .video-bottom-info {
+    left: 20px;
+    right: 92px;
+    bottom: 78px;
+}
+
+.video-card:fullscreen .side-actions,
+.video-card:-webkit-full-screen .side-actions {
+    right: 18px;
+    bottom: 96px;
 }
 
 /* DETAILS BOTTOM SHEET */
@@ -506,7 +760,7 @@ button {
     position: fixed;
     z-index: 300;
     left: 50%;
-    bottom: 25px;
+    bottom: 84px;
     transform: translateX(-50%);
     background: #253249;
     color: white;
@@ -535,22 +789,79 @@ button {
 
     .side-actions {
         right: 22px;
+        bottom: 114px;
     }
 
-    .video-time {
+    .video-bottom-info {
         left: 22px;
+        right: 88px;
+        bottom: 74px;
+    }
+
+    .video-bottom-title {
+        font-size: 16px;
+    }
+
+    .read-more-btn {
+        font-size: 12px;
+        padding: 7px 14px;
     }
 }
 
-@media (max-height: 570px) {
+@media (max-width: 420px) {
+    .volume-slider {
+        width: 44px;
+    }
+
+    .ctrl-btn {
+        width: 31px;
+        height: 31px;
+        font-size: 16px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+    :root {
+        --header-height: 46px;
+        --search-height: 48px;
+    }
+
+    .brand-logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand-copy h1 {
+        font-size: 13px;
+    }
+
+    .brand-copy p {
+        display: none;
+    }
+
+    .search-area {
+        padding: 5px 12px;
+    }
+
+    .search-box,
+    .search-button {
+        height: 36px;
+    }
+
     .side-actions {
-        gap: 9px;
-        bottom: 45px;
+        gap: 8px;
+        bottom: 76px;
+        right: 12px;
     }
 
     .side-action .action-icon {
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+    }
+
+    .video-bottom-info {
+        bottom: 62px;
     }
 }
 </style>
@@ -581,7 +892,7 @@ button {
         <input
             type="search"
             id="searchInput"
-            placeholder="Search movies and videos..."
+            placeholder="Search old videos, historical footage, documentaries..."
             autocomplete="off"
         >
     </div>
@@ -595,7 +906,7 @@ button {
 <main id="videoFeed">
     <div class="feed-message">
         <div class="spinner"></div>
-        <p>Preparing your movie experience...</p>
+        <p>Preparing your Old Videos experience...</p>
     </div>
 </main>
 
@@ -606,7 +917,7 @@ button {
 
         <div class="details-header">
             <h2>Video details</h2>
-            <button class="close-sheet" id="closeDetails">
+            <button class="close-sheet" id="closeDetails" aria-label="Close details">
                 <i class="ph ph-x"></i>
             </button>
         </div>
@@ -671,6 +982,20 @@ let searchGeneration = 0;
 
 let notifyCatalogueCache = null; // session-level cache
 const archiveMetaCache = new Map(); // identifier -> { url, duration, fileName }
+
+// User audio preferences persisted while browsing the feed
+let userMuted = false;
+let userVolume = 1;
+
+try {
+    const savedMuted = sessionStorage.getItem("nu_old_videos_muted");
+    const savedVolume = sessionStorage.getItem("nu_old_videos_volume");
+    if (savedMuted !== null) userMuted = savedMuted === "true";
+    if (savedVolume !== null) {
+        const parsed = parseFloat(savedVolume);
+        if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) userVolume = parsed;
+    }
+} catch (e) {}
 
 const feed = document.getElementById("videoFeed");
 const searchInput = document.getElementById("searchInput");
@@ -748,6 +1073,70 @@ function getVideoDuration(seconds) {
     return `${minutes}:${String(secs).padStart(2,"0")}`;
 }
 
+function saveAudioPrefs() {
+    try {
+        sessionStorage.setItem("nu_old_videos_muted", String(userMuted));
+        sessionStorage.setItem("nu_old_videos_volume", String(userVolume));
+    } catch (e) {}
+}
+
+function getVolumeIconClass(muted, volume) {
+    if (muted || volume === 0) return "ph ph-speaker-slash";
+    if (volume < 0.5) return "ph ph-speaker-low";
+    return "ph ph-speaker-high";
+}
+
+function syncAudioUI(card, player) {
+    if (!card || !player) return;
+    const muteBtn = card.querySelector(".mute-btn i");
+    const volSlider = card.querySelector(".volume-slider");
+    if (muteBtn) {
+        muteBtn.className = getVolumeIconClass(player.muted, player.volume);
+    }
+    if (volSlider) {
+        volSlider.value = player.muted ? 0 : player.volume;
+    }
+}
+
+function applyAudioPrefsToAll(exceptCard = null) {
+    document.querySelectorAll(".video-card").forEach(card => {
+        if (card === exceptCard) return;
+        const player = card.querySelector("video");
+        if (!player) return;
+        player.muted = userMuted;
+        player.volume = userVolume;
+        syncAudioUI(card, player);
+    });
+}
+
+function setCardLoading(card, isLoading) {
+    const loader = card.querySelector(".video-loader");
+    card.classList.toggle("loading", isLoading);
+    if (loader) loader.classList.toggle("show", isLoading);
+}
+
+function setCardError(card, message) {
+    const errorBox = card.querySelector(".video-error-overlay");
+    const msgEl = card.querySelector(".video-error-msg");
+    setCardLoading(card, false);
+    card.classList.toggle("has-error", Boolean(message));
+    if (errorBox) errorBox.classList.toggle("show", Boolean(message));
+    if (msgEl && message) msgEl.textContent = message;
+}
+
+function scheduleHideControls(card) {
+    clearTimeout(card._hideControlsTimer);
+    card.classList.remove("controls-hidden");
+    const player = card.querySelector("video");
+    if (player && !player.paused) {
+        card._hideControlsTimer = setTimeout(() => {
+            if (player && !player.paused && document.fullscreenElement === card) {
+                card.classList.add("controls-hidden");
+            }
+        }, 3500);
+    }
+}
+
 function extractTextValues(value, output = []) {
     if (typeof value === "string") {
         const clean = value.trim();
@@ -778,8 +1167,6 @@ function isDownloadAllowed(video) {
 ===================================================== */
 
 function buildProfileSearchTerms(profile) {
-    // Match the profile.html / edit-complete-profile.html schema.
-    // NOTE: fullName, email, nickname, website are explicitly excluded.
     const preferredFields = [
         "interests",
         "hobbies",
@@ -836,8 +1223,8 @@ auth.onAuthStateChanged(async user => {
         feed.innerHTML = `
             <div class="feed-message">
                 <i class="ph ph-user-circle"></i>
-                <h2>Sign in to NotifyUs</h2>
-                <p>Please sign in to access your personalised movie feed.</p>
+                <h2>Sign in to NotifyUs Old Videos</h2>
+                <p>Please sign in to access your personalised Old Videos feed.</p>
                 <button onclick="location.href='login.html'">Sign in</button>
             </div>
         `;
@@ -919,7 +1306,7 @@ async function searchArchive(query, page) {
     const response = await fetch(url);
 
     if (!response.ok) {
-        throw new Error("Unable to search the video catalogue.");
+        throw new Error("Unable to search the Old Videos catalogue.");
     }
 
     const data = await response.json();
@@ -1119,17 +1506,17 @@ async function loadVideos(reset = false) {
         videos = [];
         activeCard = null;
 
-        // Disconnect observer before resetting DOM to avoid leaks
         document.querySelectorAll(".video-card").forEach(card => {
             const p = card.querySelector("video");
             if (p) p.pause();
+            clearTimeout(card._hideControlsTimer);
             videoObserver.unobserve(card);
         });
 
         feed.innerHTML = `
             <div class="feed-message">
                 <div class="spinner"></div>
-                <p>Finding videos for you...</p>
+                <p>Finding old videos for you...</p>
             </div>
         `;
     }
@@ -1153,7 +1540,6 @@ async function loadVideos(reset = false) {
 
         const archiveData = await archivePromise;
 
-        // If another search was started while this one was loading, ignore it
         if (thisGeneration !== searchGeneration) {
             loading = false;
             return;
@@ -1167,7 +1553,6 @@ async function loadVideos(reset = false) {
             ...archiveVideos
         ];
 
-        // Deduplicate
         combined = combined.filter(video => {
             const key = getVideoKey(video);
 
@@ -1191,21 +1576,21 @@ async function loadVideos(reset = false) {
             feed.innerHTML = `
                 <div class="feed-message">
                     <i class="ph ph-film-slate"></i>
-                    <h2>No videos found</h2>
-                    <p>Try searching another title or topic.</p>
+                    <h2>No old videos found</h2>
+                    <p>Try searching another title, documentary or historical topic.</p>
                 </div>
             `;
         }
 
     } catch (error) {
 
-        console.error("Video loading error:", error);
+        console.error("Old Videos loading error:", error);
 
         if (!videos.length) {
             feed.innerHTML = `
                 <div class="feed-message">
                     <i class="ph ph-warning-circle"></i>
-                    <h2>Unable to load videos</h2>
+                    <h2>Unable to load Old Videos</h2>
                     <p>Check your connection and try again.</p>
                     <button onclick="loadVideos(true)">Try again</button>
                 </div>
@@ -1248,46 +1633,84 @@ function createVideoCard(video) {
 
         <div class="gradient"></div>
 
-        <button class="center-play" aria-label="Play video">
+        <div class="video-loader" aria-live="polite" aria-label="Loading video">
+            <div class="spinner"></div>
+            <span>Loading...</span>
+        </div>
+
+        <div class="video-error-overlay" role="alert">
+            <i class="ph ph-warning-circle"></i>
+            <p class="video-error-msg">Unable to play this video.</p>
+            <button type="button" class="video-retry-btn">Retry</button>
+        </div>
+
+        <button type="button" class="center-play" aria-label="Play video">
             <i class="ph ph-play-fill"></i>
         </button>
 
         <div class="side-actions">
 
-            <button class="side-action like-action">
+            <button type="button" class="side-action like-action" aria-label="Like video">
                 <span class="action-icon">
                     <i class="ph ph-heart"></i>
                 </span>
                 <span class="action-label like-count">0</span>
             </button>
 
-            <button class="side-action share-action">
+            <button type="button" class="side-action share-action" aria-label="Share video">
                 <span class="action-icon">
                     <i class="ph ph-share-network"></i>
                 </span>
                 <span class="action-label share-count">0</span>
             </button>
 
-            <button class="side-action download-action" ${canDownload ? "" : "hidden"}>
+            <button type="button" class="side-action download-action" aria-label="Download video" ${canDownload ? "" : "hidden"}>
                 <span class="action-icon">
                     <i class="ph ph-download-simple"></i>
                 </span>
                 <span class="action-label">Download</span>
             </button>
 
-            <button class="side-action details-action">
-                <span class="action-icon">
-                    <i class="ph ph-info"></i>
-                </span>
-                <span class="action-label">Details</span>
-            </button>
-
         </div>
 
-        <div class="video-time">--:--</div>
+        <div class="video-bottom-info">
+            <div class="video-bottom-title">${escapeHTML(video.title || "Untitled video")}</div>
+            <button type="button" class="read-more-btn">Read more</button>
+        </div>
 
-        <div class="progress-track">
-            <div class="progress-value"></div>
+        <div class="video-controls">
+            <div class="seek-bar-wrap">
+                <span class="time-display current-time">0:00</span>
+                <input type="range" class="seek-slider" min="0" max="100" step="0.1" value="0" aria-label="Seek video">
+                <span class="time-display total-duration">--:--</span>
+            </div>
+            <div class="controls-row">
+                <div class="controls-left">
+                    <button type="button" class="ctrl-btn play-pause-btn" aria-label="Play or pause">
+                        <i class="ph ph-play-fill"></i>
+                    </button>
+                    <button type="button" class="ctrl-btn seek-back-btn" aria-label="Seek backward 10 seconds">
+                        <i class="ph ph-rewind"></i>
+                    </button>
+                    <button type="button" class="ctrl-btn seek-fwd-btn" aria-label="Seek forward 10 seconds">
+                        <i class="ph ph-fast-forward"></i>
+                    </button>
+                    <div class="volume-group">
+                        <button type="button" class="ctrl-btn mute-btn" aria-label="Mute or unmute">
+                            <i class="${getVolumeIconClass(userMuted, userVolume)}"></i>
+                        </button>
+                        <input type="range" class="volume-slider" min="0" max="1" step="0.05" value="${userMuted ? 0 : userVolume}" aria-label="Volume">
+                    </div>
+                </div>
+                <div class="controls-right">
+                    <button type="button" class="ctrl-btn landscape-btn" aria-label="Watch in landscape fullscreen">
+                        <i class="ph ph-device-rotate"></i>
+                    </button>
+                    <button type="button" class="ctrl-btn fullscreen-btn" aria-label="Toggle fullscreen">
+                        <i class="ph ph-arrows-out"></i>
+                    </button>
+                </div>
+            </div>
         </div>
     `;
 
@@ -1296,47 +1719,164 @@ function createVideoCard(video) {
     card._videoData = video;
 
     const player = card.querySelector("video");
+    const seekSlider = card.querySelector(".seek-slider");
+    const curTimeEl = card.querySelector(".current-time");
+    const durTimeEl = card.querySelector(".total-duration");
+    const playPauseIcon = card.querySelector(".play-pause-btn i");
+    const muteBtn = card.querySelector(".mute-btn");
+    const volSlider = card.querySelector(".volume-slider");
+    const fsBtn = card.querySelector(".fullscreen-btn");
+    const landBtn = card.querySelector(".landscape-btn");
+
+    player.muted = userMuted;
+    player.volume = userVolume;
+
+    let isSeeking = false;
 
     card.querySelector(".center-play").addEventListener("click", () => {
         togglePlayback(card);
+        scheduleHideControls(card);
+    });
+
+    card.querySelector(".play-pause-btn").addEventListener("click", () => {
+        togglePlayback(card);
+        scheduleHideControls(card);
+    });
+
+    card.querySelector(".seek-back-btn").addEventListener("click", () => {
+        if (!player.src || player.dataset.ready !== "true") return;
+        player.currentTime = Math.max(0, player.currentTime - 10);
+        scheduleHideControls(card);
+    });
+
+    card.querySelector(".seek-fwd-btn").addEventListener("click", () => {
+        if (!player.src || player.dataset.ready !== "true") return;
+        const maxDur = Number.isFinite(player.duration) ? player.duration : player.currentTime + 10;
+        player.currentTime = Math.min(maxDur, player.currentTime + 10);
+        scheduleHideControls(card);
+    });
+
+    muteBtn.addEventListener("click", () => {
+        userMuted = !player.muted;
+        if (!userMuted && userVolume === 0) userVolume = 1;
+        player.muted = userMuted;
+        player.volume = userVolume;
+        saveAudioPrefs();
+        syncAudioUI(card, player);
+        applyAudioPrefsToAll(card);
+        scheduleHideControls(card);
+    });
+
+    volSlider.addEventListener("input", () => {
+        const val = parseFloat(volSlider.value);
+        userVolume = Number.isFinite(val) ? Math.min(1, Math.max(0, val)) : 1;
+        userMuted = userVolume === 0;
+        player.volume = userVolume;
+        player.muted = userMuted;
+        saveAudioPrefs();
+        syncAudioUI(card, player);
+        applyAudioPrefsToAll(card);
+        scheduleHideControls(card);
+    });
+
+    seekSlider.addEventListener("input", () => {
+        isSeeking = true;
+        const duration = Number.isFinite(player.duration) ? player.duration : 0;
+        if (duration > 0) {
+            curTimeEl.textContent = getVideoDuration((seekSlider.value / 100) * duration);
+        }
+        scheduleHideControls(card);
+    });
+
+    seekSlider.addEventListener("change", () => {
+        const duration = Number.isFinite(player.duration) ? player.duration : 0;
+        if (duration > 0) {
+            player.currentTime = (seekSlider.value / 100) * duration;
+        }
+        isSeeking = false;
+        scheduleHideControls(card);
+    });
+
+    fsBtn.addEventListener("click", () => toggleFullscreen(card, false));
+    landBtn.addEventListener("click", () => toggleFullscreen(card, true));
+
+    card.querySelector(".video-retry-btn").addEventListener("click", () => {
+        setCardError(card, "");
+        player.dataset.ready = "false";
+        prepareVideo(video, card);
     });
 
     player.addEventListener("click", () => {
+        if (document.fullscreenElement === card && card.classList.contains("controls-hidden")) {
+            scheduleHideControls(card);
+            return;
+        }
         togglePlayback(card);
+        scheduleHideControls(card);
     });
 
     player.addEventListener("dblclick", () => {
-        if (document.fullscreenElement) {
-            document.exitFullscreen();
-        } else {
-            player.requestFullscreen?.().catch(() => {});
-        }
+        toggleFullscreen(card, false);
+    });
+
+    player.addEventListener("loadstart", () => {
+        if (player.src) setCardLoading(card, true);
     });
 
     player.addEventListener("loadedmetadata", () => {
         video.duration = player.duration || video.duration;
-        card.querySelector(".video-time").textContent =
-            getVideoDuration(video.duration);
+        durTimeEl.textContent = getVideoDuration(video.duration);
+    });
+
+    player.addEventListener("loadeddata", () => {
+        setCardLoading(card, false);
+    });
+
+    player.addEventListener("canplay", () => {
+        setCardLoading(card, false);
+    });
+
+    player.addEventListener("waiting", () => {
+        if (!player.paused) setCardLoading(card, true);
+    });
+
+    player.addEventListener("stalled", () => {
+        if (!player.paused && player.readyState < 3) setCardLoading(card, true);
+    });
+
+    player.addEventListener("playing", () => {
+        setCardLoading(card, false);
+        setCardError(card, "");
+        card.classList.remove("paused");
+        playPauseIcon.className = "ph ph-pause-fill";
+        scheduleHideControls(card);
     });
 
     player.addEventListener("timeupdate", () => {
         const duration = player.duration;
-        if (!duration || !Number.isFinite(duration)) return;
-        const percent = (player.currentTime / duration) * 100;
-        card.querySelector(".progress-value").style.width = percent + "%";
+        if (!duration || !Number.isFinite(duration) || isSeeking) return;
+        curTimeEl.textContent = getVideoDuration(player.currentTime);
+        seekSlider.value = String((player.currentTime / duration) * 100);
     });
 
     player.addEventListener("play", () => {
         card.classList.remove("paused");
+        playPauseIcon.className = "ph ph-pause-fill";
     });
 
     player.addEventListener("pause", () => {
         card.classList.add("paused");
+        playPauseIcon.className = "ph ph-play-fill";
+        clearTimeout(card._hideControlsTimer);
+        card.classList.remove("controls-hidden");
     });
 
     player.addEventListener("error", () => {
+        if (!player.src) return;
         card.classList.add("paused");
-        card.querySelector(".video-time").textContent = "--:--";
+        playPauseIcon.className = "ph ph-play-fill";
+        durTimeEl.textContent = "--:--";
+        setCardError(card, "Unable to play this video. Tap Retry to try again.");
     });
 
     card.querySelector(".like-action").onclick = () =>
@@ -1350,7 +1890,7 @@ function createVideoCard(video) {
             downloadVideo(video);
     }
 
-    card.querySelector(".details-action").onclick = () =>
+    card.querySelector(".read-more-btn").onclick = () =>
         openDetails(video);
 
     videoObserver.observe(card);
@@ -1360,7 +1900,58 @@ function createVideoCard(video) {
 
 
 /* =====================================================
-   12. LOAD VIDEO INTO PLAYER
+   12. FULLSCREEN & LANDSCAPE VIEWING
+===================================================== */
+
+async function toggleFullscreen(card, preferLandscape) {
+    try {
+        if (document.fullscreenElement === card || document.webkitFullscreenElement === card) {
+            if (document.exitFullscreen) {
+                await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+            if (screen.orientation && screen.orientation.unlock) {
+                try { screen.orientation.unlock(); } catch (e) {}
+            }
+        } else {
+            if (card.requestFullscreen) {
+                await card.requestFullscreen();
+            } else if (card.webkitRequestFullscreen) {
+                card.webkitRequestFullscreen();
+            }
+            if (preferLandscape && screen.orientation && screen.orientation.lock) {
+                try { await screen.orientation.lock("landscape"); } catch (e) {}
+            }
+        }
+    } catch (error) {
+        console.warn("Fullscreen unavailable:", error);
+        toast("Fullscreen mode is not supported on this device.");
+    }
+}
+
+function handleFullscreenChange() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    document.querySelectorAll(".video-card").forEach(card => {
+        const icon = card.querySelector(".fullscreen-btn i");
+        const isCardFs = fsEl === card;
+        if (icon) icon.className = isCardFs ? "ph ph-arrows-in" : "ph ph-arrows-out";
+        if (!isCardFs) {
+            clearTimeout(card._hideControlsTimer);
+            card.classList.remove("controls-hidden");
+        }
+    });
+    if (!fsEl && screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+    }
+}
+
+document.addEventListener("fullscreenchange", handleFullscreenChange);
+document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+
+
+/* =====================================================
+   13. LOAD VIDEO INTO PLAYER
 ===================================================== */
 
 async function prepareVideo(video, card) {
@@ -1368,14 +1959,25 @@ async function prepareVideo(video, card) {
     const player = card.querySelector("video");
 
     if (player.dataset.ready === "true") {
-        // Already loaded — just try to play
-        player.play().catch(() => card.classList.add("paused"));
+        player.muted = userMuted;
+        player.volume = userVolume;
+        syncAudioUI(card, player);
+        try {
+            await player.play();
+        } catch (err) {
+            card.classList.add("paused");
+            if (!userMuted) {
+                toast("Tap Play to start playback with sound.");
+            }
+        }
         return;
     }
 
     if (player.dataset.ready === "loading") return;
 
     player.dataset.ready = "loading";
+    setCardError(card, "");
+    setCardLoading(card, true);
 
     try {
 
@@ -1390,17 +1992,26 @@ async function prepareVideo(video, card) {
         }
 
         player.src = video.videoUrl;
+        player.muted = userMuted;
+        player.volume = userVolume;
+        syncAudioUI(card, player);
         player.load();
         player.dataset.ready = "true";
 
         if (video.duration) {
-            card.querySelector(".video-time").textContent =
+            card.querySelector(".total-duration").textContent =
                 getVideoDuration(video.duration);
         }
 
-        // Browsers require muted autoplay in most cases
-        player.muted = true;
-        player.play().catch(() => card.classList.add("paused"));
+        try {
+            await player.play();
+        } catch (playErr) {
+            setCardLoading(card, false);
+            card.classList.add("paused");
+            if (!userMuted) {
+                toast("Tap Play to start playback with sound.");
+            }
+        }
 
     } catch (error) {
 
@@ -1408,15 +2019,14 @@ async function prepareVideo(video, card) {
 
         player.dataset.ready = "false";
         card.classList.add("paused");
-        card.querySelector(".video-time").textContent = "--:--";
-
-        toast("This video is currently unavailable.");
+        card.querySelector(".total-duration").textContent = "--:--";
+        setCardError(card, "This video is currently unavailable. Tap Retry to try again.");
     }
 }
 
 
 /* =====================================================
-   13. AUTOPLAY ACTIVE VIDEO
+   14. AUTOPLAY ACTIVE VIDEO
 ===================================================== */
 
 function handleVideoVisibility(entries) {
@@ -1454,7 +2064,13 @@ function togglePlayback(card) {
     }
 
     if (player.paused) {
-        player.play().catch(() => {});
+        player.muted = userMuted;
+        player.volume = userVolume;
+        syncAudioUI(card, player);
+        player.play().catch(() => {
+            setCardLoading(card, false);
+            card.classList.add("paused");
+        });
     } else {
         player.pause();
     }
@@ -1462,7 +2078,7 @@ function togglePlayback(card) {
 
 
 /* =====================================================
-   14. FIRESTORE STATISTICS
+   15. FIRESTORE STATISTICS
 ===================================================== */
 
 async function loadVideoStats(video, card) {
@@ -1501,13 +2117,13 @@ async function loadVideoStats(video, card) {
 
 
 /* =====================================================
-   15. LIKE AND UNLIKE
+   16. LIKE AND UNLIKE
 ===================================================== */
 
 async function toggleLike(video, card) {
 
     if (!currentUser) {
-        toast("Sign in to like videos.");
+        toast("Sign in to like old videos.");
         return;
     }
 
@@ -1570,7 +2186,7 @@ async function toggleLike(video, card) {
 
 
 /* =====================================================
-   16. SHARE
+   17. SHARE
 ===================================================== */
 
 async function shareVideo(video, card) {
@@ -1590,8 +2206,8 @@ async function shareVideo(video, card) {
 
         if (navigator.share) {
             await navigator.share({
-                title: video.title || "NotifyUs Movies",
-                text: "Watch this video on NotifyUs.",
+                title: video.title || "NotifyUs Old Videos",
+                text: "Watch this video on NotifyUs Old Videos.",
                 url
             });
         } else if (navigator.clipboard) {
@@ -1628,7 +2244,7 @@ async function shareVideo(video, card) {
 
 
 /* =====================================================
-   17. DOWNLOAD
+   18. DOWNLOAD
 ===================================================== */
 
 async function downloadVideo(video) {
@@ -1667,7 +2283,7 @@ async function downloadVideo(video) {
 
 
 /* =====================================================
-   18. DETAILS
+   19. DETAILS
 ===================================================== */
 
 function openDetails(video) {
@@ -1712,7 +2328,7 @@ detailsOverlay.addEventListener("click", event => {
 
 
 /* =====================================================
-   19. SEARCH
+   20. SEARCH
 ===================================================== */
 
 async function runSearch() {
@@ -1732,7 +2348,7 @@ searchInput.addEventListener("keydown", event => {
 
 
 /* =====================================================
-   20. INFINITE SCROLL
+   21. INFINITE SCROLL
 ===================================================== */
 
 feed.addEventListener("scroll", () => {
@@ -1746,7 +2362,7 @@ feed.addEventListener("scroll", () => {
 
 
 /* =====================================================
-   21. OPEN A SHARED VIDEO (non-destructive)
+   22. OPEN A SHARED VIDEO (non-destructive)
 ===================================================== */
 
 let sharedVideoHandled = false;
@@ -1763,7 +2379,6 @@ async function tryOpenSharedVideo() {
 
     try {
 
-        // 1. Try NotifyUs catalogue first
         const notifySnap = await db.collection("movies")
             .doc(requested)
             .get();
@@ -1775,14 +2390,9 @@ async function tryOpenSharedVideo() {
                 id: notifySnap.id
             });
 
-            // Prepend to feed so it's the first card, but keep the rest
-            const card = document.createElement("section");
-            feed.prepend(card);
-            card.remove(); // we'll just call loadVideos with this override
-
-            // Simplest: clear and load just this video first
             searchGeneration++;
             document.querySelectorAll(".video-card").forEach(c => {
+                clearTimeout(c._hideControlsTimer);
                 videoObserver.unobserve(c);
                 c.remove();
             });
@@ -1794,7 +2404,6 @@ async function tryOpenSharedVideo() {
             return;
         }
 
-        // 2. Otherwise it must be an archive identifier
         const response = await fetch(
             "https://archive.org/metadata/" +
             encodeURIComponent(requested)
@@ -1816,6 +2425,7 @@ async function tryOpenSharedVideo() {
 
         searchGeneration++;
         document.querySelectorAll(".video-card").forEach(c => {
+            clearTimeout(c._hideControlsTimer);
             videoObserver.unobserve(c);
             c.remove();
         });
@@ -1832,13 +2442,14 @@ async function tryOpenSharedVideo() {
 
 
 /* =====================================================
-   22. CLEANUP
+   23. CLEANUP
 ===================================================== */
 
 window.addEventListener("beforeunload", () => {
     document.querySelectorAll(".video-card").forEach(card => {
         const p = card.querySelector("video");
         if (p) p.pause();
+        clearTimeout(card._hideControlsTimer);
         videoObserver.unobserve(card);
     });
 });

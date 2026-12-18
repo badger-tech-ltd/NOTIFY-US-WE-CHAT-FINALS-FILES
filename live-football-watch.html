@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d3a">
+<title>Live Football | Notify Us We Chat</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1a73e8;--navy:#0b1530;--panel:#13213f;--panel2:#1b2d52;--line:#27406e;--ink:#eef3fb;--mute:#9db0cf;--live:#ff3b3b;--hh:65px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--ink);font-size:15px;line-height:1.5;overflow-x:hidden}
+button,input{font-family:inherit;color:inherit}button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:rgba(255,255,255,.98);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:100;border-bottom:1px solid #e5e5e5}
+.bk{font-size:13px;font-weight:700;color:#000;padding:8px 10px;border-radius:8px;text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:-.5px;line-height:1.1;color:var(--blue)}.brand p{font-size:10px;color:#666;font-weight:500}
+main{max-width:1240px;margin:auto;padding:calc(var(--hh) + 14px) 14px 70px}
+h2{font-size:26px;font-weight:800;letter-spacing:-.4px}.sub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.srch{display:flex;gap:8px;margin-bottom:10px}
+#q{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:10px 16px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue)}.btn:disabled{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.chip{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);font-weight:700}
+.stat{font-size:12px;color:var(--mute);margin-bottom:12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px #0004;display:flex;flex-direction:column}
+.pw{position:relative;aspect-ratio:16/9;background:#000}.pw iframe,.pw>div{position:absolute;inset:0;width:100%;height:100%}
+.pb{position:absolute;inset:0;width:100%;height:100%;padding:0}.pb img{width:100%;height:100%;object-fit:cover;display:block}
+.pb span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;border-radius:99px;padding:8px 18px;font-weight:700}
+.lv{display:inline-flex;align-items:center;gap:6px;background:var(--live);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 8px}
+.lv:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cb{padding:12px;display:flex;flex-direction:column;gap:6px}
+.cb h3{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12px;color:var(--mute)}.pm{font-size:13px;color:#ffb4b6}
+.cm{border-top:1px solid var(--line);padding:10px 12px;background:#0f1b38}
+.cl{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.c{display:flex;gap:8px}.av{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--panel2);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.cn{font-size:12px;font-weight:700}.ct{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}.cx{font-size:11px;color:var(--mute)}
+.cf{display:flex;gap:6px}.cf input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 12px}
+.msg{padding:26px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}.msg.err{color:#ffb4b6;border-color:var(--live)}
+.sk{aspect-ratio:16/12;border-radius:14px;background:linear-gradient(90deg,#13213f,#1d3158,#13213f);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.brand p{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="bk" href="football.html" aria-label="Back to Football">← Back</a>
+  <div class="brand"><img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs Logo"><div><h1>Notify Us We Chat</h1><p>Everything in one app</p></div></div>
+  <span style="width:60px"></span>
+</header>
+
+<main>
+
+    <div class="page-heading">
+        <div>
+            <h2>Live Football</h2>
+            <p class="sub">Watch live football broadcasts.</p>
+        </div>
+        <button class="btn" id="rf" type="button">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <div class="srch">
+        <input
+            id="q"
+            type="search"
+            placeholder="Search teams or competitions..."
+            aria-label="Search live football"
+        >
+        <button class="btn pri" id="searchBtn" type="button">
+            Search
+        </button>
+    </div>
+
+    <div class="chips" id="chips" role="group"
+         aria-label="Football filters"></div>
+
+    <div class="stat" id="stat" aria-live="polite"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div id="state" aria-live="polite"></div>
+
+    <div style="text-align:center;margin-top:16px">
+        <button class="btn" id="more" type="button" hidden>
+            Show more
+        </button>
+    </div>
+
+</main>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ===== CONFIG ===== */
+const CFG={
+  YT_KEY:"",            /* YouTube Data API v3 browser key, restricted to this API and to your site's HTTP referrers */
+  REGION:"UG",          /* regionCode for default discovery; set "" to remove */
+  DISCOVER_MIN:15,      /* minutes between full discovery searches (100 quota units each) */
+  RECHECK_MIN:2,        /* minutes between cheap status re-checks (1 unit) */
+  PAGE:12,CACHE_MIN:10,
+  QUERIES:["football live match","soccer live match"]};
+const FILTERS=[["All live football","all",null],["Club football","club",null],["International","intl",null],["African","afr",null],["European","eur",null],["Premier League","pl","Premier League live"],["Champions League","ucl","UEFA Champions League live"]];
+const FOOT=/foot ?ball|soccer|premier league|champions league|europa league|conference league|la ?liga|serie a|bundesliga|ligue 1|\bcaf\b|afcon|world cup|\bfifa\b|\buefa\b|\bfc\b|\bsc\b|\bmls\b|cecafa|\bchan\b|eredivisie|primeira|friendly/i;
+const BAD=/efootball|\bpes\b|fc ?2\d|fifa ?2\d|gameplay|simulation|\bps[45]\b|xbox|console|mobile game|roblox|minecraft|tutorial|how to|highlights|reaction|watch ?along|live ?commentary|commentary only|radio|podcast|talk ?show|analysis|predictions?|news/i;
+const COMPS=[[/premier league/i,"Premier League"],[/champions league/i,"Champions League"],[/europa league/i,"Europa League"],[/la ?liga/i,"La Liga"],[/serie a/i,"Serie A"],[/bundesliga/i,"Bundesliga"],[/ligue 1/i,"Ligue 1"],[/afcon|africa cup/i,"AFCON"],[/\bcaf\b/i,"CAF"],[/world cup/i,"World Cup"],[/uganda|\bupl\b/i,"Uganda"]];
+const F_TEST={club:t=>!F_TEST.intl(t),intl:t=>/world cup|afcon|nations|qualif|friendly|national team|\bcaf\b.*(nations)|cranes/i.test(t),afr:t=>/\bcaf\b|afcon|africa|uganda|nigeria|ghana|kenya|tanzania|egypt|morocco|south africa|cecafa|\bchan\b|cranes/i.test(t),eur:t=>/uefa|premier league|la ?liga|serie a|bundesliga|ligue 1|europa|champions league|eredivisie|primeira|euro /i.test(t),pl:t=>/premier league/i.test(t),ucl:t=>/champions league/i.test(t)};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== Firebase (same config and guard as the rest of NotifyUs) ===== */
+const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
+const S={pool:new Map(),filter:"all",text:"",shown:CFG.PAGE,busy:false,lastDisc:0,lastChk:0,ran:new Set(),user:null,me:{name:"Fan",photo:""},subs:new Map(),active:null,started:false};
+
+/* ===== YouTube Data API (direct, referrer-restricted key; cached briefly in this browser) ===== */
+async function yt(path,p,ttlMin){
+  if(!CFG.YT_KEY){const e=new Error("Live discovery is not configured yet. Add a restricted YouTube Data API key to CFG.YT_KEY.");e.cfg=true;throw e}
+  const qs=new URLSearchParams(p).toString(),ck="nu_lv:"+path+"?"+qs;
+  try{const c=JSON.parse(sessionStorage.getItem(ck));if(c&&c.e>Date.now())return c.d}catch(e){}
+  if(!navigator.onLine)throw new Error("You are offline.");
+  let r;try{r=await fetch("https://www.googleapis.com/youtube/v3/"+path+"?"+qs+"&key="+encodeURIComponent(CFG.YT_KEY))}catch(e){throw new Error("Could not reach YouTube. Check your connection.")}
+  const j=await r.json().catch(()=>null);
+  if(!j||j.error){const reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;
+    throw new Error(reason==="quotaExceeded"?"The YouTube quota for today is used up. Live results already shown stay available; try again later.":(j&&j.error&&j.error.message)||"YouTube returned an error ("+r.status+").")}
+  try{sessionStorage.setItem(ck,JSON.stringify({e:Date.now()+ttlMin*60000,d:j}))}catch(e){}
+  return j}
+const chunk=(a,n)=>a.reduce((r,x,i)=>(i%n?r[r.length-1].push(x):r.push([x]),r),[]);
+/* Verification: a video counts only if videos.list says it is live right now (started, not ended) and it looks like football. */
+async function verify(ids){
+  const out=new Map(),seen=new Set();
+  for(const c of chunk(ids,50)){
+    const j=await yt("videos",{part:"snippet,liveStreamingDetails,status,statistics",id:c.join(",")},0.5);
+    for(const v of j.items||[]){seen.add(v.id);const sn=v.snippet||{},l=v.liveStreamingDetails||{},t=(sn.title||"")+" "+(sn.channelTitle||"");
+      const live=sn.liveBroadcastContent==="live"&&l.actualStartTime&&!l.actualEndTime;
+      if(live&&FOOT.test(t)&&!BAD.test(t))out.set(v.id,{id:v.id,title:sn.title,ch:sn.channelTitle,chId:sn.channelId,thumb:((sn.thumbnails||{}).high||(sn.thumbnails||{}).medium||{}).url||"",
+        viewers:l.concurrentViewers!=null?+l.concurrentViewers:null,embed:!(v.status&&v.status.embeddable===false),comp:(COMPS.find(c=>c[0].test(sn.title))||[])[1]||""})}}
+  return{live:out,seen}}
+async function discover(queries,userQ){
+  const ids=new Set();
+  for(const q of queries){
+    const p={part:"snippet",type:"video",eventType:"live",maxResults:50,q};if(CFG.REGION&&!userQ)p.regionCode=CFG.REGION;
+    const j=await yt("search",p,CFG.CACHE_MIN);(j.items||[]).forEach(i=>i.id&&i.id.videoId&&ids.add(i.id.videoId))}
+  if(!ids.size)return;
+  const {live}=await verify([...ids]);live.forEach((v,id)=>S.pool.set(id,v))}
+async function recheck(){
+  const ids=[...S.pool.keys()];if(!ids.length)return;
+  const {live}=await verify(ids);
+  for(const id of ids){if(live.has(id))S.pool.set(id,live.get(id));else S.pool.delete(id)}}
+
+/* ===== Refresh loop (no overlap, hidden tabs skipped) ===== */
+async function run(kind,queries,userQ){
+  if(S.busy)return;S.busy=true;$("#rf").disabled=true;
+  if(!S.pool.size)$("#state").innerHTML='<div class="grid">'+'<div class="sk"></div>'.repeat(6)+"</div>";
+  try{
+    if(kind==="disc"){await discover(queries,userQ);S.lastDisc=Date.now();S.lastChk=Date.now()}else{await recheck();S.lastChk=Date.now()}
+    render();$("#state").innerHTML="";
+  }catch(e){$("#state").innerHTML='<div class="msg err" role="alert">'+esc(e.message)+(e.cfg?"":'<br><button class="btn" id="retry" style="margin-top:8px">Retry</button>')+"</div>"}
+  finally{S.busy=false;$("#rf").disabled=false}}
+const base=()=>run("disc",CFG.QUERIES,false);
+setInterval(()=>{if(!S.started||document.hidden||S.busy)return;const n=Date.now();
+  if(n-S.lastDisc>CFG.DISCOVER_MIN*60000)base();else if(n-S.lastChk>CFG.RECHECK_MIN*60000)run("chk")},30000);
+
+/* ===== Filtering and keyed rendering (no duplicates, players never reloaded by re-render) ===== */
+function visible(){const words=S.text.toLowerCase().split(/\s+/).filter(Boolean),f=F_TEST[S.filter];
+  return[...S.pool.values()].filter(v=>{const t=v.title+" "+v.ch;return(!f||f(t))&&words.every(w=>t.toLowerCase().includes(w))}).sort((a,b)=>(b.viewers||0)-(a.viewers||0))}
+const meta=v=>esc(v.ch)+(v.comp?" · "+esc(v.comp):"")+(v.viewers!=null?" · "+v.viewers.toLocaleString()+" watching":"");
+function cardHtml(v){return'<article class="card" data-id="'+v.id+'"><div class="pw"><button class="pb" data-play="'+v.id+'" aria-label="Watch live: '+esc(v.title)+'"><img loading="lazy" alt="" src="'+esc(v.thumb)+'"><span>▶ Watch live</span></button></div>'+
+ '<div class="cb"><div><span class="lv">LIVE</span></div><h3>'+esc(v.title)+'</h3><div class="meta" data-meta>'+meta(v)+'</div><div class="pm" data-pm></div><div><button class="btn" data-cm="'+v.id+'">Comments</button></div></div><div class="cm" hidden></div></article>'}
+function render(){
+  const list=visible(),show=list.slice(0,S.shown),ids=new Set(show.map(v=>v.id)),g=$("#grid");
+  g.querySelectorAll(".card").forEach(c=>{if(!ids.has(c.dataset.id)){cleanup(c.dataset.id);c.remove()}});
+  show.forEach(v=>{const ex=g.querySelector('.card[data-id="'+v.id+'"]');
+    if(ex)ex.querySelector("[data-meta]").innerHTML=meta(v);else g.insertAdjacentHTML("beforeend",cardHtml(v))});
+  $("#more").hidden=list.length<=S.shown;
+  $("#stat").textContent=(list.length?list.length+" live now":"")+" · Last updated "+(S.lastChk?new Date(S.lastChk).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"–")+" · Discovery uses YouTube search, so it may not list every live match worldwide.";
+  if(!list.length&&!S.busy)$("#state").innerHTML='<div class="msg">No verified live football broadcasts right now'+(S.text||S.filter!=="all"?" for this search or filter":"")+'. Try Refresh later or search for another club or competition.</div>';
+  else if(list.length&&!$("#state").querySelector(".err"))$("#state").innerHTML=""}
+function cleanup(id){if(S.active&&S.active.id===id)stopPlayer();const u=S.subs.get(id);if(u){u();S.subs.delete(id)}}
+
+/* ===== Filters, search, refresh ===== */
+
+// Render filter chips
+$("#chips").innerHTML = FILTERS.map((f, i) =>
+    '<button class="chip" data-f="' + esc(f[1]) +
+    '" aria-pressed="' + (i === 0) + '">' +
+    esc(f[0]) +
+    "</button>"
+).join("");
+
+// Search only when the user submits
+let searchTimer = null;
+
+async function performFootballSearch() {
+    const input = $("#q");
+    const query = input.value.trim();
+
+    S.text = query;
+    S.shown = CFG.PAGE;
+
+    if (query.length < 3) {
+        render();
+        return;
+    }
+
+    const key = query.toLowerCase();
+
+    if (S.ran.has(key)) {
+        render();
+        return;
+    }
+
+    S.ran.add(key);
+
+    try {
+        await run("disc", [query + " live football"], true);
+    } catch (error) {
+        console.error("Football search failed:", error);
+    }
+}
+
+// Search button
+$("#searchBtn")?.addEventListener("click", performFootballSearch);
+
+// Press Enter to search
+$("#q").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        clearTimeout(searchTimer);
+        performFootballSearch();
+    }
+});
+
+// Typing filters existing results without calling YouTube API
+$("#q").addEventListener("input", event => {
+    clearTimeout(searchTimer);
+
+    S.text = event.target.value.trim();
+    S.shown = CFG.PAGE;
+
+    render();
+});
+
+// Refresh broadcasts
+$("#rf").onclick = async () => {
+    S.ran.clear();
+
+    Object.keys(sessionStorage)
+        .filter(key => key.startsWith("nu_lv:search"))
+        .forEach(key => sessionStorage.removeItem(key));
+
+    await base();
+};
+
+// Load more broadcasts
+$("#more").onclick = () => {
+    S.shown += CFG.PAGE;
+    render();
+};
+
+/* ===== Official YouTube player (youtube-nocookie), one at a time, created on demand ===== */
+let ytReady=null;
+const ytApi=()=>ytReady||(ytReady=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{ytReady=null;rej(new Error("The YouTube player could not be loaded."))};document.head.appendChild(s)}));
+const ERR={2:"This video link is invalid.",5:"The player hit a playback problem. Try again.",100:"This broadcast is unavailable, ended or private.",101:"The owner does not allow this broadcast to be played inside NotifyUs.",150:"The owner does not allow this broadcast to be played inside NotifyUs.",153:"The player could not identify this site, so playback is blocked."};
+function stopPlayer(){const a=S.active;if(!a)return;try{a.p.destroy()}catch(e){}
+  const v=S.pool.get(a.id),pw=document.querySelector('.card[data-id="'+a.id+'"] .pw');
+  if(pw&&v)pw.innerHTML='<button class="pb" data-play="'+v.id+'" aria-label="Watch live"><img loading="lazy" alt="" src="'+esc(v.thumb)+'"><span>▶ Watch live</span></button>';S.active=null}
+async function play(id){
+  const v=S.pool.get(id),card=document.querySelector('.card[data-id="'+id+'"]');if(!v||!card)return;
+  const pm=card.querySelector("[data-pm]");pm.textContent="";
+  if(!v.embed){pm.textContent="The owner does not allow this broadcast to be played inside NotifyUs.";return}
+  stopPlayer();const pw=card.querySelector(".pw");pw.innerHTML='<div id="ytp"></div>';
+  try{await ytApi()}catch(e){pm.textContent=e.message;return}
+  S.active={id,p:new YT.Player("ytp",{host:"https://www.youtube-nocookie.com",videoId:id,playerVars:{autoplay:1,rel:0,playsinline:1,origin:location.origin},events:{
+    onError:e=>{pm.textContent=ERR[e.data]||"This broadcast cannot be played here.";if(e.data===100){S.pool.delete(id);setTimeout(render,2500)}},
+    onStateChange:e=>{if(e.data===0){pm.textContent="This broadcast has ended.";run("chk")}}}})}}
+
+/* ===== Comments: collection football-comments filtered by videoId; listener only while a section is open ===== */
+const initial=n=>(n||"?").trim().charAt(0).toUpperCase();
+const avatar=(p,n)=>p?'<img class="av" alt="" src="'+esc(p)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'av\',textContent:\''+esc(initial(n))+'\'}))">':'<div class="av">'+esc(initial(n))+"</div>";
+function toggleComments(id){
+  const card=document.querySelector('.card[data-id="'+id+'"]');if(!card)return;const box=card.querySelector(".cm");
+  if(!box.hidden){box.hidden=true;const u=S.subs.get(id);if(u){u();S.subs.delete(id)}return}
+  box.hidden=false;
+  box.innerHTML='<div class="cl" aria-live="polite"><div class="cx">Loading comments…</div></div><form class="cf"><input type="text" maxlength="1000" placeholder="Write a comment" aria-label="Write a comment" autocomplete="off"><button class="btn pri" type="submit">Send</button></form>';
+  const list=box.querySelector(".cl");
+  if(S.subs.has(id))S.subs.get(id)();
+  const unsub=db.collection("football-comments").where("videoId","==",id).orderBy("createdAt","desc").limit(50).onSnapshot(s=>{
+    const docs=s.docs.slice().reverse();
+    list.innerHTML=docs.length?docs.map(d=>{const c=d.data(),mine=S.user&&c.uid===S.user.uid;
+      return'<div class="c">'+avatar(c.photoURL,c.displayName)+'<div style="min-width:0;flex:1"><div class="cn">'+esc(c.displayName||"Fan")+'</div><div class="ct">'+esc(c.text)+'</div><div class="cx">'+(c.createdAt&&c.createdAt.toDate?c.createdAt.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"sending…")+(mine?' · <button data-del="'+d.id+'" style="color:#ffb4b6;font-size:11px">Delete</button>':"")+"</div></div></div>"}).join(""):'<div class="cx">No comments yet. Start the conversation.</div>';
+    list.scrollTop=list.scrollHeight},
+   err=>{list.innerHTML='<div class="cx" style="color:#ffb4b6">Could not load comments: '+esc(err.message)+"</div>"});
+  S.subs.set(id,unsub);
+  box.querySelector("form").onsubmit=async e=>{e.preventDefault();const inp=e.target.querySelector("input"),text=inp.value.trim(),v=S.pool.get(id);
+    if(!S.user)return;if(!text||text.length>1000||!v)return;e.target.querySelector("button").disabled=true;
+    try{await db.collection("football-comments").add({videoId:id,videoTitle:v.title,channelId:v.chId,channelName:v.ch,uid:S.user.uid,displayName:S.me.name,photoURL:S.me.photo,text,createdAt:FV.serverTimestamp()});inp.value=""}
+    catch(er){list.insertAdjacentHTML("beforeend",'<div class="cx" style="color:#ffb4b6">Could not post: '+esc(er.message)+"</div>")}
+    finally{e.target.querySelector("button").disabled=false}}}
+async function delComment(id){try{await db.collection("football-comments").doc(id).delete()}catch(e){}}
+
+/* ===== Events ===== */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-play],[data-cm],[data-f],[data-del],#retry");if(!t)return;
+  if(t.id==="retry")return base();
+  if(t.dataset.play)return play(t.dataset.play);
+  if(t.dataset.cm)return toggleComments(t.dataset.cm);
+  if(t.dataset.del)return delComment(t.dataset.del);
+  if(t.dataset.f){S.filter=t.dataset.f;S.shown=CFG.PAGE;document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===t));
+    const f=FILTERS.find(x=>x[1]===S.filter);
+    if(f&&f[2]&&!S.ran.has(f[2])){S.ran.add(f[2]);run("disc",[f[2]],true)}else render()}});
+window.addEventListener("pagehide",()=>{S.subs.forEach(u=>u());S.subs.clear();stopPlayer()});
+
+/* ===== Authentication: persistent session; redirect only when Firebase confirms no user ===== */
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+auth.onAuthStateChanged(async u=>{
+  if(!u){window.location.replace("login.html");return}
+  S.user=u;let p={};try{const d=await db.collection("users").doc(u.uid).get();if(d.exists)p=d.data()}catch(e){}
+  S.me={name:p.fullName||p.name||p.nickname||u.displayName||"Fan",photo:p.photoURL||p.profilePicture||u.photoURL||""};
+  if(!S.started){S.started=true;base()}});
+</script>
+</body>
+</html>
