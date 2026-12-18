@@ -4,256 +4,520 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Leisure | NotifyUs We Chat</title>
+<meta name="theme-color" content="#ffffff">
+
+<title>Leisure | Notify Us We Chat</title>
+
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 
 <style>
 :root {
-    --primary: #1769e0;
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --text: #172033;
-    --muted: #778196;
-    --border: #e8ebf1;
+    --primary: #2478e8;
+    --text: #172337;
+    --muted: #718096;
+    --background: #f5f8fc;
+    --border: #e8edf4;
 }
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: var(--bg);
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
     color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
 }
 
-/* HEADER */
+/* ================= HEADER ================= */
 
-.header {
-    background: white;
-    padding: 15px 5%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--border);
+#topHeader {
     position: sticky;
     top: 0;
     z-index: 100;
-}
-
-.header-left {
+    width: 100%;
+    min-height: 67px;
+    background: #fff;
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    padding: 9px 4%;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
 }
 
-.back-btn {
-    width: 38px;
-    height: 38px;
-    border: none;
-    background: #f0f3f9;
-    border-radius: 50%;
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     cursor: pointer;
-    font-size: 20px;
+    min-width: 0;
 }
 
-.brand {
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--primary);
+.brand-logo {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
-.header-subtitle {
-    font-size: 11px;
-    color: var(--muted);
+.brand-text {
+    min-width: 0;
+}
+
+.brand-text h1 {
+    font-size: 16px;
+    font-weight: 750;
+    color: #172337;
+    white-space: nowrap;
+}
+
+.brand-text p {
+    font-size: 10px;
+    color: #78879a;
     margin-top: 3px;
 }
 
-/* PAGE */
-
-.container {
-    max-width: 1150px;
-    margin: auto;
-    padding: 25px 18px 50px;
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
 
-.intro {
-    margin-bottom: 23px;
-}
-
-.intro h1 {
-    font-size: 27px;
-    margin-bottom: 8px;
-}
-
-.intro p {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-/* SEARCH */
-
-.search-box {
-    margin: 20px 0 25px;
+.icon-btn {
+    width: 37px;
+    height: 37px;
+    border: none;
+    background: #f1f5fa;
+    color: #33445c;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 19px;
+    cursor: pointer;
     position: relative;
 }
 
-.search-box input {
+.icon-btn:hover {
+    background: #e5efff;
+    color: var(--primary);
+}
+
+.ai-symbol {
+    font-size: 13px;
+    font-weight: 800;
+    color: #2478e8;
+}
+
+.bell-btn .badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+}
+
+.install-app-btn {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.install-app-btn[hidden] {
+    display: none;
+}
+
+/* ================= SEARCH ================= */
+
+.search-panel {
+    display: none;
+    padding: 12px 4%;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.search-panel.active {
+    display: block;
+}
+
+.search-panel input {
     width: 100%;
-    padding: 14px 17px;
+    padding: 12px 15px;
     border: 1px solid var(--border);
-    background: white;
-    border-radius: 13px;
+    background: #f5f8fc;
+    border-radius: 12px;
     outline: none;
     font-size: 14px;
 }
 
-.search-box input:focus {
+.search-panel input:focus {
     border-color: var(--primary);
 }
 
-/* SECTION */
+/* ================= PAGE ================= */
 
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 17px;
+main {
+    width: 100%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 25px 4% 40px;
 }
 
-.section-heading h2 {
-    font-size: 18px;
+.page-heading {
+    margin-bottom: 20px;
 }
 
-.section-heading span {
+.page-heading h2 {
+    font-size: 23px;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    font-size: 13px;
     color: var(--muted);
-    font-size: 12px;
+    line-height: 1.5;
 }
 
-/* LEISURE GRID */
+/* ================= CARDS ================= */
 
 .leisure-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 19px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
 }
 
 .leisure-card {
     display: block;
-    text-decoration: none;
-    color: inherit;
-    background: var(--card);
-    border-radius: 15px;
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 0.88 / 1;
     overflow: hidden;
-    border: 1px solid var(--border);
-    transition: transform .2s, box-shadow .2s;
+    border-radius: 14px;
+    background: #dce5f0;
+    text-decoration: none;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(22, 42, 70, .08);
+    transition: transform .2s ease, box-shadow .2s ease;
+    text-align: left;
+    font-family: inherit;
 }
 
 .leisure-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0,0,0,.09);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(22, 42, 70, .15);
 }
 
-.image-wrap {
-    width: 100%;
-    aspect-ratio: 1.25 / 1;
-    overflow: hidden;
-    background: #e9edf5;
-    position: relative;
-}
-
-.image-wrap img {
+.leisure-card img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform .3s;
+    transition: transform .4s ease;
 }
 
 .leisure-card:hover img {
-    transform: scale(1.06);
+    transform: scale(1.05);
 }
 
-.card-info {
-    padding: 13px;
+.leisure-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, .82) 0%,
+        rgba(0, 0, 0, .25) 45%,
+        rgba(0, 0, 0, 0) 75%
+    );
+    z-index: 1;
 }
 
-.card-info h3 {
-    font-size: 15px;
+.card-content {
+    position: absolute;
+    z-index: 2;
+    left: 10px;
+    right: 7px;
+    bottom: 11px;
+    pointer-events: none;
+}
+
+.card-content h3 {
+    font-size: 14px;
     font-weight: 750;
-    margin-bottom: 5px;
+    line-height: 1.2;
+    margin-bottom: 4px;
 }
 
-.card-info p {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.4;
+.card-content p {
+    font-size: 10px;
+    line-height: 1.35;
+    color: rgba(255,255,255,.85);
 }
 
-.open-label {
+.coming-tag {
     display: inline-block;
-    margin-top: 10px;
-    color: var(--primary);
-    font-size: 12px;
-    font-weight: 700;
+    margin-top: 6px;
+    padding: 4px 7px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.2);
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: .4px;
+    text-transform: uppercase;
 }
 
-.empty-state {
+/* ================= EMPTY SEARCH ================= */
+
+.no-results {
     display: none;
     text-align: center;
-    padding: 40px 10px;
     color: var(--muted);
-    grid-column: 1 / -1;
+    padding: 35px 10px;
+    font-size: 14px;
 }
 
-/* FOOTER */
+/* ================= FLOATING MENU ================= */
 
-.footer {
+.floating-menu-btn {
+    position: fixed;
+    left: 14px;
+    bottom: 105px;
+    z-index: 150;
+    width: 47px;
+    height: 47px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 3px 15px rgba(0,0,0,.16);
+    font-size: 23px;
+    cursor: pointer;
+}
+
+/* ================= BOTTOM NAV ================= */
+
+.bottom-nav {
+    position: fixed;
+    z-index: 200;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 68px;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 4px 5px env(safe-area-inset-bottom, 0);
+}
+
+.nav-item {
+    border: none;
+    background: transparent;
+    color: #8290a3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 48px;
+    cursor: pointer;
+    font-size: 21px;
+}
+
+.nav-item.active {
+    color: var(--primary);
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.create-btn-container {
+    width: 52px;
+    display: flex;
+    justify-content: center;
+}
+
+.create-btn {
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 15px;
+    background: var(--primary);
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 4px 12px rgba(36,120,232,.3);
+    cursor: pointer;
+}
+
+/* ================= COMING SOON MODAL ================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 18, 34, .65);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal {
+    width: 100%;
+    max-width: 350px;
+    padding: 28px 23px;
+    background: #fff;
+    border-radius: 20px;
     text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-    padding: 25px 10px;
+    animation: appear .2s ease;
 }
 
-/* MOBILE */
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
 
-@media(max-width: 800px) {
+.modal img {
+    width: 95px;
+    height: 95px;
+    border-radius: 15px;
+    object-fit: cover;
+    margin-bottom: 15px;
+}
+
+.modal h2 {
+    font-size: 22px;
+    margin-bottom: 9px;
+}
+
+.modal p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (min-width: 700px) {
+    main {
+        padding-top: 35px;
+    }
+
     .leisure-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 13px;
+        gap: 20px;
+    }
+
+    .card-content {
+        left: 17px;
+        bottom: 17px;
+    }
+
+    .card-content h3 {
+        font-size: 19px;
+    }
+
+    .card-content p {
+        font-size: 13px;
     }
 }
 
-@media(max-width: 550px) {
-    .container {
-        padding: 20px 12px 40px;
+@media (min-width: 1100px) {
+    .leisure-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 370px) {
+    #topHeader {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    .brand-logo {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand-text h1 {
+        font-size: 13px;
+    }
+
+    .brand-text p {
+        font-size: 9px;
+    }
+
+    .header-actions {
+        gap: 4px;
+    }
+
+    .icon-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
     }
 
     .leisure-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 8px;
     }
 
-    .intro h1 {
-        font-size: 23px;
+    .leisure-card {
+        border-radius: 10px;
     }
 
-    .card-info {
-        padding: 11px;
+    .card-content {
+        left: 7px;
+        bottom: 8px;
     }
 
-    .card-info h3 {
-        font-size: 14px;
-    }
-
-    .card-info p {
+    .card-content h3 {
         font-size: 11px;
     }
 
-    .image-wrap {
-        aspect-ratio: 1.15 / 1;
+    .card-content p {
+        font-size: 8px;
     }
 }
 </style>
@@ -261,234 +525,836 @@ body {
 
 <body>
 
-<header class="header">
-    <div class="header-left">
-        <button class="back-btn" onclick="history.back()" aria-label="Go back">
-            &#8592;
+<!-- ================= HEADER ================= -->
+
+<header id="topHeader">
+
+    <div class="brand-container"
+         onclick="window.location.href='index.html'">
+
+        <img
+            src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+            alt="NotifyUs Logo"
+            class="brand-logo"
+        >
+
+        <div class="brand-text">
+            <h1>Notify Us We Chat</h1>
+            <p>Everything in one app</p>
+        </div>
+
+    </div>
+
+    <div class="header-actions">
+
+        <button class="icon-btn"
+                id="searchToggle"
+                aria-label="Search">
+            <i class="ph ph-magnifying-glass"></i>
         </button>
 
-        <div>
-            <div class="brand">NotifyUs</div>
-            <div class="header-subtitle">Everything in one app</div>
-        </div>
+        <a href="notify-ai.html"
+           class="icon-btn ai-header-btn"
+           aria-label="Notify AI"
+           title="Notify AI">
+            <span class="ai-symbol">Ai</span>
+        </a>
+
+        <button type="button"
+                id="installAppBtn"
+                class="install-app-btn"
+                hidden>
+            Install
+        </button>
+
+        <button class="icon-btn bell-btn"
+                onclick="window.location.href='notifications.html'"
+                aria-label="Notifications">
+            <i class="ph ph-bell"></i>
+            <span class="badge"
+                  id="notifBadge"
+                  style="display:none;"></span>
+        </button>
+
     </div>
 </header>
 
-<main class="container">
+<!-- SEARCH -->
 
-    <section class="intro">
-        <h1>Leisure & Games 🎮</h1>
-        <p>
-            Take a break, have fun, challenge your friends
-            and discover something interesting.
-            Your entertainment starts here!
-        </p>
+<div class="search-panel" id="searchPanel">
+    <input type="search"
+           id="leisureSearch"
+           placeholder="Search movies, football, jokes...">
+</div>
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main>
+
+    <section class="page-heading">
+        <h2>Leisure & Entertainment</h2>
+        <p>Explore, enjoy, discover and take a break.</p>
     </section>
 
-    <div class="search-box">
-        <input
-            type="search"
-            id="leisureSearch"
-            placeholder="Search games and leisure..."
-            autocomplete="off"
-        >
-    </div>
+    <section class="leisure-grid" id="leisureGrid">
 
-    <div class="section-heading">
-        <h2>Explore Leisure</h2>
-        <span>Choose an activity</span>
-    </div>
+        <!-- 1. MOVIES -->
 
-    <div class="leisure-grid" id="leisureGrid">
-
-        <!-- 1. TRIVIA QUIZ -->
-        <a href="trivia.html"
-           class="leisure-card"
-           data-name="trivia quiz quiz battle questions">
-
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=700"
-                    alt="Trivia quiz"
-                    loading="lazy">
-            </div>
-
-            <div class="card-info">
-                <h3>Trivia Quiz</h3>
-                <p>Test your knowledge and challenge others.</p>
-                <span class="open-label">Play now →</span>
-            </div>
-        </a>
-
-        <!-- 2. NOTIFY JOKES -->
-        <a href="jokes.html"
-           class="leisure-card"
-           data-name="notify jokes comedy laughter funny">
-
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=700"
-                    alt="Notify Jokes"
-                    loading="lazy">
-            </div>
-
-            <div class="card-info">
-                <h3>Notify Jokes</h3>
-                <p>Enjoy jokes, funny stories and laughter.</p>
-                <span class="open-label">Explore jokes →</span>
-            </div>
-        </a>
-
-        <!-- 3. NOTIFY DECK CARDS -->
-        <a href="deck-cards.html"
-           class="leisure-card"
-           data-name="notify deck cards card games">
-
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1606503153255-59d8b8b821c6?w=700"
-                    alt="Deck of cards"
-                    loading="lazy">
-            </div>
-
-            <div class="card-info">
-                <h3>Notify Deck Cards</h3>
-                <p>Play exciting card games with friends.</p>
-                <span class="open-label">Play cards →</span>
-            </div>
-        </a>
-
-        <!-- 4. NOTIFY SPACE -->
-        <a href="space.html"
-           class="leisure-card"
-           data-name="notify space astronomy planets science">
-
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=700"
-                    alt="Space and planets"
-                    loading="lazy">
-            </div>
-
-            <div class="card-info">
-                <h3>Notify Space</h3>
-                <p>Explore planets, stars and the universe.</p>
-                <span class="open-label">Explore space →</span>
-            </div>
-        </a>
-
-        <!-- 5. TMDB MOVIES -->
         <a href="movies.html"
            class="leisure-card"
-           data-name="tmdb movies cinema films entertainment">
+           data-search="movies films cinema">
 
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700"
-                    alt="Movies and cinema"
-                    loading="lazy">
-            </div>
+            <img
+                data-github-src="movie%20watching%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/movie_watching_illustration_ou3rao"
+                alt="Friends watching a movie"
+                loading="lazy"
+            >
 
-            <div class="card-info">
-                <h3>TMDB Movies</h3>
-                <p>Discover movies, ratings and popular films.</p>
-                <span class="open-label">Discover movies →</span>
+            <div class="card-content">
+                <h3>Movies</h3>
+                <p>Discover and watch movies.</p>
             </div>
         </a>
 
-        <!-- 6. ADVICE SLIP -->
+        <!-- 2. FOOTBALL -->
+
+        <a href="football.html"
+           class="leisure-card"
+           data-search="football soccer sports">
+
+            <img
+                data-github-src="3679a9d0-2d00-433c-96da-92079ddcb34a.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/football_rpzbk2"
+                alt="Football illustration"
+                loading="lazy"
+            >
+
+            <div class="card-content">
+                <h3>Football</h3>
+                <p>Explore the world of football.</p>
+            </div>
+        </a>
+
+        <!-- 3. OLD VIDEOS -->
+
+        <a href="old-videos.html"
+           class="leisure-card"
+           data-search="old videos vintage memories">
+
+            <img
+                data-github-src="old%20videos%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/old_videos_illustration_uygstk"
+                alt="Old videos and vintage equipment"
+                loading="lazy"
+            >
+
+            <div class="card-content">
+                <h3>Old Videos</h3>
+                <p>Rediscover memorable videos.</p>
+            </div>
+        </a>
+
+        <!-- 4. ADVICE -->
+
         <a href="advice.html"
            class="leisure-card"
-           data-name="advice slip daily advice inspiration">
+           data-search="advice motivation inspiration life lessons">
 
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=700"
-                    alt="Advice and inspiration"
-                    loading="lazy">
-            </div>
+            <img
+                data-github-src="advice%20and%20motivation%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1797574549/advice_and_motivation_illustration_jijrax.png"
+                alt="Advice and motivation illustration"
+                loading="lazy"
+            >
 
-            <div class="card-info">
-                <h3>Advice Slip</h3>
-                <p>Get random advice, thoughts and inspiration.</p>
-                <span class="open-label">Get advice →</span>
-            </div>
-        </a>
-
-        <!-- 7. NOTIFY RIDDLE -->
-        <a href="riddles.html"
-           class="leisure-card"
-           data-name="notify riddle brain teasers puzzles">
-
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=700"
-                    alt="Riddles and puzzles"
-                    loading="lazy">
-            </div>
-
-            <div class="card-info">
-                <h3>Notify Riddle</h3>
-                <p>Challenge your brain with clever riddles.</p>
-                <span class="open-label">Solve riddles →</span>
+            <div class="card-content">
+                <h3>Advice</h3>
+                <p>Guidance, ideas and motivation.</p>
             </div>
         </a>
 
-        <!-- 8. BLIND DATING -->
-        <a href="blind-dating.html"
+        <!-- 5. JOKES -->
+
+        <a href="jokes.html"
            class="leisure-card"
-           data-name="blind dating meet people friendship">
+           data-search="jokes comedy laughter humour">
 
-            <div class="image-wrap">
-                <img
-                    src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=700"
-                    alt="Blind dating"
-                    loading="lazy">
+            <img
+                data-github-src="jokes%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/jokes_illustration_hui7yu"
+                alt="Friends laughing together"
+                loading="lazy"
+            >
+
+            <div class="card-content">
+                <h3>Jokes</h3>
+                <p>Enjoy humour and funny moments.</p>
             </div>
+        </a>
 
-            <div class="card-info">
+        <!-- 6. BLIND DATING -->
+
+        <button type="button"
+                class="leisure-card"
+                id="blindDatingBtn"
+                data-search="blind dating relationships connections">
+
+            <img
+                data-github-src="blinddating%20image%20illustration.png"
+                data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
+                alt="Blind dating illustration"
+                loading="lazy"
+            >
+
+            <div class="card-content">
                 <h3>Blind Dating</h3>
-                <p>Meet new people and discover connections.</p>
-                <span class="open-label">Discover people →</span>
+                <p>Discover new connections.</p>
+                <span class="coming-tag">Coming Soon</span>
             </div>
-        </a>
+        </button>
 
-        <div class="empty-state" id="emptyState">
-            No leisure activities found.
-        </div>
+    </section>
 
+    <div class="no-results" id="noResults">
+        No matching entertainment category found.
     </div>
 
 </main>
 
-<footer class="footer">
-    NotifyUs We Chat · Everything in one app.
-</footer>
+<!-- ================= FLOATING MENU ================= -->
+
+<button class="floating-menu-btn"
+        onclick="window.location.href='menu.html'"
+        aria-label="Open menu">
+    <i class="ph ph-list"></i>
+</button>
+
+<!-- ================= BOTTOM NAVIGATION ================= -->
+
+<nav class="bottom-nav">
+
+    <button class="nav-item"
+            onclick="window.location.href='index.html'">
+        <i class="ph ph-house"></i>
+        <span class="nav-label">Notices</span>
+    </button>
+
+    <button class="nav-item"
+            onclick="window.location.href='chats.html'">
+        <i class="ph ph-chat-circle"></i>
+        <span class="nav-label">Chats</span>
+    </button>
+
+    <div class="create-btn-container">
+        <button class="create-btn"
+                onclick="window.location.href='create.html'"
+                aria-label="Create">
+            <i class="ph ph-plus"></i>
+        </button>
+    </div>
+
+    <button class="nav-item"
+            onclick="window.location.href='posts.html'">
+        <i class="ph ph-file-text"></i>
+        <span class="nav-label">Posts</span>
+    </button>
+
+    <button class="nav-item"
+            onclick="window.location.href='profile.html'">
+        <i class="ph ph-user"></i>
+        <span class="nav-label">Profile</span>
+    </button>
+
+</nav>
+
+<!-- ================= BLIND DATING MODAL ================= -->
+
+<div class="modal-overlay" id="comingSoonModal">
+
+    <div class="modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalTitle">
+
+        <img
+            data-github-src="blinddating%20image%20illustration.png"
+            data-cloudinary-src="https://res.cloudinary.com/dp81zzxlh/image/upload/blinddating_image_illustration_eeyfkq"
+            alt="Blind Dating illustration"
+        >
+
+        <h2 id="modalTitle">Coming Soon!</h2>
+
+        <p>
+            Blind Dating is currently under development.
+            Soon, you will be able to meet new people,
+            discover connections and explore meaningful
+            interactions on NotifyUs.
+        </p>
+
+        <button class="close-btn" id="closeModal">
+            Got it
+        </button>
+
+    </div>
+</div>
 
 <script>
-const searchInput = document.getElementById("leisureSearch");
-const cards = document.querySelectorAll(".leisure-card");
-const emptyState = document.getElementById("emptyState");
 
-searchInput.addEventListener("input", function () {
-    const search = this.value.toLowerCase().trim();
-    let visibleCount = 0;
+/* =====================================================
+   NOTIFYUS ILLUSTRATION LOADER
+
+   Image priority:
+   1. Locally cached image
+   2. GitHub image
+   3. Cloudinary image
+   4. NotifyUs logo
+
+   Successfully loaded images are cached when possible.
+===================================================== */
+
+const NOTIFYUS_LOGO_FALLBACK =
+    "https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg";
+
+const ILLUSTRATION_DB_NAME =
+    "NotifyUsLeisureImageCache";
+
+const ILLUSTRATION_STORE_NAME =
+    "illustrations";
+
+const ILLUSTRATION_DB_VERSION = 1;
+
+
+/* ================= INDEXEDDB ================= */
+
+function openIllustrationDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not supported."));
+            return;
+        }
+
+        const request = indexedDB.open(
+            ILLUSTRATION_DB_NAME,
+            ILLUSTRATION_DB_VERSION
+        );
+
+        request.onupgradeneeded = () => {
+
+            const database = request.result;
+
+            if (!database.objectStoreNames.contains(
+                ILLUSTRATION_STORE_NAME
+            )) {
+
+                database.createObjectStore(
+                    ILLUSTRATION_STORE_NAME
+                );
+            }
+        };
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+}
+
+
+/* ================= GET CACHED IMAGE ================= */
+
+async function getCachedIllustration(url) {
+
+    const database = await openIllustrationDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            ILLUSTRATION_STORE_NAME,
+            "readonly"
+        );
+
+        const request = transaction
+            .objectStore(ILLUSTRATION_STORE_NAME)
+            .get(url);
+
+        request.onsuccess = () => {
+
+            database.close();
+
+            resolve(request.result || null);
+        };
+
+        request.onerror = () => {
+
+            database.close();
+
+            reject(request.error);
+        };
+
+    });
+}
+
+
+/* ================= SAVE CACHED IMAGE ================= */
+
+async function saveIllustration(url, imageBlob) {
+
+    const database = await openIllustrationDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            ILLUSTRATION_STORE_NAME,
+            "readwrite"
+        );
+
+        transaction
+            .objectStore(ILLUSTRATION_STORE_NAME)
+            .put(imageBlob, url);
+
+        transaction.oncomplete = () => {
+
+            database.close();
+
+            resolve(true);
+        };
+
+        transaction.onerror = () => {
+
+            database.close();
+
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+
+            database.close();
+
+            reject(
+                transaction.error ||
+                new Error("Image cache save was aborted.")
+            );
+        };
+
+    });
+}
+
+
+/* ================= CACHE IMAGE IN BACKGROUND ================= */
+
+async function cacheLoadedIllustration(img, imageUrl) {
+
+    try {
+
+        const response = await fetch(imageUrl, {
+            mode: "cors",
+            cache: "force-cache"
+        });
+
+        if (!response.ok) return;
+
+        const imageBlob = await response.blob();
+
+        if (
+            !imageBlob.type.startsWith("image/") ||
+            imageBlob.size === 0
+        ) {
+            return;
+        }
+
+        await saveIllustration(imageUrl, imageBlob);
+
+    } catch (error) {
+
+        // Image can still display even when caching is blocked.
+        console.warn(
+            "NotifyUs could not cache this illustration:",
+            error
+        );
+    }
+}
+
+
+/* ================= IMAGE FALLBACK ================= */
+
+function showLogoFallback(img) {
+
+    if (img.dataset.activeSource === "logo") {
+        return;
+    }
+
+    img.dataset.activeSource = "logo";
+
+    img.onerror = null;
+
+    img.src = NOTIFYUS_LOGO_FALLBACK;
+}
+
+
+/* ================= LOAD ONE ILLUSTRATION ================= */
+
+async function loadLeisureIllustration(img) {
+
+    const githubFile = img.dataset.githubSrc;
+    const cloudinaryUrl = img.dataset.cloudinarySrc;
+
+    if (!githubFile && !cloudinaryUrl) {
+        showLogoFallback(img);
+        return;
+    }
+
+    // Set fallback handlers before assigning any image source.
+
+    img.onerror = function () {
+
+        if (img.dataset.activeSource === "github") {
+
+            // GitHub failed. Try Cloudinary.
+
+            if (cloudinaryUrl) {
+
+                img.dataset.activeSource = "cloudinary";
+
+                img.src = cloudinaryUrl;
+
+            } else {
+
+                showLogoFallback(img);
+            }
+
+            return;
+        }
+
+        if (img.dataset.activeSource === "cloudinary") {
+
+            // Cloudinary failed. Show NotifyUs logo.
+
+            showLogoFallback(img);
+            return;
+        }
+
+        if (img.dataset.activeSource === "cache") {
+
+            // Cached image failed. Retry using GitHub.
+
+            if (githubFile) {
+
+                img.dataset.activeSource = "github";
+
+                img.src = githubFile;
+
+            } else if (cloudinaryUrl) {
+
+                img.dataset.activeSource = "cloudinary";
+
+                img.src = cloudinaryUrl;
+
+            } else {
+
+                showLogoFallback(img);
+            }
+
+            return;
+        }
+
+        showLogoFallback(img);
+    };
+
+
+    // First check locally cached GitHub image.
+
+    if (githubFile) {
+
+        try {
+
+            const cachedBlob =
+                await getCachedIllustration(githubFile);
+
+            if (
+                cachedBlob instanceof Blob &&
+                cachedBlob.size > 0
+            ) {
+
+                const localUrl =
+                    URL.createObjectURL(cachedBlob);
+
+                img.dataset.activeSource = "cache";
+                img.src = localUrl;
+
+                img.dataset.cachedLocally = "true";
+
+                return;
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "NotifyUs local image cache unavailable:",
+                error
+            );
+        }
+    }
+
+
+    // SECOND: GitHub image.
+
+    if (githubFile) {
+
+        img.dataset.activeSource = "github";
+
+        img.onload = () => {
+
+            if (img.dataset.activeSource === "github") {
+
+                cacheLoadedIllustration(img, githubFile);
+            }
+        };
+
+        img.src = githubFile;
+
+        return;
+    }
+
+
+    // THIRD: Cloudinary if GitHub filename is unavailable.
+
+    if (cloudinaryUrl) {
+
+        img.dataset.activeSource = "cloudinary";
+
+        img.onload = () => {
+
+            if (img.dataset.activeSource === "cloudinary") {
+
+                cacheLoadedIllustration(img, cloudinaryUrl);
+            }
+        };
+
+        img.src = cloudinaryUrl;
+
+        return;
+    }
+
+    // FINAL: NotifyUs logo.
+
+    showLogoFallback(img);
+}
+
+
+/* ================= INITIALIZE ALL IMAGES ================= */
+
+async function initializeLeisureImageCache() {
+
+    // Request persistent browser storage when supported.
+
+    if (
+        navigator.storage &&
+        navigator.storage.persist
+    ) {
+
+        try {
+
+            await navigator.storage.persist();
+
+        } catch (error) {
+
+            console.warn(
+                "Persistent storage request was not granted:",
+                error
+            );
+        }
+    }
+
+    const illustrationImages =
+        document.querySelectorAll(
+            "img[data-github-src], img[data-cloudinary-src]"
+        );
+
+    await Promise.allSettled(
+
+        Array.from(
+            illustrationImages,
+            img => loadLeisureIllustration(img)
+        )
+
+    );
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeLeisureImageCache
+);
+
+
+/* ================= SEARCH ================= */
+
+const searchToggle =
+    document.getElementById("searchToggle");
+
+const searchPanel =
+    document.getElementById("searchPanel");
+
+const leisureSearch =
+    document.getElementById("leisureSearch");
+
+const cards =
+    document.querySelectorAll(".leisure-card");
+
+const noResults =
+    document.getElementById("noResults");
+
+
+searchToggle.addEventListener("click", () => {
+
+    searchPanel.classList.toggle("active");
+
+    if (searchPanel.classList.contains("active")) {
+
+        leisureSearch.focus();
+
+    } else {
+
+        leisureSearch.value = "";
+
+        filterCards("");
+    }
+});
+
+
+leisureSearch.addEventListener("input", () => {
+
+    filterCards(leisureSearch.value);
+});
+
+
+function filterCards(value) {
+
+    const query = value.toLowerCase().trim();
+
+    let visible = 0;
 
     cards.forEach(card => {
-        const name = card.dataset.name.toLowerCase();
-        const title = card.innerText.toLowerCase();
 
-        const matches =
-            name.includes(search) || title.includes(search);
+        const searchable = (
+            (card.dataset.search || "") + " " +
+            card.innerText
+        ).toLowerCase();
 
-        card.style.display = matches ? "block" : "none";
+        const match = searchable.includes(query);
 
-        if (matches) visibleCount++;
+        // Empty string restores the card's natural grid display.
+
+        card.style.display = match ? "" : "none";
+
+        if (match) visible++;
+
     });
 
-    emptyState.style.display =
-        visibleCount === 0 ? "block" : "none";
+    noResults.style.display =
+        visible ? "none" : "block";
+}
+
+
+/* ================= BLIND DATING ================= */
+
+const blindDatingBtn =
+    document.getElementById("blindDatingBtn");
+
+const comingSoonModal =
+    document.getElementById("comingSoonModal");
+
+const closeModal =
+    document.getElementById("closeModal");
+
+
+function openComingSoon() {
+
+    comingSoonModal.classList.add("active");
+}
+
+
+function closeComingSoon() {
+
+    comingSoonModal.classList.remove("active");
+}
+
+
+blindDatingBtn.addEventListener(
+    "click",
+    openComingSoon
+);
+
+
+closeModal.addEventListener(
+    "click",
+    closeComingSoon
+);
+
+
+comingSoonModal.addEventListener("click", event => {
+
+    if (event.target === comingSoonModal) {
+
+        closeComingSoon();
+    }
 });
+
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        closeComingSoon();
+    }
+});
+
+
+/* ================= PWA INSTALL BUTTON ================= */
+
+let deferredInstallPrompt = null;
+
+const installButton =
+    document.getElementById("installAppBtn");
+
+
+window.addEventListener("beforeinstallprompt", event => {
+
+    event.preventDefault();
+
+    deferredInstallPrompt = event;
+
+    installButton.hidden = false;
+});
+
+
+installButton.addEventListener("click", async () => {
+
+    if (!deferredInstallPrompt) return;
+
+    deferredInstallPrompt.prompt();
+
+    await deferredInstallPrompt.userChoice;
+
+    deferredInstallPrompt = null;
+
+    installButton.hidden = true;
+});
+
+
+window.addEventListener("appinstalled", () => {
+
+    deferredInstallPrompt = null;
+
+    installButton.hidden = true;
+});
+
 </script>
 
 </body>
