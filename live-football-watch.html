@@ -453,9 +453,10 @@ h2 { font-size: clamp(25px, 4vw, 35px); font-weight: 800; letter-spacing: -1px; 
 <script>
 "use strict";
 /* ===== CONFIG ===== */
+// Replace YOUR-NETLIFY-SITE with your actual Netlify site name/domain.
+// Example: https://notifyus-api.netlify.app/.netlify/functions/football-live
 const CFG={
-  API_URL:"/.netlify/functions/football-live",
-  REGION:"UG",
+  API_URL:"https://notifyuswechat.com/.netlify/functions/football-live",
   DISCOVER_MIN:15,
   RECHECK_MIN:2,
   PAGE:12,
@@ -479,6 +480,9 @@ const S={pool:new Map(),filter:"all",text:"",shown:CFG.PAGE,busy:false,lastDisc:
 /* ===== Secure YouTube access through the Netlify backend ===== */
 async function footballApi(action, params={}) {
   if (!navigator.onLine) throw new Error("You are offline.");
+  if (CFG.API_URL.includes("YOUR-NETLIFY-SITE")) {
+    throw new Error("Add your deployed Netlify site URL in CFG.API_URL before using live football.");
+  }
 
   const qs = new URLSearchParams({action, ...params});
   let response;
@@ -536,7 +540,6 @@ async function discover(queries, userQ) {
   for (const query of queries) {
     const data = await footballApi("discover", {
       q: query,
-      region: CFG.REGION,
       limit: "50",
       order: "relevance"
     });
@@ -599,7 +602,7 @@ function render(){
   show.forEach(v=>{const ex=g.querySelector('.card[data-id="'+v.id+'"]');
     if(ex)ex.querySelector("[data-meta]").innerHTML=meta(v);else g.insertAdjacentHTML("beforeend",cardHtml(v))});
   $("#more").hidden=list.length<=S.shown;
-  $("#stat").textContent=(list.length?list.length+" live now":"")+" · Last updated "+(S.lastChk?new Date(S.lastChk).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"–")+" · Live broadcasts are verified by YouTube; availability varies by region.";
+  $("#stat").textContent=(list.length?list.length+" live now":"")+" · Last updated "+(S.lastChk?new Date(S.lastChk).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"–")+" · Discovering live football broadcasts worldwide.";
   if(!list.length&&!S.busy)$("#state").innerHTML='<div class="msg">No verified live football broadcasts right now'+(S.text||S.filter!=="all"?" for this search or filter":"")+'. Try Refresh later or search for another club or competition.</div>';
   else if(list.length&&!$("#state").querySelector(".err"))$("#state").innerHTML=""}
 function cleanup(id){if(S.active&&S.active.id===id)stopPlayer();const u=S.subs.get(id);if(u){u();S.subs.delete(id)}}
