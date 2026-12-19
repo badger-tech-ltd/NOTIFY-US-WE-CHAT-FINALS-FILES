@@ -1,9 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Notify AI | NotifyUs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+
+  <title>Notify AI | Notify Us We Chat</title>
+  <meta name="description" content="Notify AI — your intelligent assistant on Notify Us We Chat.">
+
+  <link rel="icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,15 +18,15 @@
   <style>
     :root {
       --bg-main: #ffffff;
-      --bg-surface: #f5f5f5;
-      --text-primary: #000000;
-      --text-secondary: #666666;
-      --border-color: #e0e0e0;
-      --black: #000000;
+      --bg-surface: #f5f6f8;
+      --text-primary: #111111;
+      --text-secondary: #707070;
+      --border-color: #e6e6e6;
+      --black: #111111;
       --white: #ffffff;
-      --primary-blue: #1a73e8; /* Restored Brand Color */
+      --blue: #2563eb;
       --radius-md: 12px;
-      --radius-lg: 24px;
+      --radius-lg: 22px;
     }
 
     * {
@@ -30,120 +36,144 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--bg-main);
+      background: var(--bg-main);
       color: var(--text-primary);
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    /* --- HEADER --- */
+    button, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* HEADER */
+
     header {
-      background-color: var(--white);
-      border-bottom: 1px solid var(--border-color);
-      padding: 14px 20px;
+      width: 100%;
+      min-height: 68px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
       z-index: 10;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      min-width: 0;
     }
 
     .brand img {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid var(--border-color);
-      /* Removed grayscale filter to keep brand colors */
+      flex-shrink: 0;
     }
 
     .brand-text {
-      display: flex;
-      flex-direction: column;
+      min-width: 0;
     }
 
     .brand-text h1 {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
-      color: var(--text-primary);
-    }
-
-    .brand-text h1 span {
-      color: var(--primary-blue); /* Brand Color */
+      letter-spacing: -0.4px;
+      white-space: nowrap;
     }
 
     .brand-text p {
-      font-size: 10px;
       color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 1px;
+      font-size: 10px;
       font-weight: 600;
-      margin-top: 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 3px;
     }
 
-    .home-btn {
-      color: var(--black);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 16px;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-btn {
+      height: 36px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       border: 1px solid var(--border-color);
       border-radius: 20px;
-      transition: all 0.2s;
+      background: white;
+      color: var(--black);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
-    .home-btn:hover {
-      background-color: var(--black);
-      color: var(--white);
-      border-color: var(--black);
+    .header-btn:hover {
+      background: #f5f5f5;
     }
 
-    /* --- MAIN CONTENT --- */
+    /* MAIN */
+
     main {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      max-width: 800px;
+      min-height: 0;
       width: 100%;
+      max-width: 850px;
       margin: 0 auto;
       padding: 20px;
+      display: flex;
+      flex-direction: column;
       position: relative;
     }
 
-    /* Welcome Screen */
+    /* WELCOME */
+
     .welcome-screen {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      height: 100%;
-      flex: 1;
-      animation: fadeIn 0.5s ease;
+      animation: fadeIn .4s ease;
+      padding: 20px;
     }
 
-    /* Clean Sparkle Icon (Replaced $) */
     .welcome-icon {
-      width: 64px;
-      height: 64px;
-      background-color: var(--black);
-      color: var(--white);
+      width: 68px;
+      height: 68px;
+      background: var(--black);
+      color: white;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .welcome-icon svg {
@@ -152,7 +182,7 @@
       fill: currentColor;
     }
 
-    .welcome-screen h1 {
+    .welcome-screen h2 {
       font-size: 28px;
       font-weight: 800;
       letter-spacing: -1px;
@@ -160,179 +190,300 @@
     }
 
     .welcome-screen p {
-      font-size: 15px;
+      font-size: 14px;
       color: var(--text-secondary);
-      max-width: 400px;
-      line-height: 1.6;
+      line-height: 1.7;
+      max-width: 420px;
     }
 
-    /* Chat Box */
+    .welcome-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 24px;
+      max-width: 560px;
+    }
+
+    .suggestion {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      background: white;
+      color: #333;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .suggestion:hover {
+      background: var(--bg-surface);
+      border-color: #bdbdbd;
+    }
+
+    /* CHAT AREA */
+
     #chatBox {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding-bottom: 20px;
-      display: flex;
+      padding: 10px 3px 24px;
+      display: none;
       flex-direction: column;
       gap: 20px;
       scroll-behavior: smooth;
-      display: none;
     }
 
-    #chatBox::-webkit-scrollbar { width: 6px; }
-    #chatBox::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+    #chatBox::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #chatBox::-webkit-scrollbar-thumb {
+      background: #dddddd;
+      border-radius: 10px;
+    }
 
     .message-row {
-      display: flex;
       width: 100%;
-      animation: slideUp 0.3s ease;
+      display: flex;
+      animation: slideUp .25s ease;
     }
 
-    .message-row.user { justify-content: flex-end; }
-    .message-row.ai { justify-content: flex-start; }
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.ai {
+      justify-content: flex-start;
+    }
 
     .message {
-      max-width: 85%;
-      padding: 16px 20px;
+      max-width: 86%;
+      padding: 14px 17px;
       border-radius: var(--radius-lg);
-      font-size: 15px;
-      line-height: 1.6;
+      font-size: 14px;
+      line-height: 1.7;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
     .user .message {
-      background-color: var(--black);
-      color: var(--white);
-      border-bottom-right-radius: 4px;
+      background: var(--black);
+      color: white;
+      border-bottom-right-radius: 5px;
     }
 
     .ai .message {
-      background-color: var(--bg-surface);
+      background: var(--bg-surface);
       color: var(--text-primary);
-      border-bottom-left-radius: 4px;
       border: 1px solid var(--border-color);
+      border-bottom-left-radius: 5px;
     }
 
-    /* Status */
-    #status {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 10px;
-      display: none;
+    .message-error {
+      border-color: #f1b7b7 !important;
+      background: #fff5f5 !important;
+      color: #9b2222 !important;
     }
 
-    /* --- COMPOSER --- */
-    .composer-wrapper {
-      background-color: var(--white);
-      padding: 10px 0 20px 0;
-      position: sticky;
-      bottom: 0;
-      width: 100%;
-    }
+    /* TYPING INDICATOR */
 
-    .composer {
-      display: flex;
-      align-items: flex-end;
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 8px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .composer:focus-within {
-      border-color: var(--black);
-      box-shadow: 0 4px 25px rgba(0,0,0,0.1);
-    }
-
-    #prompt {
-      flex: 1;
-      border: none;
-      background: transparent;
-      outline: none;
-      resize: none;
-      font-family: inherit;
-      font-size: 15px;
-      padding: 12px 16px;
-      max-height: 150px;
-      line-height: 1.5;
-      color: var(--text-primary);
-    }
-
-    #prompt::placeholder { color: #999; }
-
-    #sendBtn {
-      background: var(--black);
-      color: var(--white);
-      border: none;
-      border-radius: 50%;
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.2s, background 0.2s;
-      flex-shrink: 0;
-      margin-bottom: 2px;
-    }
-
-    #sendBtn:hover:not(:disabled) { transform: scale(1.05); background: #333; }
-    #sendBtn:disabled { background: #cccccc; cursor: not-allowed; }
-    #sendBtn svg { width: 20px; height: 20px; fill: currentColor; }
-
-    .bottom-note {
-      text-align: center;
-      font-size: 11px;
-      color: #999;
-      margin-top: 12px;
-    }
-
-    /* --- ANIMATIONS --- */
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Loading Dots */
     .typing-indicator {
       display: flex;
-      gap: 4px;
-      padding: 16px 20px;
+      align-items: center;
+      gap: 5px;
+      padding: 16px 19px;
       background: var(--bg-surface);
-      border-radius: var(--radius-lg);
       border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
       width: fit-content;
     }
 
     .typing-indicator span {
       width: 6px;
       height: 6px;
-      background-color: var(--text-secondary);
+      background: #777;
       border-radius: 50%;
-      animation: bounce 1.4s infinite ease-in-out both;
+      animation: bounce 1.3s infinite ease-in-out;
     }
 
-    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
-    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+    .typing-indicator span:nth-child(2) {
+      animation-delay: .15s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+      animation-delay: .3s;
+    }
+
+    /* STATUS */
+
+    #status {
+      display: none;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 5px;
+    }
+
+    /* COMPOSER */
+
+    .composer-wrapper {
+      flex-shrink: 0;
+      width: 100%;
+      padding: 12px 0 5px;
+      background: white;
+    }
+
+    .composer {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 25px;
+      background: white;
+      box-shadow: 0 4px 20px rgba(0,0,0,.045);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .composer:focus-within {
+      border-color: #999;
+      box-shadow: 0 4px 22px rgba(0,0,0,.08);
+    }
+
+    #prompt {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      max-height: 150px;
+      padding: 12px 14px;
+      resize: none;
+      outline: none;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #prompt::placeholder {
+      color: #999;
+    }
+
+    #sendBtn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--black);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .2s;
+    }
+
+    #sendBtn:hover:not(:disabled) {
+      transform: scale(1.05);
+      background: #333;
+    }
+
+    #sendBtn:disabled {
+      background: #c9c9c9;
+      cursor: not-allowed;
+    }
+
+    #sendBtn svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+
+    .bottom-note {
+      text-align: center;
+      color: #999;
+      font-size: 10px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* ANIMATIONS */
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(9px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
     @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0); }
+      0%, 80%, 100% { transform: scale(.5); }
       40% { transform: scale(1); }
     }
 
-    /* Mobile adjustments */
+    /* MOBILE */
+
     @media (max-width: 600px) {
-      main { padding: 15px; }
-      .message { max-width: 92%; }
-      .welcome-screen h1 { font-size: 24px; }
+      header {
+        min-height: 60px;
+        padding: 10px 13px;
+      }
+
+      .brand img {
+        width: 35px;
+        height: 35px;
+      }
+
+      .brand-text h1 {
+        font-size: 13px;
+      }
+
+      .brand-text p {
+        font-size: 9px;
+      }
+
+      .header-btn {
+        height: 33px;
+        padding: 0 11px;
+        font-size: 11px;
+      }
+
+      main {
+        padding: 12px;
+      }
+
+      .welcome-screen h2 {
+        font-size: 24px;
+      }
+
+      .welcome-screen p {
+        font-size: 13px;
+      }
+
+      .message {
+        max-width: 94%;
+        font-size: 13px;
+        padding: 13px 15px;
+      }
+
+      .composer-wrapper {
+        padding-bottom: 5px;
+      }
+
+      #prompt {
+        font-size: 14px;
+      }
     }
   </style>
 </head>
@@ -342,53 +493,129 @@
   <!-- HEADER -->
   <header>
     <div class="brand">
-      <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs logo">
+      <img
+        src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
+        alt="Notify Us We Chat logo"
+      >
+
       <div class="brand-text">
-        <h1>NotifyUs<span>WeChat</span></h1>
+        <h1>Notify Us We Chat</h1>
         <p>Notify AI</p>
       </div>
     </div>
-    <a href="index.html" class="home-btn">Home</a>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="header-btn"
+        id="newChatBtn"
+        title="Start a new conversation"
+      >
+        + New chat
+      </button>
+
+      <a href="index.html" class="header-btn">
+        Home
+      </a>
+    </div>
   </header>
 
-  <!-- MAIN CONTENT -->
+  <!-- MAIN -->
   <main>
-    
-    <!-- Welcome Screen -->
-    <div class="welcome-screen" id="welcomeScreen">
+
+    <!-- WELCOME SCREEN -->
+    <section class="welcome-screen" id="welcomeScreen">
+
       <div class="welcome-icon">
-        <!-- Clean Sparkle Icon -->
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
         </svg>
       </div>
-      <h1>How can I help you?</h1>
-      <p>Ask questions, explore ideas, or get assistance with your tasks. No account required.</p>
-    </div>
 
-    <!-- Chat Box -->
-    <div id="chatBox" aria-live="polite"></div>
+      <h2>How can I help you?</h2>
 
-    <!-- Status -->
-    <div id="status">Connecting...</div>
+      <p>
+        Welcome to Notify AI. Ask questions, explore ideas,
+        understand information and get assistance with your tasks.
+      </p>
 
-    <!-- Composer -->
-    <div class="composer-wrapper">
-      <form id="chatForm" class="composer">
-        <textarea id="prompt" rows="1" placeholder="Message Notify AI..." required></textarea>
-        <button id="sendBtn" type="submit" disabled>
-          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      <div class="welcome-suggestions">
+        <button class="suggestion" type="button" data-prompt="Explain how Notify Us We Chat works.">
+          Explain Notify Us
         </button>
+
+        <button class="suggestion" type="button" data-prompt="Help me write a professional email.">
+          Write an email
+        </button>
+
+        <button class="suggestion" type="button" data-prompt="Help me understand a difficult topic step by step.">
+          Explain a topic
+        </button>
+
+        <button class="suggestion" type="button" data-prompt="Give me ideas for improving my organisation.">
+          Generate ideas
+        </button>
+      </div>
+
+    </section>
+
+    <!-- CHAT MESSAGES -->
+    <section id="chatBox" aria-live="polite" aria-label="Conversation"></section>
+
+    <!-- STATUS -->
+    <div id="status" role="status">Connecting to Notify AI...</div>
+
+    <!-- MESSAGE COMPOSER -->
+    <div class="composer-wrapper">
+
+      <form id="chatForm" class="composer">
+
+        <textarea
+          id="prompt"
+          rows="1"
+          maxlength="4000"
+          placeholder="Message Notify AI..."
+          aria-label="Your message"
+          required
+        ></textarea>
+
+        <button
+          id="sendBtn"
+          type="submit"
+          aria-label="Send message"
+          disabled
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+
       </form>
-      <div class="bottom-note">Notify AI can make mistakes. Verify important information.</div>
+
+      <div class="bottom-note">
+        Notify AI can make mistakes. Verify important information.
+      </div>
+
     </div>
 
   </main>
 
+  <!-- FIREBASE AUTH + NOTIFY AI CONNECTION -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
-    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
+
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged
+    } from
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+
+
+    /* =========================================
+       1. FIREBASE CONFIGURATION
+    ========================================= */
 
     const firebaseConfig = {
       apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
@@ -402,26 +629,36 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider("6LdyBUYuAAAAAAm26zKZLzI6G1T-g--wfzqmRN6M"),
-      isTokenAutoRefreshEnabled: true
-    });
+    const auth = getAuth(app);
 
-    const ai = getAI(app, { backend: new GoogleAIBackend() });
-    const model = getGenerativeModel(ai, {
-      model: "gemini-4-hydrogen",
-      systemInstruction: `
-        You are Notify AI, the intelligent assistant of NotifyUs.
-        Be helpful, accurate, respectful and clear.
-        Explain difficult subjects in simple language.
-        When appropriate, give practical examples.
-        Never claim to have accessed private NotifyUs
-        organisational data unless that data has actually
-        been provided to you through an authorised service.
-      `
-    });
 
-    const chat = model.startChat();
+    /* =========================================
+       2. NOTIFY AI BACKEND
+    ========================================= */
+
+    const NOTIFY_AI_ENDPOINT = "/.netlify/functions/notify-ai";
+
+    const MAX_MESSAGE_LENGTH = 4000;
+
+    const SYSTEM_INSTRUCTION = `
+      You are Notify AI, the intelligent assistant of Notify Us We Chat.
+
+      Your responsibilities:
+      - Be helpful, accurate, respectful and clear.
+      - Explain difficult subjects in simple language.
+      - Give practical examples when appropriate.
+      - Assist users with writing, learning, research and problem solving.
+      - Use information retrieved from authorised Notify Us data when available.
+      - Never pretend to know private organisational information that has not
+        been supplied through an authorised service.
+      - Clearly distinguish verified information from assumptions.
+      - Do not invent announcements, events, organisations or user records.
+    `;
+
+
+    /* =========================================
+       3. ELEMENTS
+    ========================================= */
 
     const chatBox = document.getElementById("chatBox");
     const welcomeScreen = document.getElementById("welcomeScreen");
@@ -429,101 +666,475 @@
     const promptInput = document.getElementById("prompt");
     const sendBtn = document.getElementById("sendBtn");
     const statusText = document.getElementById("status");
+    const newChatBtn = document.getElementById("newChatBtn");
 
-    let isFirstMessage = true;
+    let currentUser = null;
+    let isSending = false;
 
-    function addMessage(text, sender) {
-      if (isFirstMessage) {
-        welcomeScreen.style.display = "none";
-        chatBox.style.display = "flex";
-        isFirstMessage = false;
+    // Conversation is retained in memory until the page is refreshed
+    // or the user starts a new chat.
+    let conversationHistory = [];
+
+
+    /* =========================================
+       4. AUTHENTICATION STATE
+    ========================================= */
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+
+      if (currentUser) {
+        console.log("Notify AI: signed-in user detected.");
+      } else {
+        console.log("Notify AI: guest session.");
       }
+    });
+
+
+    /* =========================================
+       5. STATUS
+    ========================================= */
+
+    function showStatus(message, visible = true) {
+      statusText.textContent = message;
+      statusText.style.display = visible ? "block" : "none";
+    }
+
+
+    /* =========================================
+       6. SHOW CHAT INTERFACE
+    ========================================= */
+
+    function openChat() {
+      welcomeScreen.style.display = "none";
+      chatBox.style.display = "flex";
+    }
+
+
+    /* =========================================
+       7. ADD MESSAGE
+    ========================================= */
+
+    function addMessage(messageText, sender, extraClass = "") {
+
+      openChat();
 
       const row = document.createElement("div");
       row.className = `message-row ${sender}`;
-      
-      const msg = document.createElement("div");
-      msg.className = "message";
-      msg.textContent = text;
-      
-      row.appendChild(msg);
+
+      const message = document.createElement("div");
+      message.className = "message";
+
+      if (extraClass) {
+        message.classList.add(extraClass);
+      }
+
+      // textContent prevents model responses from being
+      // interpreted as executable HTML.
+      message.textContent = messageText;
+
+      row.appendChild(message);
       chatBox.appendChild(row);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return msg;
+
+      scrollToBottom();
+
+      return message;
     }
 
+
+    /* =========================================
+       8. TYPING INDICATOR
+    ========================================= */
+
     function showTypingIndicator() {
+
+      openChat();
+
+      removeTypingIndicator();
+
       const row = document.createElement("div");
       row.className = "message-row ai";
       row.id = "typingIndicator";
-      
+
       const indicator = document.createElement("div");
       indicator.className = "typing-indicator";
-      indicator.innerHTML = "<span></span><span></span><span></span>";
-      
+
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement("span");
+        indicator.appendChild(dot);
+      }
+
       row.appendChild(indicator);
       chatBox.appendChild(row);
+
+      scrollToBottom();
+    }
+
+
+    function removeTypingIndicator() {
+      const indicator = document.getElementById("typingIndicator");
+
+      if (indicator) {
+        indicator.remove();
+      }
+    }
+
+
+    /* =========================================
+       9. SCROLL
+    ========================================= */
+
+    function scrollToBottom() {
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function removeTypingIndicator() {
-      const el = document.getElementById("typingIndicator");
-      if (el) el.remove();
+
+    /* =========================================
+       10. EXTRACT AI RESPONSE
+    ========================================= */
+
+    function extractAnswer(data) {
+
+      if (typeof data === "string") {
+        return data;
+      }
+
+      if (typeof data.answer === "string") {
+        return data.answer;
+      }
+
+      if (typeof data.response === "string") {
+        return data.response;
+      }
+
+      if (typeof data.message === "string") {
+        return data.message;
+      }
+
+      if (
+        data.choices &&
+        data.choices[0] &&
+        data.choices[0].message
+      ) {
+        const content = data.choices[0].message.content;
+
+        if (typeof content === "string") {
+          return content;
+        }
+
+        if (Array.isArray(content)) {
+          return content
+            .map(part => part.text || "")
+            .join("");
+        }
+      }
+
+      if (
+        data.result &&
+        typeof data.result.response === "string"
+      ) {
+        return data.result.response;
+      }
+
+      return "";
     }
 
-    statusText.textContent = "Notify AI is ready.";
-    statusText.style.display = "block";
-    setTimeout(() => { statusText.style.display = "none"; }, 3000);
-    sendBtn.disabled = false;
 
-    chatForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
+    /* =========================================
+       11. SEND MESSAGE TO NETLIFY BACKEND
+    ========================================= */
 
-      const prompt = promptInput.value.trim();
-      if (!prompt || sendBtn.disabled) return;
+    async function askNotifyAI(userMessage) {
 
-      addMessage(prompt, "user");
-      promptInput.value = "";
-      promptInput.style.height = "auto";
-      
-      sendBtn.disabled = true;
-      showTypingIndicator();
+      const messages = [
+        {
+          role: "system",
+          content: SYSTEM_INSTRUCTION
+        },
+        ...conversationHistory,
+        {
+          role: "user",
+          content: userMessage
+        }
+      ];
+
+      const headers = {
+        "Content-Type": "application/json"
+      };
+
+      // Attach Firebase ID token when the user is signed in.
+      // The backend must independently verify it before
+      // using it for any protected operation.
+      if (currentUser) {
+        try {
+          const idToken = await currentUser.getIdToken();
+
+          headers.Authorization = `Bearer ${idToken}`;
+        } catch (error) {
+          console.warn("Could not obtain Firebase ID token:", error);
+        }
+      }
+
+      const response = await fetch(NOTIFY_AI_ENDPOINT, {
+        method: "POST",
+        headers,
+
+        body: JSON.stringify({
+
+          // Action identifies the requested backend operation.
+          action: "chat",
+
+          // These fields allow compatibility with the
+          // backend's chat input and conversation formats.
+          prompt: userMessage,
+          message: userMessage,
+          messages
+
+        })
+      });
+
+      const responseText = await response.text();
+
+      let data;
 
       try {
-        const result = await chat.sendMessage(prompt);
-        const answer = result.response.text();
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        throw new Error(
+          "The server returned an invalid response. Check your Netlify function."
+        );
+      }
+
+      if (!response.ok) {
+
+        const serverMessage =
+          data.error ||
+          data.message ||
+          data.errors?.[0]?.message ||
+          `Request failed with HTTP ${response.status}.`;
+
+        throw new Error(serverMessage);
+      }
+
+      if (data.success === false) {
+        throw new Error(
+          data.error ||
+          data.message ||
+          "Notify AI could not complete the request."
+        );
+      }
+
+      const answer = extractAnswer(data);
+
+      if (!answer) {
+        throw new Error(
+          "The server responded, but no AI answer was found. Check the backend response format."
+        );
+      }
+
+      return answer;
+    }
+
+
+    /* =========================================
+       12. SUBMIT MESSAGE
+    ========================================= */
+
+    chatForm.addEventListener("submit", async (event) => {
+
+      event.preventDefault();
+
+      const userMessage = promptInput.value.trim();
+
+      if (!userMessage || isSending) {
+        return;
+      }
+
+      if (userMessage.length > MAX_MESSAGE_LENGTH) {
+        addMessage(
+          "Your message is too long. Please keep it below 4,000 characters.",
+          "ai",
+          "message-error"
+        );
+        return;
+      }
+
+      isSending = true;
+      sendBtn.disabled = true;
+
+      addMessage(userMessage, "user");
+
+      promptInput.value = "";
+      promptInput.style.height = "44px";
+
+      showTypingIndicator();
+      showStatus("Notify AI is thinking...");
+
+      try {
+
+        const answer = await askNotifyAI(userMessage);
 
         removeTypingIndicator();
-        addMessage(answer || "I couldn't generate a response. Please try again.", "ai");
 
-   } catch (error) {
-  console.error("FULL NOTIFY AI ERROR:", error);
+        addMessage(answer, "ai");
 
-  loadingMessage.textContent =
-    "ERROR CODE: " + (error.code || "Not available") +
-    "\n\nERROR MESSAGE: " + (error.message || String(error));
+        // Retain the conversation for the next question.
+        conversationHistory.push(
+          {
+            role: "user",
+            content: userMessage
+          },
+          {
+            role: "assistant",
+            content: answer
+          }
+        );
 
-  statusText.textContent = "AI request failed.";
+        // Prevent the conversation payload from growing indefinitely.
+        // Keep the latest 20 messages.
+        if (conversationHistory.length > 20) {
+          conversationHistory = conversationHistory.slice(-20);
+        }
 
-} finally {
-  sendBtn.disabled = false;
-  promptInput.focus();
-  chatBox.scrollTop = chatBox.scrollHeight;
-}
+        showStatus("Notify AI is ready.", true);
+
+        setTimeout(() => {
+          if (!isSending) {
+            showStatus("", false);
+          }
+        }, 1800);
+
+      } catch (error) {
+
+        console.error("Notify AI error:", error);
+
+        removeTypingIndicator();
+
+        addMessage(
+          "Sorry, I couldn't process that request.\n\n" +
+          (error.message || "Please try again."),
+          "ai",
+          "message-error"
+        );
+
+        showStatus("There was a problem connecting to Notify AI.");
+
+      } finally {
+
+        isSending = false;
+        sendBtn.disabled = false;
+        promptInput.focus();
+        scrollToBottom();
+
+      }
+
     });
 
+
+    /* =========================================
+       13. ENTER TO SEND
+    ========================================= */
+
     promptInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) {
+
+      if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing
+      ) {
         event.preventDefault();
         chatForm.requestSubmit();
       }
+
     });
+
+
+    /* =========================================
+       14. AUTO-RESIZE TEXTAREA
+    ========================================= */
 
     promptInput.addEventListener("input", () => {
+
       promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
+
+      promptInput.style.height =
+        Math.min(promptInput.scrollHeight, 150) + "px";
+
+      sendBtn.disabled =
+        isSending || !promptInput.value.trim();
+
     });
 
+
+    /* =========================================
+       15. SUGGESTED QUESTIONS
+    ========================================= */
+
+    document.querySelectorAll(".suggestion").forEach((button) => {
+
+      button.addEventListener("click", () => {
+
+        promptInput.value = button.dataset.prompt || "";
+
+        promptInput.dispatchEvent(
+          new Event("input", { bubbles: true })
+        );
+
+        chatForm.requestSubmit();
+
+      });
+
+    });
+
+
+    /* =========================================
+       16. NEW CHAT
+    ========================================= */
+
+    newChatBtn.addEventListener("click", () => {
+
+      if (isSending) {
+        return;
+      }
+
+      conversationHistory = [];
+
+      chatBox.innerHTML = "";
+      chatBox.style.display = "none";
+
+      welcomeScreen.style.display = "flex";
+
+      promptInput.value = "";
+      promptInput.style.height = "44px";
+
+      sendBtn.disabled = true;
+
+      showStatus("New conversation started.");
+
+      setTimeout(() => {
+        showStatus("", false);
+      }, 1500);
+
+      promptInput.focus();
+
+    });
+
+
+    /* =========================================
+       17. INITIALISE PAGE
+    ========================================= */
+
+    showStatus("Notify AI is ready.");
+
+    setTimeout(() => {
+      showStatus("", false);
+    }, 2500);
+
+    sendBtn.disabled = true;
+
+    console.log("Notify AI frontend initialised.");
+
   </script>
+
 </body>
 </html>
