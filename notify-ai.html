@@ -2,127 +2,2411 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#101828">
 <title>Notify AI | Notify Us We Chat</title>
-<meta name="description" content="Notify AI — your intelligent assistant on Notify Us We Chat.">
+<meta name="description" content="Notify AI — your intelligent assistant on Notify Us We Chat. Everything in one app.">
 <link rel="icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
+
 <style>
-:root{--ink:#101114;--muted:#747984;--line:#e7e8ec;--surface:#f6f7f9;--blue:#2563eb;--blue-soft:#eff5ff;--white:#fff;--green:#16834b;--red:#b42318;--shadow:0 8px 28px rgba(15,23,42,.07)}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;width:100%}body{font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--ink);display:flex;flex-direction:column;overflow:hidden}button,textarea,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
-header{height:66px;flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px;background:#fff;z-index:5}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand img{width:39px;height:39px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.brand h1{font-size:15px;font-weight:800;letter-spacing:-.4px}.brand p{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.7px}.head-actions{display:flex;gap:7px;align-items:center}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:9px 13px;font-size:11px;font-weight:700;white-space:nowrap}.btn:hover{background:var(--surface)}.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.icon{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:16px}
-main{width:100%;max-width:960px;margin:0 auto;flex:1;min-height:0;padding:16px 22px 10px;display:flex;flex-direction:column;position:relative}.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}.spark{width:64px;height:64px;border-radius:22px;background:#111;color:#fff;display:grid;place-items:center;font-size:31px;margin-bottom:20px}.welcome h2{font-size:28px;letter-spacing:-1px;margin-bottom:9px}.welcome p{font-size:13px;line-height:1.7;color:var(--muted);max-width:480px}.suggestions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}.suggestion{border:1px solid var(--line);border-radius:22px;background:#fff;padding:10px 13px;font-size:11px;font-weight:600;color:#333}.suggestion:hover{background:var(--surface)}
-#chatBox{display:none;flex:1;min-height:0;overflow-y:auto;padding:12px 4px 20px;flex-direction:column;gap:18px;scroll-behavior:smooth}#chatBox::-webkit-scrollbar{width:5px}#chatBox::-webkit-scrollbar-thumb{background:#ddd;border-radius:9px}.message-row{display:flex;width:100%;animation:up .2s ease}.message-row.user{justify-content:flex-end}.message-row.ai{justify-content:flex-start}.message-wrap{max-width:88%;min-width:0}.message{font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 16px;border-radius:18px}.user .message{background:#111;color:#fff;border-bottom-right-radius:5px}.ai .message{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}.message-tools{display:flex;gap:6px;margin:5px 2px 0;align-items:center}.mini-action{border:0;background:transparent;color:#858a94;font-size:11px;padding:4px 6px;border-radius:6px}.mini-action:hover{background:var(--surface);color:#111}.source-line{font-size:10px;color:var(--muted);margin:5px 3px 0}.typing{display:flex;gap:5px;padding:14px 17px;border:1px solid var(--line);background:var(--surface);border-radius:18px;width:max-content}.typing i{width:6px;height:6px;background:#888;border-radius:50%;animation:bounce 1.2s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-#progressWrap{display:none;padding:4px 4px 7px}.progress-top{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-bottom:6px}.progress-track{height:3px;background:#eceef2;border-radius:9px;overflow:hidden}.progress-fill{height:100%;width:18%;background:var(--blue);border-radius:9px;transition:width .5s ease}
-.composer-area{flex-shrink:0;padding:9px 0 4px;background:#fff}.attached{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 8px}.file-chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fafbfc;padding:7px 9px;border-radius:10px;font-size:10px;max-width:100%}.file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.file-chip button{border:0;background:transparent;color:var(--muted);font-size:14px}.composer{border:1px solid #dfe1e6;border-radius:22px;padding:8px;display:flex;align-items:flex-end;gap:7px;box-shadow:0 4px 20px rgba(0,0,0,.04)}.composer:focus-within{border-color:#aab2c0;box-shadow:0 4px 22px rgba(0,0,0,.07)}#prompt{border:0;outline:0;resize:none;min-width:0;flex:1;min-height:43px;max-height:190px;padding:12px 10px;background:transparent;font-size:13px;line-height:1.55;color:var(--ink)}#prompt::placeholder{color:#969ba5}.tool-btn{width:39px;height:39px;flex-shrink:0;border:0;border-radius:50%;background:transparent;color:#555;display:grid;place-items:center;font-size:18px}.tool-btn:hover{background:var(--surface)}#sendBtn{width:42px;height:42px;border:0;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:18px;flex-shrink:0}#sendBtn:disabled{background:#c9cbd0}.footnote{text-align:center;font-size:9px;color:#a0a3aa;margin-top:8px;line-height:1.5}.small-status{font-size:10px;color:var(--muted);padding:4px 2px;min-height:18px}
-.panel{position:fixed;inset:0;background:rgba(12,16,24,.35);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}.panel.open{display:flex}.panel-card{width:min(560px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:var(--shadow)}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.panel-head h3{font-size:16px}.close{border:0;background:var(--surface);border-radius:50%;width:30px;height:30px}.panel-card p{font-size:11px;line-height:1.6;color:var(--muted);margin-bottom:12px}.panel-card textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:11px;resize:vertical;font-size:12px;outline:none}.panel-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.memory-item,.history-item{border:1px solid var(--line);padding:10px;border-radius:10px;margin-top:8px;font-size:11px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.memory-item span,.history-item span{overflow-wrap:anywhere;white-space:pre-wrap}.danger{color:var(--red)}#fileInput{display:none}.notice{font-size:10px;color:var(--muted);line-height:1.55;margin-top:7px}
-@keyframes bounce{0%,80%,100%{transform:scale(.5)}40%{transform:scale(1)}}@keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:650px){header{height:59px;padding:0 12px}.brand img{width:34px;height:34px}.brand h1{font-size:12px}.brand p{font-size:8px}.head-actions{gap:4px}.btn{padding:8px 9px;font-size:10px}.hide-mobile{display:none}main{padding:10px 11px 6px}.welcome h2{font-size:24px}.message-wrap{max-width:95%}.message{font-size:12px;padding:12px 13px}.composer{gap:3px;padding:6px}#prompt{font-size:13px;padding:11px 7px}.tool-btn{width:34px;height:38px}#sendBtn{width:39px;height:39px}.footnote{font-size:8px}}
+:root {
+    --ink: #101828;
+    --ink-2: #344054;
+    --muted: #667085;
+    --muted-2: #98a2b3;
+    --line: #eaecf0;
+    --line-2: #d0d5dd;
+    --surface: #f9fafb;
+    --surface-2: #f2f4f7;
+    --white: #fff;
+    --navy: #101d3a;
+    --navy-2: #1d2b4f;
+    --navy-text: #e6ebf5;
+    --navy-muted: #9aa8c7;
+    --blue: #2563eb;
+    --blue-soft: #eff5ff;
+    --purple: #7c3aed;
+    --green: #16834b;
+    --red: #b42318;
+    --gold: #f2b705;
+    --shadow-sm: 0 1px 3px rgba(16,24,40,.06);
+    --shadow-md: 0 4px 12px rgba(16,24,40,.08);
+    --shadow-lg: 0 12px 32px rgba(16,24,40,.12);
+    --sidebar-left: 260px;
+    --sidebar-right: 300px;
+    --header-h: 62px;
+    --radius: 12px;
+    --radius-lg: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; width: 100%; }
+body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: #fff;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+button, textarea, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+i { line-height: 1; }
+
+.app-shell {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+.left-sidebar {
+    width: var(--sidebar-left);
+    background: var(--navy);
+    color: var(--navy-text);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    z-index: 40;
+    transition: transform .25s ease;
+}
+.left-sidebar.collapsed { transform: translateX(-100%); margin-right: calc(var(--sidebar-left) * -1); }
+
+.sb-brand {
+    padding: 16px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    cursor: pointer;
+}
+.sb-brand img {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+    flex-shrink: 0;
+}
+.sb-brand-text h1 {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    color: #fff;
+    white-space: nowrap;
+}
+.sb-brand-text p {
+    font-size: 9px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--navy-muted);
+    margin-top: 2px;
+}
+
+.sb-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--navy-muted);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    padding: 14px 16px 6px;
+}
+
+.sb-new-chat {
+    margin: 12px 16px 4px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s;
+}
+.sb-new-chat:hover { background: rgba(255,255,255,.14); }
+
+.sb-nav {
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.sb-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--navy-text);
+    transition: background .15s;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+}
+.sb-nav-item:hover { background: rgba(255,255,255,.08); }
+.sb-nav-item.active { background: rgba(255,255,255,.14); color: #fff; font-weight: 700; }
+.sb-nav-item i { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+
+.sb-recent {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px 12px;
+    min-height: 0;
+}
+.sb-recent::-webkit-scrollbar { width: 4px; }
+.sb-recent::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 4px; }
+.sb-recent-empty {
+    font-size: 11px;
+    color: var(--navy-muted);
+    padding: 6px 10px;
+}
+.sb-recent-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--navy-text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+    transition: background .15s;
+}
+.sb-recent-item:hover { background: rgba(255,255,255,.08); }
+.sb-recent-item.active { background: rgba(255,255,255,.15); color: #fff; }
+.sb-recent-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+}
+.sb-recent-item .sb-recent-time {
+    font-size: 9.5px;
+    color: var(--navy-muted);
+    flex-shrink: 0;
+}
+
+.sb-footer {
+    padding: 10px 16px 14px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-size: 10px;
+    color: var(--navy-muted);
+    line-height: 1.5;
+}
+.sb-footer strong { color: var(--navy-text); }
+
+.chat-workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    overflow: hidden;
+}
+
+.top-bar {
+    height: var(--header-h);
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    gap: 10px;
+    z-index: 30;
+}
+.top-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--ink-2);
+    transition: background .15s;
+    flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--surface); }
+.chat-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 380px;
+}
+.chat-title-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+}
+.top-bar-right { display: flex; gap: 6px; }
+
+.messages-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px 10px;
+    scroll-behavior: smooth;
+    min-height: 0;
+}
+.messages-wrap::-webkit-scrollbar { width: 8px; }
+.messages-wrap::-webkit-scrollbar-thumb { background: #dfe3ea; border-radius: 8px; }
+
+.welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 100%;
+    padding: 30px 20px;
+}
+.welcome-orb {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 30px rgba(37,99,235,.28);
+}
+.welcome h2 { font-size: 26px; letter-spacing: -.7px; margin-bottom: 8px; color: var(--ink); }
+.welcome p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 460px;
+    margin-bottom: 22px;
+}
+.suggestion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 520px;
+    width: 100%;
+}
+.suggestion {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: all .15s;
+    cursor: pointer;
+}
+.suggestion:hover { background: #fff; border-color: var(--line-2); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.suggestion i { font-size: 16px; color: var(--blue); flex-shrink: 0; }
+
+.msg-row { display: flex; margin-bottom: 18px; animation: msgIn .22s ease; }
+.msg-row.user { justify-content: flex-end; }
+.msg-row.ai { justify-content: flex-start; }
+.msg-block { max-width: 82%; min-width: 0; }
+.msg-bubble {
+    padding: 12px 15px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.msg-row.user .msg-bubble {
+    background: var(--ink);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    white-space: pre-wrap;
+}
+.msg-row.ai .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+    color: var(--ink);
+}
+.msg-bubble h1, .msg-bubble h2, .msg-bubble h3, .msg-bubble h4 {
+    font-weight: 800;
+    margin: 14px 0 6px;
+    color: var(--ink);
+    line-height: 1.35;
+}
+.msg-bubble h1 { font-size: 17px; }
+.msg-bubble h2 { font-size: 16px; }
+.msg-bubble h3 { font-size: 14.5px; }
+.msg-bubble h4 { font-size: 13.5px; }
+.msg-bubble h1:first-child, .msg-bubble h2:first-child,
+.msg-bubble h3:first-child, .msg-bubble h4:first-child { margin-top: 0; }
+.msg-bubble p { margin: 8px 0; }
+.msg-bubble p:first-child { margin-top: 0; }
+.msg-bubble p:last-child { margin-bottom: 0; }
+.msg-bubble code {
+    background: rgba(0,0,0,.06);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+}
+.msg-bubble ul, .msg-bubble ol { margin: 8px 0 8px 22px; }
+.msg-bubble li { margin-bottom: 4px; }
+.msg-bubble a { color: var(--blue); text-decoration: underline; word-break: break-word; }
+.msg-bubble pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 12px;
+    margin: 10px 0;
+    font-family: 'Courier New', monospace;
+    line-height: 1.5;
+}
+.msg-bubble pre code { background: transparent; padding: 0; color: inherit; }
+.msg-bubble table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 12.5px;
+}
+.msg-bubble th, .msg-bubble td {
+    border: 1px solid var(--line-2);
+    padding: 7px 10px;
+    text-align: left;
+}
+.msg-bubble th { background: var(--surface-2); font-weight: 700; }
+.msg-bubble blockquote {
+    border-left: 3px solid var(--line-2);
+    padding-left: 12px;
+    margin: 8px 0;
+    color: var(--muted);
+}
+.msg-bubble hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.msg-bubble strong { font-weight: 800; }
+.msg-bubble em { font-style: italic; }
+
+.msg-tools {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+.mini-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    color: var(--muted);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all .15s;
+    cursor: pointer;
+}
+.mini-btn:hover { background: var(--surface-2); color: var(--ink); }
+.mini-btn.voted { color: var(--blue); font-weight: 700; }
+
+.msg-sources {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    line-height: 1.6;
+}
+.msg-sources a { color: var(--blue); text-decoration: none; }
+.msg-sources a:hover { text-decoration: underline; }
+.msg-sources .source-item { display: block; margin-top: 3px; }
+
+.progress-box {
+    display: none;
+    padding: 12px 4px;
+}
+.progress-box.show { display: block; }
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    align-items: center;
+}
+.progress-top i { font-size: 14px; color: var(--blue); animation: pulseIcon 1.5s infinite; }
+.progress-bar {
+    height: 3px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    border-radius: 4px;
+    transition: width .6s ease;
+}
+
+.composer-area {
+    flex-shrink: 0;
+    border-top: 1px solid var(--line);
+    background: #fff;
+    padding: 12px 24px 10px;
+}
+.attachments {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.attach-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 6px 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 8px;
+    font-size: 11.5px;
+    max-width: 280px;
+}
+.attach-chip i { font-size: 14px; color: var(--blue); flex-shrink: 0; }
+.attach-chip .attach-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+.attach-chip button {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    transition: background .15s;
+    flex-shrink: 0;
+}
+.attach-chip button:hover { background: var(--line); color: var(--ink); }
+
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    padding: 6px 6px 6px 8px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+}
+.composer:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+}
+.composer-tool {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--muted);
+    transition: all .15s;
+    flex-shrink: 0;
+}
+.composer-tool:hover { background: var(--surface); color: var(--ink); }
+#prompt {
+    flex: 1;
+    min-width: 0;
+    min-height: 38px;
+    max-height: 160px;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    padding: 9px 6px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    font-family: inherit;
+}
+#prompt::placeholder { color: var(--muted-2); }
+.send-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    transition: all .15s;
+    flex-shrink: 0;
+}
+.send-btn:hover:not(:disabled) { background: var(--ink-2); }
+.send-btn.stop { background: var(--red); }
+.send-btn.stop:hover:not(:disabled) { background: #8f1c13; }
+.send-btn:disabled { background: #cbd2dd; }
+
+.composer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.composer-meta .char-counter { font-family: 'Courier New', monospace; }
+.composer-meta .char-counter.warn { color: var(--gold); font-weight: 700; }
+
+.right-sidebar {
+    width: var(--sidebar-right);
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: transform .25s ease;
+}
+.right-sidebar.collapsed { transform: translateX(100%); margin-left: calc(var(--sidebar-right) * -1); }
+
+.rb-section { padding: 14px 14px 6px; }
+.rb-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+.rb-tool {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    transition: all .15s;
+    cursor: pointer;
+    text-align: left;
+}
+.rb-tool:hover { border-color: var(--line-2); box-shadow: var(--shadow-sm); }
+.rb-tool i { font-size: 16px; color: var(--blue); flex-shrink: 0; }
+.rb-tool.danger i { color: var(--red); }
+
+.rb-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 14px;
+}
+.rb-scroll::-webkit-scrollbar { width: 4px; }
+.rb-scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+
+.rb-list-item {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 11.5px;
+    background: #fff;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    transition: all .15s;
+}
+.rb-list-item:hover { border-color: var(--line-2); }
+.rb-list-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+.rb-list-item button {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+.rb-list-item button:hover { background: var(--surface-2); color: var(--ink); }
+
+.rb-empty {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 6px 10px;
+    line-height: 1.55;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(16,24,40,.55);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal.open { display: flex; }
+.modal-card {
+    width: min(620px, 100%);
+    max-height: 85vh;
+    overflow: auto;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+}
+.modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 10px;
+}
+.modal-head h3 { font-size: 17px; font-weight: 800; }
+.modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.modal-close:hover { background: var(--surface-2); }
+
+.modal-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+.modal-textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.55;
+}
+.modal-textarea:focus { border-color: var(--blue); }
+.modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+.btn {
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+}
+.btn:hover:not(:disabled) { background: var(--surface); }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.primary:hover:not(:disabled) { background: var(--ink-2); }
+.btn.danger { background: #fff; color: var(--red); border-color: #f5b4b4; }
+.btn.danger:hover { background: #fff5f5; }
+
+.memory-item, .history-item {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 8px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+}
+.memory-item .text, .history-item .text {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+.memory-item .text small, .history-item .text small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+.memory-item .actions, .history-item .actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--ink);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 400;
+    opacity: 0;
+    transition: all .28s ease;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+.mobile-only { display: none; }
+.mobile-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(16,24,40,.55);
+    backdrop-filter: blur(4px);
+    z-index: 35;
+    display: none;
+}
+.mobile-overlay.show { display: block; }
+
+@media (max-width: 1100px) {
+    .right-sidebar { position: fixed; top: 0; right: 0; bottom: 0; box-shadow: var(--shadow-lg); z-index: 45; }
+    .right-sidebar.collapsed { transform: translateX(100%); margin-left: 0; }
+}
+
+@media (max-width: 820px) {
+    .left-sidebar { position: fixed; top: 0; left: 0; bottom: 0; box-shadow: var(--shadow-lg); }
+    .left-sidebar.collapsed { transform: translateX(-100%); margin-right: 0; }
+    .mobile-only { display: inline-flex; }
+    .hide-mobile { display: none !important; }
+    .chat-title { max-width: 200px; font-size: 13px; }
+    .messages-wrap { padding: 16px 14px 8px; }
+    .composer-area { padding: 10px 12px 8px; }
+    .msg-block { max-width: 90%; }
+    .msg-bubble { font-size: 13px; }
+    .welcome h2 { font-size: 21px; }
+    .suggestion-grid { grid-template-columns: 1fr; }
+    .top-bar { padding: 0 12px; height: 56px; }
+    .attach-chip { max-width: 200px; }
+}
+
+@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulseIcon { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs"><div><h1>Notify Us We Chat</h1><p>NOTIFY AI · EVERYTHING IN ONE APP</p></div></div>
-  <div class="head-actions">
-    <button class="btn hide-mobile" id="historyBtn" type="button">Conversations</button>
-    <button class="btn hide-mobile" id="memoryBtn" type="button">Device memory</button>
-    <button class="btn hide-mobile" id="syncBtn" type="button" title="Synchronise approved public NotifyUs documents">Sync</button>
-    <button class="btn" id="newChatBtn" type="button">+ New chat</button>
-    <a class="btn" href="index.html" style="text-decoration:none">Home</a>
-  </div>
-</header>
-<main>
-  <section class="welcome" id="welcomeScreen"><div class="spark">✦</div><h2>How can I help you?</h2><p>Ask, research, upload documents, explore ideas and work through complex tasks. Your conversations are saved on this device.</p><div class="suggestions">
-    <button class="suggestion" data-prompt="Explain how Notify Us We Chat works." type="button">Explore NotifyUs</button>
-    <button class="suggestion" data-prompt="Help me understand a difficult topic step by step, with a practical scenario." type="button">Learn a topic</button>
-    <button class="suggestion" data-prompt="Help me analyse this information and identify key findings." type="button">Analyse information</button>
-    <button class="suggestion" data-prompt="Help me draft a professional document." type="button">Write a document</button>
-  </div></section>
-  <section id="chatBox" aria-live="polite" aria-label="Conversation"></section>
-  <div id="progressWrap"><div class="progress-top"><span id="progressLabel">Preparing your response…</span><span id="progressPercent">18%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
-  <div class="small-status" id="status" role="status"></div>
-  <div class="composer-area">
-    <div class="attached" id="attachments"></div>
-    <form class="composer" id="chatForm">
-      <button class="tool-btn" type="button" id="uploadBtn" title="Upload a document" aria-label="Upload document">＋</button>
-      <input id="fileInput" type="file" multiple accept=".txt,.md,.csv,.json,.pdf,.docx">
-      <textarea id="prompt" rows="1" placeholder="Message Notify AI… (Shift + Enter for a new line)" aria-label="Message Notify AI"></textarea>
-      <button class="tool-btn" type="button" id="memoryQuickBtn" title="Manage personal information saved on this device">▤</button>
-      <button id="sendBtn" type="submit" disabled aria-label="Send message">➤</button>
-    </form>
-    <div class="footnote">Large pasted text is first prepared as a TXT document. Enter sends only after preparation is complete. Uploaded documents are attached to your request; they are not automatically made public.</div>
-  </div>
-</main>
 
-<div class="panel" id="memoryPanel"><div class="panel-card"><div class="panel-head"><h3>Information saved on this device</h3><button class="close" data-close="memoryPanel">×</button></div><p>Save stable preferences, project facts or instructions that Notify AI should consider first when relevant. This information stays in this browser on this device. Do not save passwords, payment credentials or sensitive secrets.</p><textarea id="memoryInput" placeholder="Example: My platform is NotifyUs. The website is notifyuswechat.com. I prefer complete, copyable code…"></textarea><div class="panel-actions"><button class="btn" id="clearMemoryBtn" type="button">Clear device memory</button><button class="btn primary" id="saveMemoryBtn" type="button">Save information</button></div><div id="memoryList"></div></div></div>
-<div class="panel" id="historyPanel"><div class="panel-card"><div class="panel-head"><h3>Saved conversations</h3><button class="close" data-close="historyPanel">×</button></div><p>Conversations are cached in this browser using IndexedDB. Clearing browser site data can remove this local copy.</p><div id="historyList"></div></div></div>
+<div class="app-shell">
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+    <aside class="left-sidebar" id="leftSidebar">
+        <div class="sb-brand" onclick="location.href='index.html'">
+            <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs">
+            <div class="sb-brand-text">
+                <h1>Notify Us We Chat</h1>
+                <p>Everything in one app</p>
+            </div>
+        </div>
 
-const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app);
-const ENDPOINT="/.netlify/functions/notify-ai";
-const MAX_PROMPT=4000,MAX_DOC_CHARS=30000,MAX_DOCS=5,LARGE_PASTE=3500;
-const $=id=>document.getElementById(id);
-const chatBox=$("chatBox"),welcome=$("welcomeScreen"),form=$("chatForm"),prompt=$("prompt"),sendBtn=$("sendBtn"),statusEl=$("status"),attachmentsEl=$("attachments");
-let currentUser=null,isSending=false,currentChatId=null,history=[],documents=[],pendingCompile=false,progressTimer=null,db=null;
-const memoryKey="notifyai_device_memory_v1";
+        <button class="sb-new-chat" id="newChatBtn" type="button">
+            <i class="ph ph-plus"></i> New chat
+        </button>
 
-function setStatus(message){statusEl.textContent=message||""}
-function openChat(){welcome.style.display="none";chatBox.style.display="flex"}
-function scrollBottom(){chatBox.scrollTop=chatBox.scrollHeight}
-function newId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
-function cleanMarkdown(text){return String(text??"").replace(/\*\*(.*?)\*\*/gs,"$1").replace(/__(.*?)__/gs,"$1").replace(/(^|\s)\*(.*?)\*(?=\s|$)/g,"$1$2").replace(/(^|\s)_(.*?)_(?=\s|$)/g,"$1$2").replace(/^#{1,6}\s+/gm,"").replace(/```[\w-]*\n?/g,"").replace(/```/g,"").replace(/^\s*[-*+]\s+/gm,"• ").replace(/^\s*>\s?/gm,"")}
-function startProgress(){const wrap=$("progressWrap"),fill=$("progressFill"),pct=$("progressPercent"),label=$("progressLabel");wrap.style.display="block";let n=12;fill.style.width=n+"%";pct.textContent=n+"%";label.textContent="Preparing your response…";clearInterval(progressTimer);progressTimer=setInterval(()=>{n=Math.min(92,n+(n<55?5:2));fill.style.width=n+"%";pct.textContent=n+"%";label.textContent=n<35?"Understanding your question…":n<65?"Checking available context…":"Composing your response…"},650)}
-function finishProgress(){clearInterval(progressTimer);$("progressFill").style.width="100%";$("progressPercent").textContent="100%";$("progressLabel").textContent="Response ready";setTimeout(()=>{$("progressWrap").style.display="none"},900)}
-function showTyping(){removeTyping();const row=document.createElement("div");row.className="message-row ai";row.id="typingIndicator";const t=document.createElement("div");t.className="typing";for(let i=0;i<3;i++)t.appendChild(document.createElement("i"));row.appendChild(t);chatBox.appendChild(row);scrollBottom()}
-function removeTyping(){document.getElementById("typingIndicator")?.remove()}
-function addMessage(text,role,{save=true,sourceCount=0}={}){openChat();const row=document.createElement("div");row.className="message-row "+(role==="user"?"user":"ai");const wrap=document.createElement("div");wrap.className="message-wrap";const bubble=document.createElement("div");bubble.className="message";bubble.textContent=role==="assistant"?cleanMarkdown(text):text;wrap.appendChild(bubble);if(role==="assistant"){const tools=document.createElement("div");tools.className="message-tools";const copy=document.createElement("button");copy.className="mini-action";copy.type="button";copy.title="Copy response";copy.textContent="▢ Copy";copy.addEventListener("click",async()=>{await navigator.clipboard.writeText(cleanMarkdown(text));copy.textContent="✓ Copied";setTimeout(()=>copy.textContent="▢ Copy",1300)});const remember=document.createElement("button");remember.className="mini-action";remember.type="button";remember.textContent="＋ Save to device memory";remember.addEventListener("click",()=>{const input=$("memoryInput");input.value=(input.value?input.value+"\n\n":"")+cleanMarkdown(text).slice(0,5000);openPanel("memoryPanel")});tools.append(copy,remember);wrap.appendChild(tools);if(sourceCount){const source=document.createElement("div");source.className="source-line";source.textContent=sourceCount+" source reference(s) returned";wrap.appendChild(source)}}row.appendChild(wrap);chatBox.appendChild(row);scrollBottom();if(save && role==="assistant")history.push({role,content:text,createdAt:Date.now()});return bubble}
+        <div class="sb-section-label">Navigate</div>
+        <nav class="sb-nav">
+            <button class="sb-nav-item active" id="navChats" type="button">
+                <i class="ph ph-chats"></i> Chats
+            </button>
+            <button class="sb-nav-item" id="navArchived" type="button">
+                <i class="ph ph-archive"></i> Archived
+            </button>
+            <button class="sb-nav-item" id="navDocuments" type="button">
+                <i class="ph ph-file-text"></i> Documents
+            </button>
+            <button class="sb-nav-item" id="navMemory" type="button">
+                <i class="ph ph-brain"></i> My Memory
+            </button>
+            <button class="sb-nav-item" id="navSync" type="button">
+                <i class="ph ph-arrows-clockwise"></i> Synchronise
+            </button>
+            <button class="sb-nav-item" id="navSettings" type="button">
+                <i class="ph ph-gear"></i> Settings
+            </button>
+        </nav>
 
-function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open("NotifyAI_LocalVault",1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("chats")){const s=d.createObjectStore("chats",{keyPath:"id"});s.createIndex("updatedAt","updatedAt")}if(!d.objectStoreNames.contains("documents"))d.createObjectStore("documents",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function store(name,mode="readonly"){return db.transaction(name,mode).objectStore(name)}
-function saveChat(){if(!db||!history.length)return;const record={id:currentChatId||newId(),title:(history.find(x=>x.role==="user")?.content||"New conversation").slice(0,70),messages:history.slice(-100),updatedAt:Date.now()};currentChatId=record.id;const tx=db.transaction("chats","readwrite");tx.objectStore("chats").put(record)}
-function getMemory(){try{return JSON.parse(localStorage.getItem(memoryKey)||"[]")}catch{return []}}
-function saveMemory(items){localStorage.setItem(memoryKey,JSON.stringify(items));renderMemory()}
-function renderMemory(){const list=$("memoryList");list.innerHTML="";getMemory().forEach((item,index)=>{const row=document.createElement("div");row.className="memory-item";const span=document.createElement("span");span.textContent=item.text;const del=document.createElement("button");del.className="mini-action danger";del.textContent="Delete";del.onclick=()=>{const all=getMemory();all.splice(index,1);saveMemory(all)};row.append(span,del);list.appendChild(row)})}
-function personalContext(){return getMemory().map(x=>x.text).join("\n\n").slice(0,12000)}
-function openPanel(id){$(id).classList.add("open");if(id==="memoryPanel"){renderMemory();$("memoryInput").value=""}if(id==="historyPanel")renderHistory()}
-document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("open")));
+        <div class="sb-section-label">Recent conversations</div>
+        <div class="sb-recent" id="sbRecent">
+            <div class="sb-recent-empty">No conversations yet.</div>
+        </div>
 
-async function renderHistory(){const list=$("historyList");list.innerHTML="";if(!db)return;const records=await new Promise(resolve=>{const req=store("chats").getAll();req.onsuccess=()=>resolve(req.result.sort((a,b)=>b.updatedAt-a.updatedAt));req.onerror=()=>resolve([])});if(!records.length){list.textContent="No saved conversations on this device yet.";return}records.forEach(record=>{const row=document.createElement("div");row.className="history-item";const title=document.createElement("span");title.textContent=record.title+" · "+new Date(record.updatedAt).toLocaleString();const open=document.createElement("button");open.className="mini-action";open.textContent="Open";open.onclick=()=>loadChat(record.id);row.append(title,open);list.appendChild(row)})}
-async function loadChat(id){const record=await new Promise(resolve=>{const req=store("chats").get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)});if(!record)return;currentChatId=record.id;history=record.messages||[];chatBox.innerHTML="";history.forEach(m=>addMessage(m.content,m.role,{save:false}));openChat();$("historyPanel").classList.remove("open");setStatus("Conversation restored from this device.")}
+        <div class="sb-footer">
+            <strong>On-device storage</strong><br>
+            <span id="sbStorageInfo">Chats saved locally via IndexedDB.</span>
+        </div>
+    </aside>
 
-async function extractFile(file){const ext=file.name.split(".").pop().toLowerCase();let text="";if(["txt","md","csv","json"].includes(ext)){text=await file.text()}else if(ext==="pdf"){if(!window.pdfjsLib)throw new Error("PDF reader could not load. Try TXT or DOCX.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(" ")+"\n"}}else if(ext==="docx"){if(!window.mammoth)throw new Error("DOCX reader could not load. Try TXT or PDF.");const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value}else{throw new Error("Unsupported file. Use TXT, MD, CSV, JSON, PDF or DOCX.")}return {id:newId(),name:file.name,content:text,chars:text.length,truncated:text.length>MAX_DOC_CHARS}}
-function renderAttachments(){attachmentsEl.innerHTML="";documents.forEach(doc=>{const chip=document.createElement("div");chip.className="file-chip";const label=document.createElement("span");label.textContent="▤ "+doc.name+(doc.truncated?" (AI reads first 30,000 characters)":"");const download=document.createElement("button");download.type="button";download.textContent="↓";download.title="Save TXT file to this device";download.onclick=()=>{const blob=new Blob([doc.content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=doc.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove document";remove.onclick=()=>{documents=documents.filter(x=>x.id!==doc.id);renderAttachments();updateSend()};chip.append(label,download,remove);attachmentsEl.appendChild(chip)})}
-async function compileLargePaste(){const value=prompt.value;if(value.length<LARGE_PASTE)return;pendingCompile=true;updateSend();setStatus("Preparing your pasted text as a TXT document…");await new Promise(r=>requestAnimationFrame(r));const blob=new Blob([value],{type:"text/plain;charset=utf-8"});const fileName="notify-ai-pasted-text-"+new Date().toISOString().replace(/[:.]/g,"-")+".txt";const text=await blob.text();documents=documents.filter(d=>!d.name.startsWith("notify-ai-pasted-text-"));documents.push({id:newId(),name:fileName,content:text,chars:text.length,truncated:text.length>MAX_DOC_CHARS});renderAttachments();prompt.value="Please analyse the attached TXT document.";prompt.style.height="43px";pendingCompile=false;setStatus(text.length>MAX_DOC_CHARS?"The complete TXT has been prepared and can be downloaded. Notify AI will receive up to 30,000 characters from this file.":"TXT file prepared successfully. You can now send.");updateSend()}
-let compileTimer=null;prompt.addEventListener("input",()=>{prompt.style.height="auto";prompt.style.height=Math.min(prompt.scrollHeight,190)+"px";clearTimeout(compileTimer);if(prompt.value.length>=LARGE_PASTE){pendingCompile=true;updateSend();compileTimer=setTimeout(compileLargePaste,250)}else{documents=documents.filter(d=>!d.name.startsWith("notify-ai-pasted-text-"));renderAttachments();pendingCompile=false;setStatus("");updateSend()}});
-function updateSend(){sendBtn.disabled=isSending||pendingCompile||(!prompt.value.trim()&&!documents.length)}
-$("uploadBtn").addEventListener("click",()=>$("fileInput").click());
-$("fileInput").addEventListener("change",async e=>{const files=[...e.target.files];if(documents.length+files.length>MAX_DOCS){setStatus("Attach up to five documents per request.");e.target.value="";return}for(const file of files){try{setStatus("Reading "+file.name+"…");const doc=await extractFile(file);documents.push(doc)}catch(err){setStatus(file.name+": "+err.message)}}renderAttachments();e.target.value="";updateSend();if(documents.length)setStatus("Document(s) ready. Their text will be supplied with your next question.")});
+    <section class="chat-workspace">
 
-async function askAI(message,docs=documents){const headers={"Content-Type":"application/json"};if(currentUser){try{headers.Authorization="Bearer "+await currentUser.getIdToken()}catch{}}
- const response=await fetch(ENDPOINT,{method:"POST",headers,body:JSON.stringify({action:"chat",message,history:history.slice(-11,-1),documents:docs.map(d=>({name:d.name,content:d.content.slice(0,MAX_DOC_CHARS)})),personalContext:personalContext()})});const raw=await response.text();let data;try{data=raw?JSON.parse(raw):{}}catch{throw new Error("The server returned an invalid response. Check your Netlify function deployment.")};if(!response.ok||data.success===false)throw new Error(data.message||data.error||"Notify AI could not complete the request.");const answer=data.answer||data.response||data.message||data.choices?.[0]?.message?.content||"";if(!answer)throw new Error("The server returned no answer.");return {answer,sources:data.sources||[]}}
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="icon-btn mobile-only" id="toggleLeftBtn" title="Open menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <div>
+                    <div class="chat-title" id="chatTitle">Notify AI</div>
+                    <div class="chat-title-sub" id="chatTitleSub">Everything in one app</div>
+                </div>
+            </div>
+            <div class="top-bar-right">
+                <button class="icon-btn hide-mobile" id="toggleRightBtn" title="AI Tools">
+                    <i class="ph ph-sliders"></i>
+                </button>
+                <button class="icon-btn" id="newChatTopBtn" title="New chat">
+                    <i class="ph ph-plus-circle"></i>
+                </button>
+            </div>
+        </header>
 
-form.addEventListener("submit",async e=>{e.preventDefault();if(isSending||pendingCompile)return;const message=prompt.value.trim();if(!message&&!documents.length)return;if(message.length>MAX_PROMPT){setStatus("Your question is over 4,000 characters. The large text should be attached as a TXT document; keep the actual question shorter.");return}isSending=true;updateSend();const displayedPrompt=message||"Please analyse the attached document(s).";addMessage(displayedPrompt,"user",{save:false});history.push({role:"user",content:displayedPrompt,createdAt:Date.now()});prompt.value="";prompt.style.height="43px";const docsForRequest=documents;documents=[];renderAttachments();showTyping();startProgress();setStatus("Notify AI is working…");try{const result=await askAI(message||"Please analyse the attached document(s).",docsForRequest);removeTyping();addMessage(result.answer,"assistant",{sourceCount:result.sources.length});saveChat();finishProgress();setStatus("Response ready. Conversation saved on this device.")}catch(err){removeTyping();addMessage("I could not complete that request.\n\n"+err.message,"assistant");finishProgress();setStatus("There was a problem. Your question remains available in the conversation.")}finally{isSending=false;updateSend();prompt.focus()}});
+        <div class="messages-wrap" id="messagesWrap">
+            <div class="welcome" id="welcome">
+                <div class="welcome-orb"><i class="ph-fill ph-sparkle"></i></div>
+                <h2>How can I help you?</h2>
+                <p>Ask questions, upload documents, work through ideas, or draft professional content. Your conversations are stored privately on this device.</p>
+                <div class="suggestion-grid">
+                    <button class="suggestion" data-prompt="Explain how Notify Us We Chat works and what makes it useful.">
+                        <i class="ph ph-compass"></i> Explore NotifyUs
+                    </button>
+                    <button class="suggestion" data-prompt="Help me understand this topic step by step with a practical example: ">
+                        <i class="ph ph-lightbulb"></i> Learn a topic
+                    </button>
+                    <button class="suggestion" data-prompt="Help me analyse this information and identify key findings: ">
+                        <i class="ph ph-magnifying-glass"></i> Analyse information
+                    </button>
+                    <button class="suggestion" data-prompt="Help me draft a professional document about: ">
+                        <i class="ph ph-pencil-simple"></i> Write a document
+                    </button>
+                </div>
+            </div>
 
-prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!pendingCompile)form.requestSubmit()}});
-document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{prompt.value=b.dataset.prompt||"";prompt.dispatchEvent(new Event("input"));form.requestSubmit()}));
-$("newChatBtn").addEventListener("click",()=>{if(isSending)return;saveChat();history=[];currentChatId=null;chatBox.innerHTML="";chatBox.style.display="none";welcome.style.display="flex";documents=[];renderAttachments();prompt.value="";prompt.style.height="43px";setStatus("New conversation started. Previous conversation remains saved on this device.");updateSend()});
-$("memoryBtn").onclick=$("memoryQuickBtn").onclick=()=>openPanel("memoryPanel");$("historyBtn").onclick=()=>openPanel("historyPanel");
-$("saveMemoryBtn").onclick=()=>{const text=$("memoryInput").value.trim();if(!text)return;const items=getMemory();items.push({id:newId(),text,createdAt:Date.now()});saveMemory(items);$("memoryInput").value="";setStatus("Information saved on this device and will be considered first when relevant.")};
-$("clearMemoryBtn").onclick=()=>{if(confirm("Clear all personal information saved on this device?")){saveMemory([]);setStatus("Device memory cleared.")}};
-$("syncBtn").onclick=async()=>{if(!currentUser){setStatus("Sign in to NotifyUs with an administrator account before synchronising.");return}if(!confirm("Synchronise approved public NotifyUs documents to Notify AI? Only documents explicitly marked public and published are eligible."))return;try{setStatus("Verifying administrator access and synchronising public documents…");const token=await currentUser.getIdToken();const res=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"sync"})});const data=await res.json();if(!res.ok||data.success===false)throw new Error(data.message||"Sync failed.");const x=data.summary||{};setStatus(`Sync complete: ${x.uploaded||0} uploaded, ${x.skipped||0} skipped, ${x.failed||0} failed. Cloudflare indexing may continue in the background.`)}catch(err){setStatus("Document sync failed: "+err.message)}};
+            <div id="messagesList"></div>
 
-onAuthStateChanged(auth,user=>{currentUser=user||null});
-try{db=await openDb();}catch(err){console.warn("IndexedDB unavailable",err);setStatus("Local conversation storage is unavailable in this browser. You can still chat, but chats may not persist.")}
-updateSend();renderMemory();
+            <div class="progress-box" id="progressBox">
+                <div class="progress-top">
+                    <span id="progressLabel"><i class="ph ph-spinner-gap"></i> Working…</span>
+                    <span id="progressStage">Understanding</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+        </div>
+
+        <div class="composer-area">
+            <div class="attachments" id="attachments"></div>
+            <form class="composer" id="chatForm" onsubmit="handleSubmit(event)">
+                <button type="button" class="composer-tool" id="uploadBtn" title="Attach document">
+                    <i class="ph ph-plus"></i>
+                </button>
+                <input type="file" id="fileInput" multiple
+                       accept=".txt,.md,.csv,.json,.pdf,.docx"
+                       style="display:none;">
+                <textarea id="prompt" rows="1"
+                    placeholder="Message Notify AI… (Shift+Enter for new line)"></textarea>
+                <button type="button" class="composer-tool" id="memoryBtn" title="Device memory">
+                    <i class="ph ph-brain"></i>
+                </button>
+                <button class="send-btn" id="sendBtn" type="submit" disabled title="Send">
+                    <i class="ph ph-paper-plane-right"></i>
+                </button>
+            </form>
+            <div class="composer-meta">
+                <span id="composerStatus">Ready</span>
+                <span class="char-counter" id="charCounter">0 chars</span>
+            </div>
+        </div>
+    </section>
+
+    <aside class="right-sidebar" id="rightSidebar">
+        <div class="rb-scroll">
+            <div class="rb-section">
+                <div class="rb-label">AI Tools</div>
+                <button class="rb-tool" id="toolUpload">
+                    <i class="ph ph-upload-simple"></i> Upload document
+                </button>
+                <button class="rb-tool" id="toolCreateFile">
+                    <i class="ph ph-file-plus"></i> Create text file
+                </button>
+                <button class="rb-tool" id="toolAnalyse">
+                    <i class="ph ph-chart-bar"></i> Analyse data
+                </button>
+                <button class="rb-tool" id="toolSearchNotify">
+                    <i class="ph ph-magnifying-glass"></i> Search NotifyUs
+                </button>
+                <button class="rb-tool" id="toolUseMemory">
+                    <i class="ph ph-brain"></i> Use my memory
+                </button>
+                <button class="rb-tool" id="toolSync">
+                    <i class="ph ph-arrows-clockwise"></i> Synchronise
+                </button>
+            </div>
+
+            <div class="rb-section">
+                <div class="rb-label">Recent documents</div>
+                <div id="recentDocs">
+                    <div class="rb-empty">No documents attached yet in this session.</div>
+                </div>
+            </div>
+
+            <div class="rb-section">
+                <div class="rb-label">My Memory</div>
+                <div id="recentMemory">
+                    <div class="rb-empty">No memories saved on this device.</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<div class="modal" id="memoryModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Device memory</h3>
+            <button class="modal-close" onclick="closeModal('memoryModal')">×</button>
+        </div>
+        <div class="modal-desc">
+            Save preferences, project facts and instructions Notify AI should consider first when relevant. Stored privately in this browser only. Never save passwords, payment credentials or API keys here.
+        </div>
+        <textarea class="modal-textarea" id="memoryInput" placeholder="Example: My platform is NotifyUs. The website is notifyuswechat.com. I prefer complete, copyable code."></textarea>
+        <div class="modal-actions">
+            <button class="btn danger" id="clearMemoryBtn">Clear all</button>
+            <button class="btn primary" id="saveMemoryBtn">Save memory</button>
+        </div>
+        <div id="memoryList"></div>
+    </div>
+</div>
+
+<div class="modal" id="historyModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="historyModalTitle">Conversations</h3>
+            <button class="modal-close" onclick="closeModal('historyModal')">×</button>
+        </div>
+        <div class="modal-desc">
+            Conversations are stored on this device using IndexedDB. Clearing browser site data will remove them.
+        </div>
+        <div style="margin-bottom:10px;">
+            <input type="text" id="historySearch" class="modal-textarea"
+                   style="min-height:auto; padding:9px 12px;"
+                   placeholder="Search conversations by keyword..." oninput="renderHistory()">
+        </div>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<div class="modal" id="docModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="docModalTitle">Document</h3>
+            <button class="modal-close" onclick="closeModal('docModal')">×</button>
+        </div>
+        <div class="modal-desc" id="docModalMeta"></div>
+        <textarea class="modal-textarea" id="docModalContent" readonly style="min-height:220px;"></textarea>
+        <div class="modal-actions">
+            <button class="btn" id="docDownloadBtn">Download TXT</button>
+            <button class="btn primary" onclick="closeModal('docModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="settingsModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Settings</h3>
+            <button class="modal-close" onclick="closeModal('settingsModal')">×</button>
+        </div>
+        <div class="modal-desc">Local preferences for Notify AI on this device.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:12px;">
+            <div>
+                <div style="font-size:13px; font-weight:700;">Right sidebar</div>
+                <div style="font-size:11px; color:var(--muted);">Show AI Tools panel on desktop</div>
+            </div>
+            <button class="btn" id="settingRightSidebar">Toggle</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); margin-bottom:12px;">
+            <div>
+                <div style="font-size:13px; font-weight:700;">Clear all chat history</div>
+                <div style="font-size:11px; color:var(--muted);">Delete every conversation on this device</div>
+            </div>
+            <button class="btn danger" id="settingClearAll">Clear</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted); line-height:1.6;">
+            <strong>Notify AI</strong> is powered by Notify Us We Chat.<br>
+            <span id="settingsUserInfo">Not signed in.</span>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* ============================================================
+   NOTIFY AI — FINAL CORRECTED FRONTEND
+   Backend contract: POST /.netlify/functions/notify-ai
+   Actions: "chat" | "sync"
+============================================================ */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ENDPOINT = "/.netlify/functions/notify-ai";
+
+const MAX_PROMPT = 4000;
+const MAX_DOC_CHARS = 30000;
+const MAX_DOCS = 5;
+const LARGE_PASTE_THRESHOLD = 3500;
+const MAX_HISTORY_SENT = 10;
+const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB per file
+
+const LS_KEYS = {
+    memory: "notifyai_device_memory_v2",
+    feedback: "notifyai_feedback_v2",
+    sidebarRight: "notifyai_sidebar_right_v2",
+    lastChatId: "notifyai_last_chat_id_v2"
+};
+
+/* ---------- STATE ---------- */
+let currentUser = null;
+let userProfile = {};
+let isSending = false;
+let currentChatId = null;
+let history = [];
+let documents = [];
+let pendingCompile = false;
+let progressTimer = null;
+let progressStageTimer = null;
+let abortController = null;
+let dbIDB = null;
+let historyMode = "active";        // "active" | "archived"
+let loadSequence = 0;              // guards against rapid chat switching
+let currentRequestId = null;       // guards against concurrent requests
+let activeAssistantMessage = null; // DOM node for streaming placeholder (unused but reserved)
+
+const $ = id => document.getElementById(id);
+
+/* ---------- HELPERS ---------- */
+function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+}
+
+function newId() {
+    return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+}
+
+function formatDateTime(ts) {
+    const d = new Date(ts);
+    if (isNaN(d)) return "";
+    const today = new Date();
+    if (d.toDateString() === today.toDateString()) {
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+/* Plain-text version of a markdown-ish response (for copy / download / export). */
+function toPlainText(text) {
+    let out = String(text ?? "");
+    out = out.replace(/```([\w-]*)\n?([\s\S]*?)```/g, (m, lang, code) => "\n\n" + code.trim() + "\n\n");
+    out = out.replace(/`([^`\n]+)`/g, "$1");
+    out = out.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1");
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)");
+    out = out.replace(/\*\*(.*?)\*\*/gs, "$1");
+    out = out.replace(/__(.*?)__/gs, "$1");
+    out = out.replace(/(^|\s)\*(.*?)\*(?=\s|$)/g, "$1$2");
+    out = out.replace(/(^|\s)_(.*?)_(?=\s|$)/g, "$1$2");
+    out = out.replace(/^#{1,6}\s+/gm, "");
+    out = out.replace(/^\s*[-*+]\s+/gm, "• ");
+    out = out.replace(/^\s*>\s?/gm, "");
+    out = out.replace(/^\s*\|?[-: ]+\|[-: |]+\|?\s*$/gm, "");
+    out = out.replace(/\|/g, "  ");
+    return out.trim();
+}
+
+/* ---------- SAFE MARKDOWN RENDERING ---------- */
+function configureMarked() {
+    if (!window.marked) return false;
+    if (marked.use) {
+        marked.setOptions({
+            gfm: true,
+            breaks: true,
+            headerIds: false,
+            mangle: false
+        });
+    }
+    return true;
+}
+configureMarked();
+
+function renderAssistantHTML(text) {
+    const src = String(text ?? "");
+    if (window.marked && window.DOMPurify) {
+        try {
+            const raw = marked.parse(src);
+            return DOMPurify.sanitize(raw, {
+                ALLOWED_TAGS: [
+                    "p","br","hr","strong","em","b","i","u","s","del",
+                    "h1","h2","h3","h4","h5","h6",
+                    "ul","ol","li","blockquote","pre","code",
+                    "table","thead","tbody","tr","th","td",
+                    "a","span","div","sup","sub"
+                ],
+                ALLOWED_ATTR: ["href","title","target","rel","class"],
+                ALLOWED_URI_REGEXP: /^(https?:|mailto:|tel:)/i
+            });
+        } catch (e) {
+            console.warn("Markdown render failed:", e);
+        }
+    }
+    // Fallback: escaped text with line breaks
+    return esc(src).replace(/\n/g, "<br>");
+}
+
+function renderUserHTML(text) {
+    return esc(text).replace(/\n/g, "<br>");
+}
+
+/* ---------- INDEXEDDB ---------- */
+function openIDB() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open("NotifyAI_Vault_v2", 1);
+        req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains("chats")) {
+                const s = d.createObjectStore("chats", { keyPath: "id" });
+                s.createIndex("updatedAt", "updatedAt");
+            }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function idbStore(name, mode = "readonly") {
+    return dbIDB.transaction(name, mode).objectStore(name);
+}
+
+/* Persist the current conversation. Always safe to call. */
+async function persistChat(chatId, msgs, archivedFlag = false, titleOverride = null) {
+    if (!dbIDB || !msgs.length) return null;
+    let id = chatId || newId();
+    let existing = null;
+    try { existing = await getChatById(id); } catch {}
+    const title = titleOverride
+        || existing?.title
+        || (msgs.find(m => m.role === "user")?.content || "New conversation").slice(0, 60);
+    const record = {
+        id,
+        title,
+        messages: msgs.slice(-200),
+        archived: existing ? !!existing.archived : !!archivedFlag,
+        updatedAt: Date.now()
+    };
+    await new Promise((resolve, reject) => {
+        const tx = dbIDB.transaction("chats", "readwrite");
+        tx.objectStore("chats").put(record);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+    });
+    currentChatId = id;
+    try { localStorage.setItem(LS_KEYS.lastChatId, id); } catch {}
+    refreshSidebarRecent();
+    return record;
+}
+
+async function saveCurrentChat() {
+    return persistChat(currentChatId, history);
+}
+
+async function getAllChats() {
+    if (!dbIDB) return [];
+    return new Promise(resolve => {
+        const req = idbStore("chats").getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+        req.onerror = () => resolve([]);
+    });
+}
+
+async function getChatById(id) {
+    if (!dbIDB) return null;
+    return new Promise(resolve => {
+        const req = idbStore("chats").get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+    });
+}
+
+async function deleteChat(id) {
+    if (!dbIDB) return;
+    await new Promise(resolve => {
+        const tx = dbIDB.transaction("chats", "readwrite");
+        tx.objectStore("chats").delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+    });
+}
+
+async function toggleArchive(id) {
+    const record = await getChatById(id);
+    if (!record) return;
+    record.archived = !record.archived;
+    record.updatedAt = Date.now();
+    await new Promise(resolve => {
+        const tx = dbIDB.transaction("chats", "readwrite");
+        tx.objectStore("chats").put(record);
+        tx.oncomplete = resolve;
+    });
+}
+
+async function renameChat(id) {
+    const record = await getChatById(id);
+    if (!record) return;
+    const newTitle = prompt("Rename conversation:", record.title);
+    if (newTitle && newTitle.trim()) {
+        record.title = newTitle.trim().slice(0, 60);
+        record.updatedAt = Date.now();
+        await new Promise(resolve => {
+            const tx = dbIDB.transaction("chats", "readwrite");
+            tx.objectStore("chats").put(record);
+            tx.oncomplete = resolve;
+        });
+        refreshSidebarRecent();
+        renderHistory();
+    }
+}
+
+/* ---------- DEVICE MEMORY ---------- */
+function getMemory() {
+    try { return JSON.parse(localStorage.getItem(LS_KEYS.memory) || "[]"); }
+    catch { return []; }
+}
+function saveMemoryList(items) {
+    localStorage.setItem(LS_KEYS.memory, JSON.stringify(items));
+    renderMemoryList();
+    renderSidebarMemory();
+}
+function personalContext() {
+    return getMemory().map(m => m.text).join("\n\n").slice(0, 12000);
+}
+
+/* ---------- FILE EXTRACTION ---------- */
+async function extractFile(file) {
+    if (file.size > MAX_FILE_BYTES) {
+        throw new Error("File too large (max 15 MB).");
+    }
+    const ext = file.name.split(".").pop().toLowerCase();
+    let text = "";
+
+    if (["txt", "md", "csv", "json"].includes(ext)) {
+        text = await file.text();
+    } else if (ext === "pdf") {
+        if (!window.pdfjsLib) throw new Error("PDF reader could not load.");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map(x => x.str).join(" ") + "\n";
+        }
+    } else if (ext === "docx") {
+        if (!window.mammoth) throw new Error("DOCX reader could not load.");
+        const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        text = result.value;
+    } else {
+        throw new Error("Unsupported file type. Use TXT, MD, CSV, JSON, PDF or DOCX.");
+    }
+
+    const chars = text.length;
+    return {
+        id: newId(),
+        name: file.name,
+        content: text,
+        chars,
+        size: file.size,
+        truncated: chars > MAX_DOC_CHARS,
+        autoGenerated: false
+    };
+}
+
+/* ---------- ATTACHMENT RENDERING ---------- */
+function renderAttachments() {
+    const el = $("attachments");
+    el.innerHTML = "";
+    documents.forEach(doc => {
+        const chip = document.createElement("div");
+        chip.className = "attach-chip";
+        const sizeInfo = doc.size ? ` · ${(doc.size / 1024).toFixed(1)} KB` : ` · ${doc.chars} chars`;
+        chip.innerHTML = `
+            <i class="ph ph-file-text"></i>
+            <span class="attach-name" title="${esc(doc.name)}">${esc(doc.name)}${sizeInfo}${doc.truncated ? " (first 30k read)" : ""}</span>
+            <button type="button" data-preview="${esc(doc.id)}" title="Preview">
+                <i class="ph ph-eye"></i>
+            </button>
+            <button type="button" data-download="${esc(doc.id)}" title="Download">
+                <i class="ph ph-download-simple"></i>
+            </button>
+            <button type="button" data-remove="${esc(doc.id)}" title="Remove">
+                <i class="ph ph-x"></i>
+            </button>
+        `;
+        el.appendChild(chip);
+    });
+    el.querySelectorAll("[data-preview]").forEach(b => b.onclick = () => previewDocument(b.dataset.preview));
+    el.querySelectorAll("[data-download]").forEach(b => b.onclick = () => downloadDocument(b.dataset.download));
+    el.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => removeDocument(b.dataset.remove));
+    renderRecentDocs();
+}
+
+function previewDocument(id) {
+    const doc = documents.find(d => d.id === id);
+    if (!doc) return;
+    $("docModalTitle").textContent = doc.name;
+    $("docModalMeta").textContent =
+        doc.chars + " characters" +
+        (doc.size ? " · " + (doc.size / 1024).toFixed(1) + " KB" : "") +
+        (doc.truncated ? " · Only the first 30,000 characters are sent to the AI" : "");
+    $("docModalContent").value = doc.content.slice(0, 200000);
+    $("docDownloadBtn").onclick = () => {
+        downloadTextFile(doc.name.replace(/\.[^.]+$/, "") + ".txt", doc.content);
+    };
+    openModal("docModal");
+}
+
+function downloadDocument(id) {
+    const doc = documents.find(d => d.id === id);
+    if (!doc) return;
+    downloadTextFile(doc.name.replace(/\.[^.]+$/, "") + ".txt", doc.content);
+}
+
+function downloadTextFile(filename, content) {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function removeDocument(id) {
+    const doc = documents.find(d => d.id === id);
+    if (!doc) return;
+    if (doc.autoGenerated) {
+        if (!confirm("Remove the prepared TXT document? You can still download it from the preview first if needed.")) return;
+    }
+    documents = documents.filter(d => d.id !== id);
+    renderAttachments();
+    updateSendState();
+}
+
+function renderRecentDocs() {
+    const el = $("recentDocs");
+    if (!documents.length) {
+        el.innerHTML = `<div class="rb-empty">No documents attached yet in this session.</div>`;
+        return;
+    }
+    el.innerHTML = documents.map(d => `
+        <div class="rb-list-item" data-doc="${esc(d.id)}">
+            <span title="${esc(d.name)}">${esc(d.name)}</span>
+            <button data-preview="${esc(d.id)}" title="Preview"><i class="ph ph-eye"></i></button>
+        </div>
+    `).join("");
+    el.querySelectorAll("[data-preview]").forEach(b => b.onclick = (e) => {
+        e.stopPropagation();
+        previewDocument(b.dataset.preview);
+    });
+}
+
+/* ---------- MEMORY RENDERING ---------- */
+function renderMemoryList() {
+    const el = $("memoryList");
+    const items = getMemory();
+    if (!items.length) { el.innerHTML = ""; return; }
+    el.innerHTML = items.map(m => `
+        <div class="memory-item">
+            <div class="text">${esc(m.text)}<small>${formatDateTime(m.createdAt)}</small></div>
+            <div class="actions">
+                <button class="btn" data-edit="${esc(m.id)}">Edit</button>
+                <button class="btn danger" data-del="${esc(m.id)}">Delete</button>
+            </div>
+        </div>
+    `).join("");
+    el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+        const items = getMemory();
+        const item = items.find(x => x.id === b.dataset.edit);
+        if (!item) return;
+        const updated = prompt("Edit memory:", item.text);
+        if (updated === null) return;
+        const trimmed = updated.trim();
+        if (!trimmed) { toast("Empty memory not saved"); return; }
+        item.text = trimmed;
+        item.updatedAt = Date.now();
+        saveMemoryList(items);
+        toast("Memory updated");
+    });
+    el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+        if (!confirm("Delete this memory?")) return;
+        const items = getMemory().filter(m => m.id !== b.dataset.del);
+        saveMemoryList(items);
+        toast("Memory deleted");
+    });
+}
+
+function renderSidebarMemory() {
+    const el = $("recentMemory");
+    const items = getMemory().slice(0, 4);
+    if (!items.length) {
+        el.innerHTML = `<div class="rb-empty">No memories saved on this device.</div>`;
+        return;
+    }
+    el.innerHTML = items.map(m => `
+        <div class="rb-list-item" title="${esc(m.text)}">
+            <span>${esc(m.text.slice(0, 80))}</span>
+        </div>
+    `).join("");
+}
+
+/* ---------- SIDEBAR RECENT ---------- */
+async function refreshSidebarRecent() {
+    const el = $("sbRecent");
+    const chats = await getAllChats();
+    const visible = chats.filter(c => !c.archived);
+    if (!visible.length) {
+        el.innerHTML = `<div class="sb-recent-empty">No conversations yet.</div>`;
+        return;
+    }
+    el.innerHTML = visible.slice(0, 15).map(c => `
+        <div class="sb-recent-item ${c.id === currentChatId ? 'active' : ''}" data-open="${esc(c.id)}">
+            <span>${esc(c.title)}</span>
+            <span class="sb-recent-time">${formatDateTime(c.updatedAt)}</span>
+        </div>
+    `).join("");
+    el.querySelectorAll("[data-open]").forEach(b => b.onclick = () => loadChat(b.dataset.open));
+}
+
+/* ---------- MESSAGE RENDERING ---------- */
+function addMessage(text, role, opts = {}) {
+    const list = $("messagesList");
+    const row = document.createElement("div");
+    row.className = "msg-row " + (role === "user" ? "user" : "ai");
+
+    const block = document.createElement("div");
+    block.className = "msg-block";
+
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    if (role === "user") {
+        bubble.innerHTML = renderUserHTML(text);
+    } else {
+        bubble.innerHTML = renderAssistantHTML(text);
+    }
+    block.appendChild(bubble);
+
+    if (role === "assistant") {
+        const tools = document.createElement("div");
+        tools.className = "msg-tools";
+        tools.innerHTML = `
+            <button class="mini-btn" data-action="copy"><i class="ph ph-copy"></i> Copy</button>
+            <button class="mini-btn" data-action="regen"><i class="ph ph-arrow-clockwise"></i> Regenerate</button>
+            <button class="mini-btn" data-action="up"><i class="ph ph-thumbs-up"></i></button>
+            <button class="mini-btn" data-action="down"><i class="ph ph-thumbs-down"></i></button>
+            <button class="mini-btn" data-action="memory"><i class="ph ph-brain"></i> Save to memory</button>
+            <button class="mini-btn" data-action="download"><i class="ph ph-download-simple"></i> Download</button>
+        `;
+        block.appendChild(tools);
+
+        tools.querySelector('[data-action="copy"]').onclick = async (e) => {
+            try {
+                await navigator.clipboard.writeText(toPlainText(text));
+                e.target.innerHTML = '<i class="ph ph-check"></i> Copied';
+                setTimeout(() => e.target.innerHTML = '<i class="ph ph-copy"></i> Copy', 1400);
+            } catch {
+                toast("Copy failed");
+            }
+        };
+        tools.querySelector('[data-action="regen"]').onclick = () => regenerateLast();
+        tools.querySelector('[data-action="up"]').onclick = (e) => voteMessage(text, "up", e);
+        tools.querySelector('[data-action="down"]').onclick = (e) => voteMessage(text, "down", e);
+        tools.querySelector('[data-action="memory"]').onclick = () => {
+            const items = getMemory();
+            items.push({ id: newId(), text: toPlainText(text).slice(0, 3000), createdAt: Date.now() });
+            saveMemoryList(items);
+            toast("Saved to device memory");
+        };
+        tools.querySelector('[data-action="download"]').onclick = () => {
+            downloadTextFile("notify-ai-response-" + Date.now() + ".txt", toPlainText(text));
+        };
+
+        if (opts.sources && opts.sources.length) {
+            const src = document.createElement("div");
+            src.className = "msg-sources";
+            const items = opts.sources.slice(0, 8).map(s => {
+                const title = s.title || s.name || s.key || "Source";
+                const href = s.url || s.source || "";
+                const domain = s.domain || (href ? safeDomain(href) : "");
+                if (href) {
+                    return `<span class="source-item"><i class="ph ph-link"></i> <a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>${domain ? " · " + esc(domain) : ""}</span>`;
+                }
+                return `<span class="source-item"><i class="ph ph-link"></i> ${esc(title)}</span>`;
+            }).join("");
+            src.innerHTML = items;
+            block.appendChild(src);
+        }
+    }
+
+    row.appendChild(block);
+    list.appendChild(row);
+
+    $("welcome").style.display = "none";
+    $("messagesWrap").scrollTop = $("messagesWrap").scrollHeight;
+}
+
+function safeDomain(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); }
+    catch { return ""; }
+}
+
+function voteMessage(text, dir, evt) {
+    const key = LS_KEYS.feedback;
+    let fb = {};
+    try { fb = JSON.parse(localStorage.getItem(key) || "{}"); } catch {}
+    fb[text.slice(0, 60)] = dir;
+    localStorage.setItem(key, JSON.stringify(fb));
+    const wrap = evt.target.closest(".msg-tools");
+    if (wrap) {
+        wrap.querySelectorAll('[data-action="up"], [data-action="down"]').forEach(b => b.classList.remove("voted"));
+    }
+    evt.target.classList.add("voted");
+    toast(dir === "up" ? "Feedback recorded" : "Feedback recorded");
+}
+
+/* ---------- PROGRESS INDICATOR (honest stages) ---------- */
+const PROGRESS_STAGES = [
+    "Understanding question",
+    "Retrieving information",
+    "Analysing",
+    "Preparing response",
+    "Finalising"
+];
+
+function startProgress() {
+    const box = $("progressBox");
+    box.classList.add("show");
+    $("progressFill").style.width = "8%";
+    $("progressStage").textContent = PROGRESS_STAGES[0];
+    $("progressLabel").innerHTML = '<i class="ph ph-spinner-gap"></i> Working…';
+
+    clearInterval(progressTimer);
+    clearInterval(progressStageTimer);
+
+    let stageIndex = 0;
+    progressStageTimer = setInterval(() => {
+        stageIndex = Math.min(PROGRESS_STAGES.length - 1, stageIndex + 1);
+        $("progressStage").textContent = PROGRESS_STAGES[stageIndex];
+    }, 1200);
+
+    progressTimer = setInterval(() => {
+        const currentWidth = parseFloat($("progressFill").style.width) || 8;
+        const next = Math.min(92, currentWidth + 4);
+        $("progressFill").style.width = next + "%";
+    }, 500);
+}
+
+function finishProgress(success = true) {
+    clearInterval(progressTimer);
+    clearInterval(progressStageTimer);
+    progressTimer = null;
+    progressStageTimer = null;
+    $("progressFill").style.width = "100%";
+    $("progressStage").textContent = success ? "Done" : "Stopped";
+    $("progressLabel").innerHTML = success
+        ? '<i class="ph ph-check-circle"></i> Response ready'
+        : '<i class="ph ph-x-circle"></i> Stopped';
+    setTimeout(() => $("progressBox").classList.remove("show"), 900);
+}
+
+/* ---------- API REQUEST ---------- */
+async function askAI(message, docs, signal) {
+    const headers = { "Content-Type": "application/json" };
+    if (currentUser) {
+        try { headers["Authorization"] = "Bearer " + await currentUser.getIdToken(); }
+        catch (e) { console.warn("Token fetch failed:", e); }
+    }
+
+    const payload = {
+        action: "chat",
+        message,
+        history: history.slice(-MAX_HISTORY_SENT - 1, -1),
+        documents: docs.map(d => ({ name: d.name, content: d.content.slice(0, MAX_DOC_CHARS) })),
+        personalContext: personalContext()
+    };
+
+    const response = await fetch(ENDPOINT, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+        signal
+    });
+
+    const raw = await response.text();
+    let data;
+    try { data = raw ? JSON.parse(raw) : {}; }
+    catch { throw new Error("Server returned invalid JSON. Check that Netlify functions are deployed."); }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || data.error || "Notify AI could not complete the request.");
+    }
+
+    const answer = data.answer || data.response || data.message || "";
+    if (!answer) throw new Error("Notify AI returned an empty answer.");
+    return { answer, sources: data.sources || [] };
+}
+
+/* ---------- SUBMIT HANDLER (FIX: save before request, safe stop) ---------- */
+async function handleSubmit(e) {
+    if (e) e.preventDefault();
+    if (isSending || pendingCompile) return;
+
+    const message = $("prompt").value.trim();
+    if (!message && !documents.length) return;
+    if (message.length > MAX_PROMPT) {
+        toast("Message too long. Paste large text as a document instead.");
+        return;
+    }
+
+    /* Guard against concurrent submissions */
+    if (currentRequestId) return;
+
+    isSending = true;
+    currentRequestId = newId();
+    updateSendState();
+
+    const displayPrompt = message || "Please analyse the attached document(s).";
+    const userMsg = { role: "user", content: displayPrompt, createdAt: Date.now() };
+
+    /* 1. Save user message immediately (fixes failed-save bug) */
+    addMessage(displayPrompt, "user");
+    history.push(userMsg);
+    try { await saveCurrentChat(); } catch (err) { console.warn("Save failed:", err); }
+
+    $("prompt").value = "";
+    $("prompt").style.height = "auto";
+    updateCounter();
+
+    /* Take a copy of attachments for this request */
+    const docsForRequest = [...documents];
+    documents = [];
+    renderAttachments();
+
+    startProgress();
+    $("composerStatus").textContent = "Notify AI is working…";
+
+    abortController = new AbortController();
+    const requestIdAtStart = currentRequestId;
+
+    let assistantText = "";
+    let assistantSources = [];
+    let stopped = false;
+
+    try {
+        const result = await askAI(displayPrompt, docsForRequest, abortController.signal);
+        assistantText = result.answer;
+        assistantSources = result.sources;
+    } catch (err) {
+        if (err.name === "AbortError") {
+            stopped = true;
+            assistantText = "Generation stopped before completion.";
+        } else {
+            assistantText = "I could not complete that request.\n\n" + err.message;
+        }
+    }
+
+    /* Ignore if request was superseded (shouldn't happen, but safe) */
+    if (currentRequestId !== requestIdAtStart) {
+        return;
+    }
+
+    /* 2. Save assistant message (or error/stop message) */
+    const assistantMsg = { role: "assistant", content: assistantText, createdAt: Date.now() };
+    addMessage(assistantText, "assistant", { sourceCount: assistantSources.length, sources: assistantSources });
+    history.push(assistantMsg);
+    try { await saveCurrentChat(); } catch (err) { console.warn("Save failed:", err); }
+
+    finishProgress(!stopped);
+
+    if (stopped) {
+        $("composerStatus").textContent = "Generation stopped";
+        toast("Generation stopped");
+    } else if (assistantText.startsWith("I could not complete")) {
+        $("composerStatus").textContent = "There was a problem with the request";
+    } else {
+        $("composerStatus").textContent = "Response ready · saved on this device";
+    }
+
+    isSending = false;
+    abortController = null;
+    currentRequestId = null;
+    updateSendState();
+    $("prompt").focus();
+}
+
+/* ---------- STOP GENERATION (FIX: always clickable during generation) ---------- */
+$("sendBtn").addEventListener("click", (e) => {
+    if (isSending && abortController) {
+        e.preventDefault();
+        abortController.abort();
+        return;
+    }
+});
+
+/* ---------- REGENERATE (FIX: no duplicate user message) ---------- */
+async function regenerateLast() {
+    if (isSending) { toast("Please wait for the current response."); return; }
+    if (currentRequestId) return;
+
+    /* Find index of last assistant message */
+    let lastAssistantIdx = -1;
+    for (let i = history.length - 1; i >= 0; i--) {
+        if (history[i].role === "assistant") { lastAssistantIdx = i; break; }
+    }
+    if (lastAssistantIdx === -1) { toast("Nothing to regenerate"); return; }
+    if (lastAssistantIdx === 0) { toast("No prior user question"); return; }
+
+    const lastUserMsg = history[lastAssistantIdx - 1];
+    if (!lastUserMsg || lastUserMsg.role !== "user") {
+        toast("No prior user question");
+        return;
+    }
+
+    /* Remove last assistant message from history and DOM */
+    history.splice(lastAssistantIdx, 1);
+    const list = $("messagesList");
+    const rows = list.querySelectorAll(".msg-row.ai");
+    if (rows.length) rows[rows.length - 1].remove();
+
+    /* Save before requesting replacement */
+    try { await saveCurrentChat(); } catch {}
+
+    isSending = true;
+    currentRequestId = newId();
+    updateSendState();
+
+    startProgress();
+    $("composerStatus").textContent = "Regenerating response…";
+
+    abortController = new AbortController();
+    const requestIdAtStart = currentRequestId;
+
+    let assistantText = "";
+    let assistantSources = [];
+    let stopped = false;
+
+    try {
+        const result = await askAI(lastUserMsg.content, [], abortController.signal);
+        assistantText = result.answer;
+        assistantSources = result.sources;
+    } catch (err) {
+        if (err.name === "AbortError") {
+            stopped = true;
+            assistantText = "Generation stopped before completion.";
+        } else {
+            assistantText = "I could not regenerate that response.\n\n" + err.message;
+        }
+    }
+
+    if (currentRequestId !== requestIdAtStart) return;
+
+    const assistantMsg = { role: "assistant", content: assistantText, createdAt: Date.now() };
+    addMessage(assistantText, "assistant", { sourceCount: assistantSources.length, sources: assistantSources });
+    history.push(assistantMsg);
+    try { await saveCurrentChat(); } catch (err) { console.warn("Save failed:", err); }
+
+    finishProgress(!stopped);
+
+    isSending = false;
+    abortController = null;
+    currentRequestId = null;
+    updateSendState();
+    $("prompt").focus();
+}
+
+/* ---------- LARGE PASTE -> TXT (FIX: persistent attachment) ---------- */
+let compileTimer = null;
+let autoGeneratedDocId = null;
+
+$("prompt").addEventListener("input", () => {
+    $("prompt").style.height = "auto";
+    $("prompt").style.height = Math.min($("prompt").scrollHeight, 160) + "px";
+    updateCounter();
+
+    const value = $("prompt").value;
+    const existingAuto = autoGeneratedDocId
+        ? documents.find(d => d.id === autoGeneratedDocId)
+        : null;
+
+    /* If we already have an auto-generated TXT, keep it and just check whether to enable send */
+    if (existingAuto) {
+        pendingCompile = false;
+        updateSendState();
+        return;
+    }
+
+    /* Only auto-compile if no auto-generated TXT exists yet AND threshold is reached */
+    clearTimeout(compileTimer);
+    if (value.length >= LARGE_PASTE_THRESHOLD) {
+        pendingCompile = true;
+        updateSendState();
+        compileTimer = setTimeout(compileLargePaste, 350);
+    } else {
+        pendingCompile = false;
+        updateSendState();
+    }
+});
+
+async function compileLargePaste() {
+    const value = $("prompt").value;
+    if (value.length < LARGE_PASTE_THRESHOLD) { pendingCompile = false; updateSendState(); return; }
+
+    pendingCompile = true;
+    updateSendState();
+    $("composerStatus").textContent = "Preparing large text as TXT document…";
+
+    await new Promise(r => requestAnimationFrame(r));
+
+    try {
+        const fileName = "notify-ai-pasted-text-" + new Date().toISOString().replace(/[:.]/g, "-") + ".txt";
+        const newDoc = {
+            id: newId(),
+            name: fileName,
+            content: value,
+            chars: value.length,
+            size: value.length,
+            truncated: value.length > MAX_DOC_CHARS,
+            autoGenerated: true
+        };
+        autoGeneratedDocId = newDoc.id;
+        documents.push(newDoc);
+        renderAttachments();
+
+        $("prompt").value = "Please analyse the attached TXT document.";
+        $("prompt").style.height = "auto";
+        pendingCompile = false;
+
+        if (value.length > MAX_DOC_CHARS) {
+            $("composerStatus").textContent = "TXT ready. Complete text is downloadable; AI reads first 30,000 characters.";
+        } else {
+            $("composerStatus").textContent = "TXT file ready. You may now send.";
+        }
+        updateCounter();
+        updateSendState();
+    } catch (err) {
+        /* Preserve original content on failure */
+        pendingCompile = false;
+        $("composerStatus").textContent = "Could not prepare TXT. Your text is preserved — try again.";
+        toast("TXT preparation failed: " + err.message);
+        updateSendState();
+    }
+}
+
+function updateCounter() {
+    const len = $("prompt").value.length;
+    const el = $("charCounter");
+    el.textContent = len + " chars";
+    el.classList.toggle("warn", len >= LARGE_PASTE_THRESHOLD);
+}
+
+/* FIX: Stop button must remain clickable during generation. */
+function updateSendState() {
+    const sendBtn = $("sendBtn");
+    const hasContent = $("prompt").value.trim().length > 0 || documents.length > 0;
+
+    if (isSending) {
+        /* Stop button: enabled, clickable, red */
+        sendBtn.disabled = false;
+        sendBtn.classList.add("stop");
+        sendBtn.innerHTML = '<i class="ph ph-stop"></i>';
+        sendBtn.title = "Stop generation";
+    } else {
+        sendBtn.classList.remove("stop");
+        sendBtn.innerHTML = '<i class="ph ph-paper-plane-right"></i>';
+        sendBtn.title = "Send";
+        sendBtn.disabled = pendingCompile || !hasContent;
+    }
+}
+
+/* ---------- FILE UPLOAD ---------- */
+$("uploadBtn").onclick = () => $("fileInput").click();
+$("fileInput").addEventListener("change", async (e) => {
+    const files = [...e.target.files];
+    if (documents.length + files.length > MAX_DOCS) {
+        toast("Max " + MAX_DOCS + " documents per request.");
+        e.target.value = "";
+        return;
+    }
+    for (const file of files) {
+        try {
+            $("composerStatus").textContent = "Reading " + file.name + "…";
+            const doc = await extractFile(file);
+            documents.push(doc);
+        } catch (err) {
+            toast(file.name + ": " + err.message);
+        }
+    }
+    renderAttachments();
+    updateSendState();
+    $("composerStatus").textContent = documents.length
+        ? "Document(s) ready. They will be sent with your next question."
+        : "Ready";
+    e.target.value = "";
+});
+
+/* ---------- KEYBOARD ---------- */
+$("prompt").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!pendingCompile && !isSending) $("chatForm").requestSubmit();
+    }
+});
+
+document.addEventListener("keydown", (e) => {
+    /* Escape closes open modals / sidebars */
+    if (e.key === "Escape") {
+        document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+        closeMobileSidebars();
+    }
+    /* Ctrl/Cmd + K opens conversation search */
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        historyMode = "active";
+        $("historyModalTitle").textContent = "Conversations";
+        openModal("historyModal");
+        renderHistory();
+        setTimeout(() => $("historySearch").focus(), 50);
+    }
+});
+
+/* ---------- NEW CHAT ---------- */
+async function startNewChat() {
+    if (isSending) { toast("Wait for the current response."); return; }
+    if (currentRequestId) return;
+    await saveCurrentChat();
+    history = [];
+    currentChatId = null;
+    autoGeneratedDocId = null;
+    $("messagesList").innerHTML = "";
+    $("welcome").style.display = "flex";
+    $("chatTitle").textContent = "Notify AI";
+    $("chatTitleSub").textContent = "Everything in one app";
+    documents = [];
+    renderAttachments();
+    $("prompt").value = "";
+    $("prompt").style.height = "auto";
+    updateCounter();
+    updateSendState();
+    $("composerStatus").textContent = "New conversation started";
+    refreshSidebarRecent();
+}
+
+$("newChatBtn").onclick = startNewChat;
+$("newChatTopBtn").onclick = startNewChat;
+
+/* ---------- LOAD CHAT ---------- */
+async function loadChat(id) {
+    if (isSending) { toast("Wait for the current response."); return; }
+    const seq = ++loadSequence;
+    const record = await getChatById(id);
+    if (!record) return;
+    if (seq !== loadSequence) return; // a newer load started
+
+    currentChatId = record.id;
+    history = record.messages || [];
+    autoGeneratedDocId = null;
+
+    /* Detach any pending attachments so they don't bleed into the opened chat */
+    documents = [];
+    pendingCompile = false;
+    abortController = null;
+    currentRequestId = null;
+
+    $("messagesList").innerHTML = "";
+    $("welcome").style.display = "none";
+    history.forEach(m => addMessage(m.content, m.role, { save: false, sourceCount: 0 }));
+    $("chatTitle").textContent = record.title;
+    $("chatTitleSub").textContent = "Saved conversation";
+    $("messagesWrap").scrollTop = $("messagesWrap").scrollHeight;
+    closeMobileSidebars();
+    refreshSidebarRecent();
+    updateSendState();
+    toast("Conversation restored");
+}
+
+/* ---------- HISTORY (FIX: separate active vs archived) ---------- */
+async function renderHistory() {
+    const list = $("historyList");
+    const term = ($("historySearch").value || "").toLowerCase().trim();
+    const chats = await getAllChats();
+    let filtered = chats.filter(c => historyMode === "archived" ? !!c.archived : !c.archived);
+
+    if (term) {
+        filtered = filtered.filter(c =>
+            (c.title || "").toLowerCase().includes(term) ||
+            (c.messages || []).some(m => (m.content || "").toLowerCase().includes(term))
+        );
+    }
+
+    if (!filtered.length) {
+        const msg = historyMode === "archived"
+            ? "No archived conversations."
+            : "No conversations found.";
+        list.innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted); font-size:12px;">${msg}</div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(c => `
+        <div class="history-item">
+            <div class="text">
+                ${esc(c.title)}
+                <small>${formatDateTime(c.updatedAt)} · ${(c.messages || []).length} messages${c.archived ? " · archived" : ""}</small>
+            </div>
+            <div class="actions">
+                <button class="btn" data-open="${esc(c.id)}">Open</button>
+                <button class="btn" data-rename="${esc(c.id)}">Rename</button>
+                <button class="btn" data-archive="${esc(c.id)}">${c.archived ? "Restore" : "Archive"}</button>
+                <button class="btn" data-export="${esc(c.id)}">Export</button>
+                <button class="btn danger" data-delete="${esc(c.id)}">Delete</button>
+            </div>
+        </div>
+    `).join("");
+
+    list.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { closeModal("historyModal"); loadChat(b.dataset.open); });
+    list.querySelectorAll("[data-rename]").forEach(b => b.onclick = () => renameChat(b.dataset.rename).then(renderHistory));
+    list.querySelectorAll("[data-archive]").forEach(b => b.onclick = async () => {
+        await toggleArchive(b.dataset.archive);
+        renderHistory();
+        refreshSidebarRecent();
+        toast(historyMode === "archived" ? "Restored to active chats" : "Archived");
+    });
+    list.querySelectorAll("[data-export]").forEach(b => b.onclick = () => exportChat(b.dataset.export));
+    list.querySelectorAll("[data-delete]").forEach(b => b.onclick = async () => {
+        if (!confirm("Delete this conversation permanently?")) return;
+        await deleteChat(b.dataset.delete);
+        if (b.dataset.delete === currentChatId) {
+            currentChatId = null;
+            history = [];
+            $("messagesList").innerHTML = "";
+            $("welcome").style.display = "flex";
+        }
+        renderHistory();
+        refreshSidebarRecent();
+        toast("Deleted");
+    });
+}
+
+async function exportChat(id) {
+    const chat = await getChatById(id);
+    if (!chat) return;
+    const text = (chat.messages || []).map(m =>
+        (m.role === "user" ? "You: " : "Notify AI: ") + toPlainText(m.content)
+    ).join("\n\n----------------\n\n");
+    downloadTextFile((chat.title || "conversation").replace(/[^\w\d-]+/g, "_") + ".txt", text);
+}
+
+/* ---------- SYNC ---------- */
+async function doSync() {
+    if (!currentUser) { toast("Sign in to synchronise."); return; }
+    if (!confirm("Synchronise approved public NotifyUs documents to Notify AI? Only approved public documents will be indexed.")) return;
+    try {
+        $("composerStatus").textContent = "Synchronising…";
+        const token = await currentUser.getIdToken();
+        const res = await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({ action: "sync" })
+        });
+        const data = await res.json();
+        if (!res.ok || data.success === false) throw new Error(data.message || "Sync failed.");
+        const s = data.summary || {};
+        toast(`Sync complete: ${s.uploaded || 0} uploaded, ${s.skipped || 0} skipped, ${s.failed || 0} failed.`);
+        $("composerStatus").textContent = "Sync complete";
+    } catch (err) {
+        toast("Sync failed: " + err.message);
+        $("composerStatus").textContent = "Sync failed: " + err.message;
+    }
+}
+
+/* ---------- MODAL HELPERS ---------- */
+function openModal(id) { $(id).classList.add("open"); }
+function closeModal(id) { $(id).classList.remove("open"); }
+document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+});
+
+/* ---------- SIDEBAR TOGGLES ---------- */
+function openLeftSidebarMobile() {
+    $("leftSidebar").classList.remove("collapsed");
+    $("mobileOverlay").classList.add("show");
+}
+function closeMobileSidebars() {
+    $("leftSidebar").classList.add("collapsed");
+    $("rightSidebar").classList.add("collapsed");
+    $("mobileOverlay").classList.remove("show");
+}
+$("toggleLeftBtn").onclick = openLeftSidebarMobile;
+$("mobileOverlay").onclick = closeMobileSidebars;
+$("toggleRightBtn").onclick = () => {
+    $("rightSidebar").classList.toggle("collapsed");
+    localStorage.setItem(LS_KEYS.sidebarRight, $("rightSidebar").classList.contains("collapsed") ? "0" : "1");
+};
+
+/* ---------- NAVIGATION (FIX: separate archive mode) ---------- */
+function setActiveNav(id) {
+    document.querySelectorAll(".sb-nav-item").forEach(b => b.classList.remove("active"));
+    $(id).classList.add("active");
+}
+
+$("navChats").onclick = () => {
+    setActiveNav("navChats");
+    historyMode = "active";
+    $("historyModalTitle").textContent = "Conversations";
+    openModal("historyModal");
+    renderHistory();
+};
+$("navArchived").onclick = () => {
+    setActiveNav("navArchived");
+    historyMode = "archived";
+    $("historyModalTitle").textContent = "Archived conversations";
+    openModal("historyModal");
+    renderHistory();
+};
+$("navDocuments").onclick = () => {
+    setActiveNav("navDocuments");
+    toast("Session documents: " + documents.length + " attached. Upload more via the + button.");
+};
+$("navMemory").onclick = () => { setActiveNav("navMemory"); openModal("memoryModal"); };
+$("navSync").onclick = () => { setActiveNav("navSync"); doSync(); };
+$("navSettings").onclick = () => { setActiveNav("navSettings"); openModal("settingsModal"); };
+
+/* ---------- TOOLS ---------- */
+$("toolUpload").onclick = () => $("fileInput").click();
+$("toolCreateFile").onclick = () => {
+    const name = prompt("File name (e.g. notes.txt):", "notes.txt");
+    if (!name) return;
+    const content = prompt("File content:", "");
+    if (content === null) return;
+    documents.push({
+        id: newId(),
+        name,
+        content,
+        chars: content.length,
+        size: content.length,
+        truncated: false,
+        autoGenerated: false
+    });
+    renderAttachments();
+    updateSendState();
+    toast("File added to attachments");
+};
+$("toolAnalyse").onclick = () => {
+    if (!documents.length) { toast("Attach a document to analyse first."); return; }
+    $("prompt").value = "Please analyse the attached data and identify key findings, patterns and recommendations.";
+    $("prompt").focus();
+    updateCounter();
+    updateSendState();
+};
+$("toolSearchNotify").onclick = () => {
+    $("prompt").value = "Search NotifyUs information about: ";
+    $("prompt").focus();
+    updateCounter();
+    updateSendState();
+};
+$("toolUseMemory").onclick = () => {
+    if (!getMemory().length) { toast("No memories saved. Add one first."); return; }
+    $("prompt").value = "Use my saved device memories and personal context to answer: ";
+    $("prompt").focus();
+    updateCounter();
+    updateSendState();
+};
+$("toolSync").onclick = doSync;
+
+document.querySelectorAll(".suggestion").forEach(b => b.onclick = () => {
+    $("prompt").value = b.dataset.prompt || "";
+    $("prompt").focus();
+    updateCounter();
+    updateSendState();
+});
+
+/* ---------- MEMORY MODAL ---------- */
+$("memoryBtn").onclick = () => openModal("memoryModal");
+$("saveMemoryBtn").onclick = () => {
+    const text = $("memoryInput").value.trim();
+    if (!text) return;
+    const items = getMemory();
+    items.push({ id: newId(), text, createdAt: Date.now() });
+    saveMemoryList(items);
+    $("memoryInput").value = "";
+    toast("Memory saved");
+};
+$("clearMemoryBtn").onclick = () => {
+    if (!confirm("Clear all device memories?")) return;
+    saveMemoryList([]);
+    toast("Device memory cleared");
+};
+
+/* ---------- SETTINGS ---------- */
+$("settingRightSidebar").onclick = () => {
+    $("rightSidebar").classList.toggle("collapsed");
+    localStorage.setItem(LS_KEYS.sidebarRight, $("rightSidebar").classList.contains("collapsed") ? "0" : "1");
+};
+$("settingClearAll").onclick = async () => {
+    if (!confirm("Delete every conversation saved on this device?")) return;
+    const chats = await getAllChats();
+    for (const c of chats) await deleteChat(c.id);
+    history = [];
+    currentChatId = null;
+    $("messagesList").innerHTML = "";
+    $("welcome").style.display = "flex";
+    refreshSidebarRecent();
+    toast("All conversations cleared");
+};
+
+/* ---------- AUTH ---------- */
+auth.onAuthStateChanged(async (user) => {
+    currentUser = user || null;
+    if (user) {
+        try {
+            const snap = await db.collection("users").doc(user.uid).get();
+            if (snap.exists) userProfile = snap.data();
+        } catch (e) {}
+        $("settingsUserInfo").textContent = "Signed in as " + (user.email || user.uid);
+    } else {
+        $("settingsUserInfo").textContent = "Not signed in. You can still chat locally.";
+    }
+});
+
+/* ---------- BOOT ---------- */
+(async function boot() {
+    try {
+        dbIDB = await openIDB();
+    } catch (err) {
+        console.warn("IndexedDB unavailable:", err);
+        $("composerStatus").textContent = "Local storage unavailable. Chats will not persist.";
+    }
+
+    if (localStorage.getItem(LS_KEYS.sidebarRight) === "0") {
+        $("rightSidebar").classList.add("collapsed");
+    }
+
+    if (window.innerWidth < 1100) $("rightSidebar").classList.add("collapsed");
+    if (window.innerWidth < 820) $("leftSidebar").classList.add("collapsed");
+
+    await refreshSidebarRecent();
+    renderMemoryList();
+    renderSidebarMemory();
+    updateSendState();
+    updateCounter();
+
+    const lastId = localStorage.getItem(LS_KEYS.lastChatId);
+    if (lastId) {
+        const rec = await getChatById(lastId);
+        if (rec && rec.messages && rec.messages.length) {
+            loadChat(lastId);
+        }
+    }
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth < 820) $("leftSidebar").classList.add("collapsed");
+        if (window.innerWidth < 1100) $("rightSidebar").classList.add("collapsed");
+    });
+})();
 </script>
 </body>
 </html>
