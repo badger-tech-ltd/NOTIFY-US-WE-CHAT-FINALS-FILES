@@ -1,1140 +1,128 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-
-  <title>Notify AI | Notify Us We Chat</title>
-  <meta name="description" content="Notify AI — your intelligent assistant on Notify Us We Chat.">
-
-  <link rel="icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-main: #ffffff;
-      --bg-surface: #f5f6f8;
-      --text-primary: #111111;
-      --text-secondary: #707070;
-      --border-color: #e6e6e6;
-      --black: #111111;
-      --white: #ffffff;
-      --blue: #2563eb;
-      --radius-md: 12px;
-      --radius-lg: 22px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg-main);
-      color: var(--text-primary);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    button, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    /* HEADER */
-
-    header {
-      width: 100%;
-      min-height: 68px;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--white);
-      border-bottom: 1px solid var(--border-color);
-      flex-shrink: 0;
-      z-index: 10;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border-color);
-      flex-shrink: 0;
-    }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-text h1 {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      white-space: nowrap;
-    }
-
-    .brand-text p {
-      color: var(--text-secondary);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-top: 3px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .header-btn {
-      height: 36px;
-      padding: 0 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      background: white;
-      color: var(--black);
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .header-btn:hover {
-      background: #f5f5f5;
-    }
-
-    /* MAIN */
-
-    main {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      max-width: 850px;
-      margin: 0 auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    /* WELCOME */
-
-    .welcome-screen {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      animation: fadeIn .4s ease;
-      padding: 20px;
-    }
-
-    .welcome-icon {
-      width: 68px;
-      height: 68px;
-      background: var(--black);
-      color: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 22px;
-    }
-
-    .welcome-icon svg {
-      width: 32px;
-      height: 32px;
-      fill: currentColor;
-    }
-
-    .welcome-screen h2 {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -1px;
-      margin-bottom: 10px;
-    }
-
-    .welcome-screen p {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.7;
-      max-width: 420px;
-    }
-
-    .welcome-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin-top: 24px;
-      max-width: 560px;
-    }
-
-    .suggestion {
-      padding: 10px 14px;
-      border: 1px solid var(--border-color);
-      background: white;
-      color: #333;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: .2s;
-    }
-
-    .suggestion:hover {
-      background: var(--bg-surface);
-      border-color: #bdbdbd;
-    }
-
-    /* CHAT AREA */
-
-    #chatBox {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 10px 3px 24px;
-      display: none;
-      flex-direction: column;
-      gap: 20px;
-      scroll-behavior: smooth;
-    }
-
-    #chatBox::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    #chatBox::-webkit-scrollbar-thumb {
-      background: #dddddd;
-      border-radius: 10px;
-    }
-
-    .message-row {
-      width: 100%;
-      display: flex;
-      animation: slideUp .25s ease;
-    }
-
-    .message-row.user {
-      justify-content: flex-end;
-    }
-
-    .message-row.ai {
-      justify-content: flex-start;
-    }
-
-    .message {
-      max-width: 86%;
-      padding: 14px 17px;
-      border-radius: var(--radius-lg);
-      font-size: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .user .message {
-      background: var(--black);
-      color: white;
-      border-bottom-right-radius: 5px;
-    }
-
-    .ai .message {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-bottom-left-radius: 5px;
-    }
-
-    .message-error {
-      border-color: #f1b7b7 !important;
-      background: #fff5f5 !important;
-      color: #9b2222 !important;
-    }
-
-    /* TYPING INDICATOR */
-
-    .typing-indicator {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 16px 19px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      width: fit-content;
-    }
-
-    .typing-indicator span {
-      width: 6px;
-      height: 6px;
-      background: #777;
-      border-radius: 50%;
-      animation: bounce 1.3s infinite ease-in-out;
-    }
-
-    .typing-indicator span:nth-child(2) {
-      animation-delay: .15s;
-    }
-
-    .typing-indicator span:nth-child(3) {
-      animation-delay: .3s;
-    }
-
-    /* STATUS */
-
-    #status {
-      display: none;
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-secondary);
-      padding: 5px;
-    }
-
-    /* COMPOSER */
-
-    .composer-wrapper {
-      flex-shrink: 0;
-      width: 100%;
-      padding: 12px 0 5px;
-      background: white;
-    }
-
-    .composer {
-      width: 100%;
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      padding: 8px;
-      border: 1px solid var(--border-color);
-      border-radius: 25px;
-      background: white;
-      box-shadow: 0 4px 20px rgba(0,0,0,.045);
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    .composer:focus-within {
-      border-color: #999;
-      box-shadow: 0 4px 22px rgba(0,0,0,.08);
-    }
-
-    #prompt {
-      flex: 1;
-      min-width: 0;
-      min-height: 44px;
-      max-height: 150px;
-      padding: 12px 14px;
-      resize: none;
-      outline: none;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    #prompt::placeholder {
-      color: #999;
-    }
-
-    #sendBtn {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border: none;
-      border-radius: 50%;
-      background: var(--black);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: .2s;
-    }
-
-    #sendBtn:hover:not(:disabled) {
-      transform: scale(1.05);
-      background: #333;
-    }
-
-    #sendBtn:disabled {
-      background: #c9c9c9;
-      cursor: not-allowed;
-    }
-
-    #sendBtn svg {
-      width: 19px;
-      height: 19px;
-      fill: currentColor;
-    }
-
-    .bottom-note {
-      text-align: center;
-      color: #999;
-      font-size: 10px;
-      margin-top: 12px;
-      line-height: 1.5;
-    }
-
-    /* ANIMATIONS */
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(9px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: scale(.5); }
-      40% { transform: scale(1); }
-    }
-
-    /* MOBILE */
-
-    @media (max-width: 600px) {
-      header {
-        min-height: 60px;
-        padding: 10px 13px;
-      }
-
-      .brand img {
-        width: 35px;
-        height: 35px;
-      }
-
-      .brand-text h1 {
-        font-size: 13px;
-      }
-
-      .brand-text p {
-        font-size: 9px;
-      }
-
-      .header-btn {
-        height: 33px;
-        padding: 0 11px;
-        font-size: 11px;
-      }
-
-      main {
-        padding: 12px;
-      }
-
-      .welcome-screen h2 {
-        font-size: 24px;
-      }
-
-      .welcome-screen p {
-        font-size: 13px;
-      }
-
-      .message {
-        max-width: 94%;
-        font-size: 13px;
-        padding: 13px 15px;
-      }
-
-      .composer-wrapper {
-        padding-bottom: 5px;
-      }
-
-      #prompt {
-        font-size: 14px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Notify AI | Notify Us We Chat</title>
+<meta name="description" content="Notify AI — your intelligent assistant on Notify Us We Chat.">
+<link rel="icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<style>
+:root{--ink:#101114;--muted:#747984;--line:#e7e8ec;--surface:#f6f7f9;--blue:#2563eb;--blue-soft:#eff5ff;--white:#fff;--green:#16834b;--red:#b42318;--shadow:0 8px 28px rgba(15,23,42,.07)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;width:100%}body{font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--ink);display:flex;flex-direction:column;overflow:hidden}button,textarea,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:66px;flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px;background:#fff;z-index:5}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand img{width:39px;height:39px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.brand h1{font-size:15px;font-weight:800;letter-spacing:-.4px}.brand p{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.7px}.head-actions{display:flex;gap:7px;align-items:center}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:9px 13px;font-size:11px;font-weight:700;white-space:nowrap}.btn:hover{background:var(--surface)}.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.icon{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:16px}
+main{width:100%;max-width:960px;margin:0 auto;flex:1;min-height:0;padding:16px 22px 10px;display:flex;flex-direction:column;position:relative}.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}.spark{width:64px;height:64px;border-radius:22px;background:#111;color:#fff;display:grid;place-items:center;font-size:31px;margin-bottom:20px}.welcome h2{font-size:28px;letter-spacing:-1px;margin-bottom:9px}.welcome p{font-size:13px;line-height:1.7;color:var(--muted);max-width:480px}.suggestions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}.suggestion{border:1px solid var(--line);border-radius:22px;background:#fff;padding:10px 13px;font-size:11px;font-weight:600;color:#333}.suggestion:hover{background:var(--surface)}
+#chatBox{display:none;flex:1;min-height:0;overflow-y:auto;padding:12px 4px 20px;flex-direction:column;gap:18px;scroll-behavior:smooth}#chatBox::-webkit-scrollbar{width:5px}#chatBox::-webkit-scrollbar-thumb{background:#ddd;border-radius:9px}.message-row{display:flex;width:100%;animation:up .2s ease}.message-row.user{justify-content:flex-end}.message-row.ai{justify-content:flex-start}.message-wrap{max-width:88%;min-width:0}.message{font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 16px;border-radius:18px}.user .message{background:#111;color:#fff;border-bottom-right-radius:5px}.ai .message{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}.message-tools{display:flex;gap:6px;margin:5px 2px 0;align-items:center}.mini-action{border:0;background:transparent;color:#858a94;font-size:11px;padding:4px 6px;border-radius:6px}.mini-action:hover{background:var(--surface);color:#111}.source-line{font-size:10px;color:var(--muted);margin:5px 3px 0}.typing{display:flex;gap:5px;padding:14px 17px;border:1px solid var(--line);background:var(--surface);border-radius:18px;width:max-content}.typing i{width:6px;height:6px;background:#888;border-radius:50%;animation:bounce 1.2s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+#progressWrap{display:none;padding:4px 4px 7px}.progress-top{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-bottom:6px}.progress-track{height:3px;background:#eceef2;border-radius:9px;overflow:hidden}.progress-fill{height:100%;width:18%;background:var(--blue);border-radius:9px;transition:width .5s ease}
+.composer-area{flex-shrink:0;padding:9px 0 4px;background:#fff}.attached{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 8px}.file-chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fafbfc;padding:7px 9px;border-radius:10px;font-size:10px;max-width:100%}.file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.file-chip button{border:0;background:transparent;color:var(--muted);font-size:14px}.composer{border:1px solid #dfe1e6;border-radius:22px;padding:8px;display:flex;align-items:flex-end;gap:7px;box-shadow:0 4px 20px rgba(0,0,0,.04)}.composer:focus-within{border-color:#aab2c0;box-shadow:0 4px 22px rgba(0,0,0,.07)}#prompt{border:0;outline:0;resize:none;min-width:0;flex:1;min-height:43px;max-height:190px;padding:12px 10px;background:transparent;font-size:13px;line-height:1.55;color:var(--ink)}#prompt::placeholder{color:#969ba5}.tool-btn{width:39px;height:39px;flex-shrink:0;border:0;border-radius:50%;background:transparent;color:#555;display:grid;place-items:center;font-size:18px}.tool-btn:hover{background:var(--surface)}#sendBtn{width:42px;height:42px;border:0;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:18px;flex-shrink:0}#sendBtn:disabled{background:#c9cbd0}.footnote{text-align:center;font-size:9px;color:#a0a3aa;margin-top:8px;line-height:1.5}.small-status{font-size:10px;color:var(--muted);padding:4px 2px;min-height:18px}
+.panel{position:fixed;inset:0;background:rgba(12,16,24,.35);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}.panel.open{display:flex}.panel-card{width:min(560px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:var(--shadow)}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.panel-head h3{font-size:16px}.close{border:0;background:var(--surface);border-radius:50%;width:30px;height:30px}.panel-card p{font-size:11px;line-height:1.6;color:var(--muted);margin-bottom:12px}.panel-card textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:11px;resize:vertical;font-size:12px;outline:none}.panel-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.memory-item,.history-item{border:1px solid var(--line);padding:10px;border-radius:10px;margin-top:8px;font-size:11px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.memory-item span,.history-item span{overflow-wrap:anywhere;white-space:pre-wrap}.danger{color:var(--red)}#fileInput{display:none}.notice{font-size:10px;color:var(--muted);line-height:1.55;margin-top:7px}
+@keyframes bounce{0%,80%,100%{transform:scale(.5)}40%{transform:scale(1)}}@keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){header{height:59px;padding:0 12px}.brand img{width:34px;height:34px}.brand h1{font-size:12px}.brand p{font-size:8px}.head-actions{gap:4px}.btn{padding:8px 9px;font-size:10px}.hide-mobile{display:none}main{padding:10px 11px 6px}.welcome h2{font-size:24px}.message-wrap{max-width:95%}.message{font-size:12px;padding:12px 13px}.composer{gap:3px;padding:6px}#prompt{font-size:13px;padding:11px 7px}.tool-btn{width:34px;height:38px}#sendBtn{width:39px;height:39px}.footnote{font-size:8px}}
+</style>
 </head>
-
 <body>
-
-  <!-- HEADER -->
-  <header>
-    <div class="brand">
-      <img
-        src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"
-        alt="Notify Us We Chat logo"
-      >
-
-      <div class="brand-text">
-        <h1>Notify Us We Chat</h1>
-        <p>Notify AI</p>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <button
-        type="button"
-        class="header-btn"
-        id="newChatBtn"
-        title="Start a new conversation"
-      >
-        + New chat
-      </button>
-
-      <a href="index.html" class="header-btn">
-        Home
-      </a>
-    </div>
-  </header>
-
-  <!-- MAIN -->
-  <main>
-
-    <!-- WELCOME SCREEN -->
-    <section class="welcome-screen" id="welcomeScreen">
-
-      <div class="welcome-icon">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-        </svg>
-      </div>
-
-      <h2>How can I help you?</h2>
-
-      <p>
-        Welcome to Notify AI. Ask questions, explore ideas,
-        understand information and get assistance with your tasks.
-      </p>
-
-      <div class="welcome-suggestions">
-        <button class="suggestion" type="button" data-prompt="Explain how Notify Us We Chat works.">
-          Explain Notify Us
-        </button>
-
-        <button class="suggestion" type="button" data-prompt="Help me write a professional email.">
-          Write an email
-        </button>
-
-        <button class="suggestion" type="button" data-prompt="Help me understand a difficult topic step by step.">
-          Explain a topic
-        </button>
-
-        <button class="suggestion" type="button" data-prompt="Give me ideas for improving my organisation.">
-          Generate ideas
-        </button>
-      </div>
-
-    </section>
-
-    <!-- CHAT MESSAGES -->
-    <section id="chatBox" aria-live="polite" aria-label="Conversation"></section>
-
-    <!-- STATUS -->
-    <div id="status" role="status">Connecting to Notify AI...</div>
-
-    <!-- MESSAGE COMPOSER -->
-    <div class="composer-wrapper">
-
-      <form id="chatForm" class="composer">
-
-        <textarea
-          id="prompt"
-          rows="1"
-          maxlength="4000"
-          placeholder="Message Notify AI..."
-          aria-label="Your message"
-          required
-        ></textarea>
-
-        <button
-          id="sendBtn"
-          type="submit"
-          aria-label="Send message"
-          disabled
-        >
-          <svg viewBox="0 0 24 24">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-          </svg>
-        </button>
-
-      </form>
-
-      <div class="bottom-note">
-        Notify AI can make mistakes. Verify important information.
-      </div>
-
-    </div>
-
-  </main>
-
-  <!-- FIREBASE AUTH + NOTIFY AI CONNECTION -->
-  <script type="module">
-
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-
-    import {
-      getAuth,
-      onAuthStateChanged
-    } from
-      "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-
-
-    /* =========================================
-       1. FIREBASE CONFIGURATION
-    ========================================= */
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-      authDomain: "notify-us-we-chat.firebaseapp.com",
-      databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-      projectId: "notify-us-we-chat",
-      storageBucket: "notify-us-we-chat.firebasestorage.app",
-      messagingSenderId: "791536387032",
-      appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-      measurementId: "G-0PL9C5GG1W"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-
-    /* =========================================
-       2. NOTIFY AI BACKEND
-    ========================================= */
-
-    const NOTIFY_AI_ENDPOINT = "/.netlify/functions/notify-ai";
-
-    const MAX_MESSAGE_LENGTH = 4000;
-
-    const SYSTEM_INSTRUCTION = `
-      You are Notify AI, the intelligent assistant of Notify Us We Chat.
-
-      Your responsibilities:
-      - Be helpful, accurate, respectful and clear.
-      - Explain difficult subjects in simple language.
-      - Give practical examples when appropriate.
-      - Assist users with writing, learning, research and problem solving.
-      - Use information retrieved from authorised Notify Us data when available.
-      - Never pretend to know private organisational information that has not
-        been supplied through an authorised service.
-      - Clearly distinguish verified information from assumptions.
-      - Do not invent announcements, events, organisations or user records.
-    `;
-
-
-    /* =========================================
-       3. ELEMENTS
-    ========================================= */
-
-    const chatBox = document.getElementById("chatBox");
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const chatForm = document.getElementById("chatForm");
-    const promptInput = document.getElementById("prompt");
-    const sendBtn = document.getElementById("sendBtn");
-    const statusText = document.getElementById("status");
-    const newChatBtn = document.getElementById("newChatBtn");
-
-    let currentUser = null;
-    let isSending = false;
-
-    // Conversation is retained in memory until the page is refreshed
-    // or the user starts a new chat.
-    let conversationHistory = [];
-
-
-    /* =========================================
-       4. AUTHENTICATION STATE
-    ========================================= */
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user || null;
-
-      if (currentUser) {
-        console.log("Notify AI: signed-in user detected.");
-      } else {
-        console.log("Notify AI: guest session.");
-      }
-    });
-
-
-    /* =========================================
-       5. STATUS
-    ========================================= */
-
-    function showStatus(message, visible = true) {
-      statusText.textContent = message;
-      statusText.style.display = visible ? "block" : "none";
-    }
-
-
-    /* =========================================
-       6. SHOW CHAT INTERFACE
-    ========================================= */
-
-    function openChat() {
-      welcomeScreen.style.display = "none";
-      chatBox.style.display = "flex";
-    }
-
-
-    /* =========================================
-       7. ADD MESSAGE
-    ========================================= */
-
-    function addMessage(messageText, sender, extraClass = "") {
-
-      openChat();
-
-      const row = document.createElement("div");
-      row.className = `message-row ${sender}`;
-
-      const message = document.createElement("div");
-      message.className = "message";
-
-      if (extraClass) {
-        message.classList.add(extraClass);
-      }
-
-      // textContent prevents model responses from being
-      // interpreted as executable HTML.
-      message.textContent = messageText;
-
-      row.appendChild(message);
-      chatBox.appendChild(row);
-
-      scrollToBottom();
-
-      return message;
-    }
-
-
-    /* =========================================
-       8. TYPING INDICATOR
-    ========================================= */
-
-    function showTypingIndicator() {
-
-      openChat();
-
-      removeTypingIndicator();
-
-      const row = document.createElement("div");
-      row.className = "message-row ai";
-      row.id = "typingIndicator";
-
-      const indicator = document.createElement("div");
-      indicator.className = "typing-indicator";
-
-      for (let i = 0; i < 3; i++) {
-        const dot = document.createElement("span");
-        indicator.appendChild(dot);
-      }
-
-      row.appendChild(indicator);
-      chatBox.appendChild(row);
-
-      scrollToBottom();
-    }
-
-
-    function removeTypingIndicator() {
-      const indicator = document.getElementById("typingIndicator");
-
-      if (indicator) {
-        indicator.remove();
-      }
-    }
-
-
-    /* =========================================
-       9. SCROLL
-    ========================================= */
-
-    function scrollToBottom() {
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-
-    /* =========================================
-       10. EXTRACT AI RESPONSE
-    ========================================= */
-
-    function extractAnswer(data) {
-
-      if (typeof data === "string") {
-        return data;
-      }
-
-      if (typeof data.answer === "string") {
-        return data.answer;
-      }
-
-      if (typeof data.response === "string") {
-        return data.response;
-      }
-
-      if (typeof data.message === "string") {
-        return data.message;
-      }
-
-      if (
-        data.choices &&
-        data.choices[0] &&
-        data.choices[0].message
-      ) {
-        const content = data.choices[0].message.content;
-
-        if (typeof content === "string") {
-          return content;
-        }
-
-        if (Array.isArray(content)) {
-          return content
-            .map(part => part.text || "")
-            .join("");
-        }
-      }
-
-      if (
-        data.result &&
-        typeof data.result.response === "string"
-      ) {
-        return data.result.response;
-      }
-
-      return "";
-    }
-
-
-    /* =========================================
-       11. SEND MESSAGE TO NETLIFY BACKEND
-    ========================================= */
-
-    async function askNotifyAI(userMessage) {
-
-      const messages = [
-        {
-          role: "system",
-          content: SYSTEM_INSTRUCTION
-        },
-        ...conversationHistory,
-        {
-          role: "user",
-          content: userMessage
-        }
-      ];
-
-      const headers = {
-        "Content-Type": "application/json"
-      };
-
-      // Attach Firebase ID token when the user is signed in.
-      // The backend must independently verify it before
-      // using it for any protected operation.
-      if (currentUser) {
-        try {
-          const idToken = await currentUser.getIdToken();
-
-          headers.Authorization = `Bearer ${idToken}`;
-        } catch (error) {
-          console.warn("Could not obtain Firebase ID token:", error);
-        }
-      }
-
-      const response = await fetch(NOTIFY_AI_ENDPOINT, {
-        method: "POST",
-        headers,
-
-        body: JSON.stringify({
-
-          // Action identifies the requested backend operation.
-          action: "chat",
-
-          // These fields allow compatibility with the
-          // backend's chat input and conversation formats.
-          prompt: userMessage,
-          message: userMessage,
-          messages
-
-        })
-      });
-
-      const responseText = await response.text();
-
-      let data;
-
-      try {
-        data = responseText ? JSON.parse(responseText) : {};
-      } catch {
-        throw new Error(
-          "The server returned an invalid response. Check your Netlify function."
-        );
-      }
-
-      if (!response.ok) {
-
-        const serverMessage =
-          data.error ||
-          data.message ||
-          data.errors?.[0]?.message ||
-          `Request failed with HTTP ${response.status}.`;
-
-        throw new Error(serverMessage);
-      }
-
-      if (data.success === false) {
-        throw new Error(
-          data.error ||
-          data.message ||
-          "Notify AI could not complete the request."
-        );
-      }
-
-      const answer = extractAnswer(data);
-
-      if (!answer) {
-        throw new Error(
-          "The server responded, but no AI answer was found. Check the backend response format."
-        );
-      }
-
-      return answer;
-    }
-
-
-    /* =========================================
-       12. SUBMIT MESSAGE
-    ========================================= */
-
-    chatForm.addEventListener("submit", async (event) => {
-
-      event.preventDefault();
-
-      const userMessage = promptInput.value.trim();
-
-      if (!userMessage || isSending) {
-        return;
-      }
-
-      if (userMessage.length > MAX_MESSAGE_LENGTH) {
-        addMessage(
-          "Your message is too long. Please keep it below 4,000 characters.",
-          "ai",
-          "message-error"
-        );
-        return;
-      }
-
-      isSending = true;
-      sendBtn.disabled = true;
-
-      addMessage(userMessage, "user");
-
-      promptInput.value = "";
-      promptInput.style.height = "44px";
-
-      showTypingIndicator();
-      showStatus("Notify AI is thinking...");
-
-      try {
-
-        const answer = await askNotifyAI(userMessage);
-
-        removeTypingIndicator();
-
-        addMessage(answer, "ai");
-
-        // Retain the conversation for the next question.
-        conversationHistory.push(
-          {
-            role: "user",
-            content: userMessage
-          },
-          {
-            role: "assistant",
-            content: answer
-          }
-        );
-
-        // Prevent the conversation payload from growing indefinitely.
-        // Keep the latest 20 messages.
-        if (conversationHistory.length > 20) {
-          conversationHistory = conversationHistory.slice(-20);
-        }
-
-        showStatus("Notify AI is ready.", true);
-
-        setTimeout(() => {
-          if (!isSending) {
-            showStatus("", false);
-          }
-        }, 1800);
-
-      } catch (error) {
-
-        console.error("Notify AI error:", error);
-
-        removeTypingIndicator();
-
-        addMessage(
-          "Sorry, I couldn't process that request.\n\n" +
-          (error.message || "Please try again."),
-          "ai",
-          "message-error"
-        );
-
-        showStatus("There was a problem connecting to Notify AI.");
-
-      } finally {
-
-        isSending = false;
-        sendBtn.disabled = false;
-        promptInput.focus();
-        scrollToBottom();
-
-      }
-
-    });
-
-
-    /* =========================================
-       13. ENTER TO SEND
-    ========================================= */
-
-    promptInput.addEventListener("keydown", (event) => {
-
-      if (
-        event.key === "Enter" &&
-        !event.shiftKey &&
-        !event.isComposing
-      ) {
-        event.preventDefault();
-        chatForm.requestSubmit();
-      }
-
-    });
-
-
-    /* =========================================
-       14. AUTO-RESIZE TEXTAREA
-    ========================================= */
-
-    promptInput.addEventListener("input", () => {
-
-      promptInput.style.height = "auto";
-
-      promptInput.style.height =
-        Math.min(promptInput.scrollHeight, 150) + "px";
-
-      sendBtn.disabled =
-        isSending || !promptInput.value.trim();
-
-    });
-
-
-    /* =========================================
-       15. SUGGESTED QUESTIONS
-    ========================================= */
-
-    document.querySelectorAll(".suggestion").forEach((button) => {
-
-      button.addEventListener("click", () => {
-
-        promptInput.value = button.dataset.prompt || "";
-
-        promptInput.dispatchEvent(
-          new Event("input", { bubbles: true })
-        );
-
-        chatForm.requestSubmit();
-
-      });
-
-    });
-
-
-    /* =========================================
-       16. NEW CHAT
-    ========================================= */
-
-    newChatBtn.addEventListener("click", () => {
-
-      if (isSending) {
-        return;
-      }
-
-      conversationHistory = [];
-
-      chatBox.innerHTML = "";
-      chatBox.style.display = "none";
-
-      welcomeScreen.style.display = "flex";
-
-      promptInput.value = "";
-      promptInput.style.height = "44px";
-
-      sendBtn.disabled = true;
-
-      showStatus("New conversation started.");
-
-      setTimeout(() => {
-        showStatus("", false);
-      }, 1500);
-
-      promptInput.focus();
-
-    });
-
-
-    /* =========================================
-       17. INITIALISE PAGE
-    ========================================= */
-
-    showStatus("Notify AI is ready.");
-
-    setTimeout(() => {
-      showStatus("", false);
-    }, 2500);
-
-    sendBtn.disabled = true;
-
-    console.log("Notify AI frontend initialised.");
-
-  </script>
-
+<header>
+  <div class="brand"><img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs"><div><h1>Notify Us We Chat</h1><p>NOTIFY AI · EVERYTHING IN ONE APP</p></div></div>
+  <div class="head-actions">
+    <button class="btn hide-mobile" id="historyBtn" type="button">Conversations</button>
+    <button class="btn hide-mobile" id="memoryBtn" type="button">Device memory</button>
+    <button class="btn hide-mobile" id="syncBtn" type="button" title="Synchronise approved public NotifyUs documents">Sync</button>
+    <button class="btn" id="newChatBtn" type="button">+ New chat</button>
+    <a class="btn" href="index.html" style="text-decoration:none">Home</a>
+  </div>
+</header>
+<main>
+  <section class="welcome" id="welcomeScreen"><div class="spark">✦</div><h2>How can I help you?</h2><p>Ask, research, upload documents, explore ideas and work through complex tasks. Your conversations are saved on this device.</p><div class="suggestions">
+    <button class="suggestion" data-prompt="Explain how Notify Us We Chat works." type="button">Explore NotifyUs</button>
+    <button class="suggestion" data-prompt="Help me understand a difficult topic step by step, with a practical scenario." type="button">Learn a topic</button>
+    <button class="suggestion" data-prompt="Help me analyse this information and identify key findings." type="button">Analyse information</button>
+    <button class="suggestion" data-prompt="Help me draft a professional document." type="button">Write a document</button>
+  </div></section>
+  <section id="chatBox" aria-live="polite" aria-label="Conversation"></section>
+  <div id="progressWrap"><div class="progress-top"><span id="progressLabel">Preparing your response…</span><span id="progressPercent">18%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+  <div class="small-status" id="status" role="status"></div>
+  <div class="composer-area">
+    <div class="attached" id="attachments"></div>
+    <form class="composer" id="chatForm">
+      <button class="tool-btn" type="button" id="uploadBtn" title="Upload a document" aria-label="Upload document">＋</button>
+      <input id="fileInput" type="file" multiple accept=".txt,.md,.csv,.json,.pdf,.docx">
+      <textarea id="prompt" rows="1" placeholder="Message Notify AI… (Shift + Enter for a new line)" aria-label="Message Notify AI"></textarea>
+      <button class="tool-btn" type="button" id="memoryQuickBtn" title="Manage personal information saved on this device">▤</button>
+      <button id="sendBtn" type="submit" disabled aria-label="Send message">➤</button>
+    </form>
+    <div class="footnote">Large pasted text is first prepared as a TXT document. Enter sends only after preparation is complete. Uploaded documents are attached to your request; they are not automatically made public.</div>
+  </div>
+</main>
+
+<div class="panel" id="memoryPanel"><div class="panel-card"><div class="panel-head"><h3>Information saved on this device</h3><button class="close" data-close="memoryPanel">×</button></div><p>Save stable preferences, project facts or instructions that Notify AI should consider first when relevant. This information stays in this browser on this device. Do not save passwords, payment credentials or sensitive secrets.</p><textarea id="memoryInput" placeholder="Example: My platform is NotifyUs. The website is notifyuswechat.com. I prefer complete, copyable code…"></textarea><div class="panel-actions"><button class="btn" id="clearMemoryBtn" type="button">Clear device memory</button><button class="btn primary" id="saveMemoryBtn" type="button">Save information</button></div><div id="memoryList"></div></div></div>
+<div class="panel" id="historyPanel"><div class="panel-card"><div class="panel-head"><h3>Saved conversations</h3><button class="close" data-close="historyPanel">×</button></div><p>Conversations are cached in this browser using IndexedDB. Clearing browser site data can remove this local copy.</p><div id="historyList"></div></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+
+const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app);
+const ENDPOINT="/.netlify/functions/notify-ai";
+const MAX_PROMPT=4000,MAX_DOC_CHARS=30000,MAX_DOCS=5,LARGE_PASTE=3500;
+const $=id=>document.getElementById(id);
+const chatBox=$("chatBox"),welcome=$("welcomeScreen"),form=$("chatForm"),prompt=$("prompt"),sendBtn=$("sendBtn"),statusEl=$("status"),attachmentsEl=$("attachments");
+let currentUser=null,isSending=false,currentChatId=null,history=[],documents=[],pendingCompile=false,progressTimer=null,db=null;
+const memoryKey="notifyai_device_memory_v1";
+
+function setStatus(message){statusEl.textContent=message||""}
+function openChat(){welcome.style.display="none";chatBox.style.display="flex"}
+function scrollBottom(){chatBox.scrollTop=chatBox.scrollHeight}
+function newId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function cleanMarkdown(text){return String(text??"").replace(/\*\*(.*?)\*\*/gs,"$1").replace(/__(.*?)__/gs,"$1").replace(/(^|\s)\*(.*?)\*(?=\s|$)/g,"$1$2").replace(/(^|\s)_(.*?)_(?=\s|$)/g,"$1$2").replace(/^#{1,6}\s+/gm,"").replace(/```[\w-]*\n?/g,"").replace(/```/g,"").replace(/^\s*[-*+]\s+/gm,"• ").replace(/^\s*>\s?/gm,"")}
+function startProgress(){const wrap=$("progressWrap"),fill=$("progressFill"),pct=$("progressPercent"),label=$("progressLabel");wrap.style.display="block";let n=12;fill.style.width=n+"%";pct.textContent=n+"%";label.textContent="Preparing your response…";clearInterval(progressTimer);progressTimer=setInterval(()=>{n=Math.min(92,n+(n<55?5:2));fill.style.width=n+"%";pct.textContent=n+"%";label.textContent=n<35?"Understanding your question…":n<65?"Checking available context…":"Composing your response…"},650)}
+function finishProgress(){clearInterval(progressTimer);$("progressFill").style.width="100%";$("progressPercent").textContent="100%";$("progressLabel").textContent="Response ready";setTimeout(()=>{$("progressWrap").style.display="none"},900)}
+function showTyping(){removeTyping();const row=document.createElement("div");row.className="message-row ai";row.id="typingIndicator";const t=document.createElement("div");t.className="typing";for(let i=0;i<3;i++)t.appendChild(document.createElement("i"));row.appendChild(t);chatBox.appendChild(row);scrollBottom()}
+function removeTyping(){document.getElementById("typingIndicator")?.remove()}
+function addMessage(text,role,{save=true,sourceCount=0}={}){openChat();const row=document.createElement("div");row.className="message-row "+(role==="user"?"user":"ai");const wrap=document.createElement("div");wrap.className="message-wrap";const bubble=document.createElement("div");bubble.className="message";bubble.textContent=role==="assistant"?cleanMarkdown(text):text;wrap.appendChild(bubble);if(role==="assistant"){const tools=document.createElement("div");tools.className="message-tools";const copy=document.createElement("button");copy.className="mini-action";copy.type="button";copy.title="Copy response";copy.textContent="▢ Copy";copy.addEventListener("click",async()=>{await navigator.clipboard.writeText(cleanMarkdown(text));copy.textContent="✓ Copied";setTimeout(()=>copy.textContent="▢ Copy",1300)});const remember=document.createElement("button");remember.className="mini-action";remember.type="button";remember.textContent="＋ Save to device memory";remember.addEventListener("click",()=>{const input=$("memoryInput");input.value=(input.value?input.value+"\n\n":"")+cleanMarkdown(text).slice(0,5000);openPanel("memoryPanel")});tools.append(copy,remember);wrap.appendChild(tools);if(sourceCount){const source=document.createElement("div");source.className="source-line";source.textContent=sourceCount+" source reference(s) returned";wrap.appendChild(source)}}row.appendChild(wrap);chatBox.appendChild(row);scrollBottom();if(save && role==="assistant")history.push({role,content:text,createdAt:Date.now()});return bubble}
+
+function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open("NotifyAI_LocalVault",1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("chats")){const s=d.createObjectStore("chats",{keyPath:"id"});s.createIndex("updatedAt","updatedAt")}if(!d.objectStoreNames.contains("documents"))d.createObjectStore("documents",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function store(name,mode="readonly"){return db.transaction(name,mode).objectStore(name)}
+function saveChat(){if(!db||!history.length)return;const record={id:currentChatId||newId(),title:(history.find(x=>x.role==="user")?.content||"New conversation").slice(0,70),messages:history.slice(-100),updatedAt:Date.now()};currentChatId=record.id;const tx=db.transaction("chats","readwrite");tx.objectStore("chats").put(record)}
+function getMemory(){try{return JSON.parse(localStorage.getItem(memoryKey)||"[]")}catch{return []}}
+function saveMemory(items){localStorage.setItem(memoryKey,JSON.stringify(items));renderMemory()}
+function renderMemory(){const list=$("memoryList");list.innerHTML="";getMemory().forEach((item,index)=>{const row=document.createElement("div");row.className="memory-item";const span=document.createElement("span");span.textContent=item.text;const del=document.createElement("button");del.className="mini-action danger";del.textContent="Delete";del.onclick=()=>{const all=getMemory();all.splice(index,1);saveMemory(all)};row.append(span,del);list.appendChild(row)})}
+function personalContext(){return getMemory().map(x=>x.text).join("\n\n").slice(0,12000)}
+function openPanel(id){$(id).classList.add("open");if(id==="memoryPanel"){renderMemory();$("memoryInput").value=""}if(id==="historyPanel")renderHistory()}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("open")));
+
+async function renderHistory(){const list=$("historyList");list.innerHTML="";if(!db)return;const records=await new Promise(resolve=>{const req=store("chats").getAll();req.onsuccess=()=>resolve(req.result.sort((a,b)=>b.updatedAt-a.updatedAt));req.onerror=()=>resolve([])});if(!records.length){list.textContent="No saved conversations on this device yet.";return}records.forEach(record=>{const row=document.createElement("div");row.className="history-item";const title=document.createElement("span");title.textContent=record.title+" · "+new Date(record.updatedAt).toLocaleString();const open=document.createElement("button");open.className="mini-action";open.textContent="Open";open.onclick=()=>loadChat(record.id);row.append(title,open);list.appendChild(row)})}
+async function loadChat(id){const record=await new Promise(resolve=>{const req=store("chats").get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)});if(!record)return;currentChatId=record.id;history=record.messages||[];chatBox.innerHTML="";history.forEach(m=>addMessage(m.content,m.role,{save:false}));openChat();$("historyPanel").classList.remove("open");setStatus("Conversation restored from this device.")}
+
+async function extractFile(file){const ext=file.name.split(".").pop().toLowerCase();let text="";if(["txt","md","csv","json"].includes(ext)){text=await file.text()}else if(ext==="pdf"){if(!window.pdfjsLib)throw new Error("PDF reader could not load. Try TXT or DOCX.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(" ")+"\n"}}else if(ext==="docx"){if(!window.mammoth)throw new Error("DOCX reader could not load. Try TXT or PDF.");const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value}else{throw new Error("Unsupported file. Use TXT, MD, CSV, JSON, PDF or DOCX.")}return {id:newId(),name:file.name,content:text,chars:text.length,truncated:text.length>MAX_DOC_CHARS}}
+function renderAttachments(){attachmentsEl.innerHTML="";documents.forEach(doc=>{const chip=document.createElement("div");chip.className="file-chip";const label=document.createElement("span");label.textContent="▤ "+doc.name+(doc.truncated?" (AI reads first 30,000 characters)":"");const download=document.createElement("button");download.type="button";download.textContent="↓";download.title="Save TXT file to this device";download.onclick=()=>{const blob=new Blob([doc.content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=doc.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove document";remove.onclick=()=>{documents=documents.filter(x=>x.id!==doc.id);renderAttachments();updateSend()};chip.append(label,download,remove);attachmentsEl.appendChild(chip)})}
+async function compileLargePaste(){const value=prompt.value;if(value.length<LARGE_PASTE)return;pendingCompile=true;updateSend();setStatus("Preparing your pasted text as a TXT document…");await new Promise(r=>requestAnimationFrame(r));const blob=new Blob([value],{type:"text/plain;charset=utf-8"});const fileName="notify-ai-pasted-text-"+new Date().toISOString().replace(/[:.]/g,"-")+".txt";const text=await blob.text();documents=documents.filter(d=>!d.name.startsWith("notify-ai-pasted-text-"));documents.push({id:newId(),name:fileName,content:text,chars:text.length,truncated:text.length>MAX_DOC_CHARS});renderAttachments();prompt.value="Please analyse the attached TXT document.";prompt.style.height="43px";pendingCompile=false;setStatus(text.length>MAX_DOC_CHARS?"The complete TXT has been prepared and can be downloaded. Notify AI will receive up to 30,000 characters from this file.":"TXT file prepared successfully. You can now send.");updateSend()}
+let compileTimer=null;prompt.addEventListener("input",()=>{prompt.style.height="auto";prompt.style.height=Math.min(prompt.scrollHeight,190)+"px";clearTimeout(compileTimer);if(prompt.value.length>=LARGE_PASTE){pendingCompile=true;updateSend();compileTimer=setTimeout(compileLargePaste,250)}else{documents=documents.filter(d=>!d.name.startsWith("notify-ai-pasted-text-"));renderAttachments();pendingCompile=false;setStatus("");updateSend()}});
+function updateSend(){sendBtn.disabled=isSending||pendingCompile||(!prompt.value.trim()&&!documents.length)}
+$("uploadBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",async e=>{const files=[...e.target.files];if(documents.length+files.length>MAX_DOCS){setStatus("Attach up to five documents per request.");e.target.value="";return}for(const file of files){try{setStatus("Reading "+file.name+"…");const doc=await extractFile(file);documents.push(doc)}catch(err){setStatus(file.name+": "+err.message)}}renderAttachments();e.target.value="";updateSend();if(documents.length)setStatus("Document(s) ready. Their text will be supplied with your next question.")});
+
+async function askAI(message,docs=documents){const headers={"Content-Type":"application/json"};if(currentUser){try{headers.Authorization="Bearer "+await currentUser.getIdToken()}catch{}}
+ const response=await fetch(ENDPOINT,{method:"POST",headers,body:JSON.stringify({action:"chat",message,history:history.slice(-11,-1),documents:docs.map(d=>({name:d.name,content:d.content.slice(0,MAX_DOC_CHARS)})),personalContext:personalContext()})});const raw=await response.text();let data;try{data=raw?JSON.parse(raw):{}}catch{throw new Error("The server returned an invalid response. Check your Netlify function deployment.")};if(!response.ok||data.success===false)throw new Error(data.message||data.error||"Notify AI could not complete the request.");const answer=data.answer||data.response||data.message||data.choices?.[0]?.message?.content||"";if(!answer)throw new Error("The server returned no answer.");return {answer,sources:data.sources||[]}}
+
+form.addEventListener("submit",async e=>{e.preventDefault();if(isSending||pendingCompile)return;const message=prompt.value.trim();if(!message&&!documents.length)return;if(message.length>MAX_PROMPT){setStatus("Your question is over 4,000 characters. The large text should be attached as a TXT document; keep the actual question shorter.");return}isSending=true;updateSend();const displayedPrompt=message||"Please analyse the attached document(s).";addMessage(displayedPrompt,"user",{save:false});history.push({role:"user",content:displayedPrompt,createdAt:Date.now()});prompt.value="";prompt.style.height="43px";const docsForRequest=documents;documents=[];renderAttachments();showTyping();startProgress();setStatus("Notify AI is working…");try{const result=await askAI(message||"Please analyse the attached document(s).",docsForRequest);removeTyping();addMessage(result.answer,"assistant",{sourceCount:result.sources.length});saveChat();finishProgress();setStatus("Response ready. Conversation saved on this device.")}catch(err){removeTyping();addMessage("I could not complete that request.\n\n"+err.message,"assistant");finishProgress();setStatus("There was a problem. Your question remains available in the conversation.")}finally{isSending=false;updateSend();prompt.focus()}});
+
+prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!pendingCompile)form.requestSubmit()}});
+document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{prompt.value=b.dataset.prompt||"";prompt.dispatchEvent(new Event("input"));form.requestSubmit()}));
+$("newChatBtn").addEventListener("click",()=>{if(isSending)return;saveChat();history=[];currentChatId=null;chatBox.innerHTML="";chatBox.style.display="none";welcome.style.display="flex";documents=[];renderAttachments();prompt.value="";prompt.style.height="43px";setStatus("New conversation started. Previous conversation remains saved on this device.");updateSend()});
+$("memoryBtn").onclick=$("memoryQuickBtn").onclick=()=>openPanel("memoryPanel");$("historyBtn").onclick=()=>openPanel("historyPanel");
+$("saveMemoryBtn").onclick=()=>{const text=$("memoryInput").value.trim();if(!text)return;const items=getMemory();items.push({id:newId(),text,createdAt:Date.now()});saveMemory(items);$("memoryInput").value="";setStatus("Information saved on this device and will be considered first when relevant.")};
+$("clearMemoryBtn").onclick=()=>{if(confirm("Clear all personal information saved on this device?")){saveMemory([]);setStatus("Device memory cleared.")}};
+$("syncBtn").onclick=async()=>{if(!currentUser){setStatus("Sign in to NotifyUs with an administrator account before synchronising.");return}if(!confirm("Synchronise approved public NotifyUs documents to Notify AI? Only documents explicitly marked public and published are eligible."))return;try{setStatus("Verifying administrator access and synchronising public documents…");const token=await currentUser.getIdToken();const res=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"sync"})});const data=await res.json();if(!res.ok||data.success===false)throw new Error(data.message||"Sync failed.");const x=data.summary||{};setStatus(`Sync complete: ${x.uploaded||0} uploaded, ${x.skipped||0} skipped, ${x.failed||0} failed. Cloudflare indexing may continue in the background.`)}catch(err){setStatus("Document sync failed: "+err.message)}};
+
+onAuthStateChanged(auth,user=>{currentUser=user||null});
+try{db=await openDb();}catch(err){console.warn("IndexedDB unavailable",err);setStatus("Local conversation storage is unavailable in this browser. You can still chat, but chats may not persist.")}
+updateSend();renderMemory();
+</script>
 </body>
 </html>
