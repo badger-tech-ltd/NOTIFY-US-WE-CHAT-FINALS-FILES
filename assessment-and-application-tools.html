@@ -1,0 +1,2752 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F9F9F9">
+<title>Assessment & Application Tools | NotifyUs</title>
+
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
+<link rel="icon" href="/favicon.ico">
+<link rel="manifest" href="/site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+:root {
+    --blue:#1a73e8;
+    --black:#000;
+    --gray:#666;
+    --light:#e5e5e5;
+    --background:#f9f9f9;
+    --white:#fff;
+    --red:#d32f2f;
+    --green:#168653;
+    --radius:14px;
+    --shadow:0 2px 8px rgba(0,0,0,.06);
+    --header:65px;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    font-family:'Inter',sans-serif;
+    background:var(--background);
+    color:var(--black);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+button,input,textarea,select {
+    font:inherit;
+}
+
+button,a {
+    -webkit-tap-highlight-color:transparent;
+}
+
+button {
+    cursor:pointer;
+    border:0;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+/* HEADER */
+
+header {
+    position:sticky;
+    top:0;
+    z-index:100;
+    height:var(--header);
+    background:rgba(255,255,255,.98);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--light);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+}
+
+.brand img {
+    width:39px;
+    height:39px;
+    object-fit:cover;
+    border-radius:50%;
+}
+
+.brand-text h1 {
+    font-size:15px;
+    font-weight:800;
+    color:var(--blue);
+    letter-spacing:-.4px;
+}
+
+.brand-text p {
+    font-size:10px;
+    color:var(--gray);
+    margin-top:2px;
+}
+
+.back-btn {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--light);
+    background:white;
+    padding:8px 14px;
+    border-radius:30px;
+    font-size:12px;
+    font-weight:650;
+}
+
+.back-btn i {
+    font-size:17px;
+}
+
+/* TOP NAVIGATION */
+
+.top-navigation {
+    background:white;
+    border-bottom:1px solid var(--light);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:0;
+    position:sticky;
+    top:var(--header);
+    z-index:90;
+    overflow-x:auto;
+}
+
+.top-navigation a {
+    padding:15px 20px;
+    font-size:12px;
+    font-weight:650;
+    color:#666;
+    white-space:nowrap;
+    border-bottom:2px solid transparent;
+}
+
+.top-navigation a.active {
+    color:var(--blue);
+    border-bottom-color:var(--blue);
+}
+
+/* MAIN */
+
+main {
+    width:100%;
+    max-width:950px;
+    margin:auto;
+    padding:20px 15px 80px;
+}
+
+.page-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:17px;
+}
+
+.page-heading h2 {
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-.5px;
+}
+
+.page-heading p {
+    font-size:12px;
+    color:var(--gray);
+    margin-top:5px;
+    line-height:1.5;
+}
+
+.primary-btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    background:var(--blue);
+    color:white;
+    padding:10px 15px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.primary-btn i {
+    font-size:17px;
+}
+
+.secondary-btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:9px 12px;
+    border:1px solid var(--light);
+    background:white;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:650;
+    color:#333;
+}
+
+.search-area {
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.search-box {
+    position:relative;
+    flex:1;
+}
+
+.search-box i {
+    position:absolute;
+    left:13px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#888;
+    font-size:18px;
+}
+
+.search-box input {
+    width:100%;
+    height:43px;
+    padding:0 12px 0 40px;
+    border:1px solid var(--light);
+    background:white;
+    border-radius:11px;
+    outline:none;
+    font-size:13px;
+}
+
+.search-box input:focus,
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(26,115,232,.09);
+}
+
+.filter-select {
+    border:1px solid var(--light);
+    border-radius:10px;
+    background:white;
+    padding:0 10px;
+    font-size:12px;
+    outline:none;
+    min-width:125px;
+}
+
+.filters {
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    padding-bottom:12px;
+    margin-bottom:8px;
+}
+
+.filter-chip {
+    border:1px solid var(--light);
+    background:white;
+    padding:7px 12px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:650;
+    white-space:nowrap;
+    color:#666;
+}
+
+.filter-chip.active {
+    background:#eaf2ff;
+    color:var(--blue);
+    border-color:#b7d2fa;
+}
+
+/* ASSESSMENT CARDS */
+
+.tools-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:13px;
+}
+
+.tool-card {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+}
+
+.tool-cover {
+    width:100%;
+    height:125px;
+    background:#eef3fa;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    color:#8ca8cc;
+    font-size:37px;
+}
+
+.tool-cover img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.tool-content {
+    padding:13px;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+}
+
+.tool-category {
+    font-size:10px;
+    color:var(--blue);
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.tool-title {
+    font-size:14px;
+    font-weight:750;
+    line-height:1.45;
+    margin-bottom:7px;
+    overflow-wrap:anywhere;
+}
+
+.tool-description {
+    font-size:11px;
+    line-height:1.6;
+    color:#666;
+    margin-bottom:8px;
+    white-space:pre-wrap;
+}
+
+.tool-description.collapsed {
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+
+.read-more {
+    background:none;
+    color:var(--blue);
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:12px;
+    align-self:flex-start;
+}
+
+.tool-meta {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:12px;
+}
+
+.mini-tag {
+    background:#f1f3f5;
+    color:#555;
+    border-radius:20px;
+    padding:5px 8px;
+    font-size:9px;
+    font-weight:650;
+}
+
+.mini-tag.open {
+    background:#e9f7ef;
+    color:var(--green);
+}
+
+.mini-tag.closed {
+    background:#fff0ef;
+    color:var(--red);
+}
+
+.tool-actions {
+    display:flex;
+    gap:7px;
+    margin-top:auto;
+}
+
+.tool-actions button,
+.tool-actions a {
+    flex:1;
+    min-width:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    border:1px solid var(--light);
+    border-radius:9px;
+    background:white;
+    padding:9px 5px;
+    font-size:10px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.tool-actions .open-tool {
+    background:var(--blue);
+    color:white;
+    border-color:var(--blue);
+}
+
+.tool-actions i {
+    font-size:15px;
+}
+
+/* STATES */
+
+.empty-state {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:14px;
+    padding:40px 18px;
+    text-align:center;
+    color:var(--gray);
+    grid-column:1/-1;
+}
+
+.empty-state i {
+    font-size:38px;
+    color:#b8c2cf;
+}
+
+.empty-state h3 {
+    font-size:14px;
+    color:#222;
+    margin:10px 0 6px;
+}
+
+.empty-state p {
+    font-size:12px;
+    line-height:1.6;
+}
+
+/* ASSESSMENT DETAILS / RESPONDENT VIEW */
+
+.detail-container {
+    max-width:720px;
+    margin:auto;
+}
+
+.detail-card {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+
+.detail-cover {
+    width:100%;
+    max-height:260px;
+    min-height:130px;
+    object-fit:cover;
+    background:#edf2f8;
+}
+
+.detail-body {
+    padding:20px;
+}
+
+.detail-category {
+    color:var(--blue);
+    font-size:11px;
+    font-weight:750;
+    margin-bottom:8px;
+}
+
+.detail-title {
+    font-size:22px;
+    font-weight:800;
+    line-height:1.3;
+    margin-bottom:10px;
+}
+
+.detail-description {
+    font-size:13px;
+    line-height:1.8;
+    color:#555;
+    white-space:pre-wrap;
+}
+
+.detail-info {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:15px 0;
+}
+
+.detail-info span {
+    background:#f2f4f7;
+    padding:7px 10px;
+    border-radius:20px;
+    font-size:10px;
+    color:#555;
+}
+
+.question-area {
+    margin-top:20px;
+}
+
+.question-area h3 {
+    font-size:16px;
+    margin-bottom:15px;
+}
+
+.question-card {
+    background:white;
+    border:1px solid var(--light);
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:12px;
+}
+
+.question-title {
+    font-size:13px;
+    font-weight:700;
+    line-height:1.5;
+    margin-bottom:7px;
+}
+
+.required-mark {
+    color:var(--red);
+}
+
+.question-instructions {
+    color:#777;
+    font-size:11px;
+    line-height:1.5;
+    margin-bottom:10px;
+}
+
+.question-input {
+    width:100%;
+    min-height:42px;
+    padding:10px 11px;
+    border:1px solid var(--light);
+    border-radius:9px;
+    background:white;
+    font-size:13px;
+    outline:none;
+}
+
+textarea.question-input {
+    min-height:95px;
+    resize:vertical;
+}
+
+.answer-option {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 0;
+    font-size:12px;
+    color:#333;
+}
+
+.answer-option input {
+    accent-color:var(--blue);
+    width:16px;
+    height:16px;
+}
+
+.question-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:11px;
+    margin-top:8px;
+}
+
+.question-table th,
+.question-table td {
+    border:1px solid var(--light);
+    padding:8px 5px;
+    text-align:center;
+}
+
+.question-table th:first-child,
+.question-table td:first-child {
+    text-align:left;
+}
+
+.question-table input {
+    accent-color:var(--blue);
+}
+
+.form-submit {
+    width:100%;
+    margin-top:12px;
+    border:0;
+    background:var(--blue);
+    color:white;
+    padding:14px;
+    border-radius:11px;
+    font-size:13px;
+    font-weight:750;
+}
+
+.form-submit:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+/* AUTHENTICATION */
+
+.auth-card {
+    max-width:440px;
+    margin:22px auto;
+    padding:22px;
+    background:white;
+    border:1px solid var(--light);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+}
+
+.auth-card h3 {
+    font-size:18px;
+    margin-bottom:6px;
+}
+
+.auth-card > p {
+    font-size:12px;
+    color:#666;
+    line-height:1.6;
+    margin-bottom:18px;
+}
+
+.auth-tabs {
+    display:flex;
+    background:#f2f4f7;
+    padding:4px;
+    border-radius:10px;
+    margin-bottom:18px;
+}
+
+.auth-tabs button {
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    background:transparent;
+    font-size:12px;
+    font-weight:700;
+    color:#666;
+}
+
+.auth-tabs button.active {
+    background:white;
+    color:var(--blue);
+    box-shadow:var(--shadow);
+}
+
+.field {
+    margin-bottom:13px;
+}
+
+.field label {
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.field input,
+.field textarea,
+.field select {
+    width:100%;
+    min-height:43px;
+    padding:10px;
+    border:1px solid var(--light);
+    border-radius:9px;
+    background:white;
+    font-size:13px;
+    outline:none;
+}
+
+.password-wrap {
+    position:relative;
+}
+
+.password-wrap input {
+    padding-right:44px;
+}
+
+.password-toggle {
+    position:absolute;
+    right:10px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    color:#666;
+    font-size:19px;
+    padding:4px;
+}
+
+.auth-submit {
+    width:100%;
+    padding:12px;
+    background:var(--blue);
+    color:white;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:750;
+    margin-top:5px;
+}
+
+.forgot-link {
+    display:block;
+    text-align:right;
+    font-size:11px;
+    color:var(--blue);
+    margin:8px 0 14px;
+    background:none;
+}
+
+.auth-message {
+    font-size:12px;
+    line-height:1.6;
+    margin:12px 0;
+    padding:11px;
+    border-radius:9px;
+    background:#eef4ff;
+    color:#245b9f;
+}
+
+.auth-message.error {
+    background:#fff0ef;
+    color:var(--red);
+}
+
+.auth-message.success {
+    background:#eaf7f0;
+    color:var(--green);
+}
+
+.verify-actions {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-top:15px;
+}
+
+/* GENERAL */
+
+.loading {
+    text-align:center;
+    padding:45px 15px;
+    color:#777;
+    font-size:12px;
+}
+
+.loading i {
+    font-size:25px;
+    display:block;
+    margin-bottom:10px;
+}
+
+.toast {
+    position:fixed;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#222;
+    color:white;
+    padding:12px 18px;
+    border-radius:30px;
+    font-size:12px;
+    z-index:300;
+    display:none;
+    max-width:90%;
+    text-align:center;
+}
+
+.hidden {
+    display:none!important;
+}
+
+@media(max-width:600px) {
+    header {
+        padding:0 12px;
+    }
+
+    .brand img {
+        width:36px;
+        height:36px;
+    }
+
+    .brand-text h1 {
+        font-size:13px;
+    }
+
+    .brand-text p {
+        font-size:9px;
+    }
+
+    .back-btn {
+        padding:8px 11px;
+        font-size:11px;
+    }
+
+    .top-navigation a {
+        padding:14px 13px;
+        font-size:11px;
+    }
+
+    main {
+        padding:17px 12px 70px;
+    }
+
+    .tools-grid {
+        grid-template-columns:1fr;
+        gap:12px;
+    }
+
+    .tool-card {
+        display:grid;
+        grid-template-columns:105px minmax(0,1fr);
+        min-height:150px;
+    }
+
+    .tool-cover {
+        height:100%;
+        min-height:150px;
+    }
+
+    .tool-content {
+        padding:11px;
+    }
+
+    .tool-title {
+        font-size:13px;
+    }
+
+    .tool-description {
+        font-size:10px;
+    }
+
+    .tool-actions button,
+    .tool-actions a {
+        padding:8px 3px;
+        font-size:9px;
+    }
+
+    .tool-actions i {
+        font-size:13px;
+    }
+
+    .search-area {
+        flex-direction:column;
+    }
+
+    .filter-select {
+        min-height:40px;
+    }
+
+    .detail-body {
+        padding:15px;
+    }
+
+    .detail-title {
+        font-size:19px;
+    }
+
+    .question-table {
+        font-size:9px;
+    }
+
+    .question-table th,
+    .question-table td {
+        padding:7px 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="brand">
+        <img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs">
+        <div class="brand-text">
+            <h1>Notify Us We Chat</h1>
+            <p>Everything in one app</p>
+        </div>
+    </a>
+
+    <a href="index.html" class="back-btn">
+        <i class="ph ph-arrow-left"></i>
+        Back
+    </a>
+</header>
+
+<nav class="top-navigation">
+    <a href="assessment-and-application-tools.html" class="active">All tools</a>
+    <a href="create-assessment-applying-tools.html">Create your tool</a>
+    <a href="assessment-tool-records.html">Your tool records</a>
+</nav>
+
+<main>
+
+    <section id="directoryView">
+
+        <div class="page-heading">
+            <div>
+                <h2>Assessment & Application Tools</h2>
+                <p>Explore available assessments, surveys and applications.</p>
+            </div>
+            <a href="create-assessment-applying-tools.html" class="primary-btn">
+                <i class="ph ph-plus"></i>
+                Create
+            </a>
+        </div>
+
+        <div class="search-area">
+            <div class="search-box">
+                <i class="ph ph-magnifying-glass"></i>
+                <input id="searchInput" type="search" placeholder="Search tools...">
+            </div>
+
+            <select id="categoryFilter" class="filter-select">
+                <option value="">All categories</option>
+                <option value="Research">Research</option>
+                <option value="Survey">Survey</option>
+                <option value="Application">Application</option>
+                <option value="Community assessment">Community assessment</option>
+                <option value="Education">Education</option>
+                <option value="Employment">Employment</option>
+                <option value="Health">Health</option>
+                <option value="Business">Business</option>
+                <option value="Government">Government</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="filters" id="quickFilters">
+            <button class="filter-chip active" data-category="">All</button>
+            <button class="filter-chip" data-category="Research">Research</button>
+            <button class="filter-chip" data-category="Survey">Surveys</button>
+            <button class="filter-chip" data-category="Application">Applications</button>
+            <button class="filter-chip" data-category="Education">Education</button>
+            <button class="filter-chip" data-category="Health">Health</button>
+        </div>
+
+        <div id="toolsCount" style="font-size:11px;color:#777;margin-bottom:12px"></div>
+
+        <div class="tools-grid" id="toolsGrid">
+            <div class="loading">
+                <i class="ph ph-spinner-gap"></i>
+                Loading tools...
+            </div>
+        </div>
+
+    </section>
+
+    <section id="detailView" class="hidden">
+        <div id="detailContent"></div>
+    </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+
+/* =========================================
+   FIREBASE
+========================================= */
+
+import { initializeApp, getApps }
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    reload,
+    signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    where,
+    setDoc,
+    addDoc,
+    serverTimestamp,
+    increment
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+import {
+    getStorage,
+    ref as storageRef,
+    uploadBytes,
+    getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+    authDomain: "notify-us-we-chat.firebaseapp.com",
+    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+    projectId: "notify-us-we-chat",
+    storageBucket: "notify-us-we-chat.firebasestorage.app",
+    messagingSenderId: "791536387032",
+    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+    measurementId: "G-0PL9C5GG1W"
+};
+
+const app = getApps().length
+    ? getApps()[0]
+    : initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const COLLECTION = "assessments and applying data";
+
+const $ = id => document.getElementById(id);
+
+let allTools = [];
+let activeTool = null;
+let currentUser = null;
+let currentProfile = null;
+let selectedCategory = "";
+let authMode = "login";
+let pendingVerification = false;
+
+
+/* =========================================
+   GENERAL HELPERS
+========================================= */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function lines(value) {
+    return String(value || "")
+        .split("\n")
+        .map(x => x.trim())
+        .filter(Boolean);
+}
+
+function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.style.display = "block";
+
+    clearTimeout(toast.timer);
+
+    toast.timer = setTimeout(() => {
+        el.style.display = "none";
+    }, 3000);
+}
+
+function asDate(value) {
+    if (!value) return null;
+
+    if (typeof value.toDate === "function") {
+        return value.toDate();
+    }
+
+    if (value.seconds) {
+        return new Date(value.seconds * 1000);
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value) {
+    const date = asDate(value);
+
+    if (!date) return "Not specified";
+
+    return new Intl.DateTimeFormat(undefined, {
+        dateStyle:"medium",
+        timeStyle:"short"
+    }).format(date);
+}
+
+function getAssessmentId() {
+    return new URLSearchParams(location.search).get("id");
+}
+
+function getShareLink(id) {
+    return new URL(
+        `assessment-and-application-tools.html?id=${encodeURIComponent(id)}`,
+        location.href
+    ).href;
+}
+
+async function copyLink(id) {
+    const link = getShareLink(id);
+
+    try {
+        await navigator.clipboard.writeText(link);
+        toast("Assessment link copied.");
+    } catch {
+        const input = document.createElement("textarea");
+        input.value = link;
+        document.body.append(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+        toast("Assessment link copied.");
+    }
+}
+
+function isWithinDates(tool) {
+    const now = Date.now();
+    const opening = asDate(tool.openingAt);
+    const closing = asDate(tool.closingAt);
+
+    if (opening && opening.getTime() > now) return false;
+    if (closing && closing.getTime() <= now) return false;
+
+    return true;
+}
+
+function getOrganisation(tool) {
+    return tool.organisation?.name ||
+        tool.organisation ||
+        "NotifyUs member";
+}
+
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+onAuthStateChanged(auth, async user => {
+
+    currentUser = user || null;
+    currentProfile = null;
+
+    if (user && user.emailVerified) {
+        try {
+            const profileSnap = await getDoc(
+                doc(db, "users", user.uid)
+            );
+
+            currentProfile = profileSnap.exists()
+                ? profileSnap.data()
+                : null;
+
+        } catch (error) {
+            console.error("Profile loading error:", error);
+        }
+    }
+
+    const id = getAssessmentId();
+
+    if (id) {
+        await openAssessment(id);
+    } else {
+        showDirectory();
+        if (!allTools.length) await loadPublicTools();
+    }
+});
+
+
+/* =========================================
+   PUBLIC DIRECTORY
+========================================= */
+
+async function loadPublicTools() {
+
+    $("toolsGrid").innerHTML = `
+        <div class="loading">
+            <i class="ph ph-spinner-gap"></i>
+            Loading tools...
+        </div>
+    `;
+
+    try {
+
+        const result = await getDocs(
+            query(
+                collection(db, COLLECTION),
+                where("status", "==", "published")
+            )
+        );
+
+        allTools = result.docs
+            .map(item => ({
+                id:item.id,
+                ...item.data()
+            }))
+            .filter(tool =>
+                tool.status === "published" &&
+                tool.privacy === "public"
+            )
+            .sort((a,b) => {
+                const dateA = asDate(a.publishedAt || a.updatedAt);
+                const dateB = asDate(b.publishedAt || b.updatedAt);
+
+                return (dateB?.getTime() || 0) -
+                       (dateA?.getTime() || 0);
+            });
+
+        renderTools();
+
+    } catch (error) {
+
+        console.error("Directory error:", error);
+
+        $("toolsGrid").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                <h3>Unable to load tools</h3>
+                <p>${escapeHTML(error.message)}</p>
+                <button class="secondary-btn" id="retryDirectory">
+                    Try again
+                </button>
+            </div>
+        `;
+
+        $("retryDirectory")?.addEventListener(
+            "click",
+            loadPublicTools
+        );
+    }
+}
+
+
+function renderTools() {
+
+    const search = $("searchInput").value
+        .trim()
+        .toLowerCase();
+
+    const category = $("categoryFilter").value;
+
+    const filtered = allTools.filter(tool => {
+
+        const searchable = [
+            tool.title,
+            tool.description,
+            tool.purpose,
+            getOrganisation(tool),
+            tool.category
+        ].join(" ").toLowerCase();
+
+        return (!search || searchable.includes(search)) &&
+               (!category || tool.category === category);
+    });
+
+    $("toolsCount").textContent =
+        `${filtered.length} ${filtered.length === 1 ? "tool" : "tools"}`;
+
+    const grid = $("toolsGrid");
+    grid.replaceChildren();
+
+    if (!filtered.length) {
+
+        grid.innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-clipboard-text"></i>
+                <h3>No assessments found</h3>
+                <p>There are no matching public tools at the moment.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    filtered.forEach(tool => {
+
+        const card = document.createElement("article");
+        card.className = "tool-card";
+
+        const available = isWithinDates(tool);
+
+        const cover = tool.coverImage
+            ? `<img src="${escapeHTML(tool.coverImage)}" alt="">`
+            : `<i class="ph ph-clipboard-text"></i>`;
+
+        const description = escapeHTML(
+            tool.description || tool.purpose || "No description provided."
+        );
+
+        card.innerHTML = `
+            <div class="tool-cover">${cover}</div>
+
+            <div class="tool-content">
+
+                <div class="tool-category">
+                    ${escapeHTML(tool.category || "Assessment")}
+                </div>
+
+                <h3 class="tool-title">
+                    ${escapeHTML(tool.title || "Untitled tool")}
+                </h3>
+
+                <p class="tool-description collapsed">
+                    ${description}
+                </p>
+
+                <button class="read-more">
+                    Read more
+                </button>
+
+                <div class="tool-meta">
+                    <span class="mini-tag">
+                        ${escapeHTML(getOrganisation(tool))}
+                    </span>
+
+                    <span class="mini-tag ${available ? "open" : "closed"}">
+                        ${available ? "Open" : "Closed"}
+                    </span>
+
+                    <span class="mini-tag">
+                        ${Number(tool.responseCount || 0)} responses
+                    </span>
+                </div>
+
+                <div class="tool-actions">
+
+                    <button data-action="copy"
+                        data-id="${escapeHTML(tool.id)}">
+                        <i class="ph ph-copy"></i>
+                        Copy link
+                    </button>
+
+                    <a class="open-tool"
+                        href="assessment-and-application-tools.html?id=${encodeURIComponent(tool.id)}">
+                        <i class="ph ph-arrow-up-right"></i>
+                        Open
+                    </a>
+
+                </div>
+
+            </div>
+        `;
+
+        const readMore = card.querySelector(".read-more");
+        const descriptionElement = card.querySelector(".tool-description");
+
+        readMore.addEventListener("click", () => {
+            descriptionElement.classList.toggle("collapsed");
+
+            readMore.textContent =
+                descriptionElement.classList.contains("collapsed")
+                ? "Read more"
+                : "Read less";
+        });
+
+        grid.append(card);
+    });
+}
+
+
+$("toolsGrid").addEventListener("click", event => {
+
+    const button = event.target.closest("[data-action='copy']");
+
+    if (button) {
+        copyLink(button.dataset.id);
+    }
+});
+
+$("searchInput").addEventListener("input", renderTools);
+
+$("categoryFilter").addEventListener("change", () => {
+
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+        chip.classList.toggle(
+            "active",
+            chip.dataset.category === $("categoryFilter").value
+        );
+    });
+
+    renderTools();
+});
+
+$("quickFilters").addEventListener("click", event => {
+
+    const button = event.target.closest(".filter-chip");
+
+    if (!button) return;
+
+    $("categoryFilter").value = button.dataset.category;
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+        chip.classList.toggle("active", chip === button);
+    });
+
+    renderTools();
+});
+
+
+function showDirectory() {
+    $("directoryView").classList.remove("hidden");
+    $("detailView").classList.add("hidden");
+}
+
+
+/* =========================================
+   OPEN ASSESSMENT DIRECTLY
+========================================= */
+
+async function openAssessment(id) {
+
+    $("directoryView").classList.add("hidden");
+    $("detailView").classList.remove("hidden");
+
+    $("detailContent").innerHTML = `
+        <div class="loading">
+            <i class="ph ph-spinner-gap"></i>
+            Opening assessment...
+        </div>
+    `;
+
+    try {
+
+        const snap = await getDoc(
+            doc(db, COLLECTION, id)
+        );
+
+        if (!snap.exists()) {
+            throw new Error("This assessment could not be found.");
+        }
+
+        const tool = {
+            id:snap.id,
+            ...snap.data()
+        };
+
+        if (tool.status !== "published") {
+            throw new Error("This assessment is not currently published.");
+        }
+
+        /*
+          Public tools can be opened from the directory.
+          Unlisted tools can be opened using their direct link.
+          Private tools are never opened through this public respondent page.
+        */
+
+        if (!["public", "unlisted"].includes(tool.privacy)) {
+            throw new Error("This assessment is private.");
+        }
+
+        activeTool = tool;
+
+        renderAssessment(tool);
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("detailContent").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-warning-circle"></i>
+                <h3>Assessment unavailable</h3>
+                <p>${escapeHTML(error.message)}</p>
+                <br>
+                <a href="assessment-and-application-tools.html"
+                   class="secondary-btn">
+                    Back to all tools
+                </a>
+            </div>
+        `;
+    }
+}
+
+
+/* =========================================
+   RESPONDENT VIEW
+========================================= */
+
+function renderAssessment(tool) {
+
+    const available = isWithinDates(tool);
+
+    const cover = tool.coverImage
+        ? `<img class="detail-cover"
+                src="${escapeHTML(tool.coverImage)}"
+                alt="">`
+        : "";
+
+    $("detailContent").innerHTML = `
+        <div class="detail-container">
+
+            <div class="detail-card">
+
+                ${cover}
+
+                <div class="detail-body">
+
+                    <div class="detail-category">
+                        ${escapeHTML(tool.category || "Assessment")}
+                    </div>
+
+                    <h1 class="detail-title">
+                        ${escapeHTML(tool.title || "Assessment")}
+                    </h1>
+
+                    <p class="detail-description">
+                        ${escapeHTML(tool.description || "")}
+                    </p>
+
+                    <div class="detail-info">
+                        <span>
+                            ${escapeHTML(getOrganisation(tool))}
+                        </span>
+
+                        <span>
+                            ${Number(tool.estimatedMinutes || 0) > 0
+                                ? escapeHTML(tool.estimatedMinutes) + " minutes"
+                                : "Assessment"}
+                        </span>
+
+                        <span>
+                            ${available ? "Open" : "Closed"}
+                        </span>
+
+                        ${tool.closingAt
+                            ? `<span>Closes: ${escapeHTML(formatDate(tool.closingAt))}</span>`
+                            : ""}
+                    </div>
+
+                    ${tool.purpose
+                        ? `<p class="question-instructions">
+                            <strong>Purpose:</strong>
+                            ${escapeHTML(tool.purpose)}
+                           </p>`
+                        : ""}
+
+                    <div id="respondentArea"></div>
+
+                </div>
+            </div>
+
+        </div>
+    `;
+
+    const area = $("respondentArea");
+
+    if (!available) {
+        area.innerHTML = `
+            <div class="auth-message error">
+                This assessment is not currently accepting responses.
+            </div>
+        `;
+        return;
+    }
+
+    if (!currentUser) {
+        renderAuthentication(area);
+        return;
+    }
+
+    if (!currentUser.emailVerified) {
+        renderVerification(area);
+        return;
+    }
+
+    renderQuestions(tool, area);
+}
+
+
+/* =========================================
+   AUTHENTICATION INTERFACE
+========================================= */
+
+function renderAuthentication(area) {
+
+    area.innerHTML = `
+        <div class="auth-card">
+
+            <h3>Continue to assessment</h3>
+
+            <p>
+                Sign in to your NotifyUs account or create an account
+                to complete this assessment.
+            </p>
+
+            <div class="auth-tabs">
+
+                <button id="loginTab" class="active">
+                    Login
+                </button>
+
+                <button id="signupTab">
+                    Create account
+                </button>
+
+            </div>
+
+            <div id="authForm"></div>
+
+            <div id="authMessage"></div>
+
+        </div>
+    `;
+
+    $("loginTab").onclick = () => {
+        authMode = "login";
+        $("loginTab").classList.add("active");
+        $("signupTab").classList.remove("active");
+        renderAuthForm();
+    };
+
+    $("signupTab").onclick = () => {
+        authMode = "signup";
+        $("signupTab").classList.add("active");
+        $("loginTab").classList.remove("active");
+        renderAuthForm();
+    };
+
+    renderAuthForm();
+}
+
+
+function renderAuthForm() {
+
+    const form = $("authForm");
+
+    if (!form) return;
+
+    if (authMode === "login") {
+
+        form.innerHTML = `
+            <form id="loginForm">
+
+                <div class="field">
+                    <label>Email address</label>
+                    <input id="loginEmail"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="Enter your email">
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+
+                    <div class="password-wrap">
+                        <input id="loginPassword"
+                            type="password"
+                            required
+                            autocomplete="current-password"
+                            placeholder="Enter your password">
+
+                        <button type="button"
+                            class="password-toggle"
+                            data-toggle="loginPassword">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button"
+                    class="forgot-link"
+                    id="forgotPassword">
+                    Forgot password?
+                </button>
+
+                <button class="auth-submit" type="submit">
+                    Login and continue
+                </button>
+
+            </form>
+        `;
+
+        $("loginForm").onsubmit = loginUser;
+        $("forgotPassword").onclick = resetPassword;
+
+    } else {
+
+        form.innerHTML = `
+            <form id="signupForm">
+
+                <div class="field">
+                    <label>Full name</label>
+                    <input id="signupName"
+                        required
+                        maxlength="100"
+                        autocomplete="name"
+                        placeholder="Your full name">
+                </div>
+
+                <div class="field">
+                    <label>Email address</label>
+                    <input id="signupEmail"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="Your email address">
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+
+                    <div class="password-wrap">
+                        <input id="signupPassword"
+                            type="password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                            placeholder="At least 8 characters">
+
+                        <button type="button"
+                            class="password-toggle"
+                            data-toggle="signupPassword">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Confirm password</label>
+
+                    <div class="password-wrap">
+                        <input id="confirmPassword"
+                            type="password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                            placeholder="Confirm your password">
+
+                        <button type="button"
+                            class="password-toggle"
+                            data-toggle="confirmPassword">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="auth-submit" type="submit">
+                    Create account and continue
+                </button>
+
+            </form>
+        `;
+
+        $("signupForm").onsubmit = registerUser;
+    }
+
+    form.querySelectorAll("[data-toggle]").forEach(button => {
+
+        button.onclick = () => {
+
+            const input = $(button.dataset.toggle);
+
+            input.type = input.type === "password"
+                ? "text"
+                : "password";
+
+            button.innerHTML = input.type === "password"
+                ? '<i class="ph ph-eye"></i>'
+                : '<i class="ph ph-eye-slash"></i>';
+        };
+    });
+}
+
+
+function showAuthMessage(message, type = "") {
+
+    const area = $("authMessage");
+
+    if (!area) return;
+
+    area.innerHTML = `
+        <div class="auth-message ${type}">
+            ${escapeHTML(message)}
+        </div>
+    `;
+}
+
+
+async function loginUser(event) {
+
+    event.preventDefault();
+
+    const email = $("loginEmail").value.trim().toLowerCase();
+    const password = $("loginPassword").value;
+
+    const button = event.submitter;
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+
+        const credential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        await reload(credential.user);
+
+        if (!auth.currentUser.emailVerified) {
+            renderVerification($("respondentArea"));
+            return;
+        }
+
+        currentUser = auth.currentUser;
+
+        await loadUserProfile(currentUser);
+
+        renderQuestions(activeTool, $("respondentArea"));
+
+    } catch (error) {
+
+        console.error(error);
+
+        showAuthMessage(
+            "Unable to sign in. Check your email and password, then try again.",
+            "error"
+        );
+
+        button.disabled = false;
+        button.textContent = "Login and continue";
+    }
+}
+
+
+async function registerUser(event) {
+
+    event.preventDefault();
+
+    const fullName = $("signupName").value.trim();
+    const email = $("signupEmail").value.trim().toLowerCase();
+    const password = $("signupPassword").value;
+    const confirm = $("confirmPassword").value;
+
+    if (password.length < 8) {
+        return showAuthMessage(
+            "Your password must contain at least 8 characters.",
+            "error"
+        );
+    }
+
+    if (password !== confirm) {
+        return showAuthMessage(
+            "The passwords do not match.",
+            "error"
+        );
+    }
+
+    const button = event.submitter;
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    try {
+
+        const credential = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        currentUser = credential.user;
+
+        await setDoc(
+            doc(db, "users", currentUser.uid),
+            {
+                uid:currentUser.uid,
+                fullName,
+                email,
+                emailVerified:false,
+                role:"user",
+                accountStatus:"active",
+                authProvider:"password",
+                createdAt:serverTimestamp(),
+                lastLoginAt:serverTimestamp()
+            },
+            {merge:true}
+        );
+
+        await sendEmailVerification(currentUser);
+
+        renderVerification($("respondentArea"));
+
+    } catch (error) {
+
+        console.error(error);
+
+        showAuthMessage(
+            error.message || "Account creation failed.",
+            "error"
+        );
+
+        button.disabled = false;
+        button.textContent = "Create account and continue";
+    }
+}
+
+
+async function resetPassword() {
+
+    const email = $("loginEmail").value.trim().toLowerCase();
+
+    if (!email) {
+        return showAuthMessage(
+            "Enter your email address first.",
+            "error"
+        );
+    }
+
+    try {
+
+        await sendPasswordResetEmail(auth, email);
+
+        showAuthMessage(
+            "If the account is eligible, a password reset email will be sent.",
+            "success"
+        );
+
+    } catch (error) {
+
+        showAuthMessage(
+            "Unable to process the password reset request.",
+            "error"
+        );
+    }
+}
+
+
+async function loadUserProfile(user) {
+
+    const ref = doc(db, "users", user.uid);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) {
+
+        await setDoc(ref, {
+            uid:user.uid,
+            fullName:user.displayName || "",
+            email:user.email || "",
+            emailVerified:user.emailVerified,
+            role:"user",
+            accountStatus:"active",
+            authProvider:"password",
+            createdAt:serverTimestamp(),
+            lastLoginAt:serverTimestamp()
+        }, {merge:true});
+
+        currentProfile = {
+            uid:user.uid,
+            fullName:user.displayName || "",
+            email:user.email || ""
+        };
+
+    } else {
+
+        currentProfile = snap.data();
+
+        await setDoc(ref, {
+            emailVerified:user.emailVerified,
+            lastLoginAt:serverTimestamp()
+        }, {merge:true});
+    }
+}
+
+
+function renderVerification(area) {
+
+    area.innerHTML = `
+        <div class="auth-card">
+
+            <h3>Verify your email</h3>
+
+            <p>
+                We sent a verification link to
+                <strong>${escapeHTML(currentUser?.email || "")}</strong>.
+                Verify your email before continuing.
+            </p>
+
+            <div id="verificationMessage"></div>
+
+            <div class="verify-actions">
+
+                <button class="auth-submit" id="verifiedBtn">
+                    I have verified my email
+                </button>
+
+                <button class="secondary-btn" id="resendVerification">
+                    Resend verification email
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    $("verifiedBtn").onclick = checkVerification;
+    $("resendVerification").onclick = resendVerification;
+}
+
+
+async function checkVerification() {
+
+    try {
+
+        await reload(auth.currentUser);
+
+        if (!auth.currentUser.emailVerified) {
+
+            $("verificationMessage").innerHTML = `
+                <div class="auth-message error">
+                    Email is not verified yet. Open the verification
+                    link in your inbox, then try again.
+                </div>
+            `;
+
+            return;
+        }
+
+        currentUser = auth.currentUser;
+
+        await loadUserProfile(currentUser);
+
+        renderQuestions(activeTool, $("respondentArea"));
+
+    } catch (error) {
+
+        toast("Could not verify your email. Try again.");
+    }
+}
+
+
+async function resendVerification() {
+
+    try {
+
+        await sendEmailVerification(auth.currentUser);
+
+        $("verificationMessage").innerHTML = `
+            <div class="auth-message success">
+                A new verification email has been sent.
+            </div>
+        `;
+
+    } catch (error) {
+
+        $("verificationMessage").innerHTML = `
+            <div class="auth-message error">
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+    }
+}
+
+
+/* =========================================
+   DYNAMIC QUESTION RENDERING
+========================================= */
+
+function renderQuestions(tool, area) {
+
+    const questions = Array.isArray(tool.questions)
+        ? tool.questions
+        : [];
+
+    if (!questions.length) {
+
+        area.innerHTML = `
+            <div class="auth-message error">
+                This assessment has no questions configured.
+            </div>
+        `;
+
+        return;
+    }
+
+    area.innerHTML = `
+        <div class="question-area">
+
+            <h3>Complete this assessment</h3>
+
+            <form id="respondentForm">
+
+                <div id="questionList"></div>
+
+                <button type="submit" class="form-submit">
+                    Submit response
+                </button>
+
+            </form>
+
+        </div>
+    `;
+
+    const questionList = $("questionList");
+
+    questions.forEach((question, index) => {
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.dataset.questionId = question.id || `question_${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = question.title || `Question ${index + 1}`;
+
+        if (question.required) {
+            const required = document.createElement("span");
+            required.className = "required-mark";
+            required.textContent = " *";
+            title.append(required);
+        }
+
+        card.append(title);
+
+        if (question.instructions) {
+            const instructions = document.createElement("p");
+            instructions.className = "question-instructions";
+            instructions.textContent = question.instructions;
+            card.append(instructions);
+        }
+
+        const inputArea = document.createElement("div");
+        inputArea.className = "question-answer";
+
+        buildQuestionInput(question, inputArea, index);
+
+        card.append(inputArea);
+        questionList.append(card);
+    });
+
+    $("respondentForm").onsubmit = submitResponse;
+
+    applyQuestionConditions();
+}
+
+
+function buildQuestionInput(q, container, index) {
+
+    const id = q.id || `question_${index}`;
+    const options = lines(q.options);
+    const rows = lines(q.rows);
+    const columns = lines(q.columns);
+
+    function input(type = "text", extra = {}) {
+
+        const el = document.createElement("input");
+        el.type = type;
+        el.className = "question-input";
+        el.dataset.questionId = id;
+
+        Object.entries(extra).forEach(([key,value]) => {
+            if (value !== undefined && value !== null) {
+                el[key] = value;
+            }
+        });
+
+        container.append(el);
+        return el;
+    }
+
+    function radioOrCheckbox(type, value, name = id) {
+
+        const label = document.createElement("label");
+        label.className = "answer-option";
+
+        const el = document.createElement("input");
+        el.type = type;
+        el.name = name;
+        el.value = value;
+        el.dataset.questionId = id;
+
+        label.append(el);
+        label.append(document.createTextNode(value));
+
+        container.append(label);
+    }
+
+    switch (q.type) {
+
+        case "short_text":
+            input("text", {
+                maxLength:Number(q.maxLength || 250),
+                placeholder:q.placeholder || "Your answer"
+            });
+            break;
+
+        case "long_text": {
+            const el = document.createElement("textarea");
+            el.className = "question-input";
+            el.dataset.questionId = id;
+            el.maxLength = Number(q.maxLength || 10000);
+            el.placeholder = "Write your answer...";
+            container.append(el);
+            break;
+        }
+
+        case "multiple_choice":
+            options.forEach(option => {
+                radioOrCheckbox(
+                    q.multiple ? "checkbox" : "radio",
+                    option
+                );
+            });
+            break;
+
+        case "dropdown": {
+            const select = document.createElement("select");
+            select.className = "question-input";
+            select.dataset.questionId = id;
+
+            const first = document.createElement("option");
+            first.value = "";
+            first.textContent = "Choose an answer";
+            select.append(first);
+
+            options.forEach(option => {
+                const item = document.createElement("option");
+                item.value = option;
+                item.textContent = option;
+                select.append(item);
+            });
+
+            container.append(select);
+            break;
+        }
+
+        case "yes_no":
+            ["Yes","No"].forEach(option =>
+                radioOrCheckbox("radio", option)
+            );
+            break;
+
+        case "number":
+            input("number", {
+                min:q.min ?? "",
+                max:q.max ?? "",
+                step:q.decimal ? "any" : "1",
+                placeholder:q.unit || "Enter a number"
+            });
+            break;
+
+        case "list": {
+            const count = Math.max(
+                Number(q.maxItems || 3),
+                Number(q.minItems || 1)
+            );
+
+            for (let i = 0; i < Math.min(count,20); i++) {
+                input("text", {
+                    placeholder:`Entry ${i + 1}`
+                });
+            }
+            break;
+        }
+
+        case "date":
+            input("date", {
+                min:q.minDate || "",
+                max:q.maxDate || ""
+            });
+            break;
+
+        case "email":
+            input("email", {
+                placeholder:"name@example.com"
+            });
+            break;
+
+        case "phone":
+            input("tel", {
+                placeholder:"Phone number"
+            });
+            break;
+
+        case "location":
+            lines(q.fields || "Country\nDistrict\nSubcounty\nVillage")
+                .forEach(field => {
+                    const label = document.createElement("label");
+                    label.className = "field";
+
+                    const text = document.createElement("label");
+                    text.textContent = field;
+
+                    const el = document.createElement("input");
+                    el.className = "question-input";
+                    el.dataset.questionId = id;
+                    el.dataset.locationField = field;
+                    el.placeholder = field;
+
+                    label.append(text,el);
+                    container.append(label);
+                });
+            break;
+
+        case "rating": {
+            const scale = Number(q.scale || 5);
+
+            for (let i = 1; i <= scale; i++) {
+                radioOrCheckbox("radio", String(i));
+            }
+
+            const labels = document.createElement("p");
+            labels.className = "question-instructions";
+            labels.textContent =
+                `${q.lowLabel || q.lowLabel || q.lowLabel || "Very poor"} → ${q.highLabel || "Excellent"}`;
+
+            container.append(labels);
+            break;
+        }
+
+        case "rating_matrix":
+        case "agreement": {
+
+            const table = document.createElement("table");
+            table.className = "question-table";
+
+            const head = document.createElement("tr");
+
+            const blank = document.createElement("th");
+            blank.textContent = "Item";
+            head.append(blank);
+
+            columns.forEach(col => {
+                const th = document.createElement("th");
+                th.textContent = col;
+                head.append(th);
+            });
+
+            table.append(head);
+
+            rows.forEach((row, rowIndex) => {
+
+                const tr = document.createElement("tr");
+
+                const td = document.createElement("td");
+                td.textContent = row;
+                tr.append(td);
+
+                columns.forEach(col => {
+
+                    const cell = document.createElement("td");
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = `${id}_${rowIndex}`;
+                    radio.value = col;
+                    radio.dataset.questionId = id;
+                    radio.dataset.row = row;
+
+                    cell.append(radio);
+                    tr.append(cell);
+                });
+
+                table.append(tr);
+            });
+
+            container.append(table);
+            break;
+        }
+
+        case "ranking": {
+
+            const select = document.createElement("select");
+            select.className = "question-input";
+            select.dataset.questionId = id;
+
+            const first = document.createElement("option");
+            first.value = "";
+            first.textContent = "Select priority";
+            select.append(first);
+
+            options.forEach(option => {
+                const item = document.createElement("option");
+                item.value = option;
+                item.textContent = option;
+                select.append(item);
+            });
+
+            container.append(select);
+            break;
+        }
+
+        case "agreement":
+            break;
+
+        case "consent": {
+
+            const label = document.createElement("label");
+            label.className = "answer-option";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.dataset.questionId = id;
+
+            label.append(checkbox);
+            label.append(
+                document.createTextNode(
+                    q.statement || "I agree to this declaration."
+                )
+            );
+
+            container.append(label);
+            break;
+        }
+
+        case "file_upload":
+        case "image_upload": {
+
+            const message = document.createElement("p");
+            message.className = "question-instructions";
+            message.textContent =
+                "File uploads require a protected upload configuration. Please contact the assessment administrator if this field is required.";
+
+            container.append(message);
+            break;
+        }
+
+        default: {
+            const el = document.createElement("input");
+            el.className = "question-input";
+            el.dataset.questionId = id;
+            container.append(el);
+        }
+    }
+
+    container.querySelectorAll("input,textarea,select").forEach(el => {
+        if (el.dataset.questionId === id) {
+            el.dataset.questionId = id;
+        }
+    });
+}
+
+
+/* =========================================
+   CONDITIONAL QUESTIONS
+========================================= */
+
+function applyQuestionConditions() {
+
+    if (!activeTool) return;
+
+    const answers = collectAnswers(false);
+
+    activeTool.questions.forEach((question,index) => {
+
+        const card = document.querySelector(
+            `[data-question-id="${CSS.escape(question.id || `question_${index}`)}"]`
+        );
+
+        if (!card) return;
+
+        const condition = question.showIf;
+
+        if (!condition?.questionId) {
+            card.hidden = false;
+            return;
+        }
+
+        const previous = answers[condition.questionId];
+
+        let actual = previous?.value;
+
+        if (Array.isArray(actual)) {
+            actual = actual.join(",");
+        }
+
+        card.hidden = String(actual ?? "") !== String(condition.equals ?? "");
+    });
+}
+
+document.addEventListener("change", event => {
+    if (event.target.closest("#respondentForm")) {
+        applyQuestionConditions();
+    }
+});
+
+
+/* =========================================
+   COLLECT ANSWERS
+========================================= */
+
+function collectAnswers(validate = true) {
+
+    const answers = {};
+
+    if (!activeTool) return answers;
+
+    activeTool.questions.forEach((question,index) => {
+
+        const id = question.id || `question_${index}`;
+
+        const card = document.querySelector(
+            `.question-card[data-question-id="${CSS.escape(id)}"]`
+        );
+
+        if (!card || card.hidden) return;
+
+        let value = null;
+
+        const elements = card.querySelectorAll(
+            `[data-question-id="${CSS.escape(id)}"]`
+        );
+
+        switch (question.type) {
+
+            case "multiple_choice": {
+                const checked = [...elements].filter(el =>
+                    el.checked
+                );
+
+                value = question.multiple
+                    ? checked.map(el => el.value)
+                    : checked[0]?.value || null;
+                break;
+            }
+
+            case "yes_no":
+            case "rating": {
+                value = [...elements].find(el => el.checked)?.value || null;
+                break;
+            }
+
+            case "rating_matrix":
+            case "agreement": {
+
+                value = {};
+
+                lines(question.rows).forEach((row,rowIndex) => {
+
+                    const selected = card.querySelector(
+                        `input[name="${CSS.escape(id + "_" + rowIndex)}"]:checked`
+                    );
+
+                    value[row] = selected?.value || null;
+                });
+
+                break;
+            }
+
+            case "location": {
+
+                value = {};
+
+                elements.forEach(el => {
+                    if (el.dataset.locationField) {
+                        value[el.dataset.locationField] = el.value.trim();
+                    }
+                });
+
+                break;
+            }
+
+            case "list":
+                value = [...elements]
+                    .map(el => el.value.trim())
+                    .filter(Boolean);
+                break;
+
+            case "consent":
+                value = [...elements].some(el => el.checked);
+                break;
+
+            default: {
+                const element = [...elements].find(el =>
+                    !["radio","checkbox"].includes(el.type)
+                );
+
+                value = element?.value?.trim() ?? null;
+
+                if (question.type === "number" && value !== null && value !== "") {
+                    value = Number(value);
+                }
+            }
+        }
+
+        if (validate && question.required) {
+
+            const empty =
+                value === null ||
+                value === "" ||
+                (Array.isArray(value) && value.length === 0) ||
+                (typeof value === "object" &&
+                    value !== null &&
+                    !Array.isArray(value) &&
+                    Object.values(value).some(v => v === null || v === "")) ||
+                value === false;
+
+            if (empty) {
+                throw new Error(`Please answer: ${question.title}`);
+            }
+        }
+
+        answers[id] = {
+            questionType:question.type,
+            value
+        };
+    });
+
+    return answers;
+}
+
+
+/* =========================================
+   SUBMIT RESPONSE
+========================================= */
+
+async function submitResponse(event) {
+
+    event.preventDefault();
+
+    if (!currentUser || !currentUser.emailVerified) {
+        toast("Please verify your email before submitting.");
+        return;
+    }
+
+    const button = event.submitter;
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+
+        const answers = collectAnswers(true);
+
+        const responseRef = collection(
+            db,
+            COLLECTION,
+            activeTool.id,
+            "responses"
+        );
+
+        const responseData = {
+            responseId:crypto.randomUUID(),
+            assessmentId:activeTool.id,
+
+            respondent:{
+                uid:currentUser.uid,
+                fullName:
+                    currentProfile?.fullName ||
+                    currentUser.displayName ||
+                    "",
+                email:currentUser.email || ""
+            },
+
+            answers,
+            status:"submitted",
+            submittedAt:serverTimestamp(),
+            updatedAt:serverTimestamp(),
+            version:Number(activeTool.version || 1)
+        };
+
+        await addDoc(responseRef,responseData);
+
+        /*
+          Increment responseCount on the assessment.
+          Security Rules must allow this only through a trusted,
+          validated submission process in production.
+        */
+
+        const assessmentRef = doc(
+            db,
+            COLLECTION,
+            activeTool.id
+        );
+
+        const { updateDoc } = await import(
+            "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"
+        );
+
+        await updateDoc(assessmentRef,{
+            responseCount:increment(1)
+        });
+
+        $("respondentArea").innerHTML = `
+            <div class="empty-state">
+                <i class="ph ph-check-circle" style="color:#168653"></i>
+                <h3>Response submitted successfully</h3>
+                <p>
+                    Thank you. Your response has been received.
+                </p>
+                <br>
+                <a href="index.html" class="primary-btn">
+                    Back to NotifyUs Home
+                </a>
+            </div>
+        `;
+
+    } catch (error) {
+
+        console.error("Submission error:",error);
+
+        toast(error.message || "Could not submit your response.");
+
+        button.disabled = false;
+        button.textContent = "Submit response";
+    }
+}
+
+
+/* =========================================
+   INITIAL PAGE
+========================================= */
+
+function initialisePage() {
+
+    const id = getAssessmentId();
+
+    if (id) {
+        $("directoryView").classList.add("hidden");
+        $("detailView").classList.remove("hidden");
+    } else {
+        showDirectory();
+    }
+}
+
+initialisePage();
+
+</script>
+</body>
+</html>

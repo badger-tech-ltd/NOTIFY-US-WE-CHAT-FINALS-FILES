@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8fb">
+<title>Assessment Intelligence & Records | NotifyUs</title>
+<meta name="description" content="Review assessment submissions, analyse answers and evaluate results on NotifyUs.">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg">
+<link rel="icon" href="/favicon.ico">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+:root{--blue:#1769e0;--blue2:#eaf2ff;--ink:#172033;--muted:#687386;--line:#e3e8ef;--bg:#f5f7fb;--white:#fff;--green:#16834a;--greenbg:#eaf7ef;--orange:#b66a08;--orangebg:#fff5e6;--red:#c62828;--shadow:0 3px 14px rgba(20,35,60,.05);--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.hidden{display:none!important}
+.header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);min-height:64px;padding:8px max(14px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:9px}.brand img{width:39px;height:39px;border-radius:50%;object-fit:cover}.brand b{display:block;color:var(--blue);font-size:14px}.brand small{display:block;color:var(--muted);font-size:10px}
+.header-actions{display:flex;gap:7px;align-items:center}.header-btn,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:750;white-space:nowrap}.header-btn{border-radius:30px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.soft{background:var(--blue2);border-color:#d6e5ff;color:var(--blue)}.btn.danger{color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn i,.header-btn i{font-size:16px}
+.nav{position:sticky;top:64px;z-index:35;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:5px 10px;overflow-x:auto}.nav a{padding:9px 13px;border-radius:9px;color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}.nav a.active{background:var(--blue2);color:var(--blue)}
+main{max-width:1180px;margin:22px auto;padding:0 14px 90px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:17px}.heading h1{font-size:23px;letter-spacing:-.6px;margin:0}.heading p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}.card-head h2{font-size:15px;margin:0}.card-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input,.toolbar select,.search-input{border:1px solid #d9e0e9;border-radius:9px;padding:10px 11px;background:#fff;min-width:0;font-size:12px;outline:none}.toolbar input:focus,.toolbar select:focus{border-color:var(--blue)}
+.tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool-card{border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px;align-items:flex-start;min-width:0;transition:.15s}.tool-card:hover{border-color:#a9c7f3;background:#fbfdff}.tool-cover{width:66px;height:60px;object-fit:cover;border-radius:9px;background:#edf1f6;flex-shrink:0}.tool-placeholder{width:66px;height:60px;display:grid;place-items:center;border-radius:9px;background:var(--blue2);color:var(--blue);font-size:24px;flex-shrink:0}.tool-info{min-width:0;flex:1}.tool-info b{display:block;font-size:12px;overflow-wrap:anywhere}.tool-info p{margin:3px 0;color:var(--muted);font-size:10px}.tool-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.pill{display:inline-flex;align-items:center;padding:3px 7px;border-radius:20px;background:#f1f3f7;color:#596579;font-size:9px;font-weight:750}.pill.green{background:var(--greenbg);color:var(--green)}.pill.orange{background:var(--orangebg);color:var(--orange)}.tool-open{align-self:center;flex-shrink:0}
+.empty{padding:30px 14px;text-align:center;color:var(--muted);font-size:12px}.empty i{font-size:30px;display:block;margin-bottom:7px;color:#9aa6b7}
+.auth{max-width:440px;margin:35px auto}.auth h2{font-size:18px;margin:0}.auth p{font-size:12px;color:var(--muted)}.field{margin-top:12px}.field label{display:block;font-size:11px;font-weight:750;margin-bottom:5px}.field input{width:100%;border:1px solid #d9e0e9;border-radius:9px;padding:11px;font-size:13px}
+.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.metric-label{font-size:10px;color:var(--muted);font-weight:700}.metric-value{font-size:24px;letter-spacing:-.8px;font-weight:800;margin-top:3px}.metric-note{font-size:9px;color:var(--muted);margin-top:2px}
+.workspace-title{display:flex;align-items:flex-start;gap:13px}.workspace-title img{width:90px;height:75px;object-fit:cover;border-radius:10px;background:#edf1f6}.workspace-title h2{font-size:18px;margin:0}.workspace-title p{font-size:11px;color:var(--muted);margin:4px 0}.workspace-actions{display:flex;gap:7px;flex-wrap:wrap}
+.tabs{display:flex;gap:5px;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:14px}.tab{border:0;background:transparent;padding:10px 13px;font-size:11px;font-weight:750;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}.tab.active{color:var(--blue);border-color:var(--blue)}
+.insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.insight{padding:13px;border:1px solid var(--line);border-radius:11px}.insight b{font-size:11px;display:block}.insight p{font-size:11px;color:#4f5d72;margin:5px 0 0}
+.question-analysis{border:1px solid var(--line);border-radius:13px;margin-bottom:12px;overflow:hidden}.question-top{padding:13px;background:#fbfcfe;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.question-top h3{font-size:13px;margin:0}.question-top p{font-size:10px;color:var(--muted);margin:4px 0 0}.question-body{padding:13px}.q-stats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}.q-stat{padding:6px 9px;background:#f4f6fa;border-radius:8px;font-size:10px;color:#566176}.q-stat b{color:var(--ink)}
+.bar-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(90px,2fr) 65px;gap:9px;align-items:center;margin:9px 0}.bar-label{font-size:11px;overflow-wrap:anywhere}.bar-track{height:10px;background:#edf1f6;border-radius:20px;overflow:hidden}.bar-fill{height:100%;background:var(--blue);border-radius:20px;min-width:0}.bar-value{text-align:right;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+.answer-cloud{display:flex;gap:7px;flex-wrap:wrap}.answer-chip{background:#f3f6fa;border:1px solid #e7ebf1;border-radius:8px;padding:7px 9px;font-size:10px;overflow-wrap:anywhere}
+.text-answer{padding:10px;border:1px solid var(--line);border-radius:9px;margin:7px 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.text-answer small{display:block;color:var(--muted);margin-bottom:4px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:10px;vertical-align:top}th{background:#f7f9fc;color:#596579;font-size:9px;text-transform:uppercase;letter-spacing:.3px}tr:last-child td{border-bottom:0}
+.response-list{display:flex;flex-direction:column;gap:8px}.response-row{border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;align-items:center;gap:10px}.response-avatar{width:35px;height:35px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:800;flex-shrink:0}.response-main{flex:1;min-width:0}.response-main b{display:block;font-size:11px}.response-main small{display:block;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.response-row .btn{padding:7px 9px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters input,.filters select{border:1px solid #d9e0e9;border-radius:9px;padding:9px 10px;font-size:11px;background:#fff}
+.modal{position:fixed;inset:0;z-index:100;background:#10182899;display:none;align-items:center;justify-content:center;padding:12px}.modal.show{display:flex}.dialog{width:min(850px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:15px;padding:17px}.dialog-head{display:flex;justify-content:space-between;gap:10px;align-items:center;position:sticky;top:-17px;background:#fff;padding:5px 0 12px;z-index:2;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:16px;margin:0}.answer-detail{border-bottom:1px solid var(--line);padding:11px 0}.answer-detail:last-child{border:0}.answer-detail b{font-size:11px;display:block}.answer-detail p{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;color:#46536a}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:#172033;color:#fff;border-radius:25px;padding:10px 15px;font-size:11px;display:none;max-width:92%}.toast.error{background:#a61b1b}
+.loader{position:fixed;inset:0;background:#fff;z-index:300;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.notice{padding:11px;border-radius:9px;background:#eef4ff;border:1px solid #dce8ff;color:#405777;font-size:10px;margin-top:10px}
+@media(max-width:760px){.tools-grid{grid-template-columns:1fr}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-grid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.heading h1{font-size:20px}.workspace-title img{width:65px;height:60px}.header{min-height:59px}.brand img{width:35px;height:35px}.brand b{font-size:12px}.brand small{font-size:9px}.header-btn{padding:7px 9px;font-size:10px}.nav{top:59px;justify-content:flex-start}.card{padding:13px}.bar-row{grid-template-columns:minmax(85px,1fr) minmax(60px,1.2fr) 57px;gap:6px}.metric-value{font-size:21px}}
+@media print{.header,.nav,.header-actions,.workspace-actions,.tabs,.filters,.btn,.tool-picker-card{display:none!important}body{background:#fff}main{max-width:none;margin:0;padding:0}.card,.question-analysis{box-shadow:none;break-inside:avoid}.hidden{display:none!important}}
+</style>
+</head>
+<body>
+<div class="loader" id="loader">Loading NotifyUs assessment records…</div>
+<header class="header">
+  <a class="brand" href="index.html"><img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs"><span><b>Notify Us We Chat</b><small>Everything in one app</small></span></a>
+  <div class="header-actions"><a class="header-btn" href="create-assessment-applying-tools.html"><i class="ph ph-plus"></i> Create tool</a><a class="header-btn" href="index.html"><i class="ph ph-arrow-left"></i> Back</a></div>
+</header>
+<nav class="nav">
+  <a href="assessment-and-application-tools.html">All tools</a>
+  <a href="create-assessment-applying-tools.html">Create your tool</a>
+  <a class="active" href="assessment-tool-records.html">Analysis & records</a>
+</nav>
+<main>
+  <section id="authCard" class="card auth hidden">
+    <h2>Sign in to view assessment records</h2>
+    <p>Only the creator and administrators appointed to a specific tool can access its submissions and analysis.</p>
+    <div class="field"><label for="email">NotifyUs email</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+    <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="signIn">Sign in</button><a class="btn" href="login.html">Open login page</a></div>
+    <div id="authError" class="notice hidden"></div>
+  </section>
+
+  <section id="directoryView" class="hidden">
+    <div class="heading"><div><h1>Assessment intelligence & records</h1><p>Every form has its own records, analysis, response evaluation and export workspace.</p></div><button class="btn" id="refreshTools"><i class="ph ph-arrows-clockwise"></i> Refresh</button></div>
+    <section class="card">
+      <div class="card-head"><div><h2>Your assessment workspaces</h2><p>Tools you created and tools whose creator appointed you as an administrator.</p></div><span class="pill" id="toolCount">0 tools</span></div>
+      <div class="toolbar" style="margin-bottom:12px"><input id="toolSearch" placeholder="Search by form title, organisation or category…" style="flex:1;min-width:220px"><select id="toolStatus"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select></div>
+      <div id="toolsGrid" class="tools-grid"></div>
+    </section>
+    <div class="notice">Access is checked against the assessment's <b>creator.uid</b> and <b>adminUids</b>. Firestore Security Rules must also enforce these permissions; hiding this page or checking access in JavaScript alone is not sufficient protection.</div>
+  </section>
+
+  <section id="workspace" class="hidden">
+    <div class="heading"><div><h1>Assessment workspace</h1><p>Evaluate submissions, understand patterns and make evidence-based decisions.</p></div><div class="workspace-actions"><button class="btn" id="backToTools"><i class="ph ph-squares-four"></i> All my tools</button><button class="btn" id="refreshResponses"><i class="ph ph-arrows-clockwise"></i> Refresh data</button><button class="btn soft" id="downloadReport"><i class="ph ph-file-text"></i> Download analysis</button><button class="btn" id="printReport"><i class="ph ph-printer"></i> Print report</button></div></div>
+    <section class="card">
+      <div class="workspace-title"><img id="activeCover" class="hidden" alt="Assessment cover"><div style="min-width:0;flex:1"><h2 id="activeTitle"></h2><p id="activeDescription"></p><div class="tool-meta" id="activeMeta"></div></div></div>
+    </section>
+    <section class="overview" id="overviewMetrics"></section>
+    <section class="card">
+      <div class="card-head"><div><h2>Evaluation dashboard</h2><p>Use the sections below to understand the overall results and inspect every question independently.</p></div><span class="pill green" id="accessRole">Authorised</span></div>
+      <div class="tabs">
+        <button class="tab active" data-tab="summary">Executive summary</button>
+        <button class="tab" data-tab="questions">Question analysis</button>
+        <button class="tab" data-tab="responses">Individual responses</button>
+        <button class="tab" data-tab="evaluation">Evaluation notes</button>
+      </div>
+      <div id="tab-summary" class="tab-panel"></div>
+      <div id="tab-questions" class="tab-panel hidden"></div>
+      <div id="tab-responses" class="tab-panel hidden"></div>
+      <div id="tab-evaluation" class="tab-panel hidden"></div>
+    </section>
+  </section>
+</main>
+<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><h2 id="modalTitle">Response details</h2><button class="btn" id="closeModal">Close</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,query,where,getDocs,orderBy,limit} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
+const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+const auth=getAuth(app),db=getFirestore(app);
+await setPersistence(auth,browserLocalPersistence).catch(console.warn);
+const COLLECTION="assessments and applying data";
+const $=id=>document.getElementById(id);
+const state={user:null,tools:[],activeTool:null,responses:[],filteredResponses:[],role:"",tab:"summary"};
+const QUESTION_TYPES={short_text:"Short text",long_text:"Long text",multiple_choice:"Multiple choice",dropdown:"Dropdown",yes_no:"Yes / No",number:"Number",list:"List of answers",date:"Date",email:"Email address",phone:"Phone number",location:"Location / address",rating:"Rating scale",rating_matrix:"Rating table",agreement:"Agreement scale",ranking:"Ranking",consent:"Consent / declaration",file_upload:"Document upload",image_upload:"Image upload"};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const asArray=v=>Array.isArray(v)?v:(v===null||v===undefined||v===""?[]:String(v).split(/\r?\n/).map(x=>x.trim()).filter(Boolean));
+function dateValue(v){try{const d=v?.toDate?v.toDate():v?new Date(v):null;return d&&!isNaN(d)?d:null}catch{return null}}
+function dateText(v){const d=dateValue(v);return d?d.toLocaleString():"Not recorded"}
+function toast(msg,error=false){const el=$("toast");el.textContent=msg;el.className="toast"+(error?" error":"");el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",3600)}
+function hideLoader(){$("loader").classList.add("hidden")}
+function showAuth(){ $("authCard").classList.remove("hidden");$("directoryView").classList.add("hidden");$("workspace").classList.add("hidden");hideLoader()}
+function showDirectory(){ $("authCard").classList.add("hidden");$("directoryView").classList.remove("hidden");$("workspace").classList.add("hidden");}
+function valueOfAnswer(answer){return answer&&typeof answer==="object"&&Object.prototype.hasOwnProperty.call(answer,"value")?answer.value:answer}
+function prettyValue(v){if(v===null||v===undefined||v==="")return "No answer";if(typeof v==="boolean")return v?"Yes":"No";if(Array.isArray(v))return v.map(prettyValue).join(", ");if(typeof v==="object")return Object.entries(v).map(([k,x])=>`${k}: ${prettyValue(x)}`).join(" · ");return String(v)}
+function getAnswer(response,q){const raw=response.answers?.[q.id];return valueOfAnswer(raw)}
+function isAnswered(v){if(v===null||v===undefined||v==="")return false;if(Array.isArray(v))return v.length>0;if(typeof v==="object")return Object.values(v).some(x=>x!==null&&x!==undefined&&x!=="");return true}
+function pct(n,d){return d?Math.round(n/d*1000)/10:0}
+function average(nums){return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null}
+function median(nums){if(!nums.length)return null;const a=[...nums].sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function fmt(n){return Number.isInteger(n)?String(n):Number(n).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")}
+function initials(name){return String(name||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
+function toolMeta(t){return `${t.status||"draft"} · ${t.category||"Assessment"} · ${Number(t.responseCount||0)} recorded responses`}
+function canView(t){return !!state.user&&(t.creator?.uid===state.user.uid||(Array.isArray(t.adminUids)&&t.adminUids.includes(state.user.uid)))}
+async function loadTools(){
+  $("toolsGrid").innerHTML='<div class="empty">Loading your assessment tools…</div>';
+  try{
+    const own=await getDocs(query(collection(db,COLLECTION),where("creator.uid","==",state.user.uid)));
+    const admin=await getDocs(query(collection(db,COLLECTION),where("adminUids","array-contains",state.user.uid)));
+    const map=new Map();own.docs.forEach(d=>map.set(d.id,{id:d.id,...d.data()}));admin.docs.forEach(d=>map.set(d.id,{id:d.id,...d.data()}));
+    state.tools=[...map.values()].filter(t=>t.status!=="deleted"&&canView(t)).sort((a,b)=>(dateValue(b.updatedAt)?.getTime()||0)-(dateValue(a.updatedAt)?.getTime()||0));
+    renderTools();showDirectory();
+    const requested=new URLSearchParams(location.search).get("id");
+    if(requested)await openTool(requested);
+  }catch(e){console.error(e);$("toolsGrid").innerHTML='<div class="empty">Could not load your tools. Check your Firestore rules and any required query indexes.</div>';toast("Unable to load assessment tools. "+(e.message||""),true);showDirectory()}
+}
+function renderTools(){
+  const term=$("toolSearch").value.trim().toLowerCase(),status=$("toolStatus").value;
+  const list=state.tools.filter(t=>(status==="all"||t.status===status)&&[t.title,t.description,t.category,t.organisation?.name||t.organisation].join(" ").toLowerCase().includes(term));
+  $("toolCount").textContent=`${list.length} ${list.length===1?"tool":"tools"}`;
+  const box=$("toolsGrid");box.replaceChildren();
+  if(!list.length){box.innerHTML='<div class="empty"><i class="ph ph-clipboard-text"></i>No matching tools found. Create a tool or change your search.</div>';return}
+  list.forEach(t=>{
+    const card=document.createElement("article");card.className="tool-card";
+    const image=t.coverImage?`<img class="tool-cover" src="${esc(t.coverImage)}" alt="">`:'<div class="tool-placeholder"><i class="ph ph-clipboard-text"></i></div>';
+    const role=t.creator?.uid===state.user.uid?"Creator":"Appointed admin";
+    card.innerHTML=`${image}<div class="tool-info"><b>${esc(t.title||"Untitled assessment")}</b><p>${esc(t.organisation?.name||t.organisation||"")} · ${esc(role)}</p><div class="tool-meta"><span class="pill ${t.status==="published"?"green":"orange"}">${esc(t.status||"draft")}</span><span class="pill">${Number(t.responseCount||0)} responses*</span><span class="pill">${(t.questions||[]).length} questions</span></div></div><button class="btn primary tool-open">Open <i class="ph ph-arrow-right"></i></button>`;
+    card.querySelector("button").addEventListener("click",()=>openTool(t.id));box.append(card);
+  });
+}
+async function openTool(id){
+  try{
+    $("loader").classList.remove("hidden");
+    const snap=await getDoc(doc(db,COLLECTION,id));
+    if(!snap.exists())throw new Error("This assessment does not exist.");
+    const t={id:snap.id,...snap.data()};
+    if(!canView(t))throw new Error("Access denied. Only this assessment's creator and appointed administrators can view its records.");
+    if(t.privacy==="private"&&!(t.creator?.uid===state.user.uid||(t.adminUids||[]).includes(state.user.uid)))throw new Error("This is a private assessment.");
+    state.activeTool=t;state.role=t.creator?.uid===state.user.uid?"Creator":"Appointed administrator";
+    const responseSnap=await getDocs(query(collection(db,COLLECTION,id,"responses"),orderBy("submittedAt","desc")));
+    state.responses=responseSnap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status!=="deleted");
+    state.filteredResponses=[...state.responses];
+    renderWorkspace();$("directoryView").classList.add("hidden");$("workspace").classList.remove("hidden");
+    history.replaceState(null,"",`assessment-tool-records.html?id=${encodeURIComponent(id)}`);
+  }catch(e){console.error(e);toast(e.message||"Could not open assessment records.",true);$("workspace").classList.add("hidden");$("directoryView").classList.remove("hidden")}
+  finally{hideLoader()}
+}
+function renderWorkspace(){
+  const t=state.activeTool;
+  $("activeTitle").textContent=t.title||"Untitled assessment";
+  $("activeDescription").textContent=t.description||"No description supplied.";
+  const cover=$("activeCover");if(t.coverImage){cover.src=t.coverImage;cover.classList.remove("hidden")}else cover.classList.add("hidden");
+  $("activeMeta").innerHTML=`<span class="pill ${t.status==="published"?"green":"orange"}">${esc(t.status||"draft")}</span><span class="pill">${esc(t.category||"Assessment")}</span><span class="pill">${esc(t.organisation?.name||t.organisation||"No organisation")}</span><span class="pill">${esc(state.role)}</span><span class="pill">Version ${Number(t.version||1)}</span>`;
+  $("accessRole").textContent=state.role;
+  renderMetrics();renderSummary();renderQuestionAnalysis();renderResponses();renderEvaluation();switchTab(state.tab||"summary");
+}
+function renderMetrics(){
+  const t=state.activeTool,rs=state.responses,questions=t.questions||[];
+  const respondentCount=rs.length,questionCount=questions.length;
+  const possible=respondentCount*questionCount;
+  let answered=0;rs.forEach(r=>questions.forEach(q=>{if(isAnswered(getAnswer(r,q)))answered++}));
+  const completion=possible?pct(answered,possible):0;
+  const latest=rs.map(r=>dateValue(r.submittedAt)).filter(Boolean).sort((a,b)=>b-a)[0];
+  const metrics=[
+    ["Total submissions",respondentCount,"Actual response documents loaded"],
+    ["Questions in this form",questionCount,"From the creator's published tool"],
+    ["Answer completion",`${fmt(completion)}%`,`${answered.toLocaleString()} of ${(possible).toLocaleString()} possible answers`],
+    ["Latest submission",latest?latest.toLocaleDateString():"—",latest?latest.toLocaleTimeString():"No submission yet"]
+  ];
+  $("overviewMetrics").innerHTML=metrics.map(([l,v,n])=>`<div class="metric"><div class="metric-label">${esc(l)}</div><div class="metric-value">${esc(v)}</div><div class="metric-note">${esc(n)}</div></div>`).join("");
+}
+function questionResponseStats(q){
+  const vals=state.responses.map(r=>getAnswer(r,q)),valid=vals.filter(isAnswered);
+  return {values:vals,valid,n:valid.length,missing:vals.length-valid.length,rate:pct(valid.length,vals.length)};
+}
+function choiceCounts(values){
+  const counts=new Map();values.forEach(v=>{const list=Array.isArray(v)?v:[v];list.forEach(x=>{if(x===null||x===undefined||x==="")return;const label=prettyValue(x);counts.set(label,(counts.get(label)||0)+1)})});
+  return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+}
+function getOptions(q){return asArray(q.options)}
+function buildQuestionInsight(q,stats){
+  const type=q.type,valid=stats.valid;
+  if(["multiple_choice","dropdown","yes_no","agreement"].includes(type)){
+    const values=type==="agreement"?valid.flatMap(v=>v&&typeof v==="object"?Object.values(v):[]):valid;
+    const counts=choiceCounts(values);
+    return {kind:"distribution",counts,total:values.length,caption:type==="multiple_choice"&&q.multiple?"Respondents may select more than one option; percentages use selections as the denominator.":"Percentages are calculated from answered responses."};
+  }
+  if(type==="rating"){
+    const nums=valid.map(Number).filter(Number.isFinite),counts=choiceCounts(nums.map(String));
+    return {kind:"rating",nums,counts,avg:average(nums),med:median(nums),caption:`Rating scale: 1 to ${Number(q.scale||5)}. Average uses numeric answers.`};
+  }
+  if(type==="number"){
+    const nums=valid.map(Number).filter(Number.isFinite);
+    return {kind:"number",nums,avg:average(nums),med:median(nums),min:nums.length?Math.min(...nums):null,max:nums.length?Math.max(...nums):null,sum:nums.reduce((a,b)=>a+b,0)};
+  }
+  if(type==="rating_matrix"||type==="agreement"){
+    const rows=asArray(q.rows),columns=asArray(q.columns);
+    const matrix=rows.map(row=>({row,counts:choiceCounts(valid.map(v=>v?.[row]).filter(x=>x!==null&&x!==undefined&&x!==""))}));
+    const all=valid.flatMap(v=>Object.values(v||{}).map(Number).filter(Number.isFinite));
+    return {kind:"matrix",matrix,avg:average(all),caption:"Each row is analysed independently using the answers submitted for that row."};
+  }
+  if(type==="ranking"){
+    const options=getOptions(q),ranked=options.map((option,index)=>{
+      const positions=valid.map(v=>Array.isArray(v)?v.indexOf(option):-1).filter(x=>x>=0);
+      return {option,first:positions.filter(x=>x===0).length,mentions:positions.length,mean:average(positions.map(x=>x+1))};
+    }).sort((a,b)=>b.first-a.first||(a.mean??99)-(b.mean??99));
+    return {kind:"ranking",ranked};
+  }
+  if(type==="list"){
+    const counts=choiceCounts(valid.flatMap(v=>Array.isArray(v)?v:[v]));
+    return {kind:"distribution",counts,total:valid.reduce((n,v)=>n+(Array.isArray(v)?v.length:1),0),caption:"Counts repeated list entries across submitted answers; a respondent may contribute multiple entries."};
+  }
+  if(type==="consent"){
+    const yes=valid.filter(v=>v===true||String(v).toLowerCase()==="true"||String(v).toLowerCase()==="yes").length;
+    return {kind:"distribution",counts:[["Accepted",yes],["Not accepted",valid.length-yes]],total:valid.length,caption:"Consent/declaration values among answered submissions."};
+  }
+  if(type==="location"){
+    const fields={};valid.forEach(v=>{if(v&&typeof v==="object")Object.entries(v).forEach(([k,x])=>{if(x!==null&&x!==undefined&&x!=="")(fields[k]??=[]).push(x)})});
+    return {kind:"location",fields:Object.entries(fields).map(([k,v])=>({name:k,counts:choiceCounts(v)}))};
+  }
+  if(type==="file_upload"||type==="image_upload"){
+    return {kind:"files",items:valid};
+  }
+  return {kind:"text",items:valid};
+}
+function distributionHTML(counts,total){
+  if(!counts.length)return '<div class="empty">No answers have been recorded for this question yet.</div>';
+  return counts.map(([label,n])=>`<div class="bar-row"><div class="bar-label" title="${esc(label)}">${esc(label)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pct(n,total))}%"></div></div><div class="bar-value">${n} · ${fmt(pct(n,total))}%</div></div>`).join("");
+}
+function renderQuestionAnalysis(){
+  const t=state.activeTool,box=$("tab-questions"),questions=t.questions||[];
+  if(!questions.length){box.innerHTML='<div class="empty">This form has no saved questions to analyse.</div>';return}
+  box.innerHTML=`<div class="card-head"><div><h2>Every question, analysed separately</h2><p>Each analysis is tied to the question ID saved by the creator. Percentages use the number of valid answers for that question unless otherwise stated.</p></div></div><div id="questionCards"></div>`;
+  const target=box.querySelector("#questionCards");
+  questions.forEach((q,i)=>{
+    const st=questionResponseStats(q),ins=buildQuestionInsight(q,st),type=QUESTION_TYPES[q.type]||q.type||"Question";
+    let body="";
+    if(ins.kind==="distribution")body=distributionHTML(ins.counts,ins.total)+`<p class="metric-note">${esc(ins.caption||"")}</p>`;
+    else if(ins.kind==="rating")body=`<div class="q-stats"><span class="q-stat">Average rating: <b>${ins.avg===null?"—":fmt(ins.avg)}</b></span><span class="q-stat">Median: <b>${ins.med===null?"—":fmt(ins.med)}</b></span><span class="q-stat">Scale: <b>1–${Number(q.scale||5)}</b></span></div>${distributionHTML(ins.counts,ins.n)}<p class="metric-note">${esc(ins.caption)}</p>`;
+    else if(ins.kind==="number")body=`<div class="q-stats"><span class="q-stat">Average: <b>${ins.avg===null?"—":fmt(ins.avg)}</b></span><span class="q-stat">Median: <b>${ins.med===null?"—":fmt(ins.med)}</b></span><span class="q-stat">Minimum: <b>${ins.min===null?"—":fmt(ins.min)}</b></span><span class="q-stat">Maximum: <b>${ins.max===null?"—":fmt(ins.max)}</b></span><span class="q-stat">Total: <b>${fmt(ins.sum)}</b></span></div><p class="metric-note">Numeric answers${q.unit?" ("+esc(q.unit)+")":""}; ${ins.n} valid values.</p>`;
+    else if(ins.kind==="matrix")body=ins.matrix.length?ins.matrix.map(row=>`<div style="margin:12px 0"><b style="font-size:11px">${esc(row.row)}</b>${distributionHTML(row.counts,row.counts.reduce((n,x)=>n+x[1],0))}</div>`).join(""):'<div class="empty">No matrix answers recorded.</div>';
+    else if(ins.kind==="ranking")body=ins.ranked.length?ins.ranked.map((x,i)=>`<div class="bar-row"><div class="bar-label">${i+1}. ${esc(x.option)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pct(x.first,st.n))}%"></div></div><div class="bar-value">${x.first} first</div></div>`).join(""):'<div class="empty">No ranking options configured.</div>';
+    else if(ins.kind==="location")body=ins.fields.length?ins.fields.map(f=>`<div style="margin:12px 0"><b style="font-size:11px">${esc(f.name)}</b>${distributionHTML(f.counts,f.counts.reduce((n,x)=>n+x[1],0))}</div>`).join(""):'<div class="empty">No location answers recorded.</div>';
+    else if(ins.kind==="files")body=ins.items.length?`<div class="answer-cloud">${ins.items.map(v=>`<span class="answer-chip">${esc(prettyValue(v))}</span>`).join("")}</div>`:'<div class="empty">No uploads recorded.</div>';
+    else{
+      const entries=ins.items.slice(0,12);
+      body=entries.length?entries.map(v=>`<div class="text-answer">${esc(prettyValue(v))}</div>`).join(""):'<div class="empty">No written answers recorded.</div>';
+      if(ins.items.length>12)body+=`<p class="metric-note">Showing 12 of ${ins.items.length} answers here. Open Individual responses to read every submission.</p>`;
+    }
+    const card=document.createElement("article");card.className="question-analysis";
+    card.innerHTML=`<div class="question-top"><div><h3>${i+1}. ${esc(q.title||"Untitled question")}</h3><p>${esc(type)} · ID: ${esc(q.id||"not assigned")} · ${q.required===false?"Optional":"Required"}</p></div><span class="pill">${st.n} answered</span></div><div class="question-body"><div class="q-stats"><span class="q-stat">Answered: <b>${st.n}</b></span><span class="q-stat">Missing: <b>${st.missing}</b></span><span class="q-stat">Answer rate: <b>${fmt(st.rate)}%</b></span></div>${body}</div>`;
+    target.append(card);
+  });
+}
+function makeInsights(){
+  const rs=state.responses,qs=state.activeTool.questions||[],ins=[];
+  if(!rs.length)return ["No submissions have been received yet. Publish or share this form to begin collecting evidence."];
+  ins.push(`${rs.length} submission${rs.length===1?" has":"s have"} been recorded for this form.`);
+  const completion=qs.map(q=>({q,...questionResponseStats(q)})).sort((a,b)=>b.rate-a.rate);
+  if(completion.length){ins.push(`The highest answer rate is for “${completion[0].q.title}” at ${fmt(completion[0].rate)}%.`);const lowest=completion[completion.length-1];ins.push(`The question with the most missing answers is “${lowest.q.title}” (${fmt(lowest.rate)}% answer rate).`)}
+  const numeric=qs.filter(q=>["rating","number"].includes(q.type)).map(q=>({q,ins:buildQuestionInsight(q,questionResponseStats(q))})).filter(x=>x.ins.avg!==null);
+  numeric.forEach(x=>ins.push(`“${x.q.title}” has an average of ${fmt(x.ins.avg)}${x.q.type==="rating"?" out of "+Number(x.q.scale||5):x.q.unit?" "+x.q.unit:""}.`));
+  const latest=rs.map(r=>dateValue(r.submittedAt)).filter(Boolean).sort((a,b)=>b-a)[0];
+  if(latest)ins.push(`The latest recorded submission was received ${latest.toLocaleString()}.`);
+  return ins;
+}
+function renderSummary(){
+  const rs=state.responses,qs=state.activeTool.questions||[],box=$("tab-summary");
+  const insights=makeInsights();
+  const answeredTotal=rs.reduce((n,r)=>n+qs.filter(q=>isAnswered(getAnswer(r,q))).length,0),possible=rs.length*qs.length;
+  const required=qs.filter(q=>q.required!==false);
+  const requiredCompletion=rs.length&&required.length?Math.round(rs.reduce((n,r)=>n+required.filter(q=>isAnswered(getAnswer(r,q))).length,0)/(rs.length*required.length)*100):0;
+  const latest=rs.map(r=>dateValue(r.submittedAt)).filter(Boolean).sort((a,b)=>b-a)[0];
+  box.innerHTML=`<div class="insight-grid"><div class="insight"><b>Executive overview</b><p>${rs.length?`This form has collected ${rs.length} submissions across ${qs.length} questions.`:"No responses have been submitted yet. The workspace is ready to receive data."} Overall recorded-answer completion is ${possible?fmt(pct(answeredTotal,possible))+"%":"not yet available"}.</p></div><div class="insight"><b>Required-question completion</b><p>${required.length?`${requiredCompletion}% of required question slots have an answer.`:"No required questions are configured in this form."} Use this to assess how complete the collected records are.</p></div><div class="insight"><b>Collection status</b><p>${esc(state.activeTool.status||"draft")} · ${esc(state.activeTool.privacy||"public")} access · ${latest?"Latest response: "+esc(latest.toLocaleString()):"No response date available"}.</p></div><div class="insight"><b>How to interpret percentages</b><p>Each question's percentage is calculated from that question's valid answers. Multi-select questions count selections, so their percentages can add up to more than 100%.</p></div></div><div class="card-head" style="margin-top:18px"><div><h2>Key findings and signals</h2><p>Automatically generated from the responses currently loaded.</p></div></div><div class="insight-grid">${insights.map((x,i)=>`<div class="insight"><b>Finding ${i+1}</b><p>${esc(x)}</p></div>`).join("")}</div><div class="card-head" style="margin-top:18px"><div><h2>Question performance at a glance</h2><p>Compare response coverage across all questions in this form.</p></div></div><div class="table-wrap"><table><thead><tr><th>Question</th><th>Type</th><th>Answered</th><th>Missing</th><th>Answer rate</th></tr></thead><tbody>${qs.map(q=>{const s=questionResponseStats(q);return `<tr><td>${esc(q.title||"Untitled question")}</td><td>${esc(QUESTION_TYPES[q.type]||q.type)}</td><td>${s.n}</td><td>${s.missing}</td><td><b>${fmt(s.rate)}%</b></td></tr>`}).join("")||'<tr><td colspan="5">No questions found.</td></tr>'}</tbody></table></div>`;
+}
+function renderResponses(){
+  const box=$("tab-responses"),rs=state.filteredResponses;
+  box.innerHTML=`<div class="card-head"><div><h2>Individual submissions</h2><p>Open a submission to evaluate all answers in the context of the original form.</p></div><button class="btn soft" id="exportCsv"><i class="ph ph-download-simple"></i> Export CSV</button></div><div class="filters"><input id="responseSearch" placeholder="Search respondent, email or answers…" style="flex:1;min-width:180px"><input id="dateFrom" type="date" aria-label="From date"><input id="dateTo" type="date" aria-label="To date"><select id="responseSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></div><div class="response-list" id="responseList"></div><p class="metric-note" id="responseCountNote"></p>`;
+  $("exportCsv").addEventListener("click",exportCsv);
+  ["responseSearch","dateFrom","dateTo","responseSort"].forEach(id=>$(id).addEventListener(id==="responseSearch"?"input":"change",applyResponseFilters));
+  drawResponseRows();
+}
+function applyResponseFilters(){
+  const term=$("responseSearch").value.trim().toLowerCase(),from=$("dateFrom").value,to=$("dateTo").value,sort=$("responseSort").value;
+  state.filteredResponses=state.responses.filter(r=>{
+    const hay=[r.respondent?.fullName,r.respondent?.email,...Object.values(r.answers||{}).map(valueOfAnswer).map(prettyValue)].join(" ").toLowerCase();
+    const d=dateValue(r.submittedAt),day=d?d.toISOString().slice(0,10):"";
+    return (!term||hay.includes(term))&&(!from||(day&&day>=from))&&(!to||(day&&day<=to));
+  });
+  state.filteredResponses.sort((a,b)=>sort==="name"?String(a.respondent?.fullName||"").localeCompare(String(b.respondent?.fullName||"")):sort==="oldest"?(dateValue(a.submittedAt)?.getTime()||0)-(dateValue(b.submittedAt)?.getTime()||0):(dateValue(b.submittedAt)?.getTime()||0)-(dateValue(a.submittedAt)?.getTime()||0));
+  drawResponseRows();
+}
+function drawResponseRows(){
+  const box=$("responseList");if(!box)return;box.replaceChildren();
+  $("responseCountNote").textContent=`Showing ${state.filteredResponses.length} of ${state.responses.length} submissions.`;
+  if(!state.filteredResponses.length){box.innerHTML='<div class="empty"><i class="ph ph-magnifying-glass"></i>No submissions match these filters.</div>';return}
+  state.filteredResponses.forEach((r,i)=>{
+    const name=r.respondent?.fullName||"Respondent";const row=document.createElement("div");row.className="response-row";
+    row.innerHTML=`<div class="response-avatar">${esc(initials(name))}</div><div class="response-main"><b>${esc(name)}</b><small>${esc(r.respondent?.email||"No email recorded")} · ${esc(dateText(r.submittedAt))}</small><small>${Object.values(r.answers||{}).filter(a=>isAnswered(valueOfAnswer(a))).length} answered fields · Version ${Number(r.version||1)}</small></div><button class="btn">Review <i class="ph ph-arrow-up-right"></i></button>`;
+    row.querySelector("button").addEventListener("click",()=>showResponse(r));box.append(row);
+  });
+}
+function showResponse(r){
+  $("modalTitle").textContent=`Submission by ${r.respondent?.fullName||"Respondent"}`;
+  const t=state.activeTool,qs=t.questions||[];
+  $("modalBody").innerHTML=`<div class="insight-grid"><div class="insight"><b>Respondent</b><p>${esc(r.respondent?.fullName||"Not supplied")}<br>${esc(r.respondent?.email||"No email")}</p></div><div class="insight"><b>Submission details</b><p>${esc(dateText(r.submittedAt))}<br>Response ID: ${esc(r.responseId||r.id)}<br>Tool version: ${Number(r.version||1)}</p></div></div><h3 style="font-size:13px;margin:18px 0 5px">Submitted answers</h3>${qs.map((q,i)=>{const v=getAnswer(r,q);return `<div class="answer-detail"><b>${i+1}. ${esc(q.title||"Untitled question")}</b><small style="color:#778297">${esc(QUESTION_TYPES[q.type]||q.type)}</small><p>${esc(prettyValue(v))}</p></div>`}).join("")||'<p>No questions were saved on this assessment.</p>'}`;
+  $("modal").classList.add("show");
+}
+function renderEvaluation(){
+  const qs=state.activeTool.questions||[],rs=state.responses,box=$("tab-evaluation");
+  const unanswered=qs.map(q=>({q,n:rs.filter(r=>!isAnswered(getAnswer(r,q))).length})).sort((a,b)=>b.n-a.n);
+  const low=unanswered.filter(x=>x.n>0);
+  box.innerHTML=`<div class="card-head"><div><h2>Creator's evaluation desk</h2><p>Use the evidence to evaluate the quality of the form, completeness of submissions and follow-up priorities.</p></div></div><div class="insight-grid"><div class="insight"><b>Review the weakest response areas</b><p>${low.length?`There are ${low.length} questions with at least one unanswered response. Start with “${esc(low[0].q.title)}” (${low[0].n} missing).`:"No missing answers were detected, or no submissions have been received."}</p></div><div class="insight"><b>Check sample size before concluding</b><p>${rs.length<10?"The current response count is small. Treat percentages as early signals, not definitive evidence.":`There are ${rs.length} submissions. Consider whether the respondents represent the population you intended to assess.`}</p></div><div class="insight"><b>Compare answers with the purpose</b><p>${esc(state.activeTool.purpose||"The creator did not specify a purpose statement. Revisit the tool's purpose before interpreting results.")}</p></div><div class="insight"><b>Version awareness</b><p>Submissions record the tool version used at submission time. If questions were changed after publication, review version numbers before comparing responses as if they answered identical questions.</p></div></div><div class="card-head" style="margin-top:18px"><div><h2>Evaluation checklist</h2><p>Practical prompts for the person responsible for interpreting these results.</p></div></div><div class="insight-grid"><div class="insight"><b>1. Data quality</b><p>Look for missing, inconsistent or unusually short answers. Review individual submissions where clarification may be needed.</p></div><div class="insight"><b>2. Patterns and differences</b><p>Identify repeated themes, leading answer options, rating patterns and meaningful differences between respondent groups where such data was collected.</p></div><div class="insight"><b>3. Decisions and action</b><p>Translate findings into decisions, responsible persons, deadlines and measurable follow-up actions. Do not treat a percentage as an explanation on its own.</p></div><div class="insight"><b>4. Limitations</b><p>Record sample size, non-response, question wording, selection bias and any changes in form versions that may affect interpretation.</p></div></div><div class="notice">This page calculates descriptive statistics from recorded answers. It does not infer causation, verify respondent identities or replace professional statistical interpretation.</div>`;
+}
+function switchTab(tab){
+  state.tab=tab;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("hidden",p.id!==`tab-${tab}`));
+}
+function exportCsv(){
+  const qs=state.activeTool.questions||[],rows=[["Response ID","Respondent name","Respondent email","Submitted at","Version",...qs.map(q=>q.title||q.id)]];
+  state.filteredResponses.forEach(r=>rows.push([r.responseId||r.id,r.respondent?.fullName||"",r.respondent?.email||"",dateText(r.submittedAt),r.version||1,...qs.map(q=>prettyValue(getAnswer(r,q)))]));
+  const csv=rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  downloadText(csv,`${safeName(state.activeTool.title)}-responses.csv`,"text/csv;charset=utf-8");
+}
+function safeName(s){return String(s||"assessment").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"assessment"}
+function downloadText(content,name,type){const blob=new Blob(["\ufeff",content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportReport(){
+  const t=state.activeTool,qs=t.questions||[],linesOut=[`ASSESSMENT REPORT: ${t.title||"Untitled"}`,`Organisation: ${t.organisation?.name||t.organisation||""}`,`Generated: ${new Date().toLocaleString()}`,`Submissions: ${state.responses.length}`,`Questions: ${qs.length}`,"","EXECUTIVE FINDINGS",...makeInsights().map((x,i)=>`${i+1}. ${x}`),"","QUESTION ANALYSIS"];
+  qs.forEach((q,i)=>{const st=questionResponseStats(q),ins=buildQuestionInsight(q,st);linesOut.push("",`${i+1}. ${q.title}`,`Type: ${QUESTION_TYPES[q.type]||q.type}`,`Answered: ${st.n}; Missing: ${st.missing}; Answer rate: ${fmt(st.rate)}%`);if(ins.counts)ins.counts.forEach(([label,n])=>linesOut.push(`  ${label}: ${n} (${fmt(pct(n,ins.total))}%)`));else if(ins.kind==="number")linesOut.push(`  Average: ${ins.avg===null?"—":fmt(ins.avg)}; Median: ${ins.med===null?"—":fmt(ins.med)}; Min: ${ins.min??"—"}; Max: ${ins.max??"—"}`);else if(ins.avg!==undefined)linesOut.push(`  Average: ${ins.avg===null?"—":fmt(ins.avg)}`);});
+  downloadText(linesOut.join("\r\n"),`${safeName(t.title)}-analysis.txt`,"text/plain;charset=utf-8");
+}
+$("signIn").addEventListener("click",async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("authError").classList.add("hidden")}catch(e){$("authError").textContent=e.message;$("authError").classList.remove("hidden")}});
+$("refreshTools").addEventListener("click",loadTools);$("toolSearch").addEventListener("input",renderTools);$("toolStatus").addEventListener("change",renderTools);
+$("backToTools").addEventListener("click",()=>{history.replaceState(null,"","assessment-tool-records.html");showDirectory()});
+$("refreshResponses").addEventListener("click",()=>state.activeTool&&openTool(state.activeTool.id));
+$("downloadReport").addEventListener("click",exportReport);
+$("printReport").addEventListener("click",()=>window.print());
+$("closeModal").addEventListener("click",()=>$("modal").classList.remove("show"));
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("show")});
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+onAuthStateChanged(auth,async user=>{state.user=user;if(!user){showAuth();return} $("authCard").classList.add("hidden");await loadTools();hideLoader()});
+</script>
+</body>
+</html>
