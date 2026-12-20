@@ -74,7 +74,7 @@ main{width:100%;max-width:960px;margin:0 auto;flex:1;min-height:0;padding:16px 2
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
-const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
+const firebaseConfig={apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",authDomain:"notify-us-we-chat.firebaseapp.com",databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",projectId:"notify-us-we-chat",storageBucket:"notify-us-we-chat.firebasestorage.app",messagingSenderId:"791536387032",appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",measurementId:"G-0PL9C5GG1W"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app);
 const ENDPOINT="/.netlify/functions/notify-ai";
 const MAX_PROMPT=4000,MAX_DOC_CHARS=30000,MAX_DOCS=5,LARGE_PASTE=3500;
