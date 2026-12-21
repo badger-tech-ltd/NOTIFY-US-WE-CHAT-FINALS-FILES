@@ -1065,58 +1065,99 @@
         /* =====================================================
            6. LOAD LEADERS (from leadershipStructure + structureTree)
         ===================================================== */
+        function normalizeConcernLeadership(raw) {
+            if (!Array.isArray(raw)) return [];
+            return raw.map((level, index) => {
+                // Current Firestore-safe format: [{ level: 1, offices: [...] }]
+                if (level && !Array.isArray(level) && typeof level === "object" && Array.isArray(level.offices)) {
+                    return {
+                        level: Number(level.level) || index + 1,
+                        offices: level.offices.filter(o => o && typeof o === "object" && !Array.isArray(o))
+                    };
+                }
+                // Backward compatibility: legacy array-of-arrays format.
+                if (Array.isArray(level)) {
+                    return { level: index + 1, offices: level.filter(o => o && typeof o === "object" && !Array.isArray(o)) };
+                }
+                return { level: index + 1, offices: [] };
+            }).filter(level => level.offices.length);
+        }
+
+        function concernOfficeIsActive(office) {
+            const today = new Date().toISOString().slice(0, 10);
+            if (office.termStart && String(office.termStart).slice(0, 10) > today) return false;
+            if (office.termEnd && String(office.termEnd).slice(0, 10) < today) return false;
+            return true;
+        }
+
         async function loadCommunityLeaders() {
             communityLeaders = [];
             if (!activeCommunity) return;
 
             try {
-                // leadershipStructure: array of levels, each with office objects { title, occupantName, occupantEmail, ... }
-                const structure = Array.isArray(activeCommunity.leadershipStructure)
-                    ? activeCommunity.leadershipStructure : [];
+                const levels = normalizeConcernLeadership(activeCommunity.leadershipStructure);
+                const byIdentity = new Map();
 
-                const promises = [];
-                structure.forEach((level, lvlIndex) => {
-                    if (!Array.isArray(level)) return;
-                    level.forEach(office => {
-                        if (!office) return;
-                        promises.push((async () => {
-                            const email = (office.occupantEmail || "").trim().toLowerCase();
-                            let uid = null;
-                            let photoURL = "";
-                            let phone = "";
+                for (const level of levels) {
+                    for (const office of level.offices) {
+                        if (!concernOfficeIsActive(office)) continue;
 
-                            if (email) {
-                                // Find user by email to attach UID & photo
-                                try {
-                                    const q = await db.collection("users").where("email","==",email).limit(1).get();
-                                    if (!q.empty) {
-                                        const u = q.docs[0];
-                                        uid = u.id;
-                                        photoURL = u.data().photoURL || "";
-                                        phone = u.data().phoneNumber || "";
-                                    }
-                                } catch (err) {}
+                        const uid = String(office.occupantUid || office.userId || office.uid || "").trim();
+                        const email = String(office.occupantEmail || "").trim().toLowerCase();
+                        const fullName = String(office.occupantName || office.name || office.title || "Leader").trim();
+                        if (!uid && !email && !office.occupantName) continue;
+
+                        // Prefer the UID already saved in the leadership office.
+                        // Email lookup is only a compatibility fallback for older offices.
+                        let profile = {};
+                        try {
+                            if (uid) {
+                                const userSnap = await db.collection("users").doc(uid).get();
+                                if (userSnap.exists) profile = userSnap.data() || {};
+                            } else if (email) {
+                                const userQuery = await db.collection("users").where("email", "==", email).limit(1).get();
+                                if (!userQuery.empty) profile = userQuery.docs[0].data() || {};
                             }
+                        } catch (profileError) {
+                            console.warn("Could not load leader profile:", profileError);
+                        }
 
-                            communityLeaders.push({
-                                uid: uid,
-                                fullName: office.occupantName || office.title || "Leader",
-                                email: email,
-                                position: office.title || "Leader",
-                                photoURL: photoURL,
-                                phone: phone,
-                                level: lvlIndex + 1,
-                                office: office.title || "",
-                                isExternal: false,
-                                source: "leadershipStructure"
-                            });
-                        })());
-                    });
-                });
+                        const resolvedUid = uid || (profile.uid || profile.userId || "");
+                        const key = resolvedUid || `${email}|${String(office.title || "").toLowerCase()}`;
+                        const existing = byIdentity.get(key);
+                        const leader = {
+                            uid: resolvedUid || null,
+                            fullName: fullName || profile.fullName || profile.displayName || "Leader",
+                            email: email || String(profile.email || "").trim().toLowerCase(),
+                            position: String(office.title || office.position || "Leader"),
+                            photoURL: office.photoURL || office.photoUrl || profile.photoURL || profile.photoUrl || "",
+                            phone: profile.phoneNumber || profile.phone || "",
+                            level: level.level,
+                            office: String(office.title || office.position || ""),
+                            termStart: office.termStart || "",
+                            termEnd: office.termEnd || "",
+                            permissions: Array.isArray(office.permissions) ? office.permissions : [],
+                            isExternal: false,
+                            source: "leadershipStructure"
+                        };
 
-                await Promise.all(promises);
+                        // Keep one recipient entry per person while preserving all their offices.
+                        if (existing) {
+                            const positions = new Set([...(existing.positions || [existing.position]), leader.position]);
+                            existing.positions = [...positions];
+                            existing.position = [...positions].join(" / ");
+                            if (leader.level < existing.level) existing.level = leader.level;
+                        } else {
+                            leader.positions = [leader.position];
+                            byIdentity.set(key, leader);
+                        }
+                    }
+                }
+
+                communityLeaders = [...byIdentity.values()].sort((a, b) => a.level - b.level || a.fullName.localeCompare(b.fullName));
             } catch (err) {
                 console.error("load leaders:", err);
+                showToast("Could not load the community leadership structure.");
             }
         }
 
@@ -1503,6 +1544,8 @@
                     fullName: r.fullName || "",
                     email: r.email || "",
                     position: r.position || "",
+                    positions: Array.isArray(r.positions) ? r.positions : (r.position ? [r.position] : []),
+                    leadershipLevel: Number(r.level) || null,
                     photoURL: r.photoURL || "",
                     isExternal: !!r.isExternal
                 }));
@@ -1537,6 +1580,9 @@
                     // Community
                     communityId: activeCommunity?.id || null,
                     communityName: activeCommunity?.name || "Community",
+                    // Organisation aliases keep records compatible with organisation-based pages.
+                    organisationId: activeCommunity?.id || null,
+                    organisationName: activeCommunity?.name || "Community",
                     communityAbbrev: deriveCommunityAbbrev(activeCommunity),
 
                     // Recipients

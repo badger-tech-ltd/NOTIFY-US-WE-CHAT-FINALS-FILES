@@ -1,924 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Community Structure | NotifyUs</title>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-    <style>
-        :root {
-            --black: #000000;
-            --dark-gray: #222222;
-            --gray: #666666;
-            --light-gray: #E5E5E5;
-            --off-white: #F9F9F9;
-            --white: #FFFFFF;
-            --error-red: #d32f2f;
-            --success-green: #2e7d32;
-            --primary-blue: #1a73e8;
-
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 20px;
-            --radius-full: 9999px;
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
-            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
-            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--off-white);
-            color: var(--black);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* --- HEADER --- */
-        header {
-            background: var(--white);
-            border-bottom: 1px solid var(--light-gray);
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-shrink: 0;
-            z-index: 100;
-        }
-        .header-left { display: flex; align-items: center; gap: 12px; }
-        .back-btn {
-            font-size: 24px; color: var(--black); text-decoration: none;
-            display: flex; align-items: center; cursor: pointer;
-        }
-        .header-title { font-size: 16px; font-weight: 800; }
-
-        /* Top Mode/Navigation Buttons */
-        .top-nav {
-            display: flex; gap: 8px; padding: 10px 16px;
-            background: var(--white); border-bottom: 1px solid var(--light-gray);
-            flex-shrink: 0; overflow-x: auto;
-        }
-        .top-nav-btn {
-            flex: 1; min-width: 130px;
-            padding: 10px 14px; border-radius: var(--radius-md);
-            font-size: 12px; font-weight: 700; cursor: pointer;
-            background: var(--off-white); border: 1px solid var(--light-gray);
-            color: var(--gray); display: flex; align-items: center; justify-content: center; gap: 6px;
-            transition: all 0.2s; white-space: nowrap;
-        }
-        .top-nav-btn.active {
-            background: var(--black); color: var(--white); border-color: var(--black);
-        }
-        .top-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-        /* --- MAIN WRAPPER --- */
-        .main-wrapper {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* --- SPLIT VIEW --- */
-        .split-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .top-panel {
-            flex: 1;
-            background: var(--white);
-            overflow-y: auto;
-            padding: 16px;
-            border-bottom: 2px solid var(--light-gray);
-            position: relative;
-            scroll-behavior: smooth;
-        }
-
-        .bottom-panel {
-            flex: 1;
-            background: var(--off-white);
-            overflow-y: auto;
-            padding: 16px;
-            position: relative;
-        }
-
-        .panel-heading {
-            font-size: 11px; font-weight: 800; color: var(--gray);
-            text-transform: uppercase; letter-spacing: 0.5px;
-            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
-        }
-
-        /* --- FORM STYLES --- */
-        .form-group { margin-bottom: 14px; }
-        .form-group label {
-            display: block; font-size: 12px; font-weight: 700;
-            color: var(--dark-gray); margin-bottom: 5px;
-        }
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%; padding: 10px 12px;
-            border: 1px solid var(--light-gray); border-radius: var(--radius-md);
-            font-size: 13px; font-family: inherit; outline: none;
-            transition: border-color 0.2s; background: var(--white);
-        }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            border-color: var(--black);
-        }
-        .form-group textarea { resize: vertical; min-height: 60px; }
-
-        .helper-text {
-            font-size: 11px; color: var(--gray); margin-top: 4px; line-height: 1.4;
-        }
-
-        /* Suggested level chips */
-        .suggestion-chips {
-            display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
-        }
-        .chip {
-            padding: 4px 10px; border-radius: var(--radius-full);
-            background: var(--off-white); border: 1px solid var(--light-gray);
-            font-size: 11px; font-weight: 600; cursor: pointer;
-            color: var(--dark-gray); transition: all 0.2s;
-        }
-        .chip:hover { background: var(--black); color: var(--white); border-color: var(--black); }
-
-        /* Form Action Buttons */
-        .form-actions {
-            display: flex; gap: 8px; margin-top: 16px;
-        }
-        .btn {
-            flex: 1; padding: 11px; border-radius: var(--radius-md);
-            font-size: 13px; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            border: 1px solid transparent; transition: all 0.2s;
-        }
-        .btn-primary { background: var(--black); color: var(--white); }
-        .btn-primary:hover { background: var(--dark-gray); }
-        .btn-secondary { background: var(--white); border-color: var(--light-gray); color: var(--black); }
-        .btn-secondary:hover { background: var(--off-white); }
-        .btn-danger { background: #ffebee; color: var(--error-red); border-color: #ffcdd2; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .edit-structure-controls {
-            display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
-        }
-        .btn-small {
-            padding: 6px 10px; border-radius: var(--radius-sm);
-            font-size: 11px; font-weight: 700; cursor: pointer;
-            border: 1px solid var(--light-gray); background: var(--white);
-            color: var(--black); display: flex; align-items: center; gap: 4px;
-        }
-        .btn-small:hover { background: var(--off-white); }
-        .btn-small.danger { color: var(--error-red); border-color: #ffcdd2; background: #ffebee; }
-
-        /* --- STRUCTURE VISUALIZATION --- */
-        .structure-tree {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 16px; width: 100%;
-        }
-        .level-row {
-            display: flex; flex-direction: row; gap: 10px;
-            justify-content: center; flex-wrap: wrap; width: 100%;
-            position: relative;
-        }
-        .level-row:not(:last-child)::after {
-            content: '';
-            position: absolute;
-            bottom: -16px;
-            left: 50%;
-            width: 2px;
-            height: 16px;
-            background: var(--light-gray);
-            transform: translateX(-50%);
-        }
-
-        .unit-card {
-            background: var(--white);
-            border: 1px solid var(--light-gray);
-            border-radius: var(--radius-md);
-            padding: 12px 10px;
-            min-width: 150px;
-            max-width: 220px;
-            text-align: center;
-            box-shadow: var(--shadow-sm);
-            position: relative;
-            transition: transform 0.2s, box-shadow 0.2s;
-            cursor: pointer;
-        }
-        .unit-card:hover {
-            box-shadow: var(--shadow-md);
-            transform: translateY(-2px);
-        }
-        .unit-card.highlight {
-            border-color: var(--black);
-            box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
-        }
-        .unit-card.root-card {
-            background: var(--black);
-            color: var(--white);
-            border-color: var(--black);
-        }
-        .unit-card.root-card .unit-title { color: var(--white); }
-        .unit-card.root-card .level-badge { background: var(--white); color: var(--black); }
-
-        .level-badge {
-            position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
-            background: var(--black); color: var(--white);
-            font-size: 8px; font-weight: 800; padding: 2px 7px;
-            border-radius: var(--radius-full); text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .unit-title {
-            font-size: 13px; font-weight: 800; color: var(--black);
-            margin-top: 6px; margin-bottom: 3px;
-            line-height: 1.3;
-            word-break: break-word;
-        }
-        .unit-type {
-            font-size: 10px; font-weight: 600; color: var(--primary-blue);
-            text-transform: uppercase; letter-spacing: 0.3px;
-            margin-bottom: 4px;
-        }
-        .unit-card.root-card .unit-type { color: var(--light-gray); }
-        .unit-desc {
-            font-size: 10px; color: var(--gray);
-            line-height: 1.3;
-            word-break: break-word;
-        }
-        .unit-card.root-card .unit-desc { color: var(--light-gray); }
-
-        .empty-state {
-            text-align: center; padding: 30px 20px; color: var(--gray);
-            font-size: 13px; line-height: 1.6;
-        }
-        .empty-state i { font-size: 40px; display: block; margin-bottom: 8px; color: #d1d5db; }
-
-        /* --- MODALS --- */
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-            backdrop-filter: blur(4px); z-index: 1000;
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s;
-        }
-        .modal-overlay.active { opacity: 1; pointer-events: auto; }
-
-        .modal-content {
-            background: var(--white); width: 90%; max-width: 400px;
-            border-radius: var(--radius-lg); padding: 22px;
-            text-align: center; transform: scale(0.9);
-            transition: transform 0.3s;
-        }
-        .modal-overlay.active .modal-content { transform: scale(1); }
-
-        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-        .modal-desc { font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5; }
-
-        .modal-options { display: flex; flex-direction: column; gap: 8px; }
-        .modal-opt-btn {
-            width: 100%; padding: 12px; border-radius: var(--radius-md);
-            font-size: 13px; font-weight: 700; cursor: pointer;
-            border: 1px solid var(--light-gray); background: var(--white);
-            color: var(--black); text-align: left;
-            display: flex; align-items: center; gap: 10px;
-        }
-        .modal-opt-btn:hover { background: var(--off-white); border-color: var(--black); }
-        .modal-opt-btn strong { display: block; font-size: 13px; }
-        .modal-opt-btn span { font-size: 11px; color: var(--gray); font-weight: 400; }
-
-        /* Toast */
-        .toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--black); color: var(--white); padding: 10px 18px;
-            border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
-            z-index: 2000; box-shadow: var(--shadow-lg);
-            opacity: 0; pointer-events: none; transition: opacity 0.3s;
-        }
-        .toast.show { opacity: 1; }
-
-        /* Loader */
-        .loader {
-            position: fixed; inset: 0; background: var(--off-white);
-            display: flex; flex-direction: column; align-items: center;
-            justify-content: center; z-index: 9999; gap: 12px;
-        }
-        .spinner {
-            width: 28px; height: 28px; border: 3px solid var(--light-gray);
-            border-top-color: var(--black); border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        @media (min-width: 768px) {
-            .split-container { flex-direction: row; }
-            .top-panel { border-bottom: none; border-right: 2px solid var(--light-gray); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Structure | NotifyUs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e4e7ec;--bg:#f5f7fb;--blue:#245fe8;--blue-soft:#edf3ff;--red:#c93636;--green:#16834a;--white:#fff;--radius:14px;--shadow:0 8px 28px rgba(16,24,40,.07)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}header{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:10}.headleft{display:flex;align-items:center;gap:12px}.back{font-size:23px;color:var(--ink);text-decoration:none}.brand{font-weight:800;font-size:16px}.headsub{font-size:11px;color:var(--muted);margin-top:3px}.wrap{max-width:1200px;margin:22px auto;padding:0 18px}.intro{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.intro h1{font-size:24px;margin:0 0 7px}.intro p{color:var(--muted);font-size:13px;line-height:1.55;margin:0;max-width:720px}.pill{background:#eaf7ef;color:#167344;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:800;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(280px,370px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.panelhead{padding:17px 18px;border-bottom:1px solid var(--line)}.panelhead h2{font-size:14px;margin:0 0 5px}.panelhead p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}.panelbody{padding:18px}.field{margin-bottom:14px}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #d0d5dd;border-radius:10px;padding:11px 12px;font-size:13px;outline:none;background:#fff;color:var(--ink)}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #245fe81a}.field textarea{min-height:75px;resize:vertical}.hint{font-size:10px;color:var(--muted);line-height:1.45;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 13px;border-radius:10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.danger{background:#fff2f2;color:var(--red);border-color:#ffd1d1}.btn:disabled{opacity:.45;cursor:not-allowed}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar strong{font-size:13px}.toolbar small{font-size:10px;color:var(--muted)}.tree{padding:18px;min-height:300px}.root{margin:0 auto 18px;max-width:340px;text-align:center;padding:14px;border-radius:12px;background:#172033;color:white}.root b{display:block;font-size:14px}.root small{display:block;margin-top:4px;color:#cbd5e1;font-size:10px}.tree-list{display:flex;flex-direction:column;gap:9px}.node{border:1px solid var(--line);border-radius:12px;background:white;padding:12px;display:flex;align-items:center;gap:10px;position:relative}.node.selected{border:2px solid var(--blue);background:var(--blue-soft);padding:11px}.node-main{min-width:0;flex:1;cursor:pointer}.node-title{font-size:12px;font-weight:800;overflow-wrap:anywhere}.node-meta{font-size:10px;color:var(--muted);margin-top:4px}.node-desc{font-size:10px;color:#475467;margin-top:5px;line-height:1.4}.node-actions{display:flex;gap:5px}.iconbtn{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);display:grid;place-items:center}.indent{margin-left:22px;padding-left:13px;border-left:2px solid #dbe5ff}.empty{padding:40px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty i{font-size:32px;display:block;margin-bottom:8px}.notice{font-size:11px;line-height:1.5;color:#805b13;background:#fff8e6;border:1px solid #f5dfaa;padding:11px 12px;border-radius:10px;margin-bottom:14px}.status{font-size:11px;color:var(--muted);margin-top:12px;min-height:17px}.loader{position:fixed;inset:0;background:#f5f7fb;display:grid;place-items:center;z-index:99;font-size:13px;color:var(--muted)}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:11px 16px;border-radius:99px;font-size:12px;z-index:100;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1}.access{display:none;margin:22px auto;max-width:560px;background:#fff;border:1px solid var(--line);padding:24px;border-radius:14px;text-align:center}.access h2{font-size:17px}.access p{font-size:12px;color:var(--muted);line-height:1.6}@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{flex-direction:column}.wrap{margin:16px auto}.tree{min-height:200px}}@media(max-width:480px){header{padding:0 13px}.wrap{padding:0 10px}.panelbody{padding:14px}.node{align-items:flex-start}.node-actions{flex-direction:column}.indent{margin-left:12px;padding-left:9px}}
+</style>
 </head>
 <body>
-
-<!-- Loader -->
-<div class="loader" id="pageLoader">
-    <div class="spinner"></div>
-    <span style="font-size: 13px; color: var(--gray); font-weight: 600;">Loading Structure...</span>
-</div>
-
-<!-- Header -->
-<header>
-    <div class="header-left">
-        <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
-        <div class="header-title" id="headerTitle">Community Structure</div>
-    </div>
-</header>
-
-<!-- Top Navigation Modes -->
-<div class="top-nav">
-    <button class="top-nav-btn active" id="btnModeView" onclick="switchMode('view')">
-        <i class="ph ph-tree-structure"></i> Complete Structure
-    </button>
-    <button class="top-nav-btn" id="btnModeEdit" onclick="switchMode('edit')">
-        <i class="ph ph-pencil-simple"></i> Edit Structure
-    </button>
-</div>
-
-<!-- Main Wrapper -->
-<div class="main-wrapper">
-    <div class="split-container" id="splitContainer">
-
-        <!-- TOP PANEL: FORM & CONTROLS -->
-        <div class="top-panel" id="topPanel">
-            <div id="formSection">
-                <div class="panel-heading" id="formHeading">
-                    <i class="ph ph-plus-circle"></i> <span>Add Structural Unit</span>
-                </div>
-
-                <div class="form-group">
-                    <label>Name of Structural Unit / Part</label>
-                    <input type="text" id="unitTitle" placeholder="e.g. Faculty of Health Sciences, Sub-county, Directorate of Finance">
-                    <div class="helper-text">Name this part of your community at its current level.</div>
-                </div>
-
-                <div class="form-group">
-                    <label>Type / Classification (Optional)</label>
-                    <input type="text" id="unitType" placeholder="e.g. Faculty, Department, Unit, Ward, Village">
-                    <div class="suggestion-chips" id="suggestionChips"></div>
-                </div>
-
-                <div class="form-group">
-                    <label>Short Description (Optional)</label>
-                    <textarea id="unitDesc" placeholder="Brief description of what this unit does or covers..."></textarea>
-                </div>
-
-                <!-- Edit Mode Extra Controls -->
-                <div class="edit-structure-controls" id="editControls" style="display: none;">
-                    <button class="btn-small" onclick="pushUp()"><i class="ph ph-arrow-up"></i> Push Up (Space above)</button>
-                    <button class="btn-small" onclick="pushDown()"><i class="ph ph-arrow-down"></i> Push Down (Space below)</button>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="form-actions" id="formActions">
-                    <button class="btn btn-primary" id="btnNext" onclick="handleNextStep()">
-                        <span>Next</span> <i class="ph ph-arrow-right"></i>
-                    </button>
-                    <button class="btn btn-secondary" id="btnSaveEdit" style="display: none;" onclick="saveEditedUnit()">
-                        <i class="ph ph-floppy-disk"></i> Save Changes
-                    </button>
-                    <button class="btn btn-danger" id="btnRemoveUnit" style="display: none;" onclick="removeSelectedUnit()">
-                        <i class="ph ph-trash"></i> Remove
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- BOTTOM PANEL: LIVE STRUCTURE VISUALIZATION -->
-        <div class="bottom-panel" id="bottomPanel">
-            <div class="panel-heading">
-                <i class="ph ph-eye"></i> Live Community Structure
-            </div>
-            <div class="structure-tree" id="structureTree">
-                <div class="empty-state" id="emptyStructure">
-                    <i class="ph ph-tree-structure"></i>
-                    No structure created yet.<br>Use the form to add the first unit below your community.
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<!-- ================= MODALS ================= -->
-
-<!-- Next Step / Hierarchy Question Modal -->
-<div class="modal-overlay" id="nextStepModal">
-    <div class="modal-content">
-        <div class="modal-title" id="modalQuestionTitle">Next Step</div>
-        <div class="modal-desc" id="modalQuestionDesc">Are there other units at this same level?</div>
-
-        <div class="modal-options">
-            <button class="modal-opt-btn" onclick="handleHierarchyChoice('horizontal')">
-                <i class="ph ph-arrows-out-line-horizontal" style="font-size: 18px;"></i>
-                <div>
-                    <strong>Yes, others at this same level</strong>
-                    <span>Add another unit side-by-side at this level</span>
-                </div>
-            </button>
-
-            <button class="modal-opt-btn" onclick="handleHierarchyChoice('vertical')">
-                <i class="ph ph-arrow-down" style="font-size: 18px;"></i>
-                <div>
-                    <strong>No, go deeper below</strong>
-                    <span>Proceed to the next lower sub-level of the structure</span>
-                </div>
-            </button>
-
-            <button class="modal-opt-btn" onclick="handleHierarchyChoice('complete')">
-                <i class="ph ph-check-circle" style="font-size: 18px;"></i>
-                <div>
-                    <strong>No more units</strong>
-                    <span>The structure is complete — save it</span>
-                </div>
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Confirm Remove Modal -->
-<div class="modal-overlay" id="removeModal">
-    <div class="modal-content">
-        <div class="modal-title">Remove Structural Unit</div>
-        <div class="modal-desc" id="removeModalDesc">Are you sure you want to remove this unit from the structure?</div>
-        <div class="modal-options">
-            <button class="modal-opt-btn" onclick="confirmRemoveUnit()" style="border-color: #ffcdd2; color: var(--error-red);">
-                <i class="ph ph-trash" style="font-size: 18px;"></i>
-                <div><strong>Yes, remove</strong></div>
-            </button>
-            <button class="modal-opt-btn" onclick="closeModal('removeModal')">
-                <i class="ph ph-x" style="font-size: 18px;"></i>
-                <div><strong>Cancel</strong></div>
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Toast -->
+<div class="loader" id="pageLoader">Loading community structure…</div>
+<header><div class="headleft"><a class="back" id="backLink" href="community-details.html"><i class="ph ph-arrow-left"></i></a><div><div class="brand" id="headerTitle">Community Structure</div><div class="headsub">NotifyUs · Organisational setup</div></div></div><button class="btn" id="refreshBtn" type="button"><i class="ph ph-arrows-clockwise"></i> Refresh</button></header>
+<main class="wrap" id="mainContent" style="display:none">
+  <div class="intro"><div><h1>Build your organisational structure</h1><p>Create the units, departments, branches, teams or geographical areas that make sense for this organisation. There is no fixed number of levels and no compulsory template.</p></div><span class="pill" id="accessPill">Checking permissions</span></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="panelhead"><h2 id="formTitle">Add a structural unit</h2><p>Choose where this unit belongs. Select the organisation itself to create a top-level unit, or select another unit to create a child unit beneath it.</p></div>
+      <div class="panelbody">
+        <div class="notice"><b>Permissions are controlled by Leadership Structure.</b> The organisation founder can manage this page. Other users need the relevant permission granted to their leadership office.</div>
+        <div class="field"><label for="unitTitle">Unit name *</label><input id="unitTitle" maxlength="120" placeholder="e.g. Faculty of Health Sciences"></div>
+        <div class="field"><label for="unitType">Unit type / classification</label><input id="unitType" maxlength="80" placeholder="e.g. Faculty, Department, Branch, Village, Team"><div class="hint">Use any label that fits this organisation. Suggested examples are optional.</div></div>
+        <div class="field"><label for="parentUnit">Parent unit *</label><select id="parentUnit"><option value="">Organisation root (top-level unit)</option></select><div class="hint">Changing the parent moves the unit and its descendants together.</div></div>
+        <div class="field"><label for="unitDescription">Description (optional)</label><textarea id="unitDescription" maxlength="500" placeholder="Describe the purpose or responsibilities of this unit"></textarea></div>
+        <div class="actions"><button class="btn primary" id="saveBtn" type="button"><i class="ph ph-floppy-disk"></i> Save unit</button><button class="btn" id="cancelBtn" type="button" style="display:none">Cancel edit</button><button class="btn danger" id="deleteBtn" type="button" style="display:none"><i class="ph ph-trash"></i> Delete</button></div>
+        <div class="status" id="formStatus"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="toolbar"><div><strong id="treeHeading">Live organisational structure</strong><br><small id="unitCount">0 structural units</small></div><button class="btn" id="addRootBtn" type="button"><i class="ph ph-plus"></i> Add top-level unit</button></div>
+      <div class="tree" id="structureTree"><div class="empty"><i class="ph ph-tree-structure"></i>No structural units yet. Add the first unit using the form.</div></div>
+    </section>
+  </div>
+</main>
+<section class="access" id="accessDenied"><i class="ph ph-lock" style="font-size:34px"></i><h2>Permission required</h2><p id="accessMessage">You do not have permission to manage this community structure. Contact the organisation founder or an authorised leader.</p><a class="btn" id="deniedBack" href="index.html">Go back</a></section>
 <div class="toast" id="toast"></div>
-
-<!-- Firebase Compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
-/* =====================================================
-   1. FIREBASE CONFIGURATION
-===================================================== */
+/* Keep this Firebase configuration aligned with the rest of NotifyUs. */
 const firebaseConfig = {
-    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-    authDomain: "notify-us-we-chat.firebaseapp.com",
-    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-    projectId: "notify-us-we-chat",
-    storageBucket: "notify-us-we-chat.firebasestorage.app",
-    messagingSenderId: "791536387032",
-    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-    measurementId: "G-0PL9C5GG1W"
+  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+  authDomain: "notify-us-we-chat.firebaseapp.com",
+  databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+  projectId: "notify-us-we-chat",
+  storageBucket: "notify-us-we-chat.firebasestorage.app",
+  messagingSenderId: "791536387032",
+  appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+  measurementId: "G-0PL9C5GG1W"
 };
-
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const FV = firebase.firestore.FieldValue;
+const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.FieldValue;
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentUser=null,userProfile={},communityId=null,communityData={},structureTree=[],editingId=null,canEdit=false,canRemove=false,legacyNeedsMigration=false;
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-/* =====================================================
-   2. SUGGESTED UNIT TYPES PER CATEGORY
-===================================================== */
-const SUGGESTIONS_BY_CATEGORY = {
-    Education: ["Campus", "Faculty", "School", "Department", "Programme", "Year", "Class", "Stream"],
-    Government: ["Ministry", "Directorate", "Department", "Agency", "District", "Sub-county", "Parish", "Village"],
-    "Healthcare": ["Directorate", "Department", "Ward", "Unit", "Section", "Clinic"],
-    "Companies & Business": ["Division", "Department", "Unit", "Team", "Section", "Branch"],
-    "NGOs & Development": ["Programme", "Department", "Unit", "Project", "Field Office"],
-    "Religious Institutions": ["Diocese", "Parish", "Branch", "Ministry", "Fellowship", "Cell"],
-    "Communities": ["Zone", "District", "Sub-county", "Parish", "Village", "Neighbourhood", "Street"],
-    "Political Organisations": ["Wing", "Directorate", "Committee", "Branch", "Cell"],
-    "Financial & Cooperatives": ["Division", "Department", "Branch", "Unit", "Section"]
-};
-
-const DEFAULT_SUGGESTIONS = ["Division", "Department", "Unit", "Section", "Sub-unit", "Team", "Branch", "Office"];
-
-/* =====================================================
-   3. STATE MANAGEMENT
-===================================================== */
-let currentUser = null;
-let userProfile = {};
-let communityId = null;
-let communityData = {};
-
-let currentMode = 'view'; // 'view', 'edit'
-let structureTree = [];   // Array of levels -> Array of unit objects
-
-let currentLevelIndex = 0;
-let editingUnitRef = null; // { levelIndex, unitIndex }
-let pendingRemoveTarget = null;
-
-/* =====================================================
-   4. INITIALIZATION
-===================================================== */
-auth.onAuthStateChanged(async user => {
-    if (!user) {
-        location.replace("login.html");
-        return;
+function makeId(){return 'unit_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
+function normalizeLeadership(raw){
+  if(!Array.isArray(raw))return [];
+  return raw.map((level,index)=>{
+    if(Array.isArray(level))return {level:index+1,offices:level.filter(x=>x&&typeof x==='object'&&!Array.isArray(x))};
+    if(level&&typeof level==='object'&&Array.isArray(level.offices))return {...level,level:Number(level.level)||index+1,offices:level.offices.filter(x=>x&&typeof x==='object'&&!Array.isArray(x))};
+    return {level:index+1,offices:[]};
+  }).filter(level=>level.offices.length);
+}
+function normalizeUnits(raw){
+  if(!Array.isArray(raw))return {units:[],legacy:false};
+  // New format: flat objects connected through parentId. No array-of-arrays is written.
+  if(raw.every(item=>item&&typeof item==='object'&&!Array.isArray(item)&&('id'in item||'parentId'in item))){
+    const units=raw.map((u,i)=>({id:String(u.id||makeId()),title:String(u.title||u.name||'Unnamed unit'),type:String(u.type||''),description:String(u.description||''),parentId:u.parentId==null||u.parentId===''?null:String(u.parentId),createdAt:u.createdAt||null,updatedAt:u.updatedAt||null,sortOrder:Number.isFinite(Number(u.sortOrder))?Number(u.sortOrder):i}));
+    return {units:repairTree(units),legacy:false};
+  }
+  // Legacy format was an array of levels. Preserve every unit, but do not guess parent-child links.
+  const units=[];raw.forEach((level,levelIndex)=>{if(!Array.isArray(level))return;level.forEach((u,index)=>{if(!u||typeof u!=='object')return;units.push({id:makeId(),title:String(u.title||u.name||'Unnamed unit'),type:String(u.type||''),description:String(u.description||''),parentId:null,legacyLevel:levelIndex+1,legacyPosition:index,createdAt:u.createdAt||null,updatedAt:null,sortOrder:units.length});});});
+  return {units,legacy:true};
+}
+function repairTree(units){
+  const byId=new Map(units.map(u=>[u.id,u]));
+  return units.map(unit=>{
+    let parentId=unit.parentId;
+    if(parentId===unit.id || (parentId && !byId.has(parentId))) parentId=null;
+    // Break corrupt cycles without depending on the order in which Firestore stored units.
+    if(parentId){
+      const visited=new Set([unit.id]);
+      let cursor=parentId,hasCycle=false;
+      while(cursor){
+        if(visited.has(cursor)){hasCycle=true;break;}
+        visited.add(cursor);
+        const parent=byId.get(cursor);
+        cursor=parent?parent.parentId:null;
+      }
+      if(hasCycle)parentId=null;
     }
-    currentUser = user;
-
-    const params = new URLSearchParams(location.search);
-    communityId = params.get('id');
-
-    if (!communityId) {
-        try {
-            const uDoc = await db.collection("users").doc(user.uid).get();
-            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
-        } catch (e) {}
-    }
-
-    if (!communityId) {
-        alert("No community selected. Redirecting...");
-        location.href = "index.html";
-        return;
-    }
-
-    $("backLink").href = `community-details.html?id=${communityId}`;
-
-    try {
-        const uSnap = await db.collection("users").doc(user.uid).get();
-        if (uSnap.exists) userProfile = uSnap.data();
-
-        const cSnap = await db.collection("organisations").doc(communityId).get();
-        if (!cSnap.exists) throw new Error("Community not found.");
-        communityData = cSnap.data();
-
-        structureTree = Array.isArray(communityData.structureTree) ? communityData.structureTree : [];
-
-        renderSuggestions();
-        renderStructure();
-        updatePermissionUI();
-
-        currentLevelIndex = structureTree.length;
-
-        $("pageLoader").style.display = "none";
-
-    } catch (err) {
-        console.error("Init error:", err);
-        alert("Failed to load community data: " + err.message);
-        location.href = "community-details.html?id=" + communityId;
-    }
-});
-
-/* =====================================================
-   5. PERMISSION CHECK (Founder or edit_structure)
-===================================================== */
-function userHasPermission(permId) {
-    if (communityData.founderId === currentUser.uid) return true;
-
-    const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
-    if (!userEmail) return false;
-
-    const leadership = communityData.leadershipStructure || [];
-    for (const level of leadership) {
-        for (const office of level) {
-            if (office.occupantEmail && office.occupantEmail.toLowerCase() === userEmail) {
-                if (Array.isArray(office.permissions) && office.permissions.includes(permId)) {
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
+    return {...unit,parentId};
+  });
 }
-
-function updatePermissionUI() {
-    const canEdit = userHasPermission('edit_structure');
-    $("btnModeEdit").disabled = !canEdit;
-
-    const canRemove = userHasPermission('remove_structure');
-    const removeBtn = $("btnRemoveUnit");
-    if (removeBtn) {
-        removeBtn.style.display = (currentMode === 'edit' && editingUnitRef && canRemove) ? 'flex' : 'none';
-    }
+function userHasPermission(permission){
+  if(!currentUser)return false;
+  if(communityData.founderId===currentUser.uid)return true;
+  const email=String(userProfile.email||currentUser.email||'').trim().toLowerCase();
+  if(!email)return false;
+  const leadership=normalizeLeadership(communityData.leadershipStructure);
+  for(const level of leadership){for(const office of level.offices){
+    const officeEmail=String(office.occupantEmail||office.email||'').trim().toLowerCase();
+    const officeUid=office.occupantUid||office.userId||office.uid||'';
+    const occupantMatches=(officeUid&&officeUid===currentUser.uid)||(!officeUid&&officeEmail&&officeEmail===email);
+    const start=office.termStart?new Date(office.termStart+'T00:00:00'):null;
+    const end=office.termEnd?new Date(office.termEnd+'T23:59:59'):null;
+    const now=new Date();
+    const termActive=(!start||isNaN(start)||now>=start)&&(!end||isNaN(end)||now<=end);
+    if(occupantMatches&&termActive&&Array.isArray(office.permissions)&&office.permissions.includes(permission))return true;
+  }}
+  return false;
 }
-
-/* =====================================================
-   6. SUGGESTION CHIPS
-===================================================== */
-function renderSuggestions() {
-    const chips = $("suggestionChips");
-    const category = communityData.category || "";
-    const suggestions = SUGGESTIONS_BY_CATEGORY[category] || DEFAULT_SUGGESTIONS;
-
-    chips.innerHTML = suggestions.map(s => 
-        `<div class="chip" onclick="applySuggestion('${esc(s)}')">${esc(s)}</div>`
-    ).join("");
+function checkAccess(){canEdit=userHasPermission('edit_structure');canRemove=userHasPermission('remove_structure');$('accessPill').textContent=canEdit?'Leadership permission verified':'View access only';$('accessPill').style.background=canEdit?'#eaf7ef':'#fff3e8';$('accessPill').style.color=canEdit?'#167344':'#9a5b13';$('saveBtn').disabled=!canEdit;$('addRootBtn').disabled=!canEdit;renderTree();}
+function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),3500)}
+function descendantsOf(id){const result=[];const visit=parent=>structureTree.filter(u=>u.parentId===parent).forEach(child=>{result.push(child.id);visit(child.id)});visit(id);return result}
+function getUnit(id){return structureTree.find(u=>u.id===id)||null}
+function populateParentOptions(selected=''){
+  const select=$('parentUnit');const current=editingId?new Set([editingId,...descendantsOf(editingId)]):new Set();
+  const options=['<option value="">Organisation root (top-level unit)</option>'];
+  function walk(parentId,depth){structureTree.filter(u=>u.parentId===parentId).sort((a,b)=>a.sortOrder-b.sortOrder).forEach(u=>{if(!current.has(u.id)){options.push(`<option value="${esc(u.id)}">${'— '.repeat(depth)}${esc(u.title)}</option>`);walk(u.id,depth+1)}})}
+  walk(null,0);select.innerHTML=options.join('');select.value=selected||'';
 }
-
-function applySuggestion(type) {
-    $("unitType").value = type;
+function renderTree(){
+  const host=$('structureTree');$('unitCount').textContent=`${structureTree.length} structural unit${structureTree.length===1?'':'s'}`;
+  const rootName=communityData.name||'Organisation / Community';
+  function renderChildren(parentId,depth){const children=structureTree.filter(u=>u.parentId===parentId).sort((a,b)=>a.sortOrder-b.sortOrder);if(!children.length)return '';return children.map(unit=>{
+    const selected=editingId===unit.id;const nested=renderChildren(unit.id,depth+1);
+    return `<div class="${depth?'indent':''}"><div class="node ${selected?'selected':''}"><div class="node-main" onclick="selectUnit('${esc(unit.id)}')"><div class="node-title">${esc(unit.title)}</div><div class="node-meta">${esc(unit.type||'Structural unit')} · Level ${depth+1}</div>${unit.description?`<div class="node-desc">${esc(unit.description)}</div>`:''}</div><div class="node-actions"><button class="iconbtn" title="Add child unit" ${canEdit?'':'disabled'} onclick="addChild('${esc(unit.id)}')"><i class="ph ph-plus"></i></button><button class="iconbtn" title="Edit unit" ${canEdit?'':'disabled'} onclick="selectUnit('${esc(unit.id)}')"><i class="ph ph-pencil-simple"></i></button></div></div>${nested}</div>`;
+  }).join('')}
+  const children=renderChildren(null,0);
+  host.innerHTML=`<div class="root"><b>${esc(rootName)}</b><small>${esc(communityData.category||communityData.type||'Organisation root')}</small></div>${children?`<div class="tree-list">${children}</div>`:`<div class="empty"><i class="ph ph-tree-structure"></i>No structural units yet.<br>Add the first unit below ${esc(rootName)}.</div>`}`;
+  populateParentOptions(editingId?(getUnit(editingId)?.parentId||''):'');
 }
-
-/* =====================================================
-   7. RENDER STRUCTURE VISUALIZATION
-===================================================== */
-function renderStructure() {
-    const tree = $("structureTree");
-
-    // Always show root community card at top
-    let rootHtml = `
-        <div class="level-row">
-            <div class="unit-card root-card">
-                <div class="level-badge">ROOT</div>
-                <div class="unit-title">${esc(communityData.name || "Community")}</div>
-                <div class="unit-type">${esc(communityData.category || "Organisation")}</div>
-            </div>
-        </div>
-    `;
-
-    if (!structureTree.length || structureTree.every(lvl => !lvl || lvl.length === 0)) {
-        tree.innerHTML = rootHtml + `
-            <div class="empty-state" id="emptyStructure">
-                <i class="ph ph-tree-structure"></i>
-                No structural units created yet.<br>Use the form to add the first unit below your community.
-            </div>
-        `;
-        return;
-    }
-
-    let levelsHtml = "";
-    structureTree.forEach((level, lvlIndex) => {
-        if (!level || level.length === 0) return;
-        const levelNum = lvlIndex + 1;
-        const cards = level.map((unit, unitIndex) => {
-            const isSelected = currentMode === 'edit' && editingUnitRef && editingUnitRef.levelIndex === lvlIndex && editingUnitRef.unitIndex === unitIndex;
-            return `
-                <div class="unit-card ${isSelected ? 'highlight' : ''}" onclick="selectUnitForEdit(${lvlIndex}, ${unitIndex})">
-                    <div class="level-badge">Level ${levelNum}</div>
-                    ${unit.type ? `<div class="unit-type">${esc(unit.type)}</div>` : ''}
-                    <div class="unit-title">${esc(unit.title || 'Unnamed Unit')}</div>
-                    ${unit.description ? `<div class="unit-desc">${esc(unit.description)}</div>` : ''}
-                </div>
-            `;
-        }).join('');
-        levelsHtml += `<div class="level-row">${cards}</div>`;
-    });
-
-    tree.innerHTML = rootHtml + levelsHtml;
+function resetForm(){editingId=null;$('unitTitle').value='';$('unitType').value='';$('unitDescription').value='';$('formTitle').textContent='Add a structural unit';$('saveBtn').innerHTML='<i class="ph ph-floppy-disk"></i> Save unit';$('cancelBtn').style.display='none';$('deleteBtn').style.display='none';populateParentOptions('');renderTree()}
+function selectUnit(id){if(!canEdit){showToast('You have view access only.');return}const u=getUnit(id);if(!u)return;editingId=id;$('unitTitle').value=u.title;$('unitType').value=u.type;$('unitDescription').value=u.description;$('formTitle').textContent='Edit structural unit';$('saveBtn').innerHTML='<i class="ph ph-floppy-disk"></i> Save changes';$('cancelBtn').style.display='inline-flex';$('deleteBtn').style.display=canRemove?'inline-flex':'none';populateParentOptions(u.parentId||'');renderTree();$('unitTitle').focus();}
+function addChild(parentId){if(!canEdit)return;resetForm();$('parentUnit').value=parentId;showToast('New unit will be added beneath the selected unit.');$('unitTitle').focus()}
+function validateParent(parentId,id){if(!parentId)return true;if(parentId===id)return false;if(id&&descendantsOf(id).includes(parentId))return false;return !!getUnit(parentId)}
+async function saveUnit(){if(!canEdit){showToast('You do not have permission to edit the structure.');return}const title=$('unitTitle').value.trim();if(!title){showToast('Enter a unit name first.');$('unitTitle').focus();return}const parentId=$('parentUnit').value||null;if(!validateParent(parentId,editingId)){showToast('That parent would create an invalid circular structure.');return}
+  const now=new Date().toISOString();if(editingId){const old=getUnit(editingId);if(!old)return;Object.assign(old,{title,type:$('unitType').value.trim(),description:$('unitDescription').value.trim(),parentId,updatedAt:now});}else{structureTree.push({id:makeId(),title,type:$('unitType').value.trim(),description:$('unitDescription').value.trim(),parentId,createdAt:now,updatedAt:null,sortOrder:structureTree.length});}
+  const saved=await persistStructure();if(saved){showToast('Structural unit saved.');resetForm();}else renderTree();
 }
-
-/* =====================================================
-   8. MODE SWITCHING
-===================================================== */
-function switchMode(mode) {
-    if (mode === 'edit' && !userHasPermission('edit_structure')) {
-        showToast("You do not have permission to edit the structure.");
-        return;
-    }
-
-    currentMode = mode;
-    $("btnModeView").classList.toggle('active', mode === 'view');
-    $("btnModeEdit").classList.toggle('active', mode === 'edit');
-
-    if (mode === 'view') {
-        resetForm();
-        $("editControls").style.display = 'none';
-        $("btnNext").style.display = 'flex';
-        $("btnSaveEdit").style.display = 'none';
-        $("btnRemoveUnit").style.display = 'none';
-        $("formHeading").innerHTML = `<i class="ph ph-plus-circle"></i> <span>Add Structural Unit</span>`;
-        editingUnitRef = null;
-        currentLevelIndex = structureTree.length;
-        renderStructure();
-    } else {
-        $("editControls").style.display = 'flex';
-        $("btnNext").style.display = 'none';
-        $("btnSaveEdit").style.display = 'flex';
-        $("formHeading").innerHTML = `<i class="ph ph-pencil-simple"></i> <span>Edit Selected Unit</span>`;
-        resetForm();
-        showToast("Click any unit card below to edit it.");
-    }
-    updatePermissionUI();
+async function persistStructure(){
+  if(!communityId)throw new Error('Community ID is missing.');
+  // Only plain objects in one flat array are stored. No nested arrays are written.
+  const safe=structureTree.map((u,index)=>({id:String(u.id),title:String(u.title||''),type:String(u.type||''),description:String(u.description||''),parentId:u.parentId||null,createdAt:u.createdAt||null,updatedAt:u.updatedAt||null,sortOrder:Number.isFinite(Number(u.sortOrder))?Number(u.sortOrder):index}));
+  try{await db.collection('organisations').doc(communityId).update({structureTree:safe,structureTreeVersion:2,updatedAt:FV.serverTimestamp()});structureTree=safe;communityData.structureTree=safe;legacyNeedsMigration=false;renderTree();return true;}catch(error){console.error('Structure save failed:',error);showToast('Could not save structure: '+error.message);return false}
 }
-
-/* =====================================================
-   9. FORM VALIDATION & NEXT STEP
-===================================================== */
-function validateForm() {
-    const title = $("unitTitle").value.trim();
-    if (!title) {
-        showToast("Please enter a name for this structural unit.");
-        return false;
-    }
-    return true;
-}
-
-function handleNextStep() {
-    if (!validateForm()) return;
-
-    const title = $("unitTitle").value.trim();
-    const type = $("unitType").value.trim();
-    const description = $("unitDesc").value.trim();
-
-    if (!structureTree[currentLevelIndex]) {
-        structureTree[currentLevelIndex] = [];
-    }
-    structureTree[currentLevelIndex].push({
-        title,
-        type,
-        description,
-        createdAt: new Date().toISOString()
-    });
-
-    renderStructure();
-    resetForm();
-
-    $("modalQuestionTitle").textContent = `"${title}" Added`;
-    $("modalQuestionDesc").textContent = `Are there other units at this same level as "${title}"?`;
-    $("nextStepModal").classList.add("active");
-
-    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function handleHierarchyChoice(choice) {
-    $("nextStepModal").classList.remove("active");
-
-    if (choice === 'horizontal') {
-        showToast("Add another unit at this same level.");
-        $("unitTitle").focus();
-    } else if (choice === 'vertical') {
-        currentLevelIndex++;
-        if (!structureTree[currentLevelIndex]) {
-            structureTree[currentLevelIndex] = [];
-        }
-        showToast("Moving down to Level " + (currentLevelIndex + 1) + ".");
-        $("unitTitle").focus();
-    } else if (choice === 'complete') {
-        saveStructureToFirestore();
-    }
-}
-
-async function saveStructureToFirestore() {
-    try {
-        await db.collection("organisations").doc(communityId).update({
-            structureTree: structureTree,
-            updatedAt: FV.serverTimestamp()
-        });
-        showToast("Structure saved successfully!");
-    } catch (err) {
-        console.error("Save error:", err);
-        showToast("Failed to save structure: " + err.message);
-    }
-}
-
-function resetForm() {
-    $("unitTitle").value = "";
-    $("unitType").value = "";
-    $("unitDesc").value = "";
-}
-
-/* =====================================================
-   10. EDITING & PUSH UP / PUSH DOWN
-===================================================== */
-function selectUnitForEdit(levelIndex, unitIndex) {
-    if (currentMode !== 'edit') return;
-
-    editingUnitRef = { levelIndex, unitIndex };
-    const unit = structureTree[levelIndex][unitIndex];
-
-    $("unitTitle").value = unit.title || "";
-    $("unitType").value = unit.type || "";
-    $("unitDesc").value = unit.description || "";
-
-    renderStructure();
-    updatePermissionUI();
-    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function saveEditedUnit() {
-    if (!editingUnitRef) {
-        showToast("Select a unit card below to edit first.");
-        return;
-    }
-    if (!validateForm()) return;
-
-    const { levelIndex, unitIndex } = editingUnitRef;
-
-    structureTree[levelIndex][unitIndex] = {
-        ...structureTree[levelIndex][unitIndex],
-        title: $("unitTitle").value.trim(),
-        type: $("unitType").value.trim(),
-        description: $("unitDesc").value.trim(),
-        updatedAt: new Date().toISOString()
-    };
-
-    renderStructure();
-    await saveStructureToFirestore();
-    showToast("Unit updated.");
-}
-
-function pushUp() {
-    if (currentMode !== 'edit' || !editingUnitRef) {
-        showToast("Select a unit first.");
-        return;
-    }
-    const { levelIndex, unitIndex } = editingUnitRef;
-    structureTree[levelIndex].splice(unitIndex, 0, {
-        title: "New Unit Space",
-        type: "",
-        description: ""
-    });
-    editingUnitRef.unitIndex = unitIndex;
-    renderStructure();
-    showToast("Created space above/before selected unit.");
-}
-
-function pushDown() {
-    if (currentMode !== 'edit' || !editingUnitRef) {
-        showToast("Select a unit first.");
-        return;
-    }
-    const { levelIndex, unitIndex } = editingUnitRef;
-    structureTree[levelIndex].splice(unitIndex + 1, 0, {
-        title: "New Unit Space",
-        type: "",
-        description: ""
-    });
-    renderStructure();
-    showToast("Created space below/after selected unit.");
-}
-
-/* =====================================================
-   11. REMOVE UNIT
-===================================================== */
-function removeSelectedUnit() {
-    if (!editingUnitRef) return;
-    if (!userHasPermission('remove_structure')) {
-        showToast("You do not have permission to remove units.");
-        return;
-    }
-    const { levelIndex, unitIndex } = editingUnitRef;
-    const unit = structureTree[levelIndex][unitIndex];
-    pendingRemoveTarget = { levelIndex, unitIndex };
-
-    $("removeModalDesc").textContent = `Remove "${unit.title || 'this unit'}" from the structure?`;
-    $("removeModal").classList.add("active");
-}
-
-async function confirmRemoveUnit() {
-    if (!pendingRemoveTarget) return;
-    const { levelIndex, unitIndex } = pendingRemoveTarget;
-    pendingRemoveTarget = null;
-    closeModal('removeModal');
-
-    structureTree[levelIndex].splice(unitIndex, 1);
-    if (structureTree[levelIndex].length === 0) {
-        structureTree.splice(levelIndex, 1);
-    }
-
-    editingUnitRef = null;
-    resetForm();
-    renderStructure();
-    updatePermissionUI();
-    await saveStructureToFirestore();
-    showToast("Unit removed from structure.");
-}
-
-function closeModal(id) {
-    $(id).classList.remove("active");
-}
-
-/* =====================================================
-   12. UTILITIES
-===================================================== */
-function showToast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => t.classList.remove("show"), 3500);
-}
+async function deleteUnit(){if(!editingId)return;if(!canRemove){showToast('Your leadership office does not have permission to remove structural units.');return}const unit=getUnit(editingId);if(!unit)return;const descendants=descendantsOf(editingId);const message=descendants.length?`Delete “${unit.title}” and its ${descendants.length} child unit(s)?`:`Delete “${unit.title}”?`;if(!confirm(message))return;const removeIds=new Set([editingId,...descendants]);const old=structureTree;structureTree=structureTree.filter(u=>!removeIds.has(u.id));const saved=await persistStructure();if(saved){resetForm();showToast('Unit and its child units removed.')}else structureTree=old;renderTree();}
+async function refreshData(){const snap=await db.collection('organisations').doc(communityId).get();if(!snap.exists)throw new Error('Organisation not found.');communityData=snap.data();const normalized=normalizeUnits(communityData.structureTree);structureTree=normalized.units;legacyNeedsMigration=normalized.legacy;checkAccess();if(legacyNeedsMigration&&canEdit){$('formStatus').textContent='Legacy structure detected. Saving will convert it to the flexible parent-child format. Existing units will be preserved as top-level units so you can arrange their relationships.';}}
+$('saveBtn').addEventListener('click',saveUnit);$('cancelBtn').addEventListener('click',resetForm);$('deleteBtn').addEventListener('click',deleteUnit);$('addRootBtn').addEventListener('click',()=>{resetForm();$('parentUnit').value='';$('unitTitle').focus()});$('refreshBtn').addEventListener('click',async()=>{try{await refreshData();showToast('Structure refreshed.')}catch(e){showToast(e.message)}});
+auth.onAuthStateChanged(async user=>{if(!user){location.replace('login.html');return}currentUser=user;try{const params=new URLSearchParams(location.search);communityId=params.get('id');if(!communityId){const us=await db.collection('users').doc(user.uid).get();if(us.exists)communityId=us.data().activeCommunityId||null}if(!communityId)throw new Error('No organisation selected. Open this page from the organisation you want to manage.');$('backLink').href=`community-details.html?id=${encodeURIComponent(communityId)}`;$('deniedBack').href=$('backLink').href;const us=await db.collection('users').doc(user.uid).get();if(us.exists)userProfile=us.data();const cs=await db.collection('organisations').doc(communityId).get();if(!cs.exists)throw new Error('Organisation not found.');communityData=cs.data();$('headerTitle').textContent=(communityData.name||'Community')+' · Structure';const normalized=normalizeUnits(communityData.structureTree);structureTree=normalized.units;legacyNeedsMigration=normalized.legacy;checkAccess();$('mainContent').style.display='block';if(!canEdit){$('saveBtn').disabled=true;$('addRootBtn').disabled=true;}if(legacyNeedsMigration&&canEdit)$('formStatus').textContent='Older level-based structure detected. Your existing units have been preserved. Saving will convert them to the new flexible format; you can then assign their parent units.';$('pageLoader').style.display='none';}catch(error){console.error(error);$('pageLoader').style.display='none';$('accessDenied').style.display='block';$('accessMessage').textContent=error.message;}});
+// Make functions available to the inline tree controls.
+window.selectUnit=selectUnit;window.addChild=addChild;
 </script>
 </body>
 </html>

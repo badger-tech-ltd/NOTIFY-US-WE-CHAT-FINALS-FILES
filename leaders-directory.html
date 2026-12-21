@@ -378,277 +378,260 @@
 
 <script>
 /* =====================================================
-   1. FIREBASE CONFIG
+   FIREBASE + DIRECTORY
+   Reads the same leadershipStructure and previousLeaders
+   fields used by community-leadership.html.
 ===================================================== */
 const firebaseConfig = {
-    apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
-    authDomain: "notify-us-we-chat.firebaseapp.com",
-    databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
-    projectId: "notify-us-we-chat",
-    storageBucket: "notify-us-we-chat.firebasestorage.app",
-    messagingSenderId: "791536387032",
-    appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
-    measurementId: "G-0PL9C5GG1W"
+  apiKey: "AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+  authDomain: "notify-us-we-chat.firebaseapp.com",
+  databaseURL: "https://notify-us-we-chat-default-rtdb.firebaseio.com",
+  projectId: "notify-us-we-chat",
+  storageBucket: "notify-us-we-chat.firebasestorage.app",
+  messagingSenderId: "791536387032",
+  appId: "1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+  measurementId: "G-0PL9C5GG1W"
 };
+// Keep the configured Firebase app ID consistent with the rest of NotifyUs.
 
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-/* =====================================================
-   2. HELPERS & STATE
-===================================================== */
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
-
-function formatDate(value) {
-    if (!value) return "";
-    let d;
-    if (value.toDate) d = value.toDate();
-    else if (value.seconds) d = new Date(value.seconds * 1000);
-    else d = new Date(value);
-    if (isNaN(d.getTime())) return String(value);
-    return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
-}
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[c]));
+const initials = name => String(name || "?").trim().split(/\s+/).filter(Boolean)
+  .slice(0,2).map(part => part[0]).join("").toUpperCase() || "?";
 
 let currentUser = null;
 let communityId = null;
 let communityData = {};
-let currentLeaders = [];   // flattened from leadershipStructure
+let currentLeaders = [];
 let previousLeaders = [];
 let activeTab = "current";
-let profileCache = {};      // email -> user profile
+const profileCache = new Map();
 
-/* =====================================================
-   3. INITIALIZATION
-===================================================== */
-auth.onAuthStateChanged(async user => {
-    if (!user) {
-        location.replace("login.html");
-        return;
+function toDate(value) {
+  if (!value) return null;
+  if (value instanceof Date) return isNaN(value) ? null : value;
+  if (typeof value.toDate === "function") {
+    const date = value.toDate();
+    return date instanceof Date && !isNaN(date) ? date : null;
+  }
+  if (typeof value === "object" && typeof value.seconds === "number") {
+    const date = new Date(value.seconds * 1000);
+    return isNaN(date) ? null : date;
+  }
+  const date = new Date(value);
+  return isNaN(date) ? null : date;
+}
+function formatDate(value) {
+  const date = toDate(value);
+  return date ? date.toLocaleDateString([], {day:"numeric", month:"short", year:"numeric"}) :
+    (value && typeof value === "string" && value !== "Unknown" ? value : "");
+}
+function normalizeLeadership(raw) {
+  if (!Array.isArray(raw)) return [];
+  const levels = [];
+  raw.forEach((level, index) => {
+    let offices = [];
+    let levelNumber = index + 1;
+    if (Array.isArray(level)) offices = level;
+    else if (level && typeof level === "object" && Array.isArray(level.offices)) {
+      offices = level.offices;
+      levelNumber = Number(level.level) || index + 1;
     }
-    currentUser = user;
-
-    const params = new URLSearchParams(location.search);
-    communityId = params.get("id");
-
-    if (!communityId) {
-        try {
-            const uDoc = await db.collection("users").doc(user.uid).get();
-            if (uDoc.exists) communityId = uDoc.data().activeCommunityId;
-        } catch (e) {}
-    }
-
-    if (!communityId) {
-        alert("No community selected. Redirecting...");
-        location.href = "index.html";
-        return;
-    }
-
-    $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
-
-    try {
-        const cSnap = await db.collection("organisations").doc(communityId).get();
-        if (!cSnap.exists) throw new Error("Community not found.");
-        communityData = cSnap.data();
-
-        extractLeaders();
-        renderCommunityBanner();
-
-        // Preload profiles for all leaders by email
-        await preloadProfiles();
-
-        renderTab(activeTab);
-        $("pageLoader").style.display = "none";
-
-    } catch (err) {
-        console.error("Init error:", err);
-        $("leadersGrid").innerHTML = `
-            <div class="empty-state">
-                <i class="ph ph-warning-circle"></i>
-                Unable to load leaders.<br>
-                <small>${esc(err.message)}</small>
-            </div>`;
-        $("pageLoader").style.display = "none";
-    }
-});
-
-/* =====================================================
-   4. EXTRACT LEADERS FROM STRUCTURE
-===================================================== */
+    offices = offices.filter(office => office && typeof office === "object" && !Array.isArray(office));
+    if (offices.length) levels.push({level:levelNumber, offices});
+  });
+  return levels;
+}
+function normalizeLeader(raw, fallback = {}) {
+  const item = raw && typeof raw === "object" ? raw : {};
+  return {
+    title: String(item.title || item.officeTitle || fallback.title || "Office"),
+    occupantName: String(item.occupantName || item.name || "Former leader"),
+    occupantEmail: String(item.occupantEmail || item.email || ""),
+    occupantUid: String(item.occupantUid || item.uid || ""),
+    photoUrl: String(item.photoUrl || item.photoURL || ""),
+    termStart: item.termStart || "",
+    termEnd: item.termEnd || "",
+    archivedAt: item.archivedAt || item.changedAt || "",
+    archiveReason: String(item.archiveReason || item.reason || ""),
+    level: Number(item.level || fallback.level || 0)
+  };
+}
+function leaderIdentity(leader) {
+  const uid = String(leader.occupantUid || "").trim();
+  if (uid) return "uid:" + uid;
+  const email = String(leader.occupantEmail || "").trim().toLowerCase();
+  if (email) return "email:" + email;
+  return "name:" + String(leader.occupantName || "").trim().toLowerCase();
+}
+function archiveKey(leader) {
+  return [leaderIdentity(leader), String(leader.title || "").trim().toLowerCase(),
+    String(leader.termStart || ""), String(leader.termEnd || "")].join("|");
+}
 function extractLeaders() {
-    currentLeaders = [];
-    const structure = Array.isArray(communityData.leadershipStructure) 
-        ? communityData.leadershipStructure 
-        : [];
-
-    structure.forEach((level, lvlIdx) => {
-        if (!Array.isArray(level)) return;
-        level.forEach(office => {
-            if (!office) return;
-            if (!office.title && !office.occupantName && !office.occupantEmail) return;
-            currentLeaders.push({
-                title: office.title || "Unnamed Office",
-                occupantName: office.occupantName || "Vacant",
-                occupantEmail: office.occupantEmail || "",
-                photoUrl: office.photoUrl || "",
-                termStart: office.termStart || "",
-                termEnd: office.termEnd || "",
-                level: lvlIdx + 1
-            });
-        });
+  currentLeaders = [];
+  normalizeLeadership(communityData.leadershipStructure).forEach(level => {
+    level.offices.forEach(office => {
+      const name = String(office.occupantName || "").trim();
+      const email = String(office.occupantEmail || "").trim();
+      const uid = String(office.occupantUid || "").trim();
+      // Vacant offices are not people and should not appear as leaders.
+      if (!name && !email && !uid) return;
+      currentLeaders.push(normalizeLeader(office, {level:level.level}));
     });
+  });
 
-    previousLeaders = Array.isArray(communityData.previousLeaders)
-        ? [...communityData.previousLeaders]
-        : [];
-
-    // Sort previous leaders: most recent first
-    previousLeaders.sort((a, b) => {
-        const tA = new Date(a.termEnd || a.termStart || a.archivedAt || 0).getTime() || 0;
-        const tB = new Date(b.termEnd || b.termStart || b.archivedAt || 0).getTime() || 0;
-        return tB - tA;
-    });
+  const archived = Array.isArray(communityData.previousLeaders) ? communityData.previousLeaders : [];
+  const seen = new Set();
+  previousLeaders = archived
+    .filter(item => item && typeof item === "object")
+    .map(item => normalizeLeader(item))
+    .filter(item => item.occupantName || item.occupantEmail || item.occupantUid)
+    .filter(item => {
+      const key = archiveKey(item);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a,b) => (toDate(b.archivedAt)?.getTime() || toDate(b.termEnd)?.getTime() || 0) -
+                    (toDate(a.archivedAt)?.getTime() || toDate(a.termEnd)?.getTime() || 0));
 }
-
-/* =====================================================
-   5. PRELOAD PROFILE PICTURES BY EMAIL
-===================================================== */
+async function getProfile(leader) {
+  const uid = String(leader.occupantUid || "").trim();
+  const email = String(leader.occupantEmail || "").trim().toLowerCase();
+  const key = uid ? "uid:" + uid : (email ? "email:" + email : "");
+  if (!key) return null;
+  if (profileCache.has(key)) return profileCache.get(key);
+  let profile = null;
+  try {
+    if (uid) {
+      const snap = await db.collection("users").doc(uid).get();
+      if (snap.exists) profile = snap.data();
+    }
+    if (!profile && email) {
+      // Query normalized email first; legacy user records may retain mixed case.
+      let snap = await db.collection("users").where("email", "==", email).limit(1).get();
+      if (snap.empty && leader.occupantEmail) {
+        snap = await db.collection("users").where("email", "==", leader.occupantEmail.trim()).limit(1).get();
+      }
+      if (!snap.empty) profile = snap.docs[0].data();
+    }
+  } catch (error) {
+    console.warn("Could not load leader profile:", error);
+  }
+  profileCache.set(key, profile);
+  return profile;
+}
 async function preloadProfiles() {
-    const emails = new Set();
-    currentLeaders.forEach(l => { if (l.occupantEmail) emails.add(l.occupantEmail.toLowerCase()); });
-    previousLeaders.forEach(l => { if (l.occupantEmail) emails.add(l.occupantEmail.toLowerCase()); });
-
-    const list = [...emails];
-    for (let i = 0; i < list.length; i += 10) {
-        const batch = list.slice(i, i + 10);
-        await Promise.all(batch.map(async email => {
-            if (profileCache[email]) return;
-            try {
-                const snap = await db.collection("users").where("email", "==", email).limit(1).get();
-                if (!snap.empty) {
-                    profileCache[email] = snap.docs[0].data();
-                } else {
-                    profileCache[email] = null;
-                }
-            } catch (e) {
-                profileCache[email] = null;
-            }
-        }));
+  const all = [...currentLeaders, ...previousLeaders];
+  await Promise.all(all.map(async leader => {
+    const profile = await getProfile(leader);
+    if (profile) {
+      leader.resolvedPhoto = leader.photoUrl || profile.photoURL || profile.profilePicture || "";
+      leader.resolvedName = leader.occupantName || profile.fullName || profile.displayName || "";
     }
+  }));
 }
-
-function resolvePhoto(leader) {
-    if (leader.photoUrl) return leader.photoUrl;
-    if (leader.occupantEmail) {
-        const profile = profileCache[leader.occupantEmail.toLowerCase()];
-        if (profile) {
-            return profile.photoURL || profile.profilePicture || "";
-        }
-    }
-    return "";
-}
-
-/* =====================================================
-   6. RENDER COMMUNITY BANNER
-===================================================== */
 function renderCommunityBanner() {
-    const banner = $("communityBanner");
-    banner.style.display = "flex";
-
-    $("commName").textContent = communityData.name || "Community";
-    $("commSub").textContent = communityData.category || communityData.acronym || "Organisation";
-    $("headerTitle").textContent = `${communityData.name || "Community"} Leaders`;
-
-    const logo = $("commLogo");
-    logo.innerHTML = communityData.logoUrl
-        ? `<img src="${esc(communityData.logoUrl)}" alt="">`
-        : initials(communityData.name);
+  $("communityBanner").style.display = "flex";
+  $("commName").textContent = communityData.name || "Community";
+  $("commSub").textContent = communityData.category || communityData.acronym || "Organisation";
+  $("headerTitle").textContent = (communityData.name || "Community") + " Leaders";
+  $("commLogo").innerHTML = communityData.logoUrl
+    ? `<img src="${esc(communityData.logoUrl)}" alt="">`
+    : esc(initials(communityData.name));
 }
-
-/* =====================================================
-   7. TAB SWITCHING
-===================================================== */
 function switchTab(tab) {
-    activeTab = tab;
-    $("btnCurrent").classList.toggle("active", tab === "current");
-    $("btnPrevious").classList.toggle("active", tab === "previous");
-
-    $("sectionHeadingText").textContent =
-        tab === "current" ? "Current Leaders" : "Previous Leaders";
-
-    renderTab(tab);
+  if (!["current","previous"].includes(tab)) return;
+  activeTab = tab;
+  $("btnCurrent").classList.toggle("active", tab === "current");
+  $("btnPrevious").classList.toggle("active", tab === "previous");
+  $("sectionHeadingText").textContent = tab === "current" ? "Current Leaders" : "Previous Leaders";
+  $("sectionHeading").querySelector("i").className =
+    tab === "current" ? "ph ph-users" : "ph ph-clock-counter-clockwise";
+  renderTab(tab);
 }
-
-/* =====================================================
-   8. RENDER LEADERS GRID
-===================================================== */
 function renderTab(tab) {
-    const grid = $("leadersGrid");
-
-    if (tab === "current") {
-        if (!currentLeaders.length) {
-            grid.innerHTML = `
-                <div class="empty-state">
-                    <i class="ph ph-users"></i>
-                    No current leaders have been added yet.<br>
-                    Go to Community Leadership to construct the structure.
-                </div>`;
-            return;
-        }
-        grid.innerHTML = currentLeaders.map(renderLeaderCard).join("");
-    } else {
-        if (!previousLeaders.length) {
-            grid.innerHTML = `
-                <div class="empty-state">
-                    <i class="ph ph-clock-counter-clockwise"></i>
-                    No previous leaders recorded yet.<br>
-                    Past office holders appear here once archived.
-                </div>`;
-            return;
-        }
-        grid.innerHTML = previousLeaders.map(l => renderLeaderCard(l, true)).join("");
-    }
+  const grid = $("leadersGrid");
+  const leaders = tab === "current" ? currentLeaders : previousLeaders;
+  if (!leaders.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <i class="ph ${tab === "current" ? "ph-users" : "ph-clock-counter-clockwise"}"></i>
+      ${tab === "current"
+        ? "No current office holders have been recorded yet. Vacant offices are not displayed."
+        : "No previous leaders have been archived yet. When an office holder is replaced or removed, the former holder will appear here."}
+    </div>`;
+    return;
+  }
+  grid.innerHTML = leaders.map(leader => renderLeaderCard(leader, tab === "previous")).join("");
 }
-
-function renderLeaderCard(leader, isPrevious = false) {
-    const photo = resolvePhoto(leader);
-    const photoHtml = photo
-        ? `<img src="${esc(photo)}" alt="${esc(leader.occupantName)}" onerror="this.parentElement.textContent='${esc(initials(leader.occupantName))}'">`
-        : initials(leader.occupantName);
-
-    const termStart = formatDate(leader.termStart);
-    const termEnd = formatDate(leader.termEnd);
-    let datesText;
-    if (isPrevious) {
-        datesText = `${termStart || "?"} → ${termEnd || "Ended"}`;
-    } else {
-        datesText = `${termStart || "?"} → ${termEnd || "Present"}`;
-    }
-
-    return `
-        <div class="leader-card" title="${esc(leader.title || "")} — ${esc(leader.occupantName || "")}">
-            <div class="leader-photo">${photoHtml}</div>
-            <div class="leader-name">${esc(leader.occupantName || "Vacant")}</div>
-            <div class="leader-office">${esc(leader.title || "Office")}</div>
-            ${leader.occupantEmail ? `<div class="leader-email">${esc(leader.occupantEmail)}</div>` : ""}
-            <div class="leader-dates ${!isPrevious ? 'current' : ''}">${esc(datesText)}</div>
-        </div>
-    `;
+function renderLeaderCard(leader, isPrevious) {
+  const name = leader.resolvedName || leader.occupantName || "Unnamed leader";
+  const photo = leader.resolvedPhoto || leader.photoUrl || "";
+  const photoHtml = photo
+    ? `<img src="${esc(photo)}" alt="${esc(name)}" loading="lazy" onerror="this.parentElement.textContent='${esc(initials(name))}'">`
+    : esc(initials(name));
+  const start = formatDate(leader.termStart);
+  const end = formatDate(leader.termEnd);
+  const dates = `${start || "Start not recorded"} → ${end || (isPrevious ? "End not recorded" : "Currently serving")}`;
+  const archived = isPrevious && formatDate(leader.archivedAt)
+    ? `<div class="leader-dates">Archived: ${esc(formatDate(leader.archivedAt))}</div>` : "";
+  return `<article class="leader-card" title="${esc(leader.title)} — ${esc(name)}">
+    <div class="leader-photo">${photoHtml}</div>
+    <div class="leader-name">${esc(name)}</div>
+    <div class="leader-office">${esc(leader.title)}</div>
+    ${leader.occupantEmail ? `<div class="leader-email">${esc(leader.occupantEmail)}</div>` : ""}
+    <div class="leader-dates ${isPrevious ? "" : "current"}">${esc(dates)}</div>
+    ${archived}
+    ${leader.archiveReason ? `<div class="leader-email">${esc(leader.archiveReason)}</div>` : ""}
+  </article>`;
 }
-
-/* =====================================================
-   9. UTILITIES
-===================================================== */
-function showToast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => t.classList.remove("show"), 3000);
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 3000);
 }
-
+async function initializeDirectory(user) {
+  currentUser = user;
+  const params = new URLSearchParams(location.search);
+  communityId = params.get("id");
+  if (!communityId) {
+    const userSnap = await db.collection("users").doc(user.uid).get();
+    if (userSnap.exists) communityId = userSnap.data().activeCommunityId || null;
+  }
+  if (!communityId) throw new Error("No organisation was selected. Open the directory from the organisation page.");
+  $("backLink").href = `community-details.html?id=${encodeURIComponent(communityId)}`;
+  const communitySnap = await db.collection("organisations").doc(communityId).get();
+  if (!communitySnap.exists) throw new Error("Organisation not found.");
+  communityData = communitySnap.data() || {};
+  extractLeaders();
+  renderCommunityBanner();
+  await preloadProfiles();
+  renderTab(activeTab);
+}
+auth.onAuthStateChanged(async user => {
+  if (!user) {
+    location.replace("login.html");
+    return;
+  }
+  try {
+    await initializeDirectory(user);
+  } catch (error) {
+    console.error("Leaders directory initialization failed:", error);
+    $("leadersGrid").innerHTML = `<div class="empty-state"><i class="ph ph-warning-circle"></i>
+      Unable to load the leaders directory.<br><small>${esc(error.message || "Please try again.")}</small></div>`;
+  } finally {
+    $("pageLoader").style.display = "none";
+  }
+});
 window.switchTab = switchTab;
 </script>
 </body>

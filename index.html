@@ -929,6 +929,8 @@
         ===================================================== */
         auth.onAuthStateChanged(async (user) => {
             if (!user) {
+                const inviteFromUrl = new URLSearchParams(window.location.search).get("communityInvite");
+                if (inviteFromUrl) localStorage.setItem("notify_pending_community_invite", inviteFromUrl);
                 window.location.replace("login.html");
                 return;
             }
@@ -950,6 +952,7 @@
 
             setupFloatingMenu(userProfile.menuPosition || 'right');
             loadBadges();
+            await processCommunityInviteLink();
             await loadCommunityContext();
             loadSideBadges();
         });
@@ -963,19 +966,25 @@
 
             try {
                 const msSnap = await db.collection("memberships").where("userId", "==", currentUser.uid).get();
+                const activeMembershipDocs = msSnap.docs.filter(d => {
+                    const status = String(d.data().status || d.data().membershipStatus || "active").toLowerCase();
+                    return !["pending", "requested", "invited", "awaiting_approval", "rejected", "declined", "removed", "blocked"].includes(status);
+                });
+                const pendingMembershipCount = msSnap.docs.filter(d => ["pending", "requested", "invited", "awaiting_approval"].includes(String(d.data().status || d.data().membershipStatus || "").toLowerCase())).length;
 
-                if (msSnap.empty) {
+                if (!activeMembershipDocs.length) {
                     bar.classList.add("no-community");
                     bar.innerHTML = `
                         <button class="btn-join" onclick="openJoinModal()">Join Community</button>
                         <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+                        ${pendingMembershipCount ? `<span style="font-size:11px;color:#8a6500;">${pendingMembershipCount} membership request(s) awaiting approval</span>` : ""}
                     `;
                     activeCommunity = null;
                     renderWelcomeState();
                     return;
                 }
 
-                const promises = msSnap.docs.map(d => d.data().organisationId).map(async (orgId) => {
+                const promises = activeMembershipDocs.map(d => d.data().organisationId).map(async (orgId) => {
                     if (!orgId) return null;
                     let orgDoc = await db.collection("organisations").doc(orgId).get();
                     if (!orgDoc.exists) {
@@ -993,6 +1002,7 @@
                     bar.innerHTML = `
                         <button class="btn-join" onclick="openJoinModal()">Join Community</button>
                         <button class="btn-register" onclick="window.location.href='register-community.html'">Register Community</button>
+                        ${pendingMembershipCount ? `<span style="font-size:11px;color:#8a6500;">${pendingMembershipCount} membership request(s) awaiting approval</span>` : ""}
                     `;
                     renderWelcomeState();
                     return;
@@ -1165,7 +1175,12 @@
                 const joinedIds = new Set(userCommunities.map(c => c.id));
                 allCommunities = snap.docs
                     .map(d => ({ id: d.id, ...d.data() }))
-                    .filter(c => c.name && !joinedIds.has(c.id));
+                    .filter(c => {
+                        const visibility = String(c.visibility || (c.isPrivate ? "private" : "public")).toLowerCase();
+                        const searchable = c.searchable !== false && c.discoverable !== false;
+                        const joinPolicy = c.joinPolicy || "approval";
+                        return c.name && !joinedIds.has(c.id) && visibility !== "private" && searchable;
+                    });
                 renderJoinList();
             } catch (err) {
                 list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--error-red);font-size:13px;">Failed to load communities.</div>`;
@@ -1203,7 +1218,7 @@
                             <h4>${esc(c.name)}</h4>
                             <p>${esc(c.category || "Organisation")}</p>
                         </div>
-                        <button class="join-btn" onclick="event.stopPropagation(); joinCommunity('${esc(c.id)}')">Join</button>
+                        ${c.joinPolicy === "invite_only" ? '<button class="join-btn" disabled title="Only invited people can join">Invite only</button>' : `<button class="join-btn" onclick="event.stopPropagation(); joinCommunity('${esc(c.id)}')">Request to join</button>`}
                     </div>
                 `;
             }).join("");
@@ -1211,34 +1226,85 @@
 
         async function joinCommunity(orgId) {
             try {
-                const existing = await db.collection("memberships")
-                    .where("userId", "==", currentUser.uid)
-                    .where("organisationId", "==", orgId)
-                    .limit(1).get();
-
-                if (existing.empty) {
-                    await db.collection("memberships").add({
-                        userId: currentUser.uid,
-                        organisationId: orgId,
-                        role: "member",
-                        position: "Member",
-                        joinedAt: FV.serverTimestamp()
-                    });
-
-                    await db.collection("organisations").doc(orgId).update({
-                        membersCount: FV.increment(1)
-                    }).catch(() => {});
+                const orgSnap = await db.collection("organisations").doc(orgId).get();
+                if (!orgSnap.exists) throw new Error("This community is no longer available.");
+                const org = orgSnap.data();
+                const visibility = String(org.visibility || (org.isPrivate ? "private" : "public")).toLowerCase();
+                const policy = org.joinPolicy || "approval";
+                if (visibility === "private" || policy === "invite_only" || org.searchable === false || org.discoverable === false) {
+                    throw new Error("This community does not accept public join requests. You need an invitation link or email invitation.");
                 }
-
-                await db.collection("users").doc(currentUser.uid).update({ activeCommunityId: orgId });
-                userProfile.activeCommunityId = orgId;
-
+                const existing = await db.collection("memberships").where("userId", "==", currentUser.uid).where("organisationId", "==", orgId).limit(1).get();
+                if (!existing.empty) {
+                    const status = String(existing.docs[0].data().status || "active").toLowerCase();
+                    if (["pending", "requested", "invited", "awaiting_approval"].includes(status)) {
+                        alert("Your membership request is already pending approval."); closeJoinModal(); return;
+                    }
+                    if (!["rejected", "declined", "removed", "blocked"].includes(status)) {
+                        alert("You are already a member of this community."); closeJoinModal(); return;
+                    }
+                }
+                const membershipId = `${orgId}_${currentUser.uid}`;
+                await db.collection("memberships").doc(membershipId).set({
+                    userId:currentUser.uid, organisationId:orgId, role:"member", position:"Member",
+                    status:"pending", invited:false, inviteSource:"public_request", requestedAt:FV.serverTimestamp()
+                }, {merge:true});
                 closeJoinModal();
+                alert("Your request has been sent. You will become a member after an authorised community leader approves it.");
                 await loadCommunityContext();
-
             } catch (err) {
-                console.error("Join failed:", err);
-                alert("Failed to join community: " + err.message);
+                console.error("Join request failed:", err);
+                alert(err.message || "Failed to send your membership request.");
+            }
+        }
+
+        async function processCommunityInviteLink() {
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get("communityInvite") || localStorage.getItem("notify_pending_community_invite");
+            if (!token || !currentUser) return;
+            try {
+                const inviteRef = db.collection("communityInvitations").doc(token);
+                const inviteSnap = await inviteRef.get();
+                if (!inviteSnap.exists) throw new Error("This invitation link is invalid or has expired.");
+                const invite = inviteSnap.data();
+                if (["send_failed", "revoked", "expired"].includes(String(invite.status || "").toLowerCase())) {
+                    throw new Error("This invitation link is no longer active.");
+                }
+                const expiresAt = invite.expiresAt && invite.expiresAt.toDate ? invite.expiresAt.toDate() : null;
+                if (expiresAt && expiresAt.getTime() < Date.now()) throw new Error("This invitation link has expired.");
+                const allowedEmails = Array.isArray(invite.emails) ? invite.emails.map(e => String(e).toLowerCase()) : [];
+                const accountEmail = String(currentUser.email || "").toLowerCase();
+                if (allowedEmails.length && !allowedEmails.includes(accountEmail)) throw new Error("Sign in using the email address that received this invitation.");
+                const orgId = invite.organisationId;
+                if (!orgId) throw new Error("The invitation is missing its community details.");
+                const orgSnap = await db.collection("organisations").doc(orgId).get();
+                if (!orgSnap.exists) throw new Error("The invited community could not be found.");
+                const membershipRef = db.collection("memberships").doc(`${orgId}_${currentUser.uid}`);
+                const membershipSnap = await membershipRef.get();
+                const status = membershipSnap.exists ? String(membershipSnap.data().status || "active").toLowerCase() : "";
+                if (membershipSnap.exists && !["rejected", "declined", "removed", "blocked"].includes(status)) {
+                    alert(["pending", "requested", "invited", "awaiting_approval"].includes(status)
+                        ? "Your invitation has already been submitted and is waiting for approval."
+                        : "You are already a member of this community.");
+                } else {
+                    await membershipRef.set({
+                        userId:currentUser.uid, organisationId:orgId, role:"member", position:"Member",
+                        status:"pending", invited:true,
+                        inviteSource:invite.inviteType === "invite_link" ? "invite_link" : "email_invite",
+                        invitationId:token, invitedBy:invite.createdBy || "",
+                        invitedByName:invite.createdByName || "NotifyUs community administrator",
+                        invitedByEmail:invite.createdByEmail || "", requestedAt:FV.serverTimestamp()
+                    }, {merge:true});
+                    await inviteRef.set({ claimedUsers:FV.arrayUnion(currentUser.uid), lastClaimedAt:FV.serverTimestamp() }, {merge:true});
+                    alert(`Your invitation to ${orgSnap.data().name || "this community"} has been submitted. Your membership is pending approval.`);
+                }
+                localStorage.removeItem("notify_pending_community_invite");
+                params.delete("communityInvite");
+                history.replaceState({}, "", `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash}`);
+            } catch (err) {
+                console.error("Community invitation handling failed:", err);
+                alert(err.message || "Could not process this invitation.");
+                if (!String(err.message || "").includes("Sign in using")) localStorage.removeItem("notify_pending_community_invite");
             }
         }
 

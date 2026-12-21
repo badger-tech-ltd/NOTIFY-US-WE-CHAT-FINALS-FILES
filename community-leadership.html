@@ -557,6 +557,9 @@ const initials = n => (n || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).j
    2. PERMISSIONS DEFINITIONS
 ===================================================== */
 const AVAILABLE_PERMISSIONS = [
+    { id: 'view_concerns', label: 'View and review submitted community concerns', icon: 'ph-eye' },
+    { id: 'manage_concerns', label: 'Update concerns, request clarification, and post leader responses', icon: 'ph-flag' },
+    { id: 'access_boardroom', label: 'Access and participate in the private leaders Board Room', icon: 'ph-chats-teardrop' },
     { id: 'manage_members', label: 'Add, approve, or remove community members', icon: 'ph-users' },
     { id: 'edit_structure', label: 'Edit community structure, leadership, and promote members', icon: 'ph-tree-structure' },
     { id: 'edit_policies', label: 'Edit community policies, rules, and regulations', icon: 'ph-file-text' },
@@ -579,6 +582,77 @@ let communityData = {};
 let currentMode = 'structure'; // 'structure', 'edit'
 let leadershipStructure = [];
 let previousLeaders = [];
+
+/*
+ * Firestore does not support arrays nested directly inside arrays.
+ * Legacy format: [ [office, office], [office] ]
+ * Safe format:   [{ level: 1, offices: [office, office] }, ...]
+ * This normalizer reads both formats and migrates legacy data on save.
+ */
+function normalizeLeadershipStructure(rawStructure) {
+    if (!Array.isArray(rawStructure)) return [];
+
+    return rawStructure.map((level, index) => {
+        if (Array.isArray(level)) {
+            return {
+                level: index + 1,
+                offices: level.filter(office => office && typeof office === "object" && !Array.isArray(office))
+            };
+        }
+        if (level && typeof level === "object" && Array.isArray(level.offices)) {
+            return {
+                ...level,
+                level: Number(level.level) || index + 1,
+                offices: level.offices.filter(office => office && typeof office === "object" && !Array.isArray(office))
+            };
+        }
+        return { level: index + 1, offices: [] };
+    }).filter(level => level.offices.length > 0);
+}
+
+function normalizeEmail(value) {
+    return String(value || "").trim().toLowerCase();
+}
+function sameOfficeHolder(oldOffice, newOffice) {
+    const oldUid = String(oldOffice.occupantUid || "").trim();
+    const newUid = String(newOffice.occupantUid || "").trim();
+    if (oldUid || newUid) return !!oldUid && oldUid === newUid;
+    const oldEmail = normalizeEmail(oldOffice.occupantEmail);
+    const newEmail = normalizeEmail(newOffice.occupantEmail);
+    if (oldEmail || newEmail) return !!oldEmail && oldEmail === newEmail;
+    return String(oldOffice.occupantName || "").trim().toLowerCase() ===
+           String(newOffice.occupantName || "").trim().toLowerCase();
+}
+function archivePreviousHolder(office, reason) {
+    if (!office || !(office.occupantName || office.occupantEmail || office.occupantUid)) return;
+    const archived = {
+        title: office.title || "Former office",
+        occupantName: office.occupantName || "Former leader",
+        occupantEmail: office.occupantEmail || "",
+        occupantUid: office.occupantUid || "",
+        photoUrl: office.photoUrl || "",
+        termStart: office.termStart || "",
+        termEnd: office.termEnd || "",
+        archivedAt: new Date().toISOString(),
+        archiveReason: reason || "Office holder changed"
+    };
+    const key = [
+        String(archived.occupantUid || archived.occupantEmail || archived.occupantName).toLowerCase(),
+        String(archived.title).toLowerCase(),
+        String(archived.termStart),
+        String(archived.termEnd)
+    ].join("|");
+    const alreadyArchived = previousLeaders.some(item => {
+        const itemKey = [
+            String(item.occupantUid || item.occupantEmail || item.occupantName || "").toLowerCase(),
+            String(item.title || "").toLowerCase(),
+            String(item.termStart || ""),
+            String(item.termEnd || "")
+        ].join("|");
+        return itemKey === key;
+    });
+    if (!alreadyArchived) previousLeaders.push(archived);
+}
 
 let selectedPermissions = new Set();
 let currentLevelIndex = 0;
@@ -624,7 +698,7 @@ auth.onAuthStateChanged(async user => {
         if (!cSnap.exists) throw new Error("Community not found.");
         communityData = cSnap.data();
 
-        leadershipStructure = Array.isArray(communityData.leadershipStructure) ? communityData.leadershipStructure : [];
+        leadershipStructure = normalizeLeadershipStructure(communityData.leadershipStructure);
         previousLeaders = Array.isArray(communityData.previousLeaders) ? communityData.previousLeaders : [];
 
         renderPermissionsGrid();
@@ -656,6 +730,7 @@ async function lookupProfileByEmail(email) {
         if (!snap.empty) {
             const u = snap.docs[0].data();
             const result = {
+                uid: snap.docs[0].id,
                 photoURL: u.photoURL || u.profilePicture || "",
                 fullName: u.fullName || ""
             };
@@ -717,15 +792,15 @@ setupAutoScroll();
 function userHasPermission(permId) {
     if (communityData.founderId === currentUser.uid) return true;
 
-    const userEmail = (userProfile.email || currentUser.email || "").toLowerCase();
-    if (!userEmail) return false;
-
+    const userEmail = normalizeEmail(userProfile.email || currentUser.email || "");
     for (const level of leadershipStructure) {
-        for (const office of level) {
-            if (office.occupantEmail && office.occupantEmail.toLowerCase() === userEmail) {
-                if (Array.isArray(office.permissions) && office.permissions.includes(permId)) {
-                    return true;
-                }
+        for (const office of level.offices) {
+            const matchesUid = !!office.occupantUid && office.occupantUid === currentUser.uid;
+            const matchesLegacyEmail = !office.occupantUid && !!userEmail &&
+                normalizeEmail(office.occupantEmail) === userEmail;
+            if ((matchesUid || matchesLegacyEmail) &&
+                Array.isArray(office.permissions) && office.permissions.includes(permId)) {
+                return true;
             }
         }
     }
@@ -775,7 +850,7 @@ function togglePermission(permId) {
 async function renderStructure() {
     const tree = $("structureTree");
     
-    if (leadershipStructure.length === 0 || leadershipStructure.every(lvl => !lvl || lvl.length === 0)) {
+    if (leadershipStructure.length === 0 || leadershipStructure.every(level => !level.offices || level.offices.length === 0)) {
         tree.innerHTML = `
             <div class="empty-state" id="emptyStructure">
                 <i class="ph ph-tree-structure"></i>
@@ -788,12 +863,13 @@ async function renderStructure() {
     let html = "";
     for (let lvlIndex = 0; lvlIndex < leadershipStructure.length; lvlIndex++) {
         const level = leadershipStructure[lvlIndex];
-        if (!level || level.length === 0) continue;
-        const levelNum = lvlIndex + 1;
-        
+        const offices = level && Array.isArray(level.offices) ? level.offices : [];
+        if (offices.length === 0) continue;
+        const levelNum = level.level || (lvlIndex + 1);
+
         let officeCards = "";
-        for (let offIndex = 0; offIndex < level.length; offIndex++) {
-            const office = level[offIndex];
+        for (let offIndex = 0; offIndex < offices.length; offIndex++) {
+            const office = offices[offIndex];
             const permCount = (office.permissions || []).length;
             const isSelected = currentMode === 'edit' && editingOfficeRef && editingOfficeRef.levelIndex === lvlIndex && editingOfficeRef.officeIndex === offIndex;
             
@@ -893,18 +969,23 @@ async function handleNextStep() {
 
     // Auto-pull photo if email provided
     let photoUrl = "";
+    let occupantUid = "";
     if (email) {
         const found = await lookupProfileByEmail(email);
-        if (found && found.photoURL) photoUrl = found.photoURL;
+        if (found) {
+            photoUrl = found.photoURL || "";
+            occupantUid = found.uid || "";
+        }
     }
 
     if (!leadershipStructure[currentLevelIndex]) {
-        leadershipStructure[currentLevelIndex] = [];
+        leadershipStructure[currentLevelIndex] = { level: currentLevelIndex + 1, offices: [] };
     }
-    leadershipStructure[currentLevelIndex].push({
+    leadershipStructure[currentLevelIndex].offices.push({
         title, 
         occupantName: name, 
-        occupantEmail: email, 
+        occupantEmail: email,
+        occupantUid,
         photoUrl,
         termStart,
         termEnd,
@@ -931,7 +1012,7 @@ function handleHierarchyChoice(choice) {
     } else if (choice === 'vertical') {
         currentLevelIndex++;
         if (!leadershipStructure[currentLevelIndex]) {
-            leadershipStructure[currentLevelIndex] = [];
+            leadershipStructure[currentLevelIndex] = { level: currentLevelIndex + 1, offices: [] };
         }
         showToast("Moving down to Level " + (currentLevelIndex + 1) + ". Add the next office below.");
         $("officeTitle").focus();
@@ -942,14 +1023,26 @@ function handleHierarchyChoice(choice) {
 
 async function saveStructureToFirestore() {
     try {
+        if (!communityId) throw new Error("Community ID is missing.");
+
+        // Convert any legacy array-of-arrays data before sending it to Firestore.
+        const safeStructure = normalizeLeadershipStructure(leadershipStructure);
+
         await db.collection("organisations").doc(communityId).update({
-            leadershipStructure: leadershipStructure,
+            leadershipStructure: safeStructure,
+            previousLeaders: Array.isArray(previousLeaders) ? previousLeaders : [],
             updatedAt: FV.serverTimestamp()
         });
+
+        leadershipStructure = safeStructure;
+        communityData.leadershipStructure = safeStructure;
+        communityData.previousLeaders = previousLeaders;
         showToast("Leadership structure saved successfully!");
+        return true;
     } catch (err) {
         console.error("Save structure error:", err);
         showToast("Failed to save structure: " + err.message);
+        return false;
     }
 }
 
@@ -970,7 +1063,7 @@ function selectOfficeForEdit(levelIndex, officeIndex) {
     if (currentMode !== 'edit') return;
 
     editingOfficeRef = { levelIndex, officeIndex };
-    const office = leadershipStructure[levelIndex][officeIndex];
+    const office = leadershipStructure[levelIndex].offices[officeIndex];
 
     $("officeTitle").value = office.title || "";
     $("occupantName").value = office.occupantName || "";
@@ -994,92 +1087,53 @@ async function saveEditedOffice() {
     if (!validateForm()) return;
 
     const { levelIndex, officeIndex } = editingOfficeRef;
-    const oldOffice = leadershipStructure[levelIndex][officeIndex];
+    const oldOffice = leadershipStructure[levelIndex]?.offices?.[officeIndex];
+    if (!oldOffice) {
+        showToast("The selected office no longer exists. Refresh and try again.");
+        return;
+    }
 
     const newEmail = $("occupantEmail").value.trim();
     let photoUrl = oldOffice.photoUrl || "";
+    let occupantUid = oldOffice.occupantUid || "";
     if (newEmail) {
         const found = await lookupProfileByEmail(newEmail);
-        if (found && found.photoURL) photoUrl = found.photoURL;
+        if (found) {
+            occupantUid = found.uid || "";
+            photoUrl = found.photoURL || photoUrl;
+        } else {
+            // Do not retain the old person's UID after assigning a different email.
+            if (normalizeEmail(newEmail) !== normalizeEmail(oldOffice.occupantEmail)) {
+                occupantUid = "";
+            }
+        }
+    } else {
+        occupantUid = "";
     }
 
     const updatedOffice = {
         title: $("officeTitle").value.trim() || "Untitled Office",
         occupantName: $("occupantName").value.trim(),
         occupantEmail: newEmail,
+        occupantUid,
         photoUrl,
         termStart: $("termStart").value,
         termEnd: $("termEnd").value,
         permissions: [...selectedPermissions]
     };
 
-    // Archive previous occupant if changed
-    if (oldOffice.occupantName && oldOffice.occupantName !== updatedOffice.occupantName) {
-        previousLeaders.push({
-            title: oldOffice.title,
-            occupantName: oldOffice.occupantName,
-            occupantEmail: oldOffice.occupantEmail,
-            photoUrl: oldOffice.photoUrl || "",
-            termStart: oldOffice.termStart || "Unknown",
-            termEnd: oldOffice.termEnd || "Ended",
-            archivedAt: new Date().toISOString()
-        });
-
-        // Save previous leaders alongside structure
-        try {
-            await db.collection("organisations").doc(communityId).update({
-                previousLeaders: previousLeaders
-            });
-        } catch (e) { console.warn(e); }
+    // Any replacement of the person holding an office archives the outgoing person.
+    if (!sameOfficeHolder(oldOffice, updatedOffice)) {
+        archivePreviousHolder(oldOffice, "Replaced in office");
     }
 
-    leadershipStructure[levelIndex][officeIndex] = updatedOffice;
-    renderStructure();
-    saveStructureToFirestore();
-}
-
-function pushUp() {
-    if (currentMode !== 'edit' || !editingOfficeRef) {
-        showToast("Select an office first.");
-        return;
+    leadershipStructure[levelIndex].offices[officeIndex] = updatedOffice;
+    const saved = await saveStructureToFirestore();
+    if (saved) {
+        renderStructure();
+        showToast("Office updated. Previous office holder retained in Previous Leaders.");
     }
-    const { levelIndex, officeIndex } = editingOfficeRef;
-    leadershipStructure[levelIndex].splice(officeIndex, 0, {
-        title: "New Office Space",
-        occupantName: "",
-        occupantEmail: "",
-        photoUrl: "",
-        termStart: "",
-        termEnd: "",
-        permissions: []
-    });
-    editingOfficeRef.officeIndex = officeIndex;
-    renderStructure();
-    showToast("Created space above/before selected office.");
 }
-
-function pushDown() {
-    if (currentMode !== 'edit' || !editingOfficeRef) {
-        showToast("Select an office first.");
-        return;
-    }
-    const { levelIndex, officeIndex } = editingOfficeRef;
-    leadershipStructure[levelIndex].splice(officeIndex + 1, 0, {
-        title: "New Office Space",
-        occupantName: "",
-        occupantEmail: "",
-        photoUrl: "",
-        termStart: "",
-        termEnd: "",
-        permissions: []
-    });
-    renderStructure();
-    showToast("Created space below/after selected office.");
-}
-
-/* =====================================================
-   12. REMOVE OFFICE
-===================================================== */
 function removeSelectedOffice() {
     if (!editingOfficeRef) return;
     if (!userHasPermission('remove_structure')) {
@@ -1087,7 +1141,7 @@ function removeSelectedOffice() {
         return;
     }
     const { levelIndex, officeIndex } = editingOfficeRef;
-    const office = leadershipStructure[levelIndex][officeIndex];
+    const office = leadershipStructure[levelIndex].offices[officeIndex];
     pendingRemoveTarget = { levelIndex, officeIndex };
     
     $("removeModalDesc").textContent = `Remove "${office.title || 'this office'}" (${office.occupantName || 'Vacant'}) from the leadership structure?`;
@@ -1100,24 +1154,15 @@ async function confirmRemoveOffice() {
     pendingRemoveTarget = null;
     closeModal('removeModal');
 
-    const removed = leadershipStructure[levelIndex][officeIndex];
-    leadershipStructure[levelIndex].splice(officeIndex, 1);
+    const removed = leadershipStructure[levelIndex].offices[officeIndex];
+    leadershipStructure[levelIndex].offices.splice(officeIndex, 1);
     
-    // If office had an occupant, archive them to previous leaders
-    if (removed && removed.occupantName) {
-        previousLeaders.push({
-            title: removed.title,
-            occupantName: removed.occupantName,
-            occupantEmail: removed.occupantEmail,
-            photoUrl: removed.photoUrl || "",
-            termStart: removed.termStart || "Unknown",
-            termEnd: removed.termEnd || "Removed",
-            archivedAt: new Date().toISOString()
-        });
-    }
+    // Preserve the outgoing office holder in the historical directory.
+    archivePreviousHolder(removed, "Office removed from leadership structure");
 
-    if (leadershipStructure[levelIndex].length === 0) {
+    if (leadershipStructure[levelIndex].offices.length === 0) {
         leadershipStructure.splice(levelIndex, 1);
+        leadershipStructure.forEach((level, index) => { level.level = index + 1; });
     }
     
     editingOfficeRef = null;
@@ -1125,15 +1170,8 @@ async function confirmRemoveOffice() {
     renderStructure();
     updatePermissionUI();
     
-    try {
-        await db.collection("organisations").doc(communityId).update({
-            leadershipStructure: leadershipStructure,
-            previousLeaders: previousLeaders,
-            updatedAt: FV.serverTimestamp()
-        });
-    } catch (e) { console.warn(e); }
-    
-    showToast("Office removed from structure.");
+    const saved = await saveStructureToFirestore();
+    if (saved) showToast("Office removed from structure.");
 }
 
 function closeModal(id) {
