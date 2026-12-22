@@ -98,7 +98,7 @@ main{max-width:560px;margin:28px auto;padding:0 16px 50px}
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, reload, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
@@ -143,45 +143,80 @@ async function sendVerification(user){
  showArea("verifyArea");
 }
 async function completeVerifiedJoin(){
- if(completing)return; completing=true;
+ if(completing)return;
+ completing=true;
  try{
   const user=auth.currentUser;
   if(!user)throw new Error("Please sign in again to continue.");
+
   await reload(user);
   const fresh=auth.currentUser;
-  if(!fresh.emailVerified){message("verifyMessage","Your email is not verified yet. Open the link in your inbox, then try again.","error");return;}
+  if(!fresh || !fresh.emailVerified){
+   message("verifyMessage","Your email is not verified yet. Open the link in your inbox, then try again.","error");
+   return;
+  }
+
+  // Confirm that the community still exists. This is a read-only operation.
+  const orgRef=doc(db,"organisations",communityId);
+  const orgSnap=await getDoc(orgRef);
+  if(!orgSnap.exists())throw new Error("This community no longer exists.");
+
   const userRef=doc(db,"users",fresh.uid);
   const memberRef=doc(db,"memberships",`${communityId}_${fresh.uid}`);
-  const orgRef=doc(db,"organisations",communityId);
-  await runTransaction(db,async tx=>{
-   const orgSnap=await tx.get(orgRef);
-   if(!orgSnap.exists())throw new Error("This community no longer exists.");
-   const memberSnap=await tx.get(memberRef);
-   const old=memberSnap.exists()?memberSnap.data():{};
-   const status=String(old.status||"").toLowerCase();
-   if(status==="active")return;
-   const profileSnap=await tx.get(userRef);
-   const profile=profileSnap.exists()?profileSnap.data():{};
-   if(!profileSnap.exists()){
-    tx.set(userRef,{uid:fresh.uid,fullName:fresh.displayName||"",email:fresh.email||"",emailVerified:true,role:"user",accountStatus:"active",authProvider:"password",createdAt:serverTimestamp(),lastLoginAt:serverTimestamp()},{merge:true});
-   }else{
-    tx.set(userRef,{email:fresh.email||profile.email||"",emailVerified:true,lastLoginAt:serverTimestamp()},{merge:true});
-   }
-   tx.set(memberRef,{
-    organisationId:communityId,userId:fresh.uid,role:"member",position:"Member",status:"active",
-    invited:true,inviteSource:"community_invite",invitationType:"community_link",
-    email:fresh.email||"",memberName:profile.fullName||fresh.displayName||"",
-    requestedAt:serverTimestamp(),approvedAt:serverTimestamp(),approvedBy:"community_invitation",
-    joinedAt:serverTimestamp(),emailVerified:true,verifiedAt:serverTimestamp()
+
+  // Create/update only the signed-in user's own profile.
+  // Merge keeps any existing profile fields that this page does not manage.
+  const profileData={
+   uid:fresh.uid,
+   email:fresh.email||"",
+   emailVerified:true,
+   lastLoginAt:serverTimestamp()
+  };
+  if(fresh.displayName)profileData.fullName=fresh.displayName;
+  await setDoc(userRef,profileData,{merge:true});
+
+  // Preserve an existing active membership (including its role/position).
+  // Otherwise, activate the invitation as an ordinary member.
+  const memberSnap=await getDoc(memberRef);
+  const oldMembership=memberSnap.exists()?memberSnap.data():{};
+  const alreadyActive=String(oldMembership.status||"").toLowerCase()==="active";
+
+  if(!alreadyActive){
+   await setDoc(memberRef,{
+    organisationId:communityId,
+    userId:fresh.uid,
+    role:"member",
+    position:"Member",
+    status:"active",
+    invited:true,
+    inviteSource:"community_invite",
+    invitationType:"community_link",
+    email:fresh.email||"",
+    memberName:fresh.displayName||oldMembership.memberName||"",
+    requestedAt:oldMembership.requestedAt||serverTimestamp(),
+    approvedAt:serverTimestamp(),
+    approvedBy:"community_invitation",
+    joinedAt:serverTimestamp(),
+    emailVerified:true,
+    verifiedAt:serverTimestamp()
    },{merge:true});
-   if(status!=="active")tx.update(orgRef,{membersCount:Number(orgSnap.data().membersCount||0)+1});
-  });
+  }else{
+   // Keep existing role and position; just refresh verification details.
+   await setDoc(memberRef,{
+    email:fresh.email||oldMembership.email||"",
+    emailVerified:true,
+    verifiedAt:serverTimestamp()
+   },{merge:true});
+  }
+
   message("verifyMessage","Email verified. Your community membership is confirmed. Opening the community…","success");
   setTimeout(()=>location.replace(`community-details.html?id=${encodeURIComponent(communityId)}`),700);
  }catch(error){
   console.error("Community invitation completion failed:",error);
   message("verifyMessage",friendlyError(error),"error");
- }finally{completing=false;}
+ }finally{
+  completing=false;
+ }
 }
 $("signupForm").addEventListener("submit",async e=>{
  e.preventDefault();
