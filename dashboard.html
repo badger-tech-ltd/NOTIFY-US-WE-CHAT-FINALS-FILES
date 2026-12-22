@@ -479,7 +479,28 @@
             .modal-overlay { align-items: center; }
             .modal-sheet { border-radius: var(--radius-lg); }
         }
-    </style>
+    
+/* Assignments, meetings and office activity */
+.workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.workflow-field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+.workflow-field label{font-size:12px;font-weight:800;color:var(--dark)}
+.workflow-field input,.workflow-field textarea,.workflow-field select{width:100%;padding:11px 12px;border:1px solid var(--light-gray);border-radius:10px;font:inherit;font-size:13px;background:#fff}
+.workflow-field textarea{resize:vertical;min-height:88px}
+.workflow-card{border:1px solid var(--light-gray);border-radius:13px;padding:14px;margin:10px 0;background:#fff}
+.workflow-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--gray);font-size:11px;margin:8px 0}
+.workflow-notice{padding:11px 13px;border-radius:10px;background:#fff8e7;border:1px solid #f2dfaa;color:#745315;font-size:12px;line-height:1.5;margin:10px 0}
+.workflow-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.workflow-actions button,.workflow-submit{border:0;border-radius:9px;padding:10px 13px;font-weight:800;cursor:pointer;background:var(--black);color:#fff;font-size:12px}
+.workflow-actions .secondary{background:#eef2f7;color:#263244}
+.workflow-actions .danger{background:#b42318;color:#fff}
+.workflow-card h3{margin:0;font-size:15px}
+.workflow-card p{font-size:13px;line-height:1.55;white-space:pre-wrap}
+.workflow-muted{font-size:11px;color:var(--gray)}
+.workflow-file-list a{display:inline-block;margin:4px 8px 4px 0;font-size:12px}
+.forward-panel{border:1px solid var(--light-gray);border-radius:12px;padding:13px;margin-top:14px}
+@media(max-width:640px){.workflow-grid{grid-template-columns:1fr}}
+</style>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 
@@ -516,6 +537,9 @@
     <button class="top-nav-btn" data-tab="board" onclick="switchTab('board')">
         <i class="ph ph-chats-teardrop"></i> Board Room
     </button>
+    <button class="top-nav-btn" data-tab="assignments" onclick="switchTab('assignments')"><i class="ph ph-clipboard-text"></i> Assignments</button>
+    <button class="top-nav-btn" data-tab="meetings" onclick="switchTab('meetings')"><i class="ph ph-calendar"></i> Meetings</button>
+    <button class="top-nav-btn" data-tab="officeActivity" onclick="switchTab('officeActivity')"><i class="ph ph-briefcase"></i> Office Activity</button>
     <button class="top-nav-btn" data-tab="members" onclick="switchTab('members')">
         <i class="ph ph-users"></i> Members
     </button>
@@ -570,6 +594,8 @@
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
+<div id="dashboardTurnstile" style="position:fixed;left:-9999px;top:-9999px;"></div>
+
 <!-- Firebase Compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -614,6 +640,132 @@ function timeAgo(v) {
     if (diff < 60) return diff + "m ago";
     if (diff < 1440) return Math.floor(diff / 60) + "h ago";
     return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+
+/* =====================================================
+   EMAIL NOTIFICATIONS TO CONCERN SENDERS
+   Emails intentionally contain no concern title, description,
+   clarification text, response text, attachments or identity details.
+===================================================== */
+let dashboardTurnstileWidgetId = null;
+let dashboardTurnstileLoadPromise = null;
+
+function loadDashboardTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (!dashboardTurnstileLoadPromise) {
+        dashboardTurnstileLoadPromise = new Promise((resolve, reject) => {
+            const started = Date.now();
+            const timer = setInterval(() => {
+                if (window.turnstile) {
+                    clearInterval(timer);
+                    resolve();
+                } else if (Date.now() - started > 15000) {
+                    clearInterval(timer);
+                    reject(new Error("Security verification did not load. Please refresh and try again."));
+                }
+            }, 150);
+        });
+    }
+    return dashboardTurnstileLoadPromise;
+}
+
+async function getDashboardTurnstileToken() {
+    await loadDashboardTurnstile();
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (fn, value) => {
+            if (settled) return;
+            settled = true;
+            fn(value);
+        };
+        const options = {
+            sitekey: "0x4AAAAAAG2te920lxHl6MRJ",
+            size: "invisible",
+            callback: token => finish(resolve, token),
+            "error-callback": () => finish(reject, new Error("Security verification failed. Please try again.")),
+            "expired-callback": () => finish(reject, new Error("Security verification expired. Please try again."))
+        };
+        try {
+            if (dashboardTurnstileWidgetId === null) {
+                dashboardTurnstileWidgetId = window.turnstile.render("#dashboardTurnstile", options);
+            } else {
+                window.turnstile.reset(dashboardTurnstileWidgetId);
+                window.turnstile.render; // retain explicit widget lifecycle
+                window.turnstile.execute(dashboardTurnstileWidgetId);
+                return;
+            }
+            window.turnstile.execute(dashboardTurnstileWidgetId);
+        } catch (error) {
+            finish(reject, error);
+        }
+    });
+}
+
+async function notifyConcernSender(caseData, actionLabel) {
+    const recipient = String(
+        caseData?.internalSenderEmail ||
+        caseData?.senderEmail ||
+        ""
+    ).trim();
+
+    if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+        console.warn("Concern action saved, but no valid sender email is recorded.");
+        return { sent: false, reason: "missing-email" };
+    }
+
+    const token = await getDashboardTurnstileToken();
+    const communityName = activeCommunity?.name || caseData.communityName || "your community";
+    const subject = `Update on your NotifyUs concern`;
+    const dashboardLink = `${location.origin}/dashboard.html?communityId=${encodeURIComponent(activeCommunity?.id || caseData.communityId || "")}`;
+
+    // Keep the message deliberately generic to protect sensitive concern details.
+    const emailText = [
+        `Hello ${caseData.internalSenderName || caseData.senderName || "there"},`,
+        "",
+        `There has been an update to a concern you submitted to ${communityName}.`,
+        `Update: ${actionLabel}.`,
+        "",
+        `Please sign in to NotifyUs and open the community dashboard to review the update and take any action required.`,
+        "",
+        `Open the NotifyUs dashboard: ${dashboardLink}`,
+        "",
+        "For your privacy, this email does not include the concern details. Please review the information securely inside NotifyUs.",
+        "",
+        "Notify Us We Chat"
+    ].join("\n");
+
+    const response = await fetch("/.netlify/functions/resend-emails", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            to: recipient,
+            subject,
+            text: emailText,
+            turnstileToken: token
+        })
+    });
+
+    let result = {};
+    try { result = await response.json(); } catch (_) {}
+    if (!response.ok || result.success === false || result.error) {
+        throw new Error(result.message || result.error || `Email service returned ${response.status}`);
+    }
+    return { sent: true };
+}
+
+async function notifySenderWithoutBlocking(caseData, actionLabel) {
+    try {
+        const result = await notifyConcernSender(caseData, actionLabel);
+        if (!result.sent) {
+            showToast("Action saved. Sender email is unavailable on this concern.");
+        } else {
+            showToast("Action saved and sender notified by email.");
+        }
+    } catch (error) {
+        console.error("Concern sender email notification failed:", error);
+        showToast("Action saved, but the sender email could not be sent.");
+    }
 }
 
 /* =====================================================
@@ -819,6 +971,7 @@ window.enterCommunity = async function(orgId) {
     }
 
     activeCommunity = found;
+    try { await refreshOrganisationData(); } catch(e) { console.warn(e); }
     activeRole = found.role;
     activePermissions = new Set(activeRole.permissions || []);
 
@@ -841,8 +994,8 @@ window.enterCommunity = async function(orgId) {
     updateTabPermissions();
 
     // Open the first section this office is authorised to access.
-    const firstAllowedTab = ["concerns", "board", "members", "notices"].find(tab => {
-        const map = { concerns: ["view_concerns", "manage_concerns"], board: ["access_boardroom"], members: ["manage_members"], notices: ["post_notices", "public_posts"] };
+    const firstAllowedTab = ["concerns", "board", "assignments", "meetings", "officeActivity", "members", "notices"].find(tab => {
+        const map = { concerns: ["view_concerns", "manage_concerns"], board: ["access_boardroom"], assignments: ["access_boardroom"], meetings: ["access_boardroom"], officeActivity: ["access_boardroom"], members: ["manage_members"], notices: ["post_notices", "public_posts"] };
         return map[tab].some(hasPermission);
     });
     if (firstAllowedTab) switchTab(firstAllowedTab);
@@ -854,7 +1007,7 @@ function updateTabPermissions() {
         const tab = btn.dataset.tab;
         let allowed = true;
         if (tab === "concerns") allowed = hasPermission("view_concerns") || hasPermission("manage_concerns");
-        if (tab === "board") allowed = hasPermission("access_boardroom");
+        if (["board", "assignments", "meetings", "officeActivity"].includes(tab)) allowed = hasPermission("access_boardroom");
         if (tab === "members") allowed = hasPermission("manage_members");
         if (tab === "notices") allowed = hasPermission("post_notices") || hasPermission("public_posts");
         if (tab === "leadership" || tab === "structure") allowed = hasPermission("edit_structure");
@@ -883,6 +1036,9 @@ window.switchTab = function(tab) {
     const permissionByTab = {
         concerns: ["view_concerns", "manage_concerns"],
         board: ["access_boardroom"],
+        assignments: ["access_boardroom"],
+        meetings: ["access_boardroom"],
+        officeActivity: ["access_boardroom"],
         members: ["manage_members"],
         notices: ["post_notices", "public_posts"]
     };
@@ -891,7 +1047,7 @@ window.switchTab = function(tab) {
         showToast("Your leadership office has not been granted access to this section.");
         return;
     }
-    if (!["concerns", "board", "members", "notices"].includes(tab)) {
+    if (!["concerns", "board", "assignments", "meetings", "officeActivity", "members", "notices"].includes(tab)) {
         showToast("This dashboard section is not available.");
         return;
     }
@@ -904,6 +1060,9 @@ window.switchTab = function(tab) {
     container.innerHTML = `<div class="empty-state">Loading...</div>`;
     if (tab === "concerns") loadConcernsTab();
     else if (tab === "board") loadBoardRoomTab();
+    else if (tab === "assignments") loadAssignmentsTab();
+    else if (tab === "meetings") loadMeetingsTab();
+    else if (tab === "officeActivity") loadOfficeActivityTab();
     else if (tab === "members") loadMembersTab();
     else if (tab === "notices") loadNoticesTab();
 };
@@ -1141,10 +1300,23 @@ window.openCaseDetail = async function(caseId) {
                     <textarea id="leaderResponseInput" placeholder="Type your response or internal note..."></textarea>
                     <button onclick="postLeaderNote()" title="Send"><i class="ph ph-paper-plane-right"></i></button>
                 </div>
+                <div class="forward-panel">
+                  <div class="detail-lbl">Forward / Ward this concern</div>
+                  <p class="workflow-muted">Forward the concern to another leader or community member, or enter an email address for someone outside this community. External recipients receive the concern details, community link and join passcode.</p>
+                  <div class="workflow-field"><label>Community leader / member</label><select id="forwardConcernPerson"><option value="">Choose a person (optional)</option></select></div>
+                  <div class="workflow-field"><label>Or outside email address</label><input id="forwardConcernEmail" type="email" placeholder="person@example.com"></div>
+                  <button class="action-btn primary full" onclick="forwardConcernFromDashboard()">Forward concern by email</button>
+                </div>
             </div>` : `<div class="perm-notice">You can view this concern, but your office does not have permission to manage it or post internal responses.</div>`}
         `;
 
         loadCaseTimeline(caseId);
+        if (hasPermission("manage_concerns")) {
+            getDashboardRecipients(true).then(people => {
+                const sel=$("forwardConcernPerson"); if(!sel)return;
+                sel.innerHTML='<option value="">Choose a person (optional)</option>'+people.map(p=>`<option value="${esc(p.uid)}" data-email="${esc(p.email)}" data-name="${esc(p.name)}">${esc(p.name)} — ${esc(p.title)}</option>`).join("");
+            }).catch(console.warn);
+        }
 
     } catch (err) {
         console.error(err);
@@ -1212,14 +1384,19 @@ window.updateCaseStatus = async function(newStatus) {
     if (!confirm(`Mark this case as "${newStatus}"?`)) return;
 
     try {
-        await db.collection("concerns").doc(currentCaseId).update({
+        const caseRef = db.collection("concerns").doc(currentCaseId);
+        const caseSnap = await caseRef.get();
+        if (!caseSnap.exists) throw new Error("Concern not found.");
+        const caseData = { id: caseSnap.id, ...caseSnap.data() };
+
+        await caseRef.update({
             status: newStatus,
             lastActivityAt: FV.serverTimestamp(),
             updatedAt: FV.serverTimestamp(),
             pendingUserAction: newStatus === "Awaiting Clarification"
         });
 
-        await db.collection("concerns").doc(currentCaseId).collection("activity").add({
+        await caseRef.collection("activity").add({
             action: `Status changed to ${newStatus}`,
             actorUid: currentUser.uid,
             actorName: userProfile.fullName || "Leader",
@@ -1230,6 +1407,7 @@ window.updateCaseStatus = async function(newStatus) {
         });
 
         showToast(`Case ${newStatus}.`);
+        await notifySenderWithoutBlocking(caseData, `the concern status was changed to ${newStatus}`);
     } catch (err) {
         console.error(err);
         alert("Failed to update status: " + err.message);
@@ -1240,18 +1418,22 @@ window.requestClarification = async function() {
     if (!requirePermission('manage_concerns')) return;
     const question = prompt("What clarification do you need from the sender?");
     if (!question || !question.trim()) return;
-
     if (!currentCaseId) return;
 
     try {
-        await db.collection("concerns").doc(currentCaseId).update({
+        const caseRef = db.collection("concerns").doc(currentCaseId);
+        const caseSnap = await caseRef.get();
+        if (!caseSnap.exists) throw new Error("Concern not found.");
+        const caseData = { id: caseSnap.id, ...caseSnap.data() };
+
+        await caseRef.update({
             status: "Awaiting Clarification",
             pendingUserAction: true,
             lastActivityAt: FV.serverTimestamp(),
             updatedAt: FV.serverTimestamp()
         });
 
-        await db.collection("concerns").doc(currentCaseId).collection("activity").add({
+        await caseRef.collection("activity").add({
             action: "Clarification Requested",
             actorUid: currentUser.uid,
             actorName: userProfile.fullName || "Leader",
@@ -1262,6 +1444,7 @@ window.requestClarification = async function() {
         });
 
         showToast("Clarification requested.");
+        await notifySenderWithoutBlocking(caseData, "a leader has requested further clarification");
     } catch (err) {
         console.error(err);
         alert("Failed: " + err.message);
@@ -1271,21 +1454,26 @@ window.requestClarification = async function() {
 window.postLeaderNote = async function() {
     if (!requirePermission('manage_concerns')) return;
     const input = $("leaderResponseInput");
-    const text = input.value.trim();
-    if (!text || !currentCaseId) return;
+    const responseText = input.value.trim();
+    if (!responseText || !currentCaseId) return;
 
     try {
-        await db.collection("concerns").doc(currentCaseId).collection("activity").add({
+        const caseRef = db.collection("concerns").doc(currentCaseId);
+        const caseSnap = await caseRef.get();
+        if (!caseSnap.exists) throw new Error("Concern not found.");
+        const caseData = { id: caseSnap.id, ...caseSnap.data() };
+
+        await caseRef.collection("activity").add({
             action: "Leader Response",
             actorUid: currentUser.uid,
             actorName: userProfile.fullName || "Leader",
             actorRole: activeRole.title,
-            comment: text,
+            comment: responseText,
             visibility: "private",
             createdAt: FV.serverTimestamp()
         });
 
-        await db.collection("concerns").doc(currentCaseId).update({
+        await caseRef.update({
             lastActivityAt: FV.serverTimestamp(),
             updatedAt: FV.serverTimestamp(),
             interactionsCount: FV.increment(1)
@@ -1293,6 +1481,7 @@ window.postLeaderNote = async function() {
 
         input.value = "";
         showToast("Response posted.");
+        await notifySenderWithoutBlocking(caseData, "a leader has added a response to your concern");
     } catch (err) {
         console.error(err);
         alert("Failed: " + err.message);
@@ -1318,6 +1507,8 @@ async function loadBoardRoomTab() {
             <div class="board-messages" id="boardMessages">
                 <div class="empty-state" style="border:none;">Loading messages...</div>
             </div>
+            <div class="workflow-notice">Leaders and staff in this community will receive an email whenever a Board Room message is sent. Use this space for important communication. You can turn off email notification for this particular message before sending it.</div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 9px;"><input type="checkbox" id="boardEmailNotify" checked> Email this message to all leaders and staff</label>
             <div class="board-composer">
                 <textarea id="boardInput" placeholder="Message the board room..." rows="1"></textarea>
                 <button onclick="sendBoardMessage()"><i class="ph ph-paper-plane-right"></i></button>
@@ -1410,30 +1601,371 @@ window.sendBoardMessage = async function() {
     const input = $("boardInput");
     const text = input.value.trim();
     if (!text) return;
-
+    const notify = $("boardEmailNotify")?.checked !== false;
     const boardRoomId = `boardRoom_${activeCommunity.id}`;
-
     try {
         await db.collection("groups").doc(boardRoomId).collection("messages").add({
-            text: text,
-            senderId: currentUser.uid,
+            text, senderId: currentUser.uid,
             senderName: userProfile.fullName || "Leader",
             senderRole: activeRole.title,
             senderPhoto: userProfile.photoURL || "",
+            emailNotificationEnabled: notify,
             createdAt: FV.serverTimestamp()
         });
-
         await db.collection("groups").doc(boardRoomId).update({
-            lastMessage: text,
-            lastMessageAt: FV.serverTimestamp(),
-            updatedAt: FV.serverTimestamp()
+            lastMessage: text, lastMessageAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
         });
-
         input.value = "";
+        if (notify) {
+            const recipients = await getDashboardRecipients(false);
+            const body = `A new message has been posted in the leaders-only Board Room for ${activeCommunity.name}.\n\nFrom: ${userProfile.fullName || "Leader"} (${activeRole.title})\n\nMessage:\n${text}\n\nOpen the NotifyUs Leaders Dashboard and select Board Room to read and respond.\n\nNotify Us We Chat`;
+            const outcomes = await emailMany(recipients, `Board Room message — ${activeCommunity.name}`, body);
+            const sent = outcomes.filter(x=>x.ok).length;
+            showToast(`Message sent. Email notifications sent to ${sent} of ${outcomes.length} leaders/staff.`);
+        } else {
+            showToast("Message sent without email notifications.");
+        }
     } catch (err) {
         console.error("Send board msg error:", err);
-        alert("Failed to send: " + err.message);
+        alert("Message may not have been sent: " + err.message);
     }
+};
+
+
+/* =====================================================
+   10A. OFFICE WORKFLOWS: ASSIGNMENTS, MEETINGS, ACTIVITY
+   These are leaders/staff-only dashboard tools.
+===================================================== */
+function getCommunityLeaderRecipients() {
+    const org = leaderCommunities.find(c => c.id === activeCommunity?.id);
+    // Read the organisation's current leadership structure from the cached org document when available.
+    const levels = normalizeLeadershipForDashboard(activeOrganisationData?.leadershipStructure || []);
+    const seen = new Set();
+    const recipients = [];
+    levels.forEach(level => (level.offices || []).forEach(office => {
+        if (!office || !officeIsActive(office)) return;
+        const email = String(office.occupantEmail || office.email || "").trim().toLowerCase();
+        const uid = office.occupantUid || office.userId || office.uid || "";
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || seen.has(email)) return;
+        seen.add(email);
+        recipients.push({
+            uid, email,
+            name: office.occupantName || office.name || office.title || "Leader",
+            title: office.title || "Leader",
+            kind: "leader"
+        });
+    }));
+    if (currentUser?.email && !seen.has(currentUser.email.toLowerCase())) {
+        recipients.push({uid:currentUser.uid,email:currentUser.email.toLowerCase(),name:userProfile.fullName||"Leader",title:activeRole?.title||"Leader",kind:"leader"});
+    }
+    return recipients;
+}
+
+let activeOrganisationData = null;
+async function refreshOrganisationData() {
+    if (!activeCommunity) return null;
+    const snap = await db.collection("organisations").doc(activeCommunity.id).get();
+    activeOrganisationData = snap.exists ? {id:snap.id,...snap.data()} : {};
+    return activeOrganisationData;
+}
+
+async function getDashboardRecipients(includeMembers = true) {
+    await refreshOrganisationData();
+    const leaders = getCommunityLeaderRecipients();
+    if (!includeMembers) return leaders;
+    const map = new Map(leaders.map(p => [p.email.toLowerCase(),p]));
+    try {
+        const memberships = await db.collection("memberships")
+            .where("organisationId","==",activeCommunity.id).limit(400).get();
+        for (const membership of memberships.docs) {
+            const m = membership.data();
+            const uid = m.userId || m.uid || m.memberUid;
+            if (!uid) continue;
+            const userSnap = await db.collection("users").doc(uid).get();
+            if (!userSnap.exists) continue;
+            const u = userSnap.data();
+            const email = String(u.email || "").trim().toLowerCase();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+            if (!map.has(email)) map.set(email,{
+                uid,email,name:u.fullName||u.displayName||"Community member",
+                title:m.position||m.role||"Member",kind:"member"
+            });
+        }
+    } catch (err) { console.warn("Could not load community recipients",err); }
+    return [...map.values()];
+}
+
+async function getFreshDashboardTurnstileToken() {
+    await loadDashboardTurnstile();
+    return new Promise((resolve,reject) => {
+        try {
+            if (dashboardTurnstileWidgetId !== null && window.turnstile.remove) {
+                window.turnstile.remove(dashboardTurnstileWidgetId);
+                dashboardTurnstileWidgetId = null;
+            }
+            let done = false;
+            const finish = (fn,v) => { if(done)return; done=true; fn(v); };
+            dashboardTurnstileWidgetId = window.turnstile.render("#dashboardTurnstile",{
+                sitekey:"0x4AAAAAAG2te920lxHl6MRJ",size:"invisible",
+                callback:t=>finish(resolve,t),
+                "error-callback":()=>finish(reject,new Error("Security verification failed.")),
+                "expired-callback":()=>finish(reject,new Error("Security verification expired."))
+            });
+            window.turnstile.execute(dashboardTurnstileWidgetId);
+        } catch(e) { reject(e); }
+    });
+}
+
+async function sendDashboardEmail(to,subject,textBody) {
+    const recipient = String(to||"").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error("Invalid recipient email: "+recipient);
+    const token = await getFreshDashboardTurnstileToken();
+    const response = await fetch("/.netlify/functions/resend-emails",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({to:recipient,subject,text:textBody,turnstileToken:token})
+    });
+    let result={}; try{result=await response.json();}catch(_){}
+    if(!response.ok || result.success===false || result.error) throw new Error(result.message||result.error||`Email service returned ${response.status}`);
+    return true;
+}
+
+async function emailMany(recipients,subject,body) {
+    const unique=[...new Map(recipients.filter(r=>r?.email).map(r=>[r.email.toLowerCase(),r])).values()];
+    const outcomes=[];
+    for (const person of unique) {
+        try { await sendDashboardEmail(person.email,subject,body); outcomes.push({email:person.email,ok:true}); }
+        catch(e) { console.warn("Email failed for",person.email,e); outcomes.push({email:person.email,ok:false,error:e.message}); }
+    }
+    return outcomes;
+}
+
+async function uploadWorkflowFiles(fileList) {
+    const files=[...(fileList||[])];
+    const uploaded=[];
+    for (const file of files) {
+        if (file.size > 25*1024*1024) throw new Error(`${file.name} exceeds the 25 MB per-file limit.`);
+        const form=new FormData();
+        form.append("file",file);
+        form.append("upload_preset","unsigned");
+        const resourceType=(file.type||"").startsWith("image/")?"image":"raw";
+        const response=await fetch(`https://api.cloudinary.com/v1_1/dp81zzxlh/${resourceType}/upload`,{method:"POST",body:form});
+        const data=await response.json();
+        if(!response.ok || !data.secure_url) throw new Error(data.error?.message||`Could not upload ${file.name}`);
+        uploaded.push({name:file.name,url:data.secure_url,type:file.type||"application/octet-stream",size:file.size,publicId:data.public_id||""});
+    }
+    return uploaded;
+}
+
+function workflowDate(v) {
+    if(!v)return "No deadline";
+    const d=v.toDate?v.toDate():new Date(v);
+    return isNaN(d)?"No deadline":d.toLocaleString();
+}
+
+async function loadAssignmentsTab() {
+    if(!requirePermission("access_boardroom"))return;
+    const people=await getDashboardRecipients(true);
+    const options=people.map(p=>`<option value="${esc(p.uid)}" data-email="${esc(p.email)}" data-name="${esc(p.name)}" data-kind="${p.kind}">${esc(p.name)} — ${esc(p.title)}${p.kind==="member"?" (Member)":""}</option>`).join("");
+    $("tabContent").innerHTML=`
+      <div class="panel">
+        <div class="panel-heading"><h2><i class="ph ph-clipboard-text"></i> Assign Work</h2><p>Delegate responsibilities to a leader, staff member or community member. Track deadlines and supporting files.</p></div>
+        <div class="workflow-grid">
+          <div class="workflow-field"><label>Assignment title *</label><input id="assignmentTitle" maxlength="140" placeholder="e.g. Prepare the semester welfare report"></div>
+          <div class="workflow-field"><label>Assign to *</label><select id="assignmentPerson"><option value="">Choose a person</option>${options}</select></div>
+          <div class="workflow-field"><label>Deadline *</label><input id="assignmentDeadline" type="datetime-local"></div>
+          <div class="workflow-field"><label>Priority</label><select id="assignmentPriority"><option>Normal</option><option>High</option><option>Urgent</option><option>Low</option></select></div>
+        </div>
+        <div class="workflow-field"><label>Assignment details *</label><textarea id="assignmentDetails" placeholder="Explain the expected work, deliverables, instructions and who should be consulted."></textarea></div>
+        <div class="workflow-field"><label>Attach documents or files (optional, max 25 MB each)</label><input id="assignmentFiles" type="file" multiple></div>
+        <button class="workflow-submit" id="saveAssignmentBtn" onclick="createOfficeAssignment()"><i class="ph ph-paper-plane-right"></i> Assign task</button>
+      </div>
+      <div class="panel"><div class="panel-heading"><h2>Assignments across this community</h2><p>View who assigned each task, who is responsible and its deadline.</p></div><div id="assignmentsList"><div class="empty-state">Loading assignments...</div></div></div>`;
+    loadAssignmentsList();
+}
+
+async function loadAssignmentsList() {
+    const target=$("assignmentsList"); if(!target)return;
+    try {
+        const snap=await db.collection("officeAssignments").where("communityId","==",activeCommunity.id).limit(250).get();
+        const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+            const av=a.createdAt?.toMillis?a.createdAt.toMillis():0, bv=b.createdAt?.toMillis?b.createdAt.toMillis():0; return bv-av;
+        });
+        if(!rows.length){target.innerHTML='<div class="empty-state">No assignments have been created yet.</div>';return;}
+        target.innerHTML=rows.map(a=>`<article class="workflow-card">
+          <h3>${esc(a.title||"Untitled assignment")}</h3>
+          <div class="workflow-meta"><span>Assigned to: <b>${esc(a.assignedToName||"—")}</b></span><span>By: ${esc(a.assignedByName||"Leader")}</span><span>Deadline: ${esc(workflowDate(a.deadline))}</span><span>${esc(a.priority||"Normal")} priority</span><span>${esc(a.status||"Assigned")}</span></div>
+          <p>${esc(a.details||"")}</p>
+          <div class="workflow-file-list">${(a.attachments||[]).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name||"Attachment")}</a>`).join("")}</div>
+          ${(a.assignedToUid===currentUser.uid||a.assignedByUid===currentUser.uid||hasPermission("manage_concerns"))?`<div class="workflow-actions"><button class="secondary" onclick="updateAssignmentStatus('${esc(a.id)}','In progress')">In progress</button><button class="secondary" onclick="updateAssignmentStatus('${esc(a.id)}','Completed')">Mark completed</button></div>`:""}
+        </article>`).join("");
+    } catch(e){target.innerHTML=`<div class="empty-state">Could not load assignments: ${esc(e.message)}</div>`;}
+}
+
+window.createOfficeAssignment=async function(){
+    if(!requirePermission("access_boardroom"))return;
+    const title=$("assignmentTitle")?.value.trim(), details=$("assignmentDetails")?.value.trim();
+    const select=$("assignmentPerson"), person=select?.selectedOptions[0], deadline=$("assignmentDeadline")?.value;
+    if(!title||!details||!select?.value||!deadline){showToast("Complete the title, assignee, details and deadline.");return;}
+    const deadlineDate=new Date(deadline); if(isNaN(deadlineDate)||deadlineDate<=new Date()){showToast("Choose a future deadline.");return;}
+    const btn=$("saveAssignmentBtn");btn.disabled=true;btn.textContent="Uploading and saving…";
+    try{
+        const attachments=await uploadWorkflowFiles($("assignmentFiles").files);
+        const record={
+          communityId:activeCommunity.id,communityName:activeCommunity.name,
+          title,details,deadline:firebase.firestore.Timestamp.fromDate(deadlineDate),
+          priority:$("assignmentPriority").value,status:"Assigned",
+          assignedToUid:select.value,assignedToEmail:person.dataset.email||"",
+          assignedToName:person.dataset.name||person.textContent,
+          assignedToKind:person.dataset.kind||"leader",
+          assignedByUid:currentUser.uid,assignedByName:userProfile.fullName||"Leader",
+          assignedByRole:activeRole.title,attachments,
+          createdAt: FV.serverTimestamp(),updatedAt:FV.serverTimestamp()
+        };
+        const ref=await db.collection("officeAssignments").add(record);
+        if(record.assignedToEmail){
+          const body=`Hello ${record.assignedToName},\n\nA new assignment has been assigned to you in ${activeCommunity.name}.\n\nAssignment: ${title}\nDeadline: ${deadlineDate.toLocaleString()}\nPriority: ${record.priority}\nAssigned by: ${record.assignedByName} (${record.assignedByRole})\n\nDetails:\n${details}\n\nOpen your NotifyUs Leaders Dashboard to review the assignment and attached files.\n\nNotify Us We Chat`;
+          try{await sendDashboardEmail(record.assignedToEmail,`New assignment: ${title}`,body);}catch(e){showToast("Assignment saved, but email could not be sent: "+e.message);}
+        }
+        $("assignmentTitle").value="";$("assignmentDetails").value="";$("assignmentFiles").value="";$("assignmentDeadline").value="";
+        showToast("Assignment created.");loadAssignmentsList();
+    }catch(e){console.error(e);showToast("Could not create assignment: "+e.message);}
+    finally{btn.disabled=false;btn.innerHTML='<i class="ph ph-paper-plane-right"></i> Assign task';}
+};
+
+window.updateAssignmentStatus=async function(id,status){
+    if(!requirePermission("access_boardroom"))return;
+    try{await db.collection("officeAssignments").doc(id).update({status,updatedAt:FV.serverTimestamp(),lastUpdatedBy:currentUser.uid});showToast("Assignment updated.");loadAssignmentsList();}
+    catch(e){showToast("Could not update assignment: "+e.message);}
+};
+
+async function loadMeetingsTab(){
+    if(!requirePermission("access_boardroom"))return;
+    const leaders=await getDashboardRecipients(false);
+    const leaderChecks=leaders.map((p,i)=>`<label style="display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 0;"><input type="checkbox" class="meetingLeaderCheck" value="${esc(p.email)}" data-name="${esc(p.name)}" checked> ${esc(p.name)} — ${esc(p.title)}</label>`).join("");
+    $("tabContent").innerHTML=`
+      <div class="panel"><div class="panel-heading"><h2><i class="ph ph-calendar-plus"></i> Invite to a Meeting</h2><p>Share the meeting link, agenda and supporting documents with leaders and other invitees.</p></div>
+        <div class="workflow-grid">
+          <div class="workflow-field"><label>Meeting title *</label><input id="meetingTitle" placeholder="Meeting title"></div>
+          <div class="workflow-field"><label>Date and time *</label><input id="meetingDate" type="datetime-local"></div>
+          <div class="workflow-field"><label>Meeting link</label><input id="meetingLink" type="url" placeholder="https://meet.google.com/..."></div>
+          <div class="workflow-field"><label>Location (optional)</label><input id="meetingLocation" placeholder="Venue / room"></div>
+        </div>
+        <div class="workflow-field"><label>Agenda / meeting details *</label><textarea id="meetingAgenda" placeholder="Purpose, agenda items, preparation and decisions required."></textarea></div>
+        <div class="workflow-field"><label>Attach agenda or documents</label><input id="meetingFiles" type="file" multiple></div>
+        <div class="workflow-field"><label>Invite community leaders (select once to email all)</label><div style="max-height:180px;overflow:auto;border:1px solid var(--light-gray);border-radius:10px;padding:9px;">${leaderChecks||"No leader email addresses are recorded in Community Leadership."}</div><label style="font-weight:500"><input type="checkbox" id="meetingSelectAll" checked onchange="document.querySelectorAll('.meetingLeaderCheck').forEach(x=>x.checked=this.checked)"> Select / clear all leaders</label></div>
+        <div class="workflow-field"><label>Invite additional people outside the leaders list (email addresses, comma separated)</label><textarea id="meetingExtraEmails" placeholder="person@example.com, another@example.com"></textarea></div>
+        <button class="workflow-submit" id="createMeetingBtn" onclick="createOfficeMeeting()">Save meeting and send invitations</button>
+      </div>
+      <div class="panel"><div class="panel-heading"><h2>Meetings and invitations</h2></div><div id="meetingsList"><div class="empty-state">Loading meetings…</div></div></div>`;
+    loadMeetingsList();
+}
+
+async function loadMeetingsList(){
+    const el=$("meetingsList");if(!el)return;
+    try{
+      const snap=await db.collection("officeMeetings").where("communityId","==",activeCommunity.id).limit(150).get();
+      const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+      el.innerHTML=rows.length?rows.map(m=>`<article class="workflow-card"><h3>${esc(m.title||"Meeting")}</h3><div class="workflow-meta"><span>${esc(workflowDate(m.meetingAt))}</span><span>Invited: ${esc((m.invitedEmails||[]).length)} people</span><span>By ${esc(m.createdByName||"Leader")}</span></div><p>${esc(m.agenda||"")}</p>${m.meetingLink?`<p><a href="${esc(m.meetingLink)}" target="_blank" rel="noopener">Join meeting</a></p>`:""}<div class="workflow-file-list">${(m.attachments||[]).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join("")}</div></article>`).join(""):'<div class="empty-state">No meetings have been scheduled yet.</div>';
+    }catch(e){el.textContent="Could not load meetings: "+e.message;}
+}
+
+window.createOfficeMeeting=async function(){
+    if(!requirePermission("access_boardroom"))return;
+    const title=$("meetingTitle").value.trim(),agenda=$("meetingAgenda").value.trim(),date=$("meetingDate").value;
+    if(!title||!agenda||!date){showToast("Enter meeting title, date and agenda.");return;}
+    const meetingAt=new Date(date);if(isNaN(meetingAt)||meetingAt<=new Date()){showToast("Choose a future meeting date.");return;}
+    const link=$("meetingLink").value.trim();if(link&&!/^https?:\/\//i.test(link)){showToast("Enter a valid meeting URL beginning with https://");return;}
+    const btn=$("createMeetingBtn");btn.disabled=true;btn.textContent="Saving meeting and sending invitations…";
+    try{
+      const attachments=await uploadWorkflowFiles($("meetingFiles").files);
+      const leaders=getCommunityLeaderRecipients();
+      const selected=[...document.querySelectorAll(".meetingLeaderCheck:checked")].map(x=>({email:x.value,name:x.dataset.name}));
+      const extras=$("meetingExtraEmails").value.split(/[,\n;]/).map(x=>x.trim()).filter(Boolean).map(email=>({email,name:email}));
+      const bad=extras.find(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email));if(bad)throw new Error("Invalid email address: "+bad.email);
+      const invitees=[...new Map([...selected,...extras].map(x=>[x.email.toLowerCase(),x])).values()];
+      if(!invitees.length)throw new Error("Select at least one leader or enter an outside email.");
+      const meeting={communityId:activeCommunity.id,communityName:activeCommunity.name,title,agenda,meetingAt:firebase.firestore.Timestamp.fromDate(meetingAt),meetingLink:link,location:$("meetingLocation").value.trim(),attachments,invitedEmails:invitees.map(x=>x.email),createdByUid:currentUser.uid,createdByName:userProfile.fullName||"Leader",createdByRole:activeRole.title,createdAt:FV.serverTimestamp()};
+      await db.collection("officeMeetings").add(meeting);
+      const body=`You are invited to a meeting for ${activeCommunity.name}.\n\nMeeting: ${title}\nDate and time: ${meetingAt.toLocaleString()}\nLocation: ${meeting.location||"Not specified"}\nMeeting link: ${link||"Not provided"}\n\nAgenda:\n${agenda}\n\nDocuments:\n${attachments.map(a=>a.name+": "+a.url).join("\n")||"No documents attached"}\n\nCommunity page: ${location.origin}/community-details.html?id=${encodeURIComponent(activeCommunity.id)}\n\nNotify Us We Chat`;
+      const results=await emailMany(invitees,`Meeting invitation: ${title}`,body);
+      const sent=results.filter(x=>x.ok).length;
+      showToast(`Meeting saved. Invitations sent to ${sent} of ${invitees.length} recipients.`);
+      loadMeetingsList();
+    }catch(e){console.error(e);showToast("Could not create meeting: "+e.message);}
+    finally{btn.disabled=false;btn.textContent="Save meeting and send invitations";}
+};
+
+async function loadOfficeActivityTab(){
+    if(!requirePermission("access_boardroom"))return;
+    $("tabContent").innerHTML=`
+      <div class="panel"><div class="panel-heading"><h2><i class="ph ph-briefcase"></i> Office Activities</h2><p>Record routine work, inter-office coordination, follow-ups, welfare activities, outreach, handovers and decisions.</p></div>
+        <div class="workflow-grid"><div class="workflow-field"><label>Activity title *</label><input id="officeActivityTitle" placeholder="e.g. Joint welfare follow-up"></div><div class="workflow-field"><label>Activity type</label><select id="officeActivityType"><option>Office work</option><option>Inter-office coordination</option><option>Student / member welfare</option><option>Community outreach</option><option>Planning and preparation</option><option>Follow-up</option><option>Handover</option><option>Other</option></select></div></div>
+        <div class="workflow-field"><label>Activity details *</label><textarea id="officeActivityDetails" placeholder="What was done, offices involved, outcome, pending action and next steps."></textarea></div>
+        <button class="workflow-submit" onclick="saveOfficeActivity()">Record activity</button>
+      </div>
+      <div class="panel"><div class="panel-heading"><h2>Office activity log</h2></div><div id="officeActivityList"><div class="empty-state">Loading activity…</div></div></div>`;
+    loadOfficeActivityList();
+}
+async function loadOfficeActivityList(){
+    const el=$("officeActivityList");if(!el)return;
+    try{
+      const snap=await db.collection("officeActivities").where("communityId","==",activeCommunity.id).limit(200).get();
+      const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+      el.innerHTML=rows.length?rows.map(a=>`<article class="workflow-card"><h3>${esc(a.title)}</h3><div class="workflow-meta"><span>${esc(a.type)}</span><span>${esc(a.createdByName)} — ${esc(a.createdByRole)}</span><span>${esc(workflowDate(a.createdAt))}</span></div><p>${esc(a.details)}</p></article>`).join(""):'<div class="empty-state">No office activities recorded yet.</div>';
+    }catch(e){el.textContent="Could not load activities: "+e.message;}
+}
+window.saveOfficeActivity=async function(){
+    if(!requirePermission("access_boardroom"))return;
+    const title=$("officeActivityTitle").value.trim(),details=$("officeActivityDetails").value.trim();
+    if(!title||!details){showToast("Enter an activity title and details.");return;}
+    try{
+      await db.collection("officeActivities").add({communityId:activeCommunity.id,communityName:activeCommunity.name,title,type:$("officeActivityType").value,details,createdByUid:currentUser.uid,createdByName:userProfile.fullName||"Leader",createdByRole:activeRole.title,createdAt:FV.serverTimestamp()});
+      $("officeActivityTitle").value="";$("officeActivityDetails").value="";showToast("Office activity recorded.");loadOfficeActivityList();
+    }catch(e){showToast("Could not save activity: "+e.message);}
+};
+
+window.forwardConcernFromDashboard=async function(){
+    if(!requirePermission("manage_concerns")||!currentCaseId)return;
+    const caseSnap=await db.collection("concerns").doc(currentCaseId).get();
+    if(!caseSnap.exists){showToast("Concern no longer exists.");return;}
+    const c=caseSnap.data();
+    const selected=$("forwardConcernPerson")?.selectedOptions[0];
+    const external=$("forwardConcernEmail")?.value.trim();
+    let recipientEmail="",recipientName="";
+    if(external){recipientEmail=external;recipientName=external;}
+    else if(selected?.value){recipientEmail=selected.dataset.email||"";recipientName=selected.dataset.name||selected.textContent;}
+    if(!recipientEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)){showToast("Choose a person with an email or enter a valid outside email.");return;}
+    if(!confirm(`Forward the full concern details to ${recipientName} (${recipientEmail})?`))return;
+    try{
+      const orgSnap=await db.collection("organisations").doc(activeCommunity.id).get();
+      const org=orgSnap.exists?orgSnap.data():{};
+      const communityLink=`${location.origin}/community-details.html?id=${encodeURIComponent(activeCommunity.id)}`;
+      const passcode=String(org.joinPasscode||org.passcode||"");
+      const isOutside=!!external;
+      const details=[
+        `Community: ${activeCommunity.name}`,
+        `Reference: ${c.referenceNumber||currentCaseId}`,
+        `Title: ${c.title||"Concern"}`,
+        `Category: ${c.category||"General"}`,
+        `Priority: ${c.priority||"Normal"}`,
+        `Status: ${c.status||"Submitted"}`,
+        `Sender: ${c.identity==="anonymous"?"Anonymous":(c.senderName||"Community member")}`,
+        `Description:\n${c.description||""}`,
+        `Location: ${c.location||"Not specified"}`,
+        `When: ${c.when||"Not specified"}`,
+        `Office involved: ${c.officeInvolved||"Not specified"}`,
+        `Requested action:\n${c.expectedAction||"Not specified"}`,
+        `Attachments:\n${(c.attachments||[]).map(a=>`${a.name||"File"}: ${a.url}`).join("\n")||"None"}`,
+        "",
+        `Community link: ${communityLink}`,
+        isOutside?`Community passcode: ${passcode||"Contact the community administrator for an invitation code."}`:"",
+        "",
+        "This concern was forwarded by an authorised community leader. Please handle the information confidentially."
+      ].filter(Boolean).join("\n");
+      await sendDashboardEmail(recipientEmail,`Concern forwarded: ${c.referenceNumber||c.title||"NotifyUs concern"}`,`Hello ${recipientName},\n\n${details}\n\nNotify Us We Chat`);
+      await db.collection("concerns").doc(currentCaseId).collection("activity").add({action:`Concern forwarded to ${recipientName}`,actorUid:currentUser.uid,actorName:userProfile.fullName||"Leader",actorRole:activeRole.title,visibility:"internal",createdAt:FV.serverTimestamp(),forwardedToEmail:recipientEmail,forwardedOutsideCommunity:isOutside});
+      showToast("Concern forwarded and email sent.");
+    }catch(e){console.error(e);showToast("Forwarding failed: "+e.message);}
 };
 
 /* =====================================================

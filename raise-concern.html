@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
     <style>
         :root {
@@ -935,6 +936,11 @@
 
         // Cache community leaders
         let communityLeaders = []; // [{ uid, fullName, email, position, photoURL, level, office, isExternal }]
+        let concernLeaderTurnstileToken = "";
+        let concernSenderTurnstileToken = "";
+        let clarificationTurnstileToken = "";
+        let reviewTurnstileWidgets = [];
+        let clarificationTurnstileWidget = null;
 
         /* =====================================================
            4. INIT
@@ -1428,6 +1434,88 @@
         }
 
         /* =====================================================
+           EMAIL NOTIFICATIONS (no concern content in email)
+        ===================================================== */
+        const CONCERN_TURNSTILE_SITE_KEY = "0x4AAAAAAG2te920lxHl6MRJ";
+
+        function concernDashboardUrl() {
+            const base = new URL("dashboard.html", window.location.href);
+            if (activeCommunity?.id) base.searchParams.set("communityId", activeCommunity.id);
+            return base.toString();
+        }
+
+        async function sendConcernEmail(to, subject, message, token) {
+            const recipients = [...new Set((Array.isArray(to) ? to : [to]).map(v => String(v || "").trim()).filter(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)))];
+            if (!recipients.length) return { sent: false, reason: "No valid email address" };
+            if (!token) throw new Error("Complete the email security verification first.");
+            const response = await fetch("/.netlify/functions/resend-emails", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ to: recipients.length === 1 ? recipients[0] : recipients, subject, text: message, turnstileToken: token })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || result.success === false || result.error) {
+                throw new Error(result.error || result.message || `Email service returned ${response.status}`);
+            }
+            return { sent: true, result };
+        }
+
+        function renderReviewEmailVerifications() {
+            reviewTurnstileWidgets = [];
+            concernLeaderTurnstileToken = "";
+            concernSenderTurnstileToken = "";
+            const render = () => {
+                if (!window.turnstile) { setTimeout(render, 300); return; }
+                try {
+                    const a = window.turnstile.render("#concernLeaderTurnstile", {
+                        sitekey: CONCERN_TURNSTILE_SITE_KEY,
+                        callback: token => { concernLeaderTurnstileToken = token || ""; updateConcernSubmitReady(); },
+                        "expired-callback": () => { concernLeaderTurnstileToken = ""; updateConcernSubmitReady(); }
+                    });
+                    const b = window.turnstile.render("#concernSenderTurnstile", {
+                        sitekey: CONCERN_TURNSTILE_SITE_KEY,
+                        callback: token => { concernSenderTurnstileToken = token || ""; updateConcernSubmitReady(); },
+                        "expired-callback": () => { concernSenderTurnstileToken = ""; updateConcernSubmitReady(); }
+                    });
+                    reviewTurnstileWidgets = [a, b];
+                } catch (e) { console.warn("Concern email verification could not load", e); }
+            };
+            render();
+        }
+
+        function updateConcernSubmitReady() {
+            const btn = $("confirmSubmitBtn");
+            if (!btn || btn.dataset.submitting === "1") return;
+            btn.disabled = !(concernLeaderTurnstileToken && concernSenderTurnstileToken);
+        }
+
+        function renderClarificationVerification() {
+            clarificationTurnstileToken = "";
+            clarificationTurnstileWidget = null;
+            const render = () => {
+                if (!window.turnstile) { setTimeout(render, 300); return; }
+                const target = $("clarificationTurnstile");
+                if (!target || clarificationTurnstileWidget !== null) return;
+                try {
+                    clarificationTurnstileWidget = window.turnstile.render(target, {
+                        sitekey: CONCERN_TURNSTILE_SITE_KEY,
+                        callback: token => { clarificationTurnstileToken = token || ""; const b = $("sendClarificationBtn"); if (b) b.disabled = !token; },
+                        "expired-callback": () => { clarificationTurnstileToken = ""; const b = $("sendClarificationBtn"); if (b) b.disabled = true; }
+                    });
+                } catch (e) { console.warn("Clarification email verification could not load", e); }
+            };
+            render();
+        }
+
+        async function notifyConcernRecipients(recipients, eventLabel) {
+            const emails = [...new Set((recipients || []).map(r => r.email).filter(Boolean))];
+            if (!emails.length) return { sent: false, reason: "No recipient email addresses are recorded" };
+            const community = activeCommunity?.name || "your community";
+            const message = `Hello,\n\nA ${eventLabel} has been recorded in ${community}. Please sign in to Notify Us We Chat and open your community dashboard to review the latest activity and take any action required.\n\nOpen your community dashboard: ${concernDashboardUrl()}\n\nFor privacy, this email does not contain the concern, clarification, sender identity, or other case details.\n\nNotify Us We Chat`;
+            return sendConcernEmail(emails, `Community dashboard update — ${community}`, message, concernLeaderTurnstileToken);
+        }
+
+        /* =====================================================
            11. SUBMIT FLOW
         ===================================================== */
         window.submitConcern = function() {
@@ -1515,11 +1603,18 @@
                     By submitting, this concern will be permanently recorded and cannot be deleted. You can later add comments, respond to clarifications, contest resolutions or appeal.
                 </div>
 
-                <button class="btn btn-primary btn-full" onclick="confirmSubmit()" id="confirmSubmitBtn">
+                <div class="summary-block" style="margin-top:12px;">
+                    <div class="lbl">Security verification for email notifications</div>
+                    <div style="font-size:11px;color:var(--gray);margin:4px 0 8px;">Complete both checks so we can notify the selected leaders and send you a submission confirmation.</div>
+                    <div id="concernLeaderTurnstile"></div>
+                    <div id="concernSenderTurnstile" style="margin-top:8px;"></div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="confirmSubmit()" id="confirmSubmitBtn" disabled>
                     <i class="ph ph-check-circle"></i> Confirm & Submit
                 </button>
             `;
             $("reviewOverlay").classList.add("active");
+            renderReviewEmailVerifications();
         }
 
         window.closeReviewOverlay = function() {
@@ -1529,6 +1624,7 @@
         window.confirmSubmit = async function() {
             const btn = $("confirmSubmitBtn");
             btn.disabled = true;
+            btn.dataset.submitting = "1";
             btn.innerHTML = `<i class="ph ph-spinner"></i> Submitting...`;
 
             try {
@@ -1615,7 +1711,32 @@
                     createdAt: FV.serverTimestamp()
                 });
 
-                showToast(`Submitted successfully. Reference: ${ref}`);
+                // Notify selected leaders/staff without exposing concern details.
+                let leaderEmailSent = false;
+                let senderEmailSent = false;
+                const leaderEmails = recipientPayload.filter(r => !r.isExternal).map(r => r.email).filter(Boolean);
+                const externalEmails = recipientPayload.filter(r => r.isExternal).map(r => r.email).filter(Boolean);
+                const allRecipientEmails = [...new Set([...leaderEmails, ...externalEmails])];
+                try {
+                    const leaderResult = await notifyConcernRecipients(recipientPayload, "new concern or inquiry");
+                    leaderEmailSent = !!leaderResult.sent;
+                } catch (emailErr) {
+                    console.error("Leader notification email failed:", emailErr);
+                }
+                try {
+                    if (senderEmail) {
+                        const confirmation = `Hello ${senderName},\n\nYour concern has been submitted successfully to ${activeCommunity?.name || "your community"}. NotifyUs has routed it to your selected recipient(s). Email alerts may also be sent where valid email addresses are available.\n\nYou can track progress and communicate with the leaders through the Concerns area in Notify Us We Chat.\n\nOpen your community dashboard: ${concernDashboardUrl()}\n\nFor privacy, this confirmation does not include the concern description or other case details.\n\nNotify Us We Chat`;
+                        const senderResult = await sendConcernEmail(senderEmail, `Concern submission confirmation — ${activeCommunity?.name || "NotifyUs"}`, confirmation, concernSenderTurnstileToken);
+                        senderEmailSent = !!senderResult.sent;
+                    }
+                } catch (emailErr) {
+                    console.error("Sender confirmation email failed:", emailErr);
+                }
+
+                const emailStatus = leaderEmailSent && senderEmailSent
+                    ? "Email notifications sent."
+                    : (!allRecipientEmails.length ? "No recipient email addresses were available." : "Some email notifications could not be sent; the concern itself was saved.");
+                showToast(`Submitted successfully. Reference: ${ref}. ${emailStatus}`);
 
                 // Reset form
                 resetNewConcernForm();
@@ -1886,9 +2007,10 @@
                     </div>
 
                     ${canRespond ? `
-                        <div class="sheet-composer">
+                        <div class="sheet-composer" style="display:block;">
                             <textarea id="clarificationInput" placeholder="Type your response or clarification..."></textarea>
-                            <button onclick="submitClarification('${esc(data.id)}')"><i class="ph ph-paper-plane-right"></i></button>
+                            <div id="clarificationTurnstile" style="margin:8px 0;"></div>
+                            <button id="sendClarificationBtn" disabled onclick="submitClarification('${esc(data.id)}')"><i class="ph ph-paper-plane-right"></i> Send clarification</button>
                         </div>
                     ` : ""}
 
@@ -1903,6 +2025,7 @@
 
                 // Load timeline listener
                 loadCaseTimeline(caseId);
+                if (canRespond) renderClarificationVerification();
 
             } catch (err) {
                 console.error(err);
@@ -2001,10 +2124,30 @@
                 });
 
                 input.value = "";
-                showToast("Clarification submitted.");
+                // Notify leaders to review the community dashboard; never include clarification text.
+                try {
+                    const caseSnap = await db.collection("concerns").doc(caseId).get();
+                    const caseData = caseSnap.exists ? caseSnap.data() : {};
+                    const recipients = Array.isArray(caseData.recipients) ? caseData.recipients : [];
+                    const communityName = caseData.communityName || activeCommunity?.name || "your community";
+                    const emails = [...new Set(recipients.map(r => r.email).filter(Boolean))];
+                    if (emails.length) {
+                        const dashboard = new URL("dashboard.html", window.location.href);
+                        if (caseData.communityId || caseData.organisationId) dashboard.searchParams.set("communityId", caseData.communityId || caseData.organisationId);
+                        const message = `Hello,\n\nA new clarification or case update has been added in ${communityName}. Please sign in to Notify Us We Chat and open the community dashboard to review the latest activity.\n\nOpen the community dashboard: ${dashboard.toString()}\n\nFor privacy, this email does not contain the clarification text or case details.\n\nNotify Us We Chat`;
+                        await sendConcernEmail(emails, `Community dashboard update — ${communityName}`, message, clarificationTurnstileToken);
+                    }
+                } catch (emailErr) { console.error("Clarification notification email failed:", emailErr); }
+                showToast("Clarification submitted. Leaders have been prompted to check the community dashboard where email addresses are available.");
+                clarificationTurnstileToken = "";
+                if (window.turnstile && clarificationTurnstileWidget !== null) {
+                    try { window.turnstile.reset(clarificationTurnstileWidget); } catch (_) {}
+                }
+                if (sendBtn) { sendBtn.disabled = true; sendBtn.innerHTML = '<i class="ph ph-paper-plane-right"></i> Send clarification'; }
             } catch (err) {
                 console.error(err);
                 alert("Failed to submit: " + err.message);
+                if (sendBtn) { sendBtn.disabled = !clarificationTurnstileToken; sendBtn.innerHTML = '<i class="ph ph-paper-plane-right"></i> Send clarification'; }
             }
         };
 

@@ -832,13 +832,38 @@ async function boot(user) {
   currentCommunityId = targetId;
   await loadCommunityDetails();
   await loadMemberships();
-  const isApprovedMember = membersList.some(m => m.userId === currentUser.uid);
+  // Determine membership independently from leadership access. A leader/staff
+  // member who has not joined as an ordinary member must still see the join code.
+  const ownMembership = membershipDocs.find(m =>
+    [m.userId, m.uid, m.memberUid, m.userID].filter(Boolean).includes(currentUser.uid) &&
+    ["active", "pending"].includes(memberStatus(m))
+  );
+  const isApprovedMember = !!ownMembership && memberStatus(ownMembership) === "active";
+  const hasPendingRequest = !!ownMembership && memberStatus(ownMembership) === "pending";
   const canViewPrivate = isFounder() || isLeaderOrStaff() || isApprovedMember;
-  if (!canViewPrivate) {
+
+  // Always show the passcode entry to signed-in users who are not approved
+  // members, including leaders/staff who have not joined this organisation.
+  if (!isApprovedMember && !isFounder()) {
     $("joinCommunityPanel").style.display = "block";
-    $("joinCommunityHint").textContent = isCommunityPrivate()
-      ? "This is a private community. Enter the four-digit passcode shared by an authorised member to request access."
-      : "Enter the four-digit community passcode to request membership. A leader will review your request.";
+    $("joinCommunityHint").textContent = hasPendingRequest
+      ? "Your membership request is awaiting approval. You do not need to submit the passcode again."
+      : (isCommunityPrivate()
+          ? "This is a private community. Enter the four-digit passcode shared by an authorised member to request access."
+          : "Enter the four-digit community passcode to request membership. A leader will review your request.");
+    if (hasPendingRequest) {
+      $("joinPasscodeInput").disabled = true;
+      $("joinByCodeBtn").disabled = true;
+      $("joinCodeResult").textContent = "Request pending approval.";
+    } else {
+      $("joinPasscodeInput").disabled = false;
+      $("joinByCodeBtn").disabled = false;
+    }
+  } else {
+    $("joinCommunityPanel").style.display = "none";
+  }
+
+  if (!canViewPrivate) {
     $("communityNav").style.display = "none";
     $("memberList").closest("section").style.display = "none";
     $("pendingSection").style.display = "none";
@@ -846,8 +871,6 @@ async function boot(user) {
     $("editBtn").style.display = "none";
     $("saveBtn").style.display = "none";
     if (isCommunityPrivate()) $("descText").textContent = "Enter the community passcode to request access.";
-  } else {
-    $("joinCommunityPanel").style.display = "none";
   }
   $("pageLoader").classList.add("hidden");
   $("contentArea").style.display = "flex";
@@ -1001,9 +1024,10 @@ async function loadMemberships() {
   try {
     const snap = await db.collection("memberships").where("organisationId", "==", currentCommunityId).get();
     membershipDocs = snap.docs.map(doc => ({ id:doc.id, ref:doc.ref, ...doc.data() }));
-    const memberRecords = membershipDocs.filter(m => memberStatus(m) === "active" && m.userId);
-    const pendingRecords = membershipDocs.filter(m => memberStatus(m) === "pending" && m.userId);
-    const allIds = [...new Set([...memberRecords, ...pendingRecords].map(m => m.userId).filter(Boolean))];
+    const membershipUid = m => m.userId || m.uid || m.memberUid || m.userID || "";
+    const memberRecords = membershipDocs.filter(m => memberStatus(m) === "active" && membershipUid(m));
+    const pendingRecords = membershipDocs.filter(m => memberStatus(m) === "pending" && membershipUid(m));
+    const allIds = [...new Set([...memberRecords, ...pendingRecords].map(membershipUid).filter(Boolean))];
     await Promise.all(allIds.map(async uid => {
       if (profileCache.has(uid)) return;
       try {
@@ -1014,13 +1038,15 @@ async function loadMemberships() {
     const officeMap = new Map();
     getOfficeList().forEach(o => { if (o.occupantUid && isTermActive(o)) officeMap.set(o.occupantUid, o.title || o.officeTitle || o.position || "Leader"); });
     membersList = memberRecords.map(m => {
-      const profile = profileCache.get(m.userId) || {};
+      const uid = membershipUid(m);
+      const profile = profileCache.get(uid) || {};
       const emailOffice = getOfficeList().find(o => !o.occupantUid && String(o.occupantEmail || o.email || "").toLowerCase() === String(profile.email || "").toLowerCase() && isTermActive(o));
-      return { ...m, name:profile.fullName || profile.name || profile.nickname || "NotifyUs Member", photoURL:profile.photoURL || profile.profilePicture || profile.photoUrl || "", verified:profile.verified === true, verificationLevel:profile.verificationLevel || profile.verificationBadge || profile.badge || "", email:profile.email || "", officeTitle:officeMap.get(m.userId) || emailOffice?.title || "", profile };
+      return { ...m, userId:uid, name:profile.fullName || profile.name || profile.nickname || "NotifyUs Member", photoURL:profile.photoURL || profile.profilePicture || profile.photoUrl || "", verified:profile.verified === true, verificationLevel:profile.verificationLevel || profile.verificationBadge || profile.badge || "", email:profile.email || "", officeTitle:officeMap.get(uid) || emailOffice?.title || "", profile };
     });
     const pendingMemberRecords = pendingRecords.map(m => {
-      const profile = profileCache.get(m.userId) || {};
-      return { ...m, name:profile.fullName || profile.name || profile.nickname || "New member", photoURL:profile.photoURL || profile.profilePicture || "", email:profile.email || m.email || "" };
+      const uid = membershipUid(m);
+      const profile = profileCache.get(uid) || {};
+      return { ...m, userId:uid, name:profile.fullName || profile.name || profile.nickname || "New member", photoURL:profile.photoURL || profile.profilePicture || "", email:profile.email || m.email || "" };
     });
     pendingInvitations = [];
     if (hasPermission("manage_members")) {
