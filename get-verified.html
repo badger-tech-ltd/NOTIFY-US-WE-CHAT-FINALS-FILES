@@ -266,6 +266,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
     <h1>Get your verification badge</h1>
     <p>Choose your preferred qualification route and apply for your NotifyUs verification badge.</p>
+    <p style="margin-top:9px;font-size:11px;color:#dce3f3">For assistance, contact <a href="mailto:notifyuswechat@gmail.com" style="color:#fff;text-decoration:underline">notifyuswechat@gmail.com</a>.</p>
 </section>
 
 <div id="pageMessage" class="message"></div>
@@ -725,20 +726,74 @@ window.applyByReferral=async function(){
     button.textContent="Submitting...";
 
     try{
-        await addDoc(collection(db,"verificationApplications"),{
+        const applicationData={
             userUID:currentUser.uid,
             email:currentUser.email||"",
             fullName:userData.fullName||"",
             nickname:userData.nickname||"",
+            phoneNumber:userData.phoneNumber||currentUser.phoneNumber||"",
+            country:userData.country||"",
             requestedLevel:selectedLevel,
             method:"referral",
             referralCountSnapshot:referralCount,
             requiredReferrals:LEVELS[selectedLevel].referrals,
             status:"under_review",
             createdAt:serverTimestamp()
-        });
+        };
 
-        message("Your verification application has been submitted for review.","success");
+        const applicationRef=await addDoc(collection(db,"verificationApplications"),applicationData);
+
+        // Notify the verification team after the application is safely recorded.
+        // The page intentionally does not reveal the internal recipient list.
+        const verificationEmailText=[
+            "A new NotifyUs account verification application has been submitted.",
+            "",
+            `Full name: ${applicationData.fullName}`,
+            `Nickname: ${applicationData.nickname ? "@"+applicationData.nickname : "Not provided"}`,
+            `Email: ${applicationData.email || "Not provided"}`,
+            `Phone number: ${applicationData.phoneNumber || "Not provided"}`,
+            `Country: ${applicationData.country || "Not provided"}`,
+            `User UID: ${applicationData.userUID}`,
+            `Requested verification level: ${LEVELS[selectedLevel].name}`,
+            "Qualification route: Invitation programme",
+            `Qualified invitations: ${referralCount}`,
+            `Required invitations: ${LEVELS[selectedLevel].referrals}`,
+            `Application ID: ${applicationRef.id}`,
+            "Status: under_review",
+            "",
+            "Please sign in to the NotifyUs administration environment to review this application.",
+            "Notify Us We Chat"
+        ].join("\n");
+
+        let emailSent=false;
+        try{
+            const emailResponse=await fetch("/.netlify/functions/resend-emails",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    to:[
+                        "byamukamambabazimentor@gmail.com",
+                        "byamukama.mentor@student.mmu.ac.ug"
+                    ],
+                    subject:`New ${LEVELS[selectedLevel].name} verification application — ${applicationData.fullName || applicationData.nickname || "NotifyUs user"}`,
+                    text:verificationEmailText
+                })
+            });
+            const emailResult=await emailResponse.json().catch(()=>({}));
+            if(!emailResponse.ok || emailResult.success===false || emailResult.sent===false){
+                throw new Error(emailResult.error || emailResult.message || `Email service returned ${emailResponse.status}`);
+            }
+            emailSent=true;
+        }catch(emailError){
+            console.error("Verification application email notification failed:",emailError);
+        }
+
+        message(
+            emailSent
+                ? "Your verification application has been submitted for review."
+                : "Your verification application has been saved. The email notification could not be sent, but your application remains recorded.",
+            "success"
+        );
         await loadApplications();
     }catch(error){
         console.error(error);

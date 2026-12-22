@@ -859,7 +859,9 @@ async function startApplication() {
   }
 
   startUnreadMonitoring();
-  switchTab("inbox");
+  const requestedTab = new URLSearchParams(location.search).get("tab");
+  if (requestedTab === "community") openCommunityChats();
+  else switchTab("inbox");
 }
 
 /* =========================================================
@@ -899,7 +901,11 @@ async function loadUserCommunities() {
 
   const ids = [
     ...new Set(
-      snap.docs.map(doc => doc.data().organisationId).filter(Boolean)
+      snap.docs
+        .map(doc => doc.data())
+        .filter(data => !data.status || ["active","approved","member"].includes(String(data.status).toLowerCase()))
+        .map(data => data.organisationId)
+        .filter(Boolean)
     )
   ];
 
@@ -1128,9 +1134,17 @@ window.switchTab = function(tab) {
     $("pageHeading").textContent = "Recent conversations";
     loadInbox();
   } else {
-    $("pageHeading").textContent = "Community groups";
-    loadGroups();
+    openCommunityChats();
   }
+};
+
+window.openCommunityChats = function() {
+  if (!activeCommunity) {
+    showToast("Choose a community first.");
+    openSwitchModal();
+    return;
+  }
+  location.href = `community-chats.html?id=${encodeURIComponent(activeCommunity.docId)}`;
 };
 
 /* =========================================================
@@ -1580,50 +1594,17 @@ window.startDirectChat = async function(otherUserId) {
    JOIN COMMUNITY
 ========================================================= */
 
-window.joinCommunity = async function(orgDocId) {
+window.joinCommunity = function(orgDocId) {
   const community = allCommunities.find(c => c.docId === orgDocId);
-
   if (!community) {
     showToast("This community could not be found.");
     return;
   }
-
-  const alreadyJoined = userCommunities.some(c => c.docId === orgDocId);
-
-  if (alreadyJoined) {
-    await switchActiveCommunity(orgDocId);
-    closeSearchResults();
-    return;
-  }
-
-  try {
-    const existing = await db.collection("memberships")
-      .where("userId","==",currentUser.uid)
-      .where("organisationId","==",orgDocId)
-      .limit(1)
-      .get();
-
-    if (existing.empty) {
-      await db.collection("memberships").add({
-        userId:currentUser.uid,
-        organisationId:orgDocId,
-        joinedAt:FV.serverTimestamp()
-      });
-    }
-
-    await loadUserCommunities();
-    await loadCommunityMembers();
-    await switchActiveCommunity(orgDocId);
-
-    closeSearchResults();
-    $("globalSearch").value = "";
-
-    showToast("You have joined " + (community.data.name || "the community"));
-
-  } catch(error) {
-    console.error("Community join failed:",error);
-    showToast("Could not join this community: " + error.message);
-  }
+  // Community membership is never created from chats search.
+  // Passcode validation and pending membership are handled on community-details.html.
+  closeSearchResults();
+  $("globalSearch").value = "";
+  location.href = `community-details.html?id=${encodeURIComponent(community.docId)}`;
 };
 
 /* =========================================================

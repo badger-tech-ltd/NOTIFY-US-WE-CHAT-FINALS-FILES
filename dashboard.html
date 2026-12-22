@@ -1765,7 +1765,7 @@ function workflowDate(v) {
 async function loadAssignmentsTab() {
     if(!requirePermission("access_boardroom"))return;
     const people=await getDashboardRecipients(true);
-    const options=people.map(p=>`<option value="${esc(p.uid)}" data-email="${esc(p.email)}" data-name="${esc(p.name)}" data-kind="${p.kind}">${esc(p.name)} — ${esc(p.title)}${p.kind==="member"?" (Member)":""}</option>`).join("");
+    const options=people.map(p=>`<option value="${esc(p.email)}" data-uid="${esc(p.uid||"")}" data-email="${esc(p.email)}" data-name="${esc(p.name)}" data-kind="${p.kind||"leader"}">${esc(p.name)} — ${esc(p.title)}${p.kind==="member"?" (Member)":""}</option>`).join("");
     $("tabContent").innerHTML=`
       <div class="panel">
         <div class="panel-heading"><h2><i class="ph ph-clipboard-text"></i> Assign Work</h2><p>Delegate responsibilities to a leader, staff member or community member. Track deadlines and supporting files.</p></div>
@@ -1803,33 +1803,96 @@ async function loadAssignmentsList() {
 
 window.createOfficeAssignment=async function(){
     if(!requirePermission("access_boardroom"))return;
-    const title=$("assignmentTitle")?.value.trim(), details=$("assignmentDetails")?.value.trim();
-    const select=$("assignmentPerson"), person=select?.selectedOptions[0], deadline=$("assignmentDeadline")?.value;
-    if(!title||!details||!select?.value||!deadline){showToast("Complete the title, assignee, details and deadline.");return;}
-    const deadlineDate=new Date(deadline); if(isNaN(deadlineDate)||deadlineDate<=new Date()){showToast("Choose a future deadline.");return;}
-    const btn=$("saveAssignmentBtn");btn.disabled=true;btn.textContent="Uploading and saving…";
+
+    const title=String($("assignmentTitle")?.value||"").trim();
+    const details=String($("assignmentDetails")?.value||"").trim();
+    const select=$("assignmentPerson");
+    const person=select?.selectedOptions?.[0];
+    const deadline=String($("assignmentDeadline")?.value||"").trim();
+    const assigneeEmail=String(person?.dataset?.email||select?.value||"").trim().toLowerCase();
+    const assigneeUid=String(person?.dataset?.uid||"").trim();
+
+    if(!title){showToast("Enter an assignment title.");$("assignmentTitle")?.focus();return;}
+    if(!person || !assigneeEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(assigneeEmail)){
+        showToast("Choose a valid assignee from the list.");select?.focus();return;
+    }
+    if(!details){showToast("Enter the assignment details.");$("assignmentDetails")?.focus();return;}
+    if(!deadline){showToast("Choose an assignment deadline.");$("assignmentDeadline")?.focus();return;}
+    const deadlineDate=new Date(deadline);
+    if(isNaN(deadlineDate.getTime())||deadlineDate<=new Date()){
+        showToast("Choose a future deadline.");$("assignmentDeadline")?.focus();return;
+    }
+
+    const btn=$("saveAssignmentBtn");
+    if(!btn)return;
+    btn.disabled=true;
+    btn.textContent="Uploading and saving…";
     try{
-        const attachments=await uploadWorkflowFiles($("assignmentFiles").files);
+        const attachments=await uploadWorkflowFiles($("assignmentFiles")?.files);
         const record={
-          communityId:activeCommunity.id,communityName:activeCommunity.name,
-          title,details,deadline:firebase.firestore.Timestamp.fromDate(deadlineDate),
-          priority:$("assignmentPriority").value,status:"Assigned",
-          assignedToUid:select.value,assignedToEmail:person.dataset.email||"",
-          assignedToName:person.dataset.name||person.textContent,
+          communityId:activeCommunity.id, communityName:activeCommunity.name,
+          title, details,
+          deadline:firebase.firestore.Timestamp.fromDate(deadlineDate),
+          priority:$("assignmentPriority")?.value||"Normal", status:"Assigned",
+          assignedToUid:assigneeUid, assignedToEmail:assigneeEmail,
+          assignedToName:String(person.dataset.name||person.textContent||assigneeEmail).trim(),
           assignedToKind:person.dataset.kind||"leader",
-          assignedByUid:currentUser.uid,assignedByName:userProfile.fullName||"Leader",
-          assignedByRole:activeRole.title,attachments,
-          createdAt: FV.serverTimestamp(),updatedAt:FV.serverTimestamp()
+          assignedByUid:currentUser.uid,
+          assignedByName:userProfile.fullName||currentUser.displayName||currentUser.email||"Leader",
+          assignedByEmail:currentUser.email||"",
+          assignedByRole:activeRole?.title||"Leader",
+          attachments, createdAt:FV.serverTimestamp(), updatedAt:FV.serverTimestamp()
         };
-        const ref=await db.collection("officeAssignments").add(record);
-        if(record.assignedToEmail){
-          const body=`Hello ${record.assignedToName},\n\nA new assignment has been assigned to you in ${activeCommunity.name}.\n\nAssignment: ${title}\nDeadline: ${deadlineDate.toLocaleString()}\nPriority: ${record.priority}\nAssigned by: ${record.assignedByName} (${record.assignedByRole})\n\nDetails:\n${details}\n\nOpen your NotifyUs Leaders Dashboard to review the assignment and attached files.\n\nNotify Us We Chat`;
-          try{await sendDashboardEmail(record.assignedToEmail,`New assignment: ${title}`,body);}catch(e){showToast("Assignment saved, but email could not be sent: "+e.message);}
+        await db.collection("officeAssignments").add(record);
+
+        let emailSent=false, emailError="";
+        try{
+            const attachmentLines=attachments.length
+                ? "\\n\\nAttached files:\\n"+attachments.map(f=>`${f.name}: ${f.url}`).join("\\n")
+                : "";
+            const body=[
+                `Hello ${record.assignedToName},`,
+                "",
+                `A new assignment has been assigned to you in ${activeCommunity.name}.`,
+                "",
+                `Assignment: ${title}`,
+                `Deadline: ${deadlineDate.toLocaleString()}`,
+                `Priority: ${record.priority}`,
+                `Assigned by: ${record.assignedByName} (${record.assignedByRole})`,
+                "",
+                "Assignment details:",
+                details,
+                attachmentLines,
+                "",
+                "Sign in to NotifyUs and open the community Leaders Dashboard to review and update this assignment.",
+                `${location.origin}/dashboard.html`,
+                "",
+                "Notify Us We Chat"
+            ].join("\\n");
+            await sendDashboardEmail(assigneeEmail,`New assignment: ${title}`,body);
+            emailSent=true;
+        }catch(mailError){
+            emailError=mailError?.message||String(mailError);
+            console.error("Assignment email failed:",mailError);
         }
-        $("assignmentTitle").value="";$("assignmentDetails").value="";$("assignmentFiles").value="";$("assignmentDeadline").value="";
-        showToast("Assignment created.");loadAssignmentsList();
-    }catch(e){console.error(e);showToast("Could not create assignment: "+e.message);}
-    finally{btn.disabled=false;btn.innerHTML='<i class="ph ph-paper-plane-right"></i> Assign task';}
+
+        $("assignmentTitle").value="";
+        $("assignmentDetails").value="";
+        $("assignmentFiles").value="";
+        $("assignmentDeadline").value="";
+        if($("assignmentPerson"))$("assignmentPerson").value="";
+        if($("assignmentPriority"))$("assignmentPriority").value="Normal";
+        await loadAssignmentsList();
+        showToast(emailSent
+            ? "Assignment saved and email sent to "+assigneeEmail+"."
+            : "Assignment saved, but email failed: "+emailError);
+    }catch(e){
+        console.error("Create assignment error:",e);
+        showToast("Could not create assignment: "+(e?.message||e));
+    }finally{
+        btn.disabled=false;
+        btn.innerHTML='<i class="ph ph-paper-plane-right"></i> Assign task';
+    }
 };
 
 window.updateAssignmentStatus=async function(id,status){

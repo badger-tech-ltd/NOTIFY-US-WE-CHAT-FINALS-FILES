@@ -299,6 +299,7 @@ button {
     min-width:0;
 }
 
+.verified-badge {display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;min-width:14px;border-radius:50%;background:#2388e8;color:#fff;font-size:9px;font-weight:800;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 1px #fff;}
 .sender-name {
     font-size:13px;
     font-weight:700;
@@ -328,6 +329,52 @@ button {
     box-shadow:0 1px 2px #00000012;
     overflow-wrap:anywhere;
     position:relative;
+}
+
+/* Three-dot actions float at the vertical centre, just outside the bubble edge. */
+.message-menu-trigger {
+    position:absolute;
+    top:50%;
+    right:-17px;
+    transform:translateY(-50%);
+    z-index:5;
+    width:24px;
+    height:32px;
+    padding:0;
+    margin:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:0;
+    outline:0;
+    border-radius:0;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:#667085;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+.message-menu-trigger i {
+    display:block;
+    font-size:20px;
+    line-height:1;
+}
+.message-menu-trigger:hover,
+.message-menu-trigger:focus-visible {
+    background:transparent !important;
+    color:#111827;
+    box-shadow:none !important;
+}
+.message-row.outgoing .message-menu-trigger {
+    right:auto;
+    left:-17px;
+}
+.message-row {
+    touch-action:pan-y;
+}
+.message-row .message-content,
+.message-row .bubble {
+    overflow:visible;
 }
 
 .incoming .bubble {
@@ -548,6 +595,18 @@ button {
     padding:3px 7px;
     font-size:12px;
 }
+
+.reaction-picker {display:flex;flex-wrap:wrap;gap:5px;padding:7px 5px;border-top:1px solid #f1f5f9;margin-top:5px;max-width:250px}
+.reaction-picker button {border:0;background:#f8fafc;border-radius:9px;padding:5px;font-size:19px}
+.context-menu button.danger {color:#dc2626}
+.voice-preview {display:none;align-items:center;gap:8px;padding:9px 12px;margin:0 4px 8px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px}
+.voice-preview.show {display:flex}
+.voice-preview audio {flex:1;min-width:0;height:34px}
+.voice-preview button,.record-cancel {border:0;border-radius:20px;padding:8px 11px;font-size:12px;font-weight:600}
+.voice-send {background:#16a765;color:#fff}
+.voice-cancel {background:#fee2e2;color:#b91c1c}
+.record-cancel {display:none;background:#fee2e2;color:#b91c1c;margin:0 0 7px 6px}
+.record-cancel.show {display:inline-flex}
 
 /* =========================
    TYPING INDICATOR
@@ -975,6 +1034,7 @@ button {
 .context-menu.show {
     display:block;
 }
+.context-menu {max-height:75vh;overflow-y:auto;}
 
 .context-menu button {
     width:100%;
@@ -1160,7 +1220,8 @@ button {
         max-width:86%;
     }
 
-    .sender-name {
+    .verified-badge {display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;min-width:14px;border-radius:50%;background:#2388e8;color:#fff;font-size:9px;font-weight:800;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 1px #fff;}
+.sender-name {
         font-size:12px;
     }
 
@@ -1257,6 +1318,13 @@ button {
     <div class="upload-status" id="uploadStatus">Uploading attachment...</div>
 
     <div class="emoji-panel" id="emojiPanel"></div>
+
+    <div class="voice-preview" id="voicePreview">
+        <audio id="voicePreviewAudio" controls></audio>
+        <button class="voice-cancel" onclick="discardVoicePreview()">Cancel</button>
+        <button class="voice-send" onclick="sendVoicePreview()">Send</button>
+    </div>
+    <button class="record-cancel" id="recordCancel" onclick="cancelVoiceRecording()"><i class="ph ph-x"></i> Cancel recording</button>
 
     <div class="composer-box">
         <button class="composer-tool" onclick="toggleEmoji()" title="Emoji">
@@ -1361,11 +1429,48 @@ button {
 </div>
 
 <!-- MESSAGE CONTEXT MENU -->
-<div class="context-menu" id="contextMenu">
+<div class="context-menu" id="contextMenu" role="menu" aria-label="Message actions">
     <button onclick="replyToSelected()"><i class="ph ph-arrow-bend-up-left"></i> Reply</button>
-    <button onclick="copySelected()"><i class="ph ph-copy"></i> Copy</button>
-    <button onclick="reactToSelected('❤️')"><i class="ph ph-heart"></i> React ❤️</button>
-    <button onclick="reactToSelected('😂')"><i class="ph ph-smiley"></i> React 😂</button>
+    <button id="editMessageAction" onclick="editSelectedMessage()" style="display:none"><i class="ph ph-pencil-simple"></i> Edit</button>
+    <button id="deleteMessageAction" class="danger" onclick="deleteSelectedMessage()" style="display:none"><i class="ph ph-trash"></i> Delete</button>
+    <div class="menu-divider"></div>
+    <div class="reaction-grid" aria-label="Choose a reaction">
+        <button title="Like" onclick="reactToSelected('👍')">👍</button>
+        <button title="Love" onclick="reactToSelected('❤️')">❤️</button>
+        <button title="Laugh" onclick="reactToSelected('😂')">😂</button>
+        <button title="Celebrate" onclick="reactToSelected('🎉')">🎉</button>
+        <button title="Clap" onclick="reactToSelected('👏')">👏</button>
+        <button title="Heart eyes" onclick="reactToSelected('😍')">😍</button>
+        <button title="Surprised" onclick="reactToSelected('😮')">😮</button>
+        <button title="Sad" onclick="reactToSelected('😢')">😢</button>
+        <button title="Pray" onclick="reactToSelected('🙏')">🙏</button>
+        <button title="Fire" onclick="reactToSelected('🔥')">🔥</button>
+        <button title="Strong" onclick="reactToSelected('💪')">💪</button>
+        <button title="100" onclick="reactToSelected('💯')">💯</button>
+        <button title="Thinking" onclick="reactToSelected('🤔')">🤔</button>
+        <button title="Cool" onclick="reactToSelected('😎')">😎</button>
+        <button title="Waving" onclick="reactToSelected('👋')">👋</button>
+        <button title="Party" onclick="reactToSelected('🥳')">🥳</button>
+        <button title="Kiss" onclick="reactToSelected('😘')">😘</button>
+        <button title="Mind blown" onclick="reactToSelected('🤯')">🤯</button>
+        <button title="Clown" onclick="reactToSelected('🤡')">🤡</button>
+        <button title="Eyes" onclick="reactToSelected('👀')">👀</button>
+        <button title="Handshake" onclick="reactToSelected('🤝')">🤝</button>
+        <button title="Rocket" onclick="reactToSelected('🚀')">🚀</button>
+        <button title="Trophy" onclick="reactToSelected('🏆')">🏆</button>
+        <button title="Sparkles" onclick="reactToSelected('✨')">✨</button>
+        <button title="Green heart" onclick="reactToSelected('💚')">💚</button>
+        <button title="Blue heart" onclick="reactToSelected('💙')">💙</button>
+        <button title="Broken heart" onclick="reactToSelected('💔')">💔</button>
+        <button title="Sick" onclick="reactToSelected('🤒')">🤒</button>
+        <button title="Angry" onclick="reactToSelected('😡')">😡</button>
+        <button title="Smile" onclick="reactToSelected('😊')">😊</button>
+        <button title="Thinking face" onclick="reactToSelected('🧐')">🧐</button>
+        <button title="Thank you" onclick="reactToSelected('🙌')">🙌</button>
+        <button title="Kudos" onclick="reactToSelected('💐')">💐</button>
+        <button title="Check" onclick="reactToSelected('✅')">✅</button>
+        <button title="Warning" onclick="reactToSelected('⚠️')">⚠️</button>
+    </div>
 </div>
 
 <!-- IMAGE VIEWER -->
@@ -1405,6 +1510,12 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.firestore();
 const FV = firebase.firestore.FieldValue;
+// Firestore queues writes while offline and synchronises them when connectivity returns.
+db.enablePersistence({synchronizeTabs:true}).catch(error => {
+    if (error.code !== "failed-precondition" && error.code !== "unimplemented") {
+        console.warn("Firestore offline persistence unavailable:",error);
+    }
+});
 
 const $ = id => document.getElementById(id);
 
@@ -1432,6 +1543,11 @@ let lastMessages = [];
 let recording = false;
 let mediaRecorder = null;
 let audioChunks = [];
+let voiceStream = null;
+let voicePreviewBlob = null;
+let discardRecording = false;
+let localDbPromise = null;
+let cachedMediaUrls = [];
 
 let memberProfiles = {};
 
@@ -1447,6 +1563,110 @@ const input = $("messageInput");
 /* =========================================
    3. HELPERS
 ========================================= */
+
+// Local archive: message records and downloaded attachment bytes are stored per signed-in user.
+function openLocalArchive() {
+    if (localDbPromise) return localDbPromise;
+    localDbPromise = new Promise((resolve,reject) => {
+        if (!window.indexedDB) return reject(new Error("Local storage is unavailable"));
+        const request = indexedDB.open("NotifyUsInboxArchive",1);
+        request.onupgradeneeded = () => {
+            const database = request.result;
+            if (!database.objectStoreNames.contains("messages")) database.createObjectStore("messages",{keyPath:"key"});
+            if (!database.objectStoreNames.contains("media")) database.createObjectStore("media",{keyPath:"key"});
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+    return localDbPromise;
+}
+function archiveKey(messageId) {
+    return [currentUser?.uid,chatContext?.type,chatContext?.id,chatContext?.type === "group" ? activeTopic : "direct",messageId].join("|");
+}
+async function saveLocalMessages(messages) {
+    if (!currentUser || !chatContext || !messages?.length) return;
+    try {
+        const database = await openLocalArchive();
+        const tx = database.transaction("messages","readwrite");
+        const store = tx.objectStore("messages");
+        messages.forEach(message => store.put({key:archiveKey(message.id),message}));
+    } catch(error) { console.warn("Local message archive unavailable:",error); }
+}
+async function deleteLocalMessageArchive(messageId) {
+    try {
+        const database = await openLocalArchive();
+        const key = archiveKey(messageId);
+        const tx = database.transaction(["messages","media"],"readwrite");
+        tx.objectStore("messages").delete(key);
+        tx.objectStore("media").delete(key);
+    } catch(error) { console.warn("Could not remove deleted message from local archive:",error); }
+}
+async function restoreLocalMessages() {
+    if (!currentUser || !chatContext) return [];
+    try {
+        const database = await openLocalArchive();
+        return await new Promise((resolve,reject) => {
+            const tx = database.transaction("messages","readonly");
+            const request = tx.objectStore("messages").getAll();
+            request.onsuccess = () => {
+                const prefix = [currentUser.uid,chatContext.type,chatContext.id,chatContext.type === "group" ? activeTopic : "direct"].join("|") + "|";
+                resolve(request.result.filter(item => item.key.startsWith(prefix)).map(item => item.message));
+            };
+            request.onerror = () => reject(request.error);
+        });
+    } catch(error) { console.warn("Could not restore local messages:",error); return []; }
+}
+async function cacheMessageMedia(message) {
+    const url = message.mediaURL || message.fileURL;
+    if (!url || !message.id || !navigator.onLine) return;
+    const key = archiveKey(message.id);
+    try {
+        const database = await openLocalArchive();
+        const exists = await new Promise((resolve,reject) => {
+            const req = database.transaction("media","readonly").objectStore("media").get(key);
+            req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+        });
+        if (exists?.blob) return;
+        const response = await fetch(url,{mode:"cors",credentials:"omit"});
+        if (!response.ok) throw new Error("Attachment download failed");
+        const blob = await response.blob();
+        await new Promise((resolve,reject) => {
+            const tx = database.transaction("media","readwrite");
+            tx.objectStore("media").put({key,blob,type:message.mediaType || blob.type,name:message.fileName || "attachment"});
+            tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+        });
+    } catch(error) { console.warn("Could not archive attachment:",message.id,error); }
+}
+async function applyCachedMedia(message,element) {
+    if (!currentUser || !chatContext || !element) return;
+    try {
+        const database = await openLocalArchive();
+        const record = await new Promise((resolve,reject) => {
+            const req = database.transaction("media","readonly").objectStore("media").get(archiveKey(message.id));
+            req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+        });
+        if (record?.blob && element.isConnected) {
+            const objectUrl = URL.createObjectURL(record.blob);
+            cachedMediaUrls.push(objectUrl);
+            if (element.tagName === "A") { element.href = objectUrl; element.download = record.name || "attachment"; }
+            else element.src = objectUrl;
+        }
+    } catch(error) { /* Keep the remote URL as fallback. */ }
+}
+function isVerifiedProfile(profile={}) {
+    return profile.verified === true || profile.isVerified === true || profile.verificationStatus === "verified" || profile.verification?.status === "verified";
+}
+function isGroupLeader(uid=currentUser?.uid) {
+    if (!uid || chatContext?.type !== "group") return false;
+    const group = chatContext.groupData || {};
+    if ([group.createdBy,group.ownerId,group.founderId].includes(uid)) return true;
+    if ([...(group.adminIds || []),...(group.leaderIds || []),...(group.moderatorIds || []),...(group.staffIds || [])].includes(uid)) return true;
+    const profile = memberProfiles[uid] || {};
+    const roleValues = [profile.role,profile.memberRole,profile.position,profile.title,profile.groupRole,profile.organisationRole];
+    if (roleValues.some(value => /owner|founder|admin|leader|moderator|chairperson|president|prime minister|secretary|executive/i.test(String(value || "")))) return true;
+    return profile.isLeader === true || profile.isAdmin === true || profile.permissions?.deleteMessages === true || profile.permissions?.manageMessages === true;
+}
+function canDeleteMessage(message) { return message?.senderId === currentUser?.uid || isGroupLeader(); }
 
 function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -1562,6 +1782,7 @@ auth.onAuthStateChanged(async user => {
     }
 
     currentUser = user;
+    if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 
     if (!chatType || !chatId) {
         showError("Conversation type or ID is missing.");
@@ -1647,7 +1868,7 @@ async function initializeDirectChat(conversationId) {
 
     memberProfiles[otherUserId] = other;
 
-    setHeader(chatContext.name,chatContext.photo,"Direct message");
+    setHeader(chatContext.name,chatContext.photo,"Direct message",isVerifiedProfile(other));
 
     await loadIdentityOptions();
 
@@ -1752,7 +1973,8 @@ function getSenderProfile(message) {
         return {
             name:userProfile.fullName || currentUser.displayName || "You",
             photo:userProfile.photoURL || userProfile.profilePicture || "",
-            phone:userProfile.phoneNumber || ""
+            phone:userProfile.phoneNumber || "",
+            verified:isVerifiedProfile(userProfile)
         };
     }
 
@@ -1769,7 +1991,8 @@ function getSenderProfile(message) {
               profile.profilePicture ||
               "",
 
-        phone:profile.phoneNumber || ""
+        phone:profile.phoneNumber || "",
+        verified:isVerifiedProfile(profile)
     };
 }
 
@@ -1778,9 +2001,9 @@ function getSenderProfile(message) {
    8. HEADER
 ========================================= */
 
-function setHeader(name,photo,status) {
+function setHeader(name,photo,status,verified=false) {
 
-    $("headerName").textContent = name || "Conversation";
+    $("headerName").innerHTML = esc(name || "Conversation") + (verified ? ' <span class="verified-badge" title="Verified account">✓</span>' : "");
 
     $("headerAvatar").innerHTML = avatarHTML(photo,name);
 
@@ -1858,6 +2081,13 @@ function startMessageListener() {
 
     container.innerHTML = "";
 
+    restoreLocalMessages().then(cached => {
+        if (cached.length && !lastMessages.length) {
+            lastMessages = cached.sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+            renderMessages(lastMessages);
+        }
+    });
+
     let query;
 
     if (chatContext.type === "group") {
@@ -1866,14 +2096,14 @@ function startMessageListener() {
             .where("groupId","==",chatContext.id)
             .where("topicId","==",activeTopic)
             .orderBy("createdAt","asc")
-            .limit(100);
+        ;
 
     } else {
 
         query = db.collection("messages")
             .where("conversationId","==",chatContext.id)
             .orderBy("createdAt","asc")
-            .limit(100);
+        ;
 
     }
 
@@ -1885,11 +2115,12 @@ function startMessageListener() {
 
         const previousHeight = container.scrollHeight;
 
-        lastMessages = snapshot.docs.map(doc => ({
-            id:doc.id,
-            ...doc.data()
-        }));
-
+        const liveMessages = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
+        const merged = new Map(lastMessages.map(message => [message.id,message]));
+        liveMessages.forEach(message => merged.set(message.id,message));
+        lastMessages = Array.from(merged.values()).sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+        saveLocalMessages(lastMessages);
+        liveMessages.forEach(message => { if (message.mediaURL || message.fileURL) cacheMessageMedia(message); });
         renderMessages(lastMessages);
 
         if (nearBottom) {
@@ -2018,6 +2249,13 @@ function renderMessage(message,continued=false) {
         senderName.textContent = profile.name;
 
         identity.appendChild(senderName);
+        if (profile.verified) {
+            const verifiedBadge = document.createElement("span");
+            verifiedBadge.className = "verified-badge";
+            verifiedBadge.title = "Verified account";
+            verifiedBadge.textContent = "✓";
+            identity.appendChild(verifiedBadge);
+        }
 
         if (profile.phone) {
             const phone = document.createElement("span");
@@ -2052,16 +2290,45 @@ function renderMessage(message,continued=false) {
     });
 
     let holdTimer;
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeTracking = false;
+    let swipeHandled = false;
 
-    row.addEventListener("touchstart",() => {
+    row.addEventListener("touchstart", event => {
+        if (!event.touches || event.touches.length !== 1) return;
+        swipeStartX = event.touches[0].clientX;
+        swipeStartY = event.touches[0].clientY;
+        swipeTracking = true;
+        swipeHandled = false;
         holdTimer = setTimeout(() => {
-            openContextMenu(null,message);
+            if (swipeTracking && !swipeHandled) openContextMenu(null,message);
         },550);
     },{passive:true});
 
-    ["touchend","touchmove","touchcancel"].forEach(type => {
-        row.addEventListener(type,() => clearTimeout(holdTimer));
-    });
+    row.addEventListener("touchmove", event => {
+        if (!swipeTracking || !event.touches || event.touches.length !== 1) return;
+        const dx = event.touches[0].clientX - swipeStartX;
+        const dy = event.touches[0].clientY - swipeStartY;
+
+        if (Math.abs(dx) > 12 || Math.abs(dy) > 12) clearTimeout(holdTimer);
+
+        // A deliberate horizontal swipe replies to this message.
+        if (Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            swipeHandled = true;
+            swipeTracking = false;
+            clearTimeout(holdTimer);
+            selectedMessage = message;
+            replyToSelected();
+        }
+    },{passive:true});
+
+    const finishTouch = () => {
+        clearTimeout(holdTimer);
+        swipeTracking = false;
+    };
+    row.addEventListener("touchend",finishTouch,{passive:true});
+    row.addEventListener("touchcancel",finishTouch,{passive:true});
 
     container.appendChild(row);
 
@@ -2124,6 +2391,7 @@ function createBubble(message,outgoing) {
             const img = document.createElement("img");
             img.className = "message-image";
             img.src = url;
+            applyCachedMedia(message,img);
             img.loading = "lazy";
             img.onclick = () => openImageViewer(url);
 
@@ -2134,6 +2402,7 @@ function createBubble(message,outgoing) {
             const video = document.createElement("video");
             video.className = "message-video";
             video.src = url;
+            applyCachedMedia(message,video);
             video.controls = true;
             video.playsInline = true;
 
@@ -2143,6 +2412,7 @@ function createBubble(message,outgoing) {
 
             const audio = document.createElement("audio");
             audio.src = url;
+            applyCachedMedia(message,audio);
             audio.controls = true;
             audio.style.width = "220px";
 
@@ -2155,6 +2425,8 @@ function createBubble(message,outgoing) {
             card.href = url;
             card.target = "_blank";
             card.rel = "noopener";
+            card.download = message.fileName || "attachment";
+            applyCachedMedia(message,card);
 
             card.innerHTML = `
                 <i class="ph ph-file-text"></i>
@@ -2259,6 +2531,20 @@ function createBubble(message,outgoing) {
 
     }
 
+    // Always-visible three-dot action button on every message bubble.
+    const actionTrigger = document.createElement("button");
+    actionTrigger.type = "button";
+    actionTrigger.className = "message-menu-trigger";
+    actionTrigger.setAttribute("aria-label", "Message actions");
+    actionTrigger.setAttribute("title", "Message actions");
+    actionTrigger.innerHTML = '<i class="ph ph-dots-three-vertical"></i>';
+    actionTrigger.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openContextMenu(event,message);
+    });
+    bubble.appendChild(actionTrigger);
+
     return bubble;
 
 }
@@ -2298,22 +2584,60 @@ $("messages").addEventListener("scroll",() => {
 ========================================= */
 
 function openContextMenu(event,message) {
-
     selectedMessage = message;
-
     const menu = $("contextMenu");
+    const editAction = $("editMessageAction");
+    const deleteAction = $("deleteMessageAction");
 
-    let x = event ? event.clientX : 20;
-    let y = event ? event.clientY : window.innerHeight - 180;
-
-    x = Math.min(x,window.innerWidth - 195);
-    y = Math.min(y,window.innerHeight - 180);
-
-    menu.style.left = Math.max(5,x) + "px";
-    menu.style.top = Math.max(5,y) + "px";
+    if (editAction) editAction.style.display =
+        message.senderId === currentUser.uid && !!message.text ? "flex" : "none";
+    if (deleteAction) deleteAction.style.display =
+        canDeleteMessage(message) ? "flex" : "none";
 
     menu.classList.add("show");
+    let x = event ? event.clientX : 20;
+    let y = event ? event.clientY : window.innerHeight - 220;
+    const menuWidth = menu.offsetWidth || 270;
+    const menuHeight = menu.offsetHeight || 300;
 
+    x = Math.max(8, Math.min(x, window.innerWidth - menuWidth - 8));
+    if (y + menuHeight > window.innerHeight - 8) y = window.innerHeight - menuHeight - 8;
+    y = Math.max(8, Math.min(y, window.innerHeight - menuHeight - 8));
+
+    menu.style.left = x + "px";
+    menu.style.top = y + "px";
+}
+
+document.addEventListener("click", event => {
+    const menu = $("contextMenu");
+    if (menu && menu.classList.contains("show") &&
+        !menu.contains(event.target) &&
+        !event.target.closest(".message-menu-trigger")) {
+        menu.classList.remove("show");
+    }
+});
+
+async function editSelectedMessage() {
+    if (!selectedMessage || selectedMessage.senderId !== currentUser.uid || !selectedMessage.text) return;
+    const replacement = prompt("Edit your message:",selectedMessage.text);
+    if (replacement === null) return;
+    if (!replacement.trim()) { showToast("Message cannot be empty."); return; }
+    try {
+        await db.collection("messages").doc(selectedMessage.id).update({text:replacement.trim(),editedAt:FV.serverTimestamp()});
+        showToast("Message updated");
+    } catch(error) { showToast("Unable to edit message: " + error.message); }
+    $("contextMenu").classList.remove("show");
+}
+async function deleteSelectedMessage() {
+    if (!selectedMessage || !canDeleteMessage(selectedMessage)) return;
+    if (!confirm("Delete this message permanently?")) return;
+    try {
+        await db.collection("messages").doc(selectedMessage.id).delete();
+        lastMessages = lastMessages.filter(message => message.id !== selectedMessage.id);
+        await deleteLocalMessageArchive(selectedMessage.id);
+        showToast("Message deleted");
+    } catch(error) { showToast("Unable to delete message: " + error.message); }
+    $("contextMenu").classList.remove("show");
 }
 
 function replyToSelected() {
@@ -2514,6 +2838,7 @@ function resizeInput() {
 
 function updateSendButton() {
 
+    if (recording || voicePreviewBlob) return;
     const hasText = input.value.trim().length > 0;
 
     $("sendIcon").className = hasText
@@ -3095,100 +3420,80 @@ async function sendOrRecord() {
 }
 
 async function toggleVoiceRecording() {
-
     if (recording) {
-
+        discardRecording = false;
         mediaRecorder.stop();
         recording = false;
-
         $("sendButton").classList.remove("recording");
         $("sendIcon").className = "ph ph-microphone";
-
+        $("recordCancel").classList.remove("show");
         return;
-
     }
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-
-        showToast("Voice recording is not supported on this device.");
-        return;
-
-    }
-
+    if (!navigator.mediaDevices?.getUserMedia) { showToast("Voice recording is not supported on this device."); return; }
     try {
-
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio:true
-        });
-
+        voiceStream = await navigator.mediaDevices.getUserMedia({audio:true});
         audioChunks = [];
-
-        mediaRecorder = new MediaRecorder(stream);
-
-        mediaRecorder.ondataavailable = event => {
-
-            if (event.data.size > 0) {
-                audioChunks.push(event.data);
-            }
-
+        discardRecording = false;
+        mediaRecorder = new MediaRecorder(voiceStream);
+        mediaRecorder.ondataavailable = event => { if (event.data.size > 0) audioChunks.push(event.data); };
+        mediaRecorder.onstop = () => {
+            voiceStream?.getTracks().forEach(track => track.stop());
+            voiceStream = null;
+            if (discardRecording) { audioChunks = []; return; }
+            const blob = new Blob(audioChunks,{type:mediaRecorder.mimeType || "audio/webm"});
+            audioChunks = [];
+            if (!blob.size) return;
+            voicePreviewBlob = blob;
+            const previewUrl = URL.createObjectURL(blob);
+            const player = $("voicePreviewAudio");
+            if (player.dataset.objectUrl) URL.revokeObjectURL(player.dataset.objectUrl);
+            player.dataset.objectUrl = previewUrl;
+            player.src = previewUrl;
+            $("voicePreview").classList.add("show");
+            showToast("Listen to your recording before sending.");
         };
-
-        mediaRecorder.onstop = async () => {
-
-            stream.getTracks().forEach(track => track.stop());
-
-            const blob = new Blob(audioChunks,{
-                type:mediaRecorder.mimeType || "audio/webm"
-            });
-
-            if (blob.size > 0) {
-
-                const file = new File(
-                    [blob],
-                    "voice-message.webm",
-                    {type:blob.type}
-                );
-
-                $("uploadStatus").textContent = "Uploading voice message...";
-                $("uploadStatus").classList.add("show");
-
-                try {
-
-                    const uploaded = await uploadToCloudinary(file);
-
-                    await sendMediaMessage(uploaded);
-
-                } catch(error) {
-
-                    showToast("Voice message failed: " + error.message);
-
-                } finally {
-
-                    $("uploadStatus").classList.remove("show");
-
-                }
-
-            }
-
-        };
-
         mediaRecorder.start();
-
         recording = true;
-
         $("sendButton").classList.add("recording");
         $("sendIcon").className = "ph ph-stop";
-
-        showToast("Recording voice message. Tap again to finish.");
-
-    } catch(error) {
-
-        showToast("Microphone permission is required.");
-
-    }
-
+        $("recordCancel").classList.add("show");
+        showToast("Recording. Tap stop when you are finished, or cancel to discard.");
+    } catch(error) { voiceStream?.getTracks().forEach(track => track.stop()); voiceStream=null; showToast("Microphone permission is required."); }
 }
+function cancelVoiceRecording() {
+    if (!recording || !mediaRecorder) return;
+    discardRecording = true;
+    recording = false;
+    $("recordCancel").classList.remove("show");
+    $("sendButton").classList.remove("recording");
+    $("sendIcon").className = "ph ph-microphone";
+    mediaRecorder.stop();
+    showToast("Recording cancelled");
+}
+function discardVoicePreview() {
+    voicePreviewBlob = null;
+    const player = $("voicePreviewAudio");
+    player.pause(); player.removeAttribute("src"); player.load();
+    if (player.dataset.objectUrl) URL.revokeObjectURL(player.dataset.objectUrl);
+    player.dataset.objectUrl = "";
+    $("voicePreview").classList.remove("show");
+}
+async function sendVoicePreview() {
+    if (!voicePreviewBlob || sending) return;
+    const file = new File([voicePreviewBlob],"voice-message.webm",{type:voicePreviewBlob.type || "audio/webm"});
+    $("uploadStatus").textContent = "Uploading voice message...";
+    $("uploadStatus").classList.add("show");
+    try {
+        const uploaded = await uploadToCloudinary(file);
+        await sendMediaMessage(uploaded);
+        discardVoicePreview();
+        showToast("Voice message sent");
+    } catch(error) { showToast("Voice message failed: " + error.message); }
+    finally { $("uploadStatus").classList.remove("show"); }
+}
+window.cancelVoiceRecording = cancelVoiceRecording;
+window.discardVoicePreview = discardVoicePreview;
+window.sendVoicePreview = sendVoicePreview;
 
 window.sendOrRecord = sendOrRecord;
 
@@ -3332,6 +3637,8 @@ $("floatingMenuBtn").addEventListener("dblclick",async () => {
 
 window.addEventListener("beforeunload",() => {
 
+    cachedMediaUrls.forEach(url => URL.revokeObjectURL(url));
+    cachedMediaUrls = [];
     if (messageUnsubscribe) messageUnsubscribe();
     if (typingUnsubscribe) typingUnsubscribe();
     if (presenceUnsubscribe) presenceUnsubscribe();
@@ -3365,6 +3672,8 @@ document.addEventListener("click",event => {
 
 window.openContextMenu = openContextMenu;
 window.replyToSelected = replyToSelected;
+window.editSelectedMessage = editSelectedMessage;
+window.deleteSelectedMessage = deleteSelectedMessage;
 window.copySelected = copySelected;
 window.reactToSelected = reactToSelected;
 window.cancelReply = cancelReply;

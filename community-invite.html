@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F9F9F9">
+<title>Community Invitation | NotifyUs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+:root{--black:#111;--gray:#666;--light:#e5e5e5;--bg:#f9f9f9;--blue:#1a73e8;--green:#168653;--red:#c62828}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--black);min-height:100vh}
+header{height:64px;background:#fff;border-bottom:1px solid var(--light);display:flex;align-items:center;padding:0 18px;gap:10px}
+header img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.brand{font-size:15px;font-weight:800;color:var(--blue)}.tagline{font-size:10px;color:var(--gray);margin-top:3px}
+main{max-width:560px;margin:28px auto;padding:0 16px 50px}
+.invite-card,.auth-card{background:#fff;border:1px solid var(--light);border-radius:18px;box-shadow:0 3px 12px #00000009;padding:23px;margin-bottom:15px}
+.community{text-align:center;padding:26px 18px}
+.community-logo{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#edf2f8;border:1px solid var(--light);display:flex;align-items:center;justify-content:center;margin:0 auto 13px;font-size:30px;font-weight:800;color:#5e7899;overflow:hidden}
+.community-logo img{width:100%;height:100%;object-fit:cover}
+.community h1{font-size:21px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.category{font-size:11px;color:var(--blue);font-weight:700;margin-top:6px}
+.invited{display:inline-flex;align-items:center;gap:7px;margin:17px auto 0;padding:9px 13px;background:#edf4ff;color:#245b9f;border-radius:30px;font-size:12px;font-weight:700}
+.community-description{font-size:12px;line-height:1.7;color:var(--gray);margin:14px auto 0;max-width:420px;white-space:pre-wrap}
+.auth-card h2{font-size:18px;margin-bottom:6px}
+.auth-card>p{font-size:12px;line-height:1.65;color:var(--gray);margin-bottom:18px}
+.field{margin-bottom:13px}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:6px}
+.field input{width:100%;height:45px;border:1px solid var(--light);border-radius:10px;padding:0 12px;font:inherit;font-size:13px;outline:none}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1a73e817}
+.btn{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:13px;font-weight:750;cursor:pointer;margin-top:5px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.alt{width:100%;margin-top:12px;padding:10px;border:1px solid var(--light);border-radius:10px;background:white;font-size:12px;font-weight:700;cursor:pointer}
+.message{display:none;padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin:12px 0}
+.message.show{display:block}.message.error{background:#fff0ef;color:var(--red)}.message.success{background:#eaf7f0;color:var(--green)}.message.info{background:#eef4ff;color:#245b9f}
+.verify-actions{display:grid;gap:9px;margin-top:15px}
+.small{font-size:11px;color:var(--gray);line-height:1.6;margin-top:12px;text-align:center}
+.hidden{display:none!important}
+.loader{text-align:center;padding:50px 15px;color:var(--gray);font-size:12px}
+.loader i{display:block;font-size:26px;margin-bottom:10px}
+@media(max-width:480px){main{margin:16px auto}.invite-card,.auth-card{padding:18px}.community h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+<img src="https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg" alt="NotifyUs">
+<div><div class="brand">Notify Us We Chat</div><div class="tagline">Everything in one app</div></div>
+</header>
+<main>
+<div id="loading" class="loader"><i class="ph ph-spinner-gap"></i>Loading your community invitation…</div>
+<div id="page" class="hidden">
+<section class="invite-card community">
+<div class="community-logo" id="communityLogo">N</div>
+<h1 id="communityName">Community</h1>
+<div class="category" id="communityCategory">NotifyUs Community</div>
+<div class="invited"><i class="ph ph-envelope-simple"></i> You have been invited to join this community</div>
+<p class="community-description" id="communityDescription"></p>
+</section>
+<section class="auth-card" id="authArea">
+<h2>Create your NotifyUs account</h2>
+<p>Complete the details below. We will send a verification link to your email. Your community membership will only be created after you verify that email.</p>
+<div id="message" class="message" role="status" aria-live="polite"></div>
+<form id="signupForm">
+<div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Enter your full name"></div>
+<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="field"><label for="password">Create password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"></div>
+<div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Re-enter your password"></div>
+<button class="btn" id="signupBtn" type="submit">Create account and verify email</button>
+</form>
+<button class="alt" id="showLogin" type="button">Already have a NotifyUs account? Sign in</button>
+<p class="small">Your account details are handled by Firebase Authentication. We do not add you to the community until email verification succeeds.</p>
+</section>
+<section class="auth-card hidden" id="loginArea">
+<h2>Sign in to accept the invitation</h2>
+<p>Use your existing NotifyUs account. If your email is not verified yet, we will guide you through verification first.</p>
+<div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+<form id="loginForm">
+<div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+<div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+<button class="btn" id="loginBtn" type="submit">Sign in and continue</button>
+</form>
+<button class="alt" id="showSignup" type="button">Create a new account instead</button>
+</section>
+<section class="auth-card hidden" id="verifyArea">
+<h2>Verify your email address</h2>
+<p id="verifyText">A verification link has been sent to your email. Open it, then return to this page and confirm verification.</p>
+<div id="verifyMessage" class="message info show" role="status" aria-live="polite">Your membership has not yet been activated.</div>
+<div class="verify-actions">
+<button class="btn" id="checkVerified" type="button">I have verified my email</button>
+<button class="alt" id="resendEmail" type="button">Resend verification email</button>
+<button class="alt" id="changeAccount" type="button">Use another account</button>
+</div>
+</section>
+</div>
+</main>
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, reload, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyDpsMtyCLLzLHQ1tqdvgYczBqqNqTIuBUQ",
+ authDomain:"notify-us-we-chat.firebaseapp.com",
+ databaseURL:"https://notify-us-we-chat-default-rtdb.firebaseio.com",
+ projectId:"notify-us-we-chat",
+ storageBucket:"notify-us-we-chat.firebasestorage.app",
+ messagingSenderId:"791536387032",
+ appId:"1:791536387032:web:5a1aad497b4ebbc4a3e8ad",
+ measurementId:"G-0PL9C5GG1W"
+};
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const communityId = new URLSearchParams(location.search).get("id");
+let community = null, currentUser = null, completing = false;
+
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className=`message show ${type}`;}
+function initials(name){return String(name||"N").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();}
+function showArea(id){["authArea","loginArea","verifyArea"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function friendlyError(error){
+ const map={"auth/email-already-in-use":"An account already exists with this email. Please sign in instead.","auth/weak-password":"Choose a stronger password with at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/invalid-credential":"The email or password is incorrect.","auth/user-not-found":"No account was found with those details.","auth/wrong-password":"The email or password is incorrect.","auth/too-many-requests":"Too many attempts. Please wait and try again."};
+ return map[error?.code]||error?.message||"Something went wrong. Please try again.";
+}
+async function loadCommunity(){
+ if(!communityId){throw new Error("This invitation link is missing its community ID.");}
+ const snap=await getDoc(doc(db,"organisations",communityId));
+ if(!snap.exists()) throw new Error("This community invitation is invalid or the community no longer exists.");
+ community={id:snap.id,...snap.data()};
+ $("communityName").textContent=community.name||"NotifyUs Community";
+ $("communityCategory").textContent=community.category||"NotifyUs Community";
+ $("communityDescription").textContent=community.description||"You have been invited to become a member. Create or sign in to your NotifyUs account and verify your email to join.";
+ if(community.logoUrl){$("communityLogo").innerHTML=`<img src="${safe(community.logoUrl)}" alt="Community logo">`;}
+ else $("communityLogo").textContent=initials(community.name);
+ $("loading").classList.add("hidden");$("page").classList.remove("hidden");
+}
+async function sendVerification(user){
+ const continueUrl=new URL(`community-invite.html?id=${encodeURIComponent(communityId)}`,location.href).href;
+ await sendEmailVerification(user,{url:continueUrl,handleCodeInApp:false});
+ $("verifyText").textContent=`A verification link has been sent to ${user.email||"your email address"}. Open that email, click Verify email, then return here.`;
+ showArea("verifyArea");
+}
+async function completeVerifiedJoin(){
+ if(completing)return; completing=true;
+ try{
+  const user=auth.currentUser;
+  if(!user)throw new Error("Please sign in again to continue.");
+  await reload(user);
+  const fresh=auth.currentUser;
+  if(!fresh.emailVerified){message("verifyMessage","Your email is not verified yet. Open the link in your inbox, then try again.","error");return;}
+  const userRef=doc(db,"users",fresh.uid);
+  const memberRef=doc(db,"memberships",`${communityId}_${fresh.uid}`);
+  const orgRef=doc(db,"organisations",communityId);
+  await runTransaction(db,async tx=>{
+   const orgSnap=await tx.get(orgRef);
+   if(!orgSnap.exists())throw new Error("This community no longer exists.");
+   const memberSnap=await tx.get(memberRef);
+   const old=memberSnap.exists()?memberSnap.data():{};
+   const status=String(old.status||"").toLowerCase();
+   if(status==="active")return;
+   const profileSnap=await tx.get(userRef);
+   const profile=profileSnap.exists()?profileSnap.data():{};
+   if(!profileSnap.exists()){
+    tx.set(userRef,{uid:fresh.uid,fullName:fresh.displayName||"",email:fresh.email||"",emailVerified:true,role:"user",accountStatus:"active",authProvider:"password",createdAt:serverTimestamp(),lastLoginAt:serverTimestamp()},{merge:true});
+   }else{
+    tx.set(userRef,{email:fresh.email||profile.email||"",emailVerified:true,lastLoginAt:serverTimestamp()},{merge:true});
+   }
+   tx.set(memberRef,{
+    organisationId:communityId,userId:fresh.uid,role:"member",position:"Member",status:"active",
+    invited:true,inviteSource:"community_invite",invitationType:"community_link",
+    email:fresh.email||"",memberName:profile.fullName||fresh.displayName||"",
+    requestedAt:serverTimestamp(),approvedAt:serverTimestamp(),approvedBy:"community_invitation",
+    joinedAt:serverTimestamp(),emailVerified:true,verifiedAt:serverTimestamp()
+   },{merge:true});
+   if(status!=="active")tx.update(orgRef,{membersCount:Number(orgSnap.data().membersCount||0)+1});
+  });
+  message("verifyMessage","Email verified. Your community membership is confirmed. Opening the community…","success");
+  setTimeout(()=>location.replace(`community-details.html?id=${encodeURIComponent(communityId)}`),700);
+ }catch(error){
+  console.error("Community invitation completion failed:",error);
+  message("verifyMessage",friendlyError(error),"error");
+ }finally{completing=false;}
+}
+$("signupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const fullName=$("fullName").value.trim(),email=$("email").value.trim().toLowerCase(),password=$("password").value,confirm=$("confirmPassword").value;
+ if(!fullName)return message("message","Enter your full name.","error");
+ if(password!==confirm)return message("message","The passwords do not match.","error");
+ const btn=$("signupBtn");btn.disabled=true;btn.textContent="Creating account…";
+ try{
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(credential.user,{displayName:fullName});
+  await sendVerification(credential.user);
+ }catch(error){message("message",friendlyError(error),"error");}
+ finally{btn.disabled=false;btn.textContent="Create account and verify email";}
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("loginBtn");btn.disabled=true;btn.textContent="Signing in…";
+ try{
+  const credential=await signInWithEmailAndPassword(auth,$("loginEmail").value.trim().toLowerCase(),$("loginPassword").value);
+  if(credential.user.emailVerified)await completeVerifiedJoin();else await sendVerification(credential.user);
+ }catch(error){message("loginMessage",friendlyError(error),"error");}
+ finally{btn.disabled=false;btn.textContent="Sign in and continue";}
+});
+$("showLogin").onclick=()=>showArea("loginArea");
+$("showSignup").onclick=()=>showArea("authArea");
+$("checkVerified").onclick=completeVerifiedJoin;
+$("resendEmail").onclick=async()=>{
+ try{if(!auth.currentUser)throw new Error("Sign in again to resend the verification email.");await sendVerification(auth.currentUser);message("verifyMessage","A new verification email has been sent.","success");}
+ catch(error){message("verifyMessage",friendlyError(error),"error");}
+};
+$("changeAccount").onclick=async()=>{try{await signOut(auth);}catch{}showArea("authArea");};
+async function start(){
+ try{await loadCommunity();onAuthStateChanged(auth,async user=>{
+  currentUser=user||null;
+  if(user){if(user.emailVerified)await completeVerifiedJoin();else{showArea("verifyArea");$("verifyText").textContent=`A verification link is required for ${user.email||"your account"}. Verify it, then return here.`;}}
+  else showArea("authArea");
+ });}
+ catch(error){$("loading").innerHTML=`<i class="ph ph-warning-circle"></i>${safe(error.message)}<p style="margin-top:12px"><a href="index.html">Return to NotifyUs</a></p>`;}
+}
+start();
+</script>
+</body>
+</html>

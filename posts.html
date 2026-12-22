@@ -142,17 +142,66 @@
             cursor: pointer;
         }
         .post-author-name:hover { text-decoration: underline; }
+
+        /* NotifyUs official verification badge (same seal used on profile) */
+        .verification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 14px;
+            height: 14px;
+            margin-left: 1px;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 600;
+            line-height: 1;
+            clip-path: polygon(
+                50% 0%,61% 7%,74% 3%,82% 14%,
+                95% 18%,93% 32%,100% 43%,94% 55%,
+                98% 69%,86% 77%,82% 91%,68% 90%,
+                57% 100%,45% 92%,31% 98%,22% 86%,
+                8% 82%,10% 68%,0 57%,7% 44%,
+                3% 30%,16% 22%,20% 9%,35% 11%
+            );
+            vertical-align: middle;
+        }
+        .verification-badge.blue { background: #2196E8; }
+        .verification-badge.yellow { background: #E6B800; }
+        .verification-badge.red { background: #D62828; }
         .post-time {
             font-size: 12px;
             color: var(--gray);
         }
         .reposted-label {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--gray);
             font-weight: 600;
-            display: block;
-            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 5px;
         }
+        .reposted-label i { font-size: 13px; }
+        .action-item.repost-action { gap: 4px; }
+        .action-item.repost-action i { font-size: 17px; }
+        .post-download-action { color: var(--gray); }
+        .post-download-action.is-disabled {
+            opacity: .35;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .post-download-action .download-count { font-size: 11px; }
+        .tiktok-action-btn:disabled,
+        .tiktok-action-btn.is-disabled {
+            opacity: .35;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .post-download-action.is-disabled i { color: var(--gray); }
+
+
 
         .post-more-btn {
             color: var(--gray);
@@ -1016,6 +1065,8 @@ function showToast(message) {
 /* 3. STATE */
 let currentUser = null;
 let userProfile = {};
+// Cached public profile data used to display official verification badges.
+const authorProfileCache = new Map();
 
 let allPosts = [];
 let allPolls = [];
@@ -1101,6 +1152,41 @@ auth.onAuthStateChanged(async user => {
     }
 });
 
+/* Verification badge helper — only approved accounts with a valid level receive a badge. */
+function verificationBadgeHtml(authorId) {
+    const data = authorId === currentUser?.uid
+        ? userProfile
+        : authorProfileCache.get(authorId);
+
+    if (!data || data.verified !== true) return "";
+
+    const level = String(data.verificationLevel || data.verificationBadge || "").toLowerCase();
+    if (!["blue", "yellow", "red"].includes(level)) return "";
+
+    const labels = {
+        blue: "Blue verification · Level 1",
+        yellow: "Yellow verification · Level 2",
+        red: "Red verification · Level 3"
+    };
+
+    return `<span class="verification-badge ${level}" title="${labels[level]} · Approved by NotifyUs" aria-label="${labels[level]}">✓</span>`;
+}
+
+async function cachePostAuthorProfiles(posts) {
+    const authorIds = [...new Set(posts.map(post => post.authorId).filter(Boolean))];
+    const missingIds = authorIds.filter(id => id !== currentUser?.uid && !authorProfileCache.has(id));
+
+    await Promise.all(missingIds.map(async id => {
+        try {
+            const snap = await db.collection("users").doc(id).get();
+            authorProfileCache.set(id, snap.exists ? snap.data() : null);
+        } catch (error) {
+            console.warn("Could not load author verification status:", id, error);
+            authorProfileCache.set(id, null);
+        }
+    }));
+}
+
 /* 5. LOAD POSTS */
 function loadPosts() {
     postListeners.forEach(unsub => { try { unsub(); } catch {} });
@@ -1109,8 +1195,9 @@ function loadPosts() {
     const unsubscribe = db.collection("posts")
         .orderBy("createdAt", "desc")
         .limit(100)
-        .onSnapshot(snapshot => {
+        .onSnapshot(async snapshot => {
             allPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            await cachePostAuthorProfiles(allPosts);
             renderCombinedFeed();
         }, error => {
             console.error("Posts listener:", error);
@@ -1321,7 +1408,63 @@ function renderFeed(items) {
     setupViewTracking();
 }
 
+/* Post activity notifications: one notification per actor/action, except comments. */
+async function recordPostNotification(post, type, details = {}) {
+    if (!currentUser || !post || !post.authorId || post.authorId === currentUser.uid) return;
+    try {
+        const actorName = userProfile?.fullName || currentUser.displayName || "NotifyUs user";
+        const actorPhoto = userProfile?.profilePhoto || userProfile?.photoURL || currentUser.photoURL || "";
+        const notification = {
+            recipientId: post.authorId,
+            userId: post.authorId,
+            actorId: currentUser.uid,
+            actorName,
+            actorPhoto,
+            type,
+            postId: post.id,
+            contentType: "post",
+            message: details.message || (
+                type === "like" ? `${actorName} liked your post.` :
+                type === "comment" ? `${actorName} commented on your post.` :
+                type === "repost" ? `${actorName} reposted your post.` :
+                type === "download" ? `${actorName} downloaded your post.` :
+                `${actorName} interacted with your post.`
+            ),
+            createdAt: FV.serverTimestamp(),
+            read: false
+        };
+        if (details.commentId) notification.commentId = details.commentId;
+        if (details.commentText) notification.commentText = details.commentText.slice(0, 180);
+
+        const notificationId = type === "comment"
+            ? `post_${post.id}_${type}_${currentUser.uid}_${Date.now()}`
+            : `post_${post.id}_${type}_${currentUser.uid}`;
+        await db.collection("notifications").doc(notificationId).set(notification);
+    } catch (error) {
+        console.warn("Could not record post notification:", error);
+    }
+}
+
+function repostNames(post) {
+    const details = Array.isArray(post.repostedByDetails) ? post.repostedByDetails : [];
+    const names = details.map(item => item && item.name).filter(Boolean);
+    if (!names.length && Array.isArray(post.repostedBy) && post.repostedBy.includes(currentUser.uid)) {
+        names.push(userProfile?.fullName || currentUser.displayName || "You");
+    }
+    if (!names.length) return "";
+    const visible = names.slice(0, 3);
+    return visible.join(", ") + (names.length > 3 ? ` and ${names.length - 3} more` : "");
+}
+
 /* 11. CREATE POST CARD */
+function postHasVideoOrDocument(post) {
+    const attachments = Array.isArray(post?.attachments) ? post.attachments : [];
+    return attachments.some(item => {
+        const type = String(item?.type || "").toLowerCase();
+        return type !== "image";
+    });
+}
+
 function createPostCard(post) {
     const card = document.createElement("article");
 
@@ -1417,8 +1560,8 @@ function createPostCard(post) {
 
         <div class="post-main">
 
-            ${post.repostedFrom ? `
-                <span class="reposted-label">Reposted from ${esc(post.repostedFrom)}</span>
+            ${Array.isArray(post.repostedBy) && post.repostedBy.length ? `
+                <span class="reposted-label"><i class="ph ph-arrows-clockwise"></i> Reposted by ${esc(repostNames(post) || "NotifyUs users")}</span>
             ` : ""}
 
             <div class="post-header-row">
@@ -1427,6 +1570,7 @@ function createPostCard(post) {
                         onclick="goToInbox('${esc(post.authorId)}')">
                         ${esc(post.authorName || "User")}
                     </span>
+                    ${verificationBadgeHtml(post.authorId)}
                     <span class="post-time">· ${timeAgo(post.createdAt)}</span>
                 </div>
 
@@ -1467,10 +1611,18 @@ function createPostCard(post) {
                     <span id="comment-count-${esc(post.id)}">${post.commentsCount || 0}</span>
                 </button>
 
-                <button class="action-item ${isReposted ? "reposted" : ""}"
+                <button class="action-item repost-action ${isReposted ? "reposted" : ""}"
+                    title="Repost"
                     onclick="toggleRepost('${esc(post.id)}', event)">
                     <i class="ph ph-arrows-clockwise"></i>
-                    <span>Repost</span>
+                    <span id="repost-count-${esc(post.id)}">${repostedBy.length}</span>
+                </button>
+
+                <button class="action-item post-download-action ${postHasVideoOrDocument(post) ? "is-disabled" : ""}"
+                    title="${postHasVideoOrDocument(post) ? "Download unavailable for video or document posts" : "Download branded post image"}"
+                    ${postHasVideoOrDocument(post) ? "disabled aria-disabled=\"true\"" : `onclick="downloadPostCard('${esc(post.id)}', event)"`}>
+                    <i class="ph ph-download-simple"></i>
+                    <span class="download-count" id="download-count-${esc(post.id)}">${Number(post.downloads || 0)}</span>
                 </button>
 
                 <button class="action-item"
@@ -1911,6 +2063,9 @@ async function toggleLike(postId, event) {
                 ? FV.arrayRemove(currentUser.uid)
                 : FV.arrayUnion(currentUser.uid)
         });
+        if (!alreadyLiked) {
+            await recordPostNotification({ id: postId, ...data }, "like");
+        }
 
     } catch (error) {
         console.error("Like error:", error);
@@ -1954,34 +2109,39 @@ function updateLikeDisplays(postId, likedBy) {
 /* 19. REPOST */
 async function toggleRepost(postId, event) {
     if (event) event.stopPropagation();
+    if (!currentUser) return;
 
     const postRef = db.collection("posts").doc(postId);
-
     try {
         const snapshot = await postRef.get();
         if (!snapshot.exists) return;
 
         const data = snapshot.data();
         const repostedBy = Array.isArray(data.repostedBy) ? data.repostedBy : [];
+        const details = Array.isArray(data.repostedByDetails) ? data.repostedByDetails : [];
         const alreadyReposted = repostedBy.includes(currentUser.uid);
+        const actor = {
+            uid: currentUser.uid,
+            name: userProfile?.fullName || currentUser.displayName || "NotifyUs user",
+            photo: userProfile?.profilePhoto || userProfile?.photoURL || currentUser.photoURL || ""
+        };
 
         if (alreadyReposted) {
             await postRef.update({
                 repostedBy: FV.arrayRemove(currentUser.uid),
-                repostedByMe: false
+                repostedByDetails: details.filter(item => item?.uid !== currentUser.uid),
+                updatedAt: FV.serverTimestamp()
             });
             showToast("Repost undone.");
         } else {
             await postRef.update({
                 repostedBy: FV.arrayUnion(currentUser.uid),
-                repostedByMe: true,
-                repostedFrom: data.authorName || "User",
-                createdAt: FV.serverTimestamp(),
+                repostedByDetails: [...details.filter(item => item?.uid !== currentUser.uid), actor],
                 updatedAt: FV.serverTimestamp()
             });
+            await recordPostNotification({ id: postId, ...data }, "repost");
             showToast("Reposted.");
         }
-
     } catch (error) {
         console.error("Repost error:", error);
         showToast("Could not repost.");
@@ -2121,8 +2281,16 @@ async function sendComment(postId) {
     }
 
     try {
-        await db.collection("posts").doc(postId).collection("comments").add(commentData);
+        const commentRef = await db.collection("posts").doc(postId).collection("comments").add(commentData);
         await db.collection("posts").doc(postId).update({ commentsCount: FV.increment(1) });
+        const sourcePost = allPosts.find(item => item.id === postId);
+        if (sourcePost) {
+            await recordPostNotification(sourcePost, "comment", {
+                commentId: commentRef.id,
+                commentText: body,
+                message: `${userProfile?.fullName || "Someone"} commented on your post: ${body.slice(0, 120)}`
+            });
+        }
 
         input.value = "";
         activeReplyingTo = null;
@@ -2271,10 +2439,10 @@ function openTikTokViewer(startPostId, startIndex, startType) {
                                 <span>Repost</span>
                             </button>
 
-                            <button class="tiktok-action-btn"
-                                onclick="downloadWithWatermark('${esc(media.url)}', '${esc(post.authorName || "User")}', event)">
+                            <button class="tiktok-action-btn ${postHasVideoOrDocument(post) ? "is-disabled" : ""}"
+                                ${postHasVideoOrDocument(post) ? "disabled title=\"Download unavailable for video or document posts\"" : `onclick="downloadPostCard('${esc(post.id)}', event)"`}>
                                 <i class="ph ph-download-simple"></i>
-                                <span>Save</span>
+                                <span>${postHasVideoOrDocument(post) ? "Unavailable" : `Download · ${Number(post.downloads || 0)}`}</span>
                             </button>
 
                         </div>
@@ -2429,85 +2597,292 @@ function scrollToCommentsFor(postId) {
     }, 350);
 }
 
-/* 24. DOWNLOAD MEDIA (images get a watermark, videos download directly) */
-async function downloadWithWatermark(url, authorName, event) {
-    if (event) event.stopPropagation();
+/* 24. DOWNLOAD POST: image posts become branded share cards; video/document posts export text only. */
+function downloadTextFile(post) {
+    const attachments = Array.isArray(post.attachments) ? post.attachments : [];
+    const lines = [
+        post.title || "NotifyUs post",
+        `By: ${post.authorName || "NotifyUs user"}`,
+        `Published: ${post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString() : new Date(getTime(post.createdAt) || Date.now()).toLocaleString()}`,
+        "",
+        (post.message || "").trim(),
+        "",
+        "Attachments:"
+    ];
+    if (!attachments.length) lines.push("None");
+    attachments.forEach((file, index) => {
+        lines.push(`${index + 1}. ${file.name || file.type || "Attachment"} (${file.type || "file"})`);
+        if (file.url) lines.push(file.url);
+    });
+    lines.push("", "Shared from notifyuswechat.com");
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `notifyus-post-${post.id || Date.now()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
 
-    showToast("Preparing download...");
+function canvasWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 12) {
+    const words = String(text || "").split(/\s+/);
+    let line = "";
+    let lines = 0;
+    for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.fillText(line, x, y);
+            y += lineHeight;
+            lines++;
+            line = word;
+            if (lines >= maxLines) {
+                ctx.fillText("…", x, y);
+                return y + lineHeight;
+            }
+        } else line = test;
+    }
+    if (line && lines < maxLines) {
+        ctx.fillText(line, x, y);
+        y += lineHeight;
+    }
+    return y;
+}
+
+async function loadCanvasImage(url) {
+    return new Promise((resolve, reject) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("An image could not be loaded for the branded post card."));
+        img.src = url;
+    });
+}
+
+function drawVerificationSeal(ctx, x, y, level) {
+    const colors = { blue: "#2196E8", yellow: "#E6B800", red: "#D62828" };
+    const color = colors[String(level || "").toLowerCase()];
+    if (!color) return;
+    const r = 13;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i / 24) - Math.PI / 2;
+        const radius = i % 2 === 0 ? r : r * .84;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y);
+    ctx.lineTo(x - 1.5, y + 4.5);
+    ctx.lineTo(x + 7, y - 5);
+    ctx.stroke();
+    ctx.restore();
+}
+
+async function downloadPostCard(postId, event) {
+    if (event) event.stopPropagation();
+    const post = allPosts.find(item => item.id === postId);
+    if (!post) {
+        showToast("Post is not available for download.");
+        return;
+    }
+
+    if (postHasVideoOrDocument(post)) {
+        showToast("Downloads are disabled for posts containing a video or document.");
+        return;
+    }
 
     try {
-        const response = await fetch(url, { mode: "cors" });
-        if (!response.ok) throw new Error("Could not fetch media.");
+        showToast("Preparing your NotifyUs post image…");
+        const attachments = Array.isArray(post.attachments) ? post.attachments : [];
+        const imageFiles = attachments.filter(item => item.type === "image" && item.url);
+        const width = 1080;
+        const pad = 64;
+        const contentWidth = width - pad * 2;
 
-        const blob = await response.blob();
+        const [logo, avatar, ...postImages] = await Promise.all([
+            loadCanvasImage("https://res.cloudinary.com/dp81zzxlh/image/upload/v1796818932/NOTIFYUS_LOGO_pudqti.jpg"),
+            loadCanvasImage(post.authorPhoto || ""),
+            ...imageFiles.map(file => loadCanvasImage(file.url))
+        ]);
 
-        if (blob.type.startsWith("video/")) {
-            const extension = (blob.type.split("/")[1] || "mp4").split(";")[0];
-            const objectUrl = URL.createObjectURL(blob);
+        const scaleImages = postImages.map(img => {
+            const h = Math.round(img.height * Math.min(contentWidth / img.width, 1));
+            return { img, h: Math.min(h, 1500) };
+        });
 
-            const link = document.createElement("a");
-            link.href = objectUrl;
-            link.download = `notifyus_video_${Date.now()}.${extension}`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+        // Header + complete post text + every attached image + visible engagement summary.
+        const title = String(post.title || "").trim();
+        const message = String(post.message || "").trim();
+        const temp = document.createElement("canvas");
+        temp.width = width;
+        const measure = temp.getContext("2d");
+        measure.font = "500 34px Arial";
+        const wrapHeight = (text, maxWidth, lineHeight, maxLines) => {
+            const words = String(text || "").split(/\s+/);
+            let line = "", lines = 0;
+            for (const word of words) {
+                const test = line ? line + " " + word : word;
+                if (measure.measureText(test).width > maxWidth && line) {
+                    lines++;
+                    line = word;
+                } else line = test;
+            }
+            if (line) lines++;
+            return Math.max(1, Math.min(lines, maxLines)) * lineHeight;
+        };
 
-            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-            showToast("Video download started.");
-            return;
+        let textHeight = title ? wrapHeight(title, contentWidth, 48, 8) + 24 : 0;
+        textHeight += message ? wrapHeight(message, contentWidth, 44, 24) + 26 : 0;
+        const imagesHeight = scaleImages.reduce((sum, item) => sum + item.h + 24, 0);
+        const footerY = 220 + textHeight + imagesHeight + 40;
+        const height = footerY + 140;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+
+        // Real NotifyUs Cloudinary logo.
+        if (logo) {
+            const logoH = 70;
+            const logoW = Math.min(230, logo.width * logoH / logo.height);
+            ctx.drawImage(logo, width - pad - logoW, 34, logoW, logoH);
+        } else {
+            throw new Error("The official NotifyUs logo could not be fetched from Cloudinary.");
         }
 
-        const imageBitmap = await createImageBitmap(blob);
+        // Owner's profile picture, name, verification badge and publication time.
+        const avatarX = pad + 42, avatarY = 78, avatarR = 42;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(avatarX, avatarY, avatarR, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (avatar) {
+            ctx.drawImage(avatar, avatarX - avatarR, avatarY - avatarR, avatarR * 2, avatarR * 2);
+        } else {
+            ctx.fillStyle = "#e9eef5";
+            ctx.fillRect(avatarX - avatarR, avatarY - avatarR, avatarR * 2, avatarR * 2);
+            ctx.fillStyle = "#526174";
+            ctx.font = "700 30px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(String(post.authorName || "U").trim().charAt(0).toUpperCase(), avatarX, avatarY + 10);
+            ctx.textAlign = "left";
+        }
+        ctx.restore();
 
-        const canvas = document.createElement("canvas");
-        canvas.width = imageBitmap.width;
-        canvas.height = imageBitmap.height;
+        const nameX = pad + 105;
+        ctx.fillStyle = "#17202b";
+        ctx.font = "700 31px Arial";
+        ctx.fillText(String(post.authorName || "NotifyUs user"), nameX, 76, 570);
+        const profile = post.authorId === currentUser?.uid
+            ? userProfile
+            : authorProfileCache.get(post.authorId);
+        if (profile?.verified === true) {
+            const level = String(profile.verificationLevel || profile.verificationBadge || "").toLowerCase();
+            const nameWidth = Math.min(ctx.measureText(String(post.authorName || "NotifyUs user")).width, 570);
+            drawVerificationSeal(ctx, nameX + nameWidth + 25, 66, level);
+        }
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "500 21px Arial";
+        const published = post.createdAt?.toDate
+            ? post.createdAt.toDate().toLocaleString()
+            : new Date(getTime(post.createdAt) || Date.now()).toLocaleString();
+        ctx.fillText(published, nameX, 112, 570);
 
-        const context = canvas.getContext("2d");
-        context.drawImage(imageBitmap, 0, 0);
+        let y = 170;
+        if (title) {
+            ctx.fillStyle = "#111827";
+            ctx.font = "800 39px Arial";
+            y = canvasWrapText(ctx, title, pad, y, contentWidth, 48, 8);
+            y += 20;
+        }
+        if (message) {
+            ctx.fillStyle = "#263241";
+            ctx.font = "500 34px Arial";
+            y = canvasWrapText(ctx, message, pad, y, contentWidth, 44, 24);
+            y += 26;
+        }
 
-        const watermark = "notifyuswechat.com";
-        const fontSize = Math.max(16, Math.floor(canvas.width / 28));
+        // Preserve the original post's attached image(s), in their post order.
+        for (const item of scaleImages) {
+            const h = item.h;
+            ctx.drawImage(item.img, pad, y, contentWidth, h);
+            // Official domain watermark over each image.
+            const watermark = "notifyuswechat.com";
+            ctx.save();
+            ctx.font = "700 22px Arial";
+            const wmWidth = ctx.measureText(watermark).width + 34;
+            ctx.fillStyle = "rgba(0,0,0,.58)";
+            ctx.fillRect(width - pad - wmWidth, y + h - 56, wmWidth, 42);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(watermark, width - pad - wmWidth + 17, y + h - 28);
+            ctx.restore();
+            y += h + 24;
+        }
 
-        context.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
-        context.fillStyle = "rgba(255,255,255,0.85)";
-        context.strokeStyle = "rgba(0,0,0,0.6)";
-        context.lineWidth = 3;
+        // Show the same engagement totals visible under the post.
+        const likes = (post.likedBy || []).length;
+        const comments = Number(post.commentsCount || 0);
+        const reposts = (post.repostedBy || []).length;
+        const downloads = Number(post.downloads || 0);
+        const views = Number(post.views || 0);
+        ctx.fillStyle = "#f3f6fa";
+        ctx.fillRect(0, footerY, width, height - footerY);
+        ctx.fillStyle = "#263241";
+        ctx.font = "600 25px Arial";
+        ctx.fillText(`♥ ${likes}     ◯ ${comments}     ↻ ${reposts}     ↓ ${downloads + 1}     ◉ ${views}`, pad, footerY + 55);
+        ctx.fillStyle = "#697586";
+        ctx.font = "600 21px Arial";
+        ctx.fillText("notifyuswechat.com", pad, footerY + 100);
 
-        const padding = fontSize * 0.6;
-        const textWidth = context.measureText(watermark).width;
+        const output = await new Promise((resolve, reject) =>
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not create the branded image.")), "image/png")
+        );
+        const objectUrl = URL.createObjectURL(output);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = `notifyus-post-${post.id || Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 2500);
 
-        const x = canvas.width - textWidth - padding;
-        const y = canvas.height - padding;
-
-        context.strokeText(watermark, x, y);
-        context.fillText(watermark, x, y);
-
-        canvas.toBlob(outputBlob => {
-            if (!outputBlob) {
-                showToast("Could not prepare download.");
-                return;
-            }
-
-            const downloadUrl = URL.createObjectURL(outputBlob);
-
-            const link = document.createElement("a");
-            link.href = downloadUrl;
-            link.download = `notifyus_${Date.now()}.jpg`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-
-            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-            showToast("Downloaded with watermark.");
-
-        }, "image/jpeg", 0.92);
-
+        // Count only completed image exports; notify the post owner as well.
+        await db.collection("posts").doc(post.id).update({
+            downloads: FV.increment(1)
+        });
+        post.downloads = downloads + 1;
+        const countNode = document.getElementById(`download-count-${post.id}`);
+        if (countNode) countNode.textContent = String(post.downloads);
+        await recordPostNotification(post, "download");
+        showToast("Branded post image downloaded.");
     } catch (error) {
-        console.error("Download error:", error);
-        window.open(url, "_blank", "noopener");
-        showToast("Opened original media.");
+        console.error("Post image download failed:", error);
+        showToast(error.message || "Could not create the branded post image. Check logo and image access permissions.");
     }
+}
+
+/* Backwards-compatible media download entry point. */
+async function downloadWithWatermark(url, authorName, event) {
+    if (event) event.stopPropagation();
+    const post = allPosts.find(item => (item.attachments || []).some(file => file.url === url));
+    if (post) return downloadPostCard(post.id, event);
+    window.open(url, "_blank", "noopener");
 }
 
 /* 25. CLEANUP */
@@ -2553,6 +2928,7 @@ window.toggleTikTokVideo = toggleTikTokVideo;
 window.scrollToCommentsFor = scrollToCommentsFor;
 
 window.downloadWithWatermark = downloadWithWatermark;
+window.downloadPostCard = downloadPostCard;
 window.submitPollVotes = submitPollVotes;
 
 window.addEventListener("beforeunload", cleanupFeed);

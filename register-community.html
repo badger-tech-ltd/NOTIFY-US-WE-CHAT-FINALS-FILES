@@ -519,6 +519,75 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // Notify the NotifyUs review team after an organisation registration is saved.
+        // Email delivery is attempted separately so a mail-service problem does not
+        // undo a successfully saved organisation or founder membership.
+        async function sendOrganisationRegistrationEmail(orgData, founderData, orgId) {
+            const recipients = [
+                "byamukamambabazimentor@gmail.com",
+                "byamukama.mentor@student.mmu.ac.ug",
+                "notifyuswechat@gmail.com"
+            ];
+
+            const locationText = [
+                orgData.location?.address,
+                orgData.location?.city,
+                orgData.location?.district,
+                orgData.location?.country
+            ].filter(Boolean).join(", ");
+
+            const emailBody = [
+                "A new organisation/community registration has been submitted on Notify Us We Chat.",
+                "",
+                "ORGANISATION DETAILS",
+                `Name: ${orgData.name || ""}`,
+                `Acronym: ${orgData.acronym || ""}`,
+                `Category: ${orgData.category || ""}`,
+                `Year established: ${orgData.yearEstablished || ""}`,
+                `Description / mission: ${orgData.description || ""}`,
+                `Registration status: ${orgData.registrationStatus || ""}`,
+                `Registration number: ${orgData.registrationNumber || ""}`,
+                `Location: ${locationText}`,
+                `Official email: ${orgData.contact?.email || ""}`,
+                `Official phone: ${orgData.contact?.phone || ""}`,
+                `Website: ${orgData.contact?.website || ""}`,
+                `Scope: ${orgData.operations?.scope || ""}`,
+                `Approximate size: ${orgData.operations?.size || ""}`,
+                `Sectors / activities: ${orgData.operations?.sectors || ""}`,
+                "",
+                "FOUNDER / APPLICANT DETAILS",
+                `Full name: ${founderData.fullName || currentUser?.displayName || ""}`,
+                `Username: ${founderData.nickname || ""}`,
+                `Email: ${currentUser?.email || ""}`,
+                `Phone number: ${founderData.phoneNumber || ""}`,
+                `Country: ${founderData.country || ""}`,
+                `User ID: ${currentUser?.uid || ""}`,
+                "",
+                `Registration ID: ${orgId}`,
+                `Submitted: ${new Date().toISOString()}`,
+                "",
+                "Status: Pending review",
+                "",
+                "Notify Us We Chat"
+            ].join("\\n");
+
+            const response = await fetch("/.netlify/functions/resend-emails", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    to: recipients,
+                    subject: `New organisation registration — ${orgData.name || "NotifyUs"}`,
+                    text: emailBody
+                })
+            });
+
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || result.success === false || result.error) {
+                throw new Error(result.error || result.message || `Email service returned ${response.status}`);
+            }
+            return result;
+        }
+
         // 1. Check Profile Completeness
         onAuthStateChanged(auth, async (user) => {
             if (user) {
@@ -657,7 +726,25 @@
                     joinedAt: serverTimestamp()
                 });
 
-                showMessage("Organisation submitted successfully! It is now pending review.", "success");
+                // Fetch the founder's saved profile and notify the review team.
+                let founderData = {};
+                try {
+                    const founderSnap = await getDoc(doc(db, "users", currentUser.uid));
+                    if (founderSnap.exists()) founderData = founderSnap.data();
+                } catch (profileEmailError) {
+                    console.warn("Could not load full founder profile for email:", profileEmailError);
+                }
+
+                let notificationMessage = "Organisation submitted successfully! It is now pending review.";
+                try {
+                    await sendOrganisationRegistrationEmail(orgData, founderData, orgId);
+                    notificationMessage += " The review team has been notified by email.";
+                } catch (emailError) {
+                    console.error("Organisation registration email failed:", emailError);
+                    notificationMessage += " However, the email notification could not be sent; your registration is still saved.";
+                }
+
+                showMessage(notificationMessage, "success");
                 
                 setTimeout(() => {
                     window.location.href = 'index.html'; 

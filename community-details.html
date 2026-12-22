@@ -1295,7 +1295,7 @@ window.searchPlatformUsers = async function() {
 };
 function canAddMembers() { return hasPermission("manage_members"); }
 function canRemoveMembers() { return hasPermission("remove_members") || hasPermission("manage_members"); }
-function communityPageLink() { return `${location.origin}/community-details.html?id=${encodeURIComponent(currentCommunityId)}`; }
+function communityPageLink() { return `${location.origin}/community-invite.html?id=${encodeURIComponent(currentCommunityId)}`; }
 function currentJoinPasscode() { return String(communityData?.joinPasscode || "").trim(); }
 function randomFourDigitCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
@@ -1336,7 +1336,7 @@ window.addUserToCommunity = async function(userId, userName) {
 function defaultInviteText(link, passcode) {
   const inviterName = currentUserProfile.fullName || currentUser.displayName || "A NotifyUs community representative";
   const inviterEmail = currentUser.email || "Email not available";
-  return `Hello,\n\nYou are invited to join ${communityData.name || "our community"} on NotifyUs We Chat.\n\nInvited by: ${inviterName}\nInviter email: ${inviterEmail}\n\nOpen the community page:\n${link}\n\nCOMMUNITY PASSCODE: ${passcode}\n\nAfter opening the link, sign in or create your NotifyUs account, enter the four-digit passcode and submit your request. A community leader will review the request. Please keep this passcode private and use it only for this invitation.\n\nRegards,\nNotifyUs Community Administration`;
+  return `Hello,\n\nYou are invited to join ${communityData.name || "our community"} on NotifyUs We Chat.\n\nInvited by: ${inviterName}\nInviter email: ${inviterEmail}\n\nAccept your invitation here:\n${link}\n\nOpen the link, create a NotifyUs account or sign in, and verify your email address. Once your email is verified, NotifyUs will record your membership and take you directly to the community page.\n\nRegards,\nNotifyUs Community Administration`;
 }
 window.sendInviteEmail = async function() {
   if (isCommunityPrivate() && !canAddMembers()) return showToast("Only authorised leaders can invite people to a private group.", true);
@@ -1413,8 +1413,8 @@ window.saveJoinPasscode = async function() {
   finally { btn.disabled = false; btn.textContent = "Save passcode"; }
 };
 window.copyJoinDetails = async function() {
-  const text = `Join ${communityData.name || "this community"} on NotifyUs: ${communityPageLink()}\nPasscode: ${currentJoinPasscode()}`;
-  try { await navigator.clipboard.writeText(text); showToast("Community link and passcode copied."); }
+  const text = `You are invited to join ${communityData.name || "this community"} on NotifyUs. Accept your invitation and verify your email here: ${communityPageLink()}`;
+  try { await navigator.clipboard.writeText(text); showToast("Community invitation link copied."); }
   catch { showToast(text); }
 };
 window.joinCommunityByCode = async function() {

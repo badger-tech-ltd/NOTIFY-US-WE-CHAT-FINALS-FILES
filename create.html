@@ -539,6 +539,30 @@
             cursor: not-allowed;
         }
 
+        .community-row{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:14px}
+        .community-chip{margin:0;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .community-switch-btn{border:1px solid var(--light-gray);background:#fff;color:#111;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+        .notice-email-panel{border:1px solid var(--light-gray);border-radius:12px;padding:13px;background:#fafafa;margin:14px 0}
+        .notice-email-panel strong{font-size:13px;display:block;margin-bottom:4px}
+        .notice-email-panel p{font-size:11px;color:var(--gray);line-height:1.5;margin-bottom:10px}
+        .btn-secondary{width:100%;padding:11px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1800;display:none;align-items:center;justify-content:center;padding:16px}
+        .modal-overlay.show{display:flex}
+        .modal-card{background:#fff;border-radius:18px;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:18px;box-shadow:var(--shadow-md)}
+        .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+        .modal-head h3{font-size:16px;font-weight:800}
+        .modal-close{border:0;background:#f2f2f2;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+        .recipient-search{width:100%;padding:11px;border:1px solid var(--light-gray);border-radius:10px;font:inherit;font-size:13px;margin:10px 0}
+        .recipient-list{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow:auto}
+        .recipient-item{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #eee;border-radius:10px;font-size:12px}
+        .recipient-item span{min-width:0;flex:1}
+        .recipient-item small{display:block;color:#777;margin-top:2px;overflow-wrap:anywhere}
+        .modal-action{width:100%;padding:12px;border:0;border-radius:10px;background:#000;color:#fff;font-size:12px;font-weight:800;margin-top:12px;cursor:pointer}
+        .consent-row{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.5;margin-top:12px;color:#333}
+        .switch-community-item{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #eee;border-radius:10px;margin:7px 0;width:100%;background:#fff;text-align:left;cursor:pointer}
+        .switch-community-item strong{font-size:12px;display:block}
+        .switch-community-item small{font-size:10px;color:#777}
+        .switch-community-item:disabled{opacity:.55;cursor:default}
         /* TOAST */
         .toast {
             position: fixed;
@@ -590,10 +614,11 @@
         <h2><i class="ph ph-megaphone"></i> Create Notice (Active Community)</h2>
         <p>Publish an official notice to your active community's notice board.</p>
 
-        <div class="community-chip" id="noticeCommunityChip">
-            <i class="ph ph-buildings"></i>
-            <span>Loading community...</span>
+        <div class="community-row">
+            <div class="community-chip" id="noticeCommunityChip"><i class="ph ph-buildings"></i><span>Loading community...</span></div>
+            <button type="button" class="community-switch-btn" onclick="openCommunitySwitchModal()"><i class="ph ph-arrows-left-right"></i> Switch</button>
         </div>
+        <div id="noticePermissionStatus" class="helper" style="margin:-6px 0 12px;">Checking community leadership permissions…</div>
 
         <div class="form-group">
             <label>Notice Title</label>
@@ -640,6 +665,12 @@
             >
         </div>
 
+        <div class="notice-email-panel">
+            <strong><i class="ph ph-envelope-simple"></i> Email community members</strong>
+            <p>Choose all active members or selected members. The notice will also appear on the community notice board.</p>
+            <button type="button" class="btn-secondary" onclick="openNoticeRecipients()"><i class="ph ph-users"></i> Choose email recipients</button>
+            <div class="helper" id="noticeRecipientSummary">No email recipients selected. The notice will still publish to the notice board.</div>
+        </div>
         <button
             type="button"
             class="btn-primary"
@@ -790,6 +821,23 @@
     </div>
 </div>
 
+<!-- COMMUNITY SWITCH MODAL -->
+<div class="modal-overlay" id="communitySwitchModal" onclick="if(event.target===this)closeCommunitySwitchModal()">
+ <div class="modal-card"><div class="modal-head"><h3>Switch community</h3><button class="modal-close" onclick="closeCommunitySwitchModal()">×</button></div>
+ <p class="helper">Notice creation is available only to the selected community’s founder, leaders or staff.</p><div id="communitySwitchList">Loading your communities…</div></div>
+</div>
+<!-- NOTICE EMAIL RECIPIENTS MODAL -->
+<div class="modal-overlay" id="noticeRecipientsModal" onclick="if(event.target===this)closeNoticeRecipients()">
+ <div class="modal-card"><div class="modal-head"><h3>Email recipients</h3><button class="modal-close" onclick="closeNoticeRecipients()">×</button></div>
+ <p class="helper">Choose all active members or search and select specific members. Only active members with email addresses are included.</p>
+ <label class="recipient-item"><input type="radio" name="noticeRecipientMode" value="all" onchange="setNoticeRecipientMode('all')"><span><strong>All active community members</strong><small>Email all active members with available email addresses.</small></span></label>
+ <label class="recipient-item"><input type="radio" name="noticeRecipientMode" value="selected" checked onchange="setNoticeRecipientMode('selected')"><span><strong>Selected members only</strong><small>Search and select one or more people.</small></span></label>
+ <input id="noticeRecipientSearch" class="recipient-search" type="search" placeholder="Search members by name or email…" oninput="filterNoticeRecipients()">
+ <div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" class="add-row-btn" onclick="selectVisibleNoticeRecipients(true)">Select visible</button><button type="button" class="add-row-btn" onclick="selectVisibleNoticeRecipients(false)">Clear visible</button></div>
+ <div class="recipient-list" id="noticeRecipientList">Loading active members…</div>
+ <label class="consent-row"><input type="checkbox" id="noticeEmailConsent"><span>I confirm this is an official community notice and consent to NotifyUs emailing its title, full message, community name and notice-board link to the selected recipients.</span></label>
+ <button type="button" class="modal-action" onclick="saveNoticeRecipients()">Confirm email recipients</button></div>
+</div>
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -845,6 +893,10 @@ let currentUser = null;
 let userProfile = {};
 let activeCommunity = null;
 let allCommunities = [];
+let activeCommunityCanPublishNotice = false;
+let noticeMemberRecords = [];
+let noticeSelectedRecipientIds = new Set();
+let noticeRecipientMode = "selected";
 
 let noticeAttachments = [];
 let postAttachments = [];
@@ -864,84 +916,89 @@ const VIDEO_CHUNK_SIZE = 6 * 1024 * 1024;
 ===================================================== */
 
 auth.onAuthStateChanged(async user => {
-
-    if (!user) {
-        location.replace("login.html");
-        return;
-    }
-
-    currentUser = user;
-
-    try {
-
-        const uSnap = await db.collection("users").doc(user.uid).get();
-
-        if (uSnap.exists) {
-            userProfile = uSnap.data();
-        }
-
-        // Resolve active community
-
-        const activeId = userProfile.activeCommunityId;
-
-        if (activeId) {
-
-            let orgDoc = await db
-                .collection("organisations")
-                .doc(activeId)
-                .get();
-
-            if (!orgDoc.exists) {
-
-                const q = await db
-                    .collection("organisations")
-                    .where("id", "==", activeId)
-                    .limit(1)
-                    .get();
-
-                if (!q.empty) {
-                    orgDoc = q.docs[0];
-                }
-            }
-
-            if (orgDoc.exists) {
-
-                activeCommunity = {
-                    id: orgDoc.id,
-                    ...orgDoc.data()
-                };
-
-                $("noticeCommunityChip").innerHTML =
-                    `<i class="ph ph-buildings"></i>
-                     <span>${esc(activeCommunity.name)}</span>`;
-            }
-        }
-
-        // Load communities for poll voter selection
-
-        const orgsSnap = await db
-            .collection("organisations")
-            .limit(300)
-            .get();
-
-        allCommunities = orgsSnap.docs
-            .map(d => ({
-                id: d.id,
-                ...d.data()
-            }))
-            .filter(c => c.name);
-
-        $("pageLoader").style.display = "none";
-
-    } catch (err) {
-
-        console.error("Initialization error:", err);
-
-        $("pageLoader").style.display = "none";
-
-        showToast("Could not load your account information.");
-    }
+ if (!user) { location.replace("login.html"); return; }
+ currentUser=user;
+ try {
+  const us=await db.collection("users").doc(user.uid).get();
+  userProfile=us.exists?us.data():{};
+  const params=new URLSearchParams(location.search);
+  const chosen=params.get("communityId")||params.get("id")||userProfile.activeCommunityId||"";
+  if(chosen) await setActiveNoticeCommunity(chosen,false);
+  const os=await db.collection("organisations").limit(300).get();
+  allCommunities=os.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.name);
+ } catch(err){console.error("Initialization error:",err);showToast("Could not load your account information.");}
+ finally{$("pageLoader").style.display="none";}
 });
+
+function noticeDate(value){
+ if(!value)return null;if(value.toDate)return value.toDate();if(value.seconds)return new Date(value.seconds*1000);
+ const d=new Date(value);return Number.isNaN(d.getTime())?null:d;
+}
+function noticeOffices(org){
+ const raw=org?.leadershipStructure;if(!Array.isArray(raw))return [];
+ return raw.flatMap((item)=>Array.isArray(item)?item.filter(x=>x&&typeof x==="object"):
+  (item&&typeof item==="object"?(Array.isArray(item.offices)?item.offices:(item.title||item.occupantUid||item.occupantEmail?[item]:[])):[]));
+}
+function noticeOfficeActive(o){
+ const now=new Date(),start=noticeDate(o.termStart),end=noticeDate(o.termEnd);
+ return (!start||start<=now)&&(!end||end>=now);
+}
+function checkNoticeLeadership(org){
+ if(!currentUser||!org)return false;
+ if(org.founderId===currentUser.uid)return true;
+ const email=String(currentUser.email||"").trim().toLowerCase();
+ return noticeOffices(org).some(o=>{
+  if(!noticeOfficeActive(o))return false;
+  if(o.occupantUid)return o.occupantUid===currentUser.uid;
+  return !!email&&String(o.occupantEmail||o.email||"").trim().toLowerCase()===email;
+ });
+}
+async function resolveNoticeCommunity(id){
+ let snap=await db.collection("organisations").doc(id).get();
+ if(!snap.exists){const q=await db.collection("organisations").where("id","==",id).limit(1).get();if(!q.empty)snap=q.docs[0];}
+ return snap.exists?{id:snap.id,...snap.data()}:null;
+}
+async function setActiveNoticeCommunity(id,save=true){
+ const org=await resolveNoticeCommunity(id);if(!org)throw new Error("The selected community could not be found.");
+ activeCommunity=org;activeCommunityCanPublishNotice=checkNoticeLeadership(org);
+ $("noticeCommunityChip").innerHTML=`<i class="ph ph-buildings"></i><span>${esc(org.name||"Community")}</span>`;
+ $("noticePermissionStatus").textContent=activeCommunityCanPublishNotice?
+  "Leadership verified. You can publish official notices for this community.":
+  "You are not listed as this community’s founder, leader or staff member. Notice publishing is disabled.";
+ $("noticeSubmitBtn").disabled=!activeCommunityCanPublishNotice;
+ if(save){await db.collection("users").doc(currentUser.uid).set({activeCommunityId:org.id},{merge:true});userProfile.activeCommunityId=org.id;}
+ noticeSelectedRecipientIds.clear();noticeRecipientMode="selected";$("noticeEmailConsent").checked=false;
+ await loadNoticeCommunityMembers();updateNoticeRecipientSummary();
+}
+async function loadNoticeCommunityMembers(){
+ noticeMemberRecords=[];if(!activeCommunity)return;
+ const snap=await db.collection("memberships").where("organisationId","==",activeCommunity.id).get();
+ const active=snap.docs.map(d=>d.data()).filter(m=>{
+  const st=String(m.status||m.membershipStatus||"active").toLowerCase();
+  return !["pending","requested","invited","awaiting_approval","rejected","declined","removed","blocked"].includes(st);
+ });
+ const ids=[...new Set(active.map(m=>m.userId||m.uid||m.memberUid||m.userID).filter(Boolean))];
+ const profiles=await Promise.all(ids.map(async id=>{try{const u=await db.collection("users").doc(id).get();return u.exists?{id,...u.data()}:null;}catch(e){console.warn(e);return null;}}));
+ noticeMemberRecords=profiles.filter(u=>u&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(u.email||"").trim()));
+}
+async function openCommunitySwitchModal(){
+ $("communitySwitchModal").classList.add("show");$("communitySwitchList").textContent="Loading your communities…";
+ try{
+  const snap=await db.collection("memberships").where("userId","==",currentUser.uid).limit(300).get();
+  const ids=new Set(snap.docs.map(d=>{const m=d.data(),st=String(m.status||m.membershipStatus||"active").toLowerCase();return ["pending","requested","invited","awaiting_approval","rejected","declined","removed","blocked"].includes(st)?"":(m.organisationId||m.communityId||"");}).filter(Boolean));
+  if(activeCommunity)ids.add(activeCommunity.id);
+  // Include communities where the user is named in the leadership structure,
+  // even when no ordinary membership document exists for that leader.
+  allCommunities.filter(o=>checkNoticeLeadership(o)).forEach(o=>ids.add(o.id));
+  const orgs=(await Promise.all([...ids].map(resolveNoticeCommunity))).filter(Boolean);
+  $("communitySwitchList").innerHTML=orgs.length?orgs.map(o=>`<button class="switch-community-item" ${o.id===activeCommunity?.id?"disabled":""} onclick="switchNoticeCommunity('${esc(o.id)}')"><i class="ph ph-buildings" style="font-size:22px"></i><span style="flex:1"><strong>${esc(o.name||"Community")}</strong><small>${checkNoticeLeadership(o)?"Leader/staff access verified":"No leader/staff notice permission"}${o.id===activeCommunity?.id?" · Selected":""}</small></span>${o.id===activeCommunity?.id?"✓":"›"}</button>`).join(""):'<div class="helper">No communities found.</div>';
+ }catch(e){console.error(e);$("communitySwitchList").textContent="Could not load communities. Check your membership records.";}
+}
+function closeCommunitySwitchModal(){$("communitySwitchModal").classList.remove("show");}
+async function switchNoticeCommunity(id){
+ try{await setActiveNoticeCommunity(id,true);closeCommunitySwitchModal();showToast(activeCommunityCanPublishNotice?"Community switched. Leadership verified.":"Community switched, but notice publishing is disabled for your account.");}
+ catch(e){console.error(e);showToast(e.message||"Could not switch community.");}
+}
 
 /* =====================================================
    4. CONTENT TYPE SELECTION
@@ -967,6 +1024,7 @@ function selectChoice(type) {
         }
 
         $("noticeForm").classList.add("active");
+        $("noticeSubmitBtn").disabled = !activeCommunityCanPublishNotice;
 
     } else if (type === "post") {
 
@@ -1460,114 +1518,70 @@ handleAttachmentSelection(
    FIRESTORE COLLECTION: notices
 ===================================================== */
 
-async function publishNotice() {
+function openNoticeRecipients(){
+ if(!activeCommunity)return showToast("Select a community first.");
+ if(!activeCommunityCanPublishNotice)return showToast("Only this community’s founder, leaders or staff can email notices.");
+ $("noticeRecipientsModal").classList.add("show");$("noticeEmailConsent").checked=false;
+ $("noticeRecipientList").textContent="Loading active members…";renderNoticeRecipients();
+}
+function closeNoticeRecipients(){$("noticeRecipientsModal").classList.remove("show");}
+function setNoticeRecipientMode(mode){noticeRecipientMode=mode;$("noticeRecipientSearch").disabled=mode==="all";$("noticeRecipientList").style.opacity=mode==="all"?".45":"1";}
+function filterNoticeRecipients(){
+ const term=$("noticeRecipientSearch").value.trim().toLowerCase();
+ const list=noticeMemberRecords.filter(u=>`${u.fullName||u.name||u.nickname||""} ${u.email||""}`.toLowerCase().includes(term));
+ $("noticeRecipientList").innerHTML=list.length?list.map(u=>`<label class="recipient-item"><input type="checkbox" class="notice-recipient-check" value="${esc(u.id)}" ${noticeSelectedRecipientIds.has(u.id)?"checked":""} onchange="toggleNoticeRecipient('${esc(u.id)}',this.checked)"><span><strong>${esc(u.fullName||u.name||u.nickname||"NotifyUs member")}</strong><small>${esc(u.email)}</small></span></label>`).join(""):'<div class="helper">No matching active members with email addresses.</div>';
+}
+function renderNoticeRecipients(){filterNoticeRecipients();}
+function toggleNoticeRecipient(id,checked){if(checked)noticeSelectedRecipientIds.add(id);else noticeSelectedRecipientIds.delete(id);}
+function selectVisibleNoticeRecipients(checked){document.querySelectorAll(".notice-recipient-check").forEach(el=>{el.checked=checked;if(checked)noticeSelectedRecipientIds.add(el.value);else noticeSelectedRecipientIds.delete(el.value);});}
+function updateNoticeRecipientSummary(){
+ const el=$("noticeRecipientSummary");if(!el)return;
+ if(!$("noticeEmailConsent")?.checked){el.textContent="No email recipients selected. The notice will still publish to the notice board.";return;}
+ el.textContent=noticeRecipientMode==="all"?`Confirmed: all ${noticeMemberRecords.length} active members with email addresses.`:`Confirmed: ${noticeSelectedRecipientIds.size} selected email recipient(s).`;
+}
+function saveNoticeRecipients(){
+ if(!$("noticeEmailConsent").checked)return showToast("Please confirm consent before enabling notice emails.");
+ if(noticeRecipientMode==="selected"&&!noticeSelectedRecipientIds.size)return showToast("Select at least one recipient.");
+ closeNoticeRecipients();updateNoticeRecipientSummary();showToast("Email recipients confirmed. Publish the notice to finish.");
+}
+async function sendNoticeEmails(title,message,noticeId){
+ const emails=noticeRecipientMode==="all"?noticeMemberRecords.map(u=>u.email):noticeMemberRecords.filter(u=>noticeSelectedRecipientIds.has(u.id)).map(u=>u.email);
+ const unique=[...new Set(emails.map(e=>e.trim().toLowerCase()).filter(Boolean))];
+ if(!unique.length)return {sent:0};
+ const attachments=noticeAttachments.map(a=>a.url||a.secure_url||a.name||"").filter(Boolean);
+ const text=`OFFICIAL COMMUNITY NOTICE\\n\\nCommunity: ${activeCommunity.name||"Community"}\\nTitle: ${title}\\n\\n${message||"(Please open the notice board to view the attached files.)"}\\n\\nAttachments: ${attachments.join("\\n")||"See the notice board."}\\n\\nOpen NotifyUs to view the notice board. Notice reference: ${noticeId}`;
+ const response=await fetch("/.netlify/functions/resend-emails",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:unique,subject:`${activeCommunity.name||"Community"}: ${title}`,text})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success)throw new Error(data.message||data.error||"The email service did not accept the notice emails.");
+ return {sent:unique.length};
+}
 
-    if (!currentUser) {
-
-        showToast("Please sign in again.");
-
-        return;
-    }
-
-    if (pendingUploads.notice > 0) {
-
-        showToast(
-            "Please wait until all notice attachments finish uploading."
-        );
-
-        return;
-    }
-
-    if (!activeCommunity) {
-
-        showToast("No active community selected.");
-
-        return;
-    }
-
-    const title = $("noticeTitle").value.trim();
-
-    const message = $("noticeMessage").value.trim();
-
-    if (!title) {
-
-        showToast("Enter a notice title.");
-
-        return;
-    }
-
-    if (!message && !noticeAttachments.length) {
-
-        showToast(
-            "Enter a message or attach at least one file."
-        );
-
-        return;
-    }
-
-    const btn = $("noticeSubmitBtn");
-
-    btn.disabled = true;
-
-    btn.innerHTML =
-        `<i class="ph ph-spinner"></i> Publishing...`;
-
-    try {
-
-        await db.collection("notices").add({
-
-            contentType: "notice",
-
-            communityId: activeCommunity.id,
-
-            title: title,
-
-            message: message,
-
-            attachments: noticeAttachments,
-
-            authorId: currentUser.uid,
-
-            authorName:
-                userProfile.fullName || "Community member",
-
-            authorRole:
-                userProfile.role || "member",
-
-            createdAt: FV.serverTimestamp()
-        });
-
-        showToast("Notice published successfully.");
-
-        $("noticeTitle").value = "";
-
-        $("noticeMessage").value = "";
-
-        noticeAttachments = [];
-
-        renderAttachmentList(
-            "noticeAttachmentList",
-            []
-        );
-
-        setTimeout(() => {
-            location.href = "index.html";
-        }, 900);
-
-    } catch (err) {
-
-        console.error("Publish notice error:", err);
-
-        showToast("Failed to publish: " + err.message);
-
-    } finally {
-
-        btn.disabled = pendingUploads.notice > 0;
-
-        btn.innerHTML = pendingUploads.notice > 0
-            ? `<i class="ph ph-spinner"></i> Uploading attachments...`
-            : `<i class="ph ph-check-circle"></i> Publish Notice`;
-    }
+async function publishNotice(){
+ if(!currentUser)return showToast("Please sign in again.");
+ if(pendingUploads.notice>0)return showToast("Please wait until all notice attachments finish uploading.");
+ if(!activeCommunity)return showToast("No active community selected.");
+ const fresh=await resolveNoticeCommunity(activeCommunity.id);
+ if(!fresh||!checkNoticeLeadership(fresh)){activeCommunityCanPublishNotice=false;$("noticeSubmitBtn").disabled=true;return showToast("Only this community’s founder, leaders or staff can publish notices.");}
+ activeCommunity=fresh;
+ const title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim();
+ if(!title)return showToast("Enter a notice title.");
+ if(!message&&!noticeAttachments.length)return showToast("Enter a message or attach at least one file.");
+ const wantsEmail=$("noticeEmailConsent").checked;
+ if(wantsEmail&&noticeRecipientMode==="selected"&&!noticeSelectedRecipientIds.size)return showToast("Choose at least one email recipient or disable email consent.");
+ const btn=$("noticeSubmitBtn");btn.disabled=true;btn.innerHTML='<i class="ph ph-spinner"></i> Publishing…';
+ try{
+  const ref=await db.collection("notices").add({contentType:"notice",communityId:activeCommunity.id,organisationId:activeCommunity.id,communityName:activeCommunity.name||"",title,message,attachments:noticeAttachments,authorId:currentUser.uid,authorName:userProfile.fullName||userProfile.name||currentUser.displayName||"Community leader",authorRole:"community_leader",createdAt:FV.serverTimestamp()});
+  let sent=0;
+  if(wantsEmail){
+   try{const result=await sendNoticeEmails(title,message,ref.id);sent=result.sent;}
+   catch(emailError){console.error("Notice saved but email failed",emailError);showToast("Notice published to the board, but email delivery failed: "+emailError.message);setTimeout(()=>location.href="index.html",2500);return;}
+  }
+  showToast(sent?`Notice published and email request sent to ${sent} recipient(s).`:"Notice published successfully to the community notice board.");
+  $("noticeTitle").value="";$("noticeMessage").value="";noticeAttachments=[];noticeSelectedRecipientIds.clear();$("noticeEmailConsent").checked=false;
+  renderAttachmentList("noticeAttachmentList",[]);updateNoticeRecipientSummary();
+  setTimeout(()=>location.href="index.html",1100);
+ }catch(err){console.error("Publish notice error:",err);showToast("Failed to publish: "+err.message);}
+ finally{btn.disabled=!activeCommunityCanPublishNotice||pendingUploads.notice>0;btn.innerHTML=pendingUploads.notice>0?'<i class="ph ph-spinner"></i> Uploading attachments...':'<i class="ph ph-check-circle"></i> Publish Notice';}
 }
 
 /* =====================================================
@@ -2188,6 +2202,16 @@ window.selectChoice = selectChoice;
 window.removeAttachment = removeAttachment;
 
 window.publishNotice = publishNotice;
+window.openCommunitySwitchModal = openCommunitySwitchModal;
+window.closeCommunitySwitchModal = closeCommunitySwitchModal;
+window.switchNoticeCommunity = switchNoticeCommunity;
+window.openNoticeRecipients = openNoticeRecipients;
+window.closeNoticeRecipients = closeNoticeRecipients;
+window.setNoticeRecipientMode = setNoticeRecipientMode;
+window.filterNoticeRecipients = filterNoticeRecipients;
+window.toggleNoticeRecipient = toggleNoticeRecipient;
+window.selectVisibleNoticeRecipients = selectVisibleNoticeRecipients;
+window.saveNoticeRecipients = saveNoticeRecipients;
 
 window.publishPost = publishPost;
 
