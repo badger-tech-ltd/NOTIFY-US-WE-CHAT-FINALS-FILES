@@ -49,6 +49,10 @@
             align-items: center;
         }
 
+
+        .member-remove-btn{border:1px solid #e3e3e3;background:#fff;color:#b3261e;border-radius:6px;width:23px;height:23px;min-width:23px;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:6px;padding:0}
+        .member-remove-btn:hover{background:#fff1f0;border-color:#efb3ae}
+
         /* Page Loader */
         .page-loader {
             position: fixed; inset: 0; background: var(--off-white);
@@ -448,7 +452,6 @@
         .turnstile-wrap{margin:12px 0;overflow:hidden}
         .modal-actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
         .modal-actions-row .btn-small{justify-content:center;flex:1}
-        .invite-link-panel{display:none;margin-top:12px;background:#f5f7fa;border-radius:10px;padding:10px}
         .invite-link-panel input{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;font-size:11px}
         .radio-options{display:grid;gap:8px;margin:9px 0 14px}
         .radio-option{display:flex;align-items:flex-start;gap:10px;border:1px solid #e5e5e5;border-radius:11px;padding:12px;cursor:pointer}
@@ -509,7 +512,7 @@
                 <div class="admin-actions" id="adminActions">
                     <button class="btn-small btn-primary-dark" id="addMembersBtn" onclick="openAddMemberModal()"><i class="ph ph-user-plus"></i> Add / Invite</button>
                     <button class="btn-small" id="pendingQuickBtn" onclick="document.getElementById('pendingSection').scrollIntoView({behavior:'smooth'})"><i class="ph ph-hourglass"></i> Pending</button>
-                    <button class="btn-small" id="inviteLinkBtn" onclick="createInvitationLink()"><i class="ph ph-link"></i> Invite link</button>
+                    <button class="btn-small" id="joinCodeManageBtn" onclick="openJoinCodeManager()"><i class="ph ph-key"></i> Join passcode</button>
                     <button class="btn-small btn-settings" id="communitySettingsBtn" onclick="openCommunitySettings()"><i class="ph ph-sliders-horizontal"></i> Community settings</button>
                     <button class="btn-small btn-dashboard" id="dashboardBtn" onclick="window.location.href='dashboard.html?id=' + encodeURIComponent(currentCommunityId)"><i class="ph ph-gauge"></i> Leaders / Staff Dashboard</button>
                 </div>
@@ -534,6 +537,17 @@
                         <i class="ph ph-floppy-disk"></i> Save Changes
                     </button>
                 </div>
+            </section>
+
+            <!-- Join this community with its four-digit passcode -->
+            <section class="pending-section" id="joinCommunityPanel" style="display:none;">
+                <div class="section-title">Join this community</div>
+                <p class="modal-intro" id="joinCommunityHint">Enter the four-digit community passcode shared by a member.</p>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <input id="joinPasscodeInput" class="modal-field" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit passcode" autocomplete="one-time-code" style="flex:1;margin:0;">
+                    <button class="btn-small btn-primary-dark" id="joinByCodeBtn" onclick="joinCommunityByCode()">Join</button>
+                </div>
+                <div id="joinCodeResult" class="settings-summary" aria-live="polite"></div>
             </section>
 
             <!-- Navigation Menu -->
@@ -573,7 +587,7 @@
                 <h2>Add or invite people</h2>
                 <button class="close-btn" onclick="closeModal('addMemberModal')"><i class="ph ph-x"></i></button>
             </div>
-            <p class="modal-intro">NotifyUs members can be added to the pending approval list. People who are not on NotifyUs receive a standard invitation email from the NotifyUs email service.</p>
+            <p class="modal-intro">Public groups allow members to suggest other NotifyUs users; those additions wait for approval unless the person adding them has permission. In private groups, only authorised leaders can add members. Email invitations include the community page link and its four-digit passcode.</p>
             <div class="modal-subtitle">People near this community</div>
             <div class="modal-actions-row">
                 <button class="btn-small" onclick="selectAllNearby(true)">Select all</button>
@@ -587,12 +601,22 @@
             <div class="modal-subtitle">Invite someone who is not on NotifyUs</div>
             <input type="email" id="emailInviteInput" class="modal-field" placeholder="Enter their email address" oninput="updateEmailInviteAction()">
             <div class="turnstile-wrap"><div id="inviteTurnstile"></div></div>
-            <button class="btn-small btn-primary-dark" id="sendInviteEmailBtn" onclick="sendInviteEmail()" disabled style="width:100%;justify-content:center;padding:12px;">Send email invitation</button>
-            <div class="invite-link-panel" id="invitationLinkPanel">
-                <div style="font-size:11px;font-weight:800;margin-bottom:7px;">Community invitation link</div>
-                <input type="text" id="invitationLinkOutput" readonly>
-                <button class="btn-small" onclick="copyInvitationLink()" style="margin-top:8px;">Copy link</button>
+            <button class="btn-small btn-primary-dark" id="sendInviteEmailBtn" onclick="sendInviteEmail()" disabled style="width:100%;justify-content:center;padding:12px;">Send email invitation</button></div>
+    </div>
+
+    <!-- Join passcode management -->
+    <div class="modal-overlay" id="joinCodeModal">
+        <div class="modal-content wide-modal">
+            <div class="modal-header"><h2>Community join passcode</h2><button class="close-btn" onclick="closeModal('joinCodeModal')"><i class="ph ph-x"></i></button></div>
+            <p class="modal-intro">Share this four-digit code only with people you want to invite. Anyone with the code can submit a join request; a leader with Manage Members permission must approve it. Members added directly by an authorised leader do not wait for approval.</p>
+            <label class="modal-subtitle" for="joinCodeAdminInput">Four-digit passcode</label>
+            <input id="joinCodeAdminInput" class="modal-field" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 4821">
+            <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn-small" onclick="generateJoinPasscode()">Generate code</button>
+                <button class="btn-small btn-primary-dark" id="saveJoinCodeBtn" onclick="saveJoinPasscode()">Save passcode</button>
+                <button class="btn-small" onclick="copyJoinDetails()">Copy link + code</button>
             </div>
+            <div class="settings-summary" id="joinCodeLinkPreview"></div>
         </div>
     </div>
 
@@ -604,11 +628,11 @@
             <div class="modal-subtitle">1. Is this a public or private group?</div>
             <div class="radio-options">
                 <label class="radio-option"><input type="radio" name="groupVisibility" value="public" onchange="updateSettingsDependencies()"><span><strong>Public group</strong><small>People can discover the community in NotifyUs search when search visibility is enabled.</small></span></label>
-                <label class="radio-option"><input type="radio" name="groupVisibility" value="private" onchange="updateSettingsDependencies()"><span><strong>Private group</strong><small>Hidden from public discovery. Only people with an invitation link or email invitation can request membership.</small></span></label>
+                <label class="radio-option"><input type="radio" name="groupVisibility" value="private" onchange="updateSettingsDependencies()"><span><strong>Private group</strong><small>Hidden from public discovery. People with the four-digit passcode can request membership; only authorised leaders can add members directly.</small></span></label>
             </div>
             <div class="modal-subtitle">2. Can people find it in public search?</div>
             <div class="radio-options">
-                <label class="radio-option"><input type="radio" name="groupSearchable" value="true"><span><strong>Yes, show it in public search</strong><small>Anyone can see the community listing, but joining still follows the approval rule below.</small></span></label>
+                <label class="radio-option"><input type="radio" name="groupSearchable" value="true"><span><strong>Yes, show it in public search</strong><small>Anyone can see the community listing. Members may suggest other users; suggestions from people without Add Members permission go to Pending.</small></span></label>
                 <label class="radio-option"><input type="radio" name="groupSearchable" value="false"><span><strong>No, keep it out of public search</strong><small>People need a direct link or an invitation to find it.</small></span></label>
             </div>
             <div class="modal-subtitle">3. Who can request to join?</div>
@@ -616,7 +640,7 @@
                 <label class="radio-option"><input type="radio" name="groupJoinPolicy" value="approval"><span><strong>Anyone can request membership</strong><small>Every request goes to Pending. An authorised leader or founder must approve it before the person becomes a member.</small></span></label>
                 <label class="radio-option"><input type="radio" name="groupJoinPolicy" value="invite_only"><span><strong>Only invited people</strong><small>Requests from people with a valid email invitation or invitation link are accepted into Pending.</small></span></label>
             </div>
-            <div class="private-notice" id="privateNotice">Private group selected: public search will be disabled and only invited people will be allowed to enter the pending approval list.</div>
+            <div class="private-notice" id="privateNotice">Private group selected: public search is disabled. Only the founder or a leader with Manage Members permission can add members directly; passcode holders may submit a request for approval.</div>
             <button class="btn-small btn-primary-dark" id="saveSettingsBtn" onclick="saveCommunitySettings()" style="width:100%;justify-content:center;padding:13px;">Save settings</button>
         </div>
     </div>
@@ -677,7 +701,7 @@ const profileCache = new Map();
 const PERMISSION_CATALOGUE = [
   "manage_members", "edit_structure", "edit_policies", "manage_groups",
   "post_notices", "public_posts", "manage_finance", "edit_details",
-  "remove_structure", "view_concerns", "manage_concerns", "access_boardroom"
+  "remove_structure", "remove_members", "view_concerns", "manage_concerns", "access_boardroom"
 ];
 
 function dateFrom(value) {
@@ -808,10 +832,22 @@ async function boot(user) {
   currentCommunityId = targetId;
   await loadCommunityDetails();
   await loadMemberships();
-  if (isCommunityPrivate() && !isFounder() && !isLeaderOrStaff() && !membersList.some(m => m.userId === currentUser.uid)) {
-    alert("This is a private community. You need an approved membership or a leadership role to view its details.");
-    location.replace("index.html");
-    return;
+  const isApprovedMember = membersList.some(m => m.userId === currentUser.uid);
+  const canViewPrivate = isFounder() || isLeaderOrStaff() || isApprovedMember;
+  if (!canViewPrivate) {
+    $("joinCommunityPanel").style.display = "block";
+    $("joinCommunityHint").textContent = isCommunityPrivate()
+      ? "This is a private community. Enter the four-digit passcode shared by an authorised member to request access."
+      : "Enter the four-digit community passcode to request membership. A leader will review your request.";
+    $("communityNav").style.display = "none";
+    $("memberList").closest("section").style.display = "none";
+    $("pendingSection").style.display = "none";
+    $("adminActions").style.display = "none";
+    $("editBtn").style.display = "none";
+    $("saveBtn").style.display = "none";
+    if (isCommunityPrivate()) $("descText").textContent = "Enter the community passcode to request access.";
+  } else {
+    $("joinCommunityPanel").style.display = "none";
   }
   $("pageLoader").classList.add("hidden");
   $("contentArea").style.display = "flex";
@@ -881,12 +917,14 @@ window.toggleReadMore = function() {
 
 function configurePermissionUI() {
   const canManage = hasPermission("manage_members");
+  const canAdd = canManage;
   const canEditDetails = hasPermission("edit_details");
   const canEditSettings = hasPermission("edit_policies");
-  $("adminActions").style.display = canManage || isLeaderOrStaff() ? "flex" : "none";
-  $("addMembersBtn").style.display = canManage ? "inline-flex" : "none";
+  const canSuggestMembers = !isCommunityPrivate() || canAdd;
+  $("adminActions").style.display = canManage || isLeaderOrStaff() || canSuggestMembers ? "flex" : "none";
+  $("addMembersBtn").style.display = canSuggestMembers ? "inline-flex" : "none";
   $("pendingQuickBtn").style.display = canManage ? "inline-flex" : "none";
-  $("inviteLinkBtn").style.display = canManage ? "inline-flex" : "none";
+  $("joinCodeManageBtn").style.display = canManage ? "inline-flex" : "none";
   $("communitySettingsBtn").style.display = canEditSettings ? "inline-flex" : "none";
   $("editBtn").style.display = canEditDetails ? "flex" : "none";
   $("logoEditLabel").style.display = canEditDetails ? "flex" : "none";
@@ -898,7 +936,7 @@ function renderPrivacySummary() {
   const visibility = isCommunityPrivate() ? "Private group" : "Public group";
   const discoverability = isDiscoverable() ? "Appears in public search" : "Hidden from public search";
   const joining = joinPolicy() === "invite_only" ? "Invited people only" : "Anyone can request to join";
-  $("privacySummary").textContent = `${visibility} · ${discoverability} · ${joining}`;
+  $("privacySummary").textContent = `${visibility} · ${discoverability} · ${joining} · ${currentJoinPasscode() ? "Join passcode configured" : "Join passcode not set"}`;
 }
 
 function renderCommunityMenu() {
@@ -1044,9 +1082,29 @@ function renderMemberList(list) {
         <span class="member-details"><strong class="member-name">${esc(m.name)} ${badge}</strong><small>Joined ${esc(joined)}</small></span>
       </button>
       <span class="member-role-tag">${esc(role)}</span>
+      ${canRemoveMembers() && m.userId !== currentUser.uid ? `<button class="member-remove-btn" type="button" title="Remove member" aria-label="Remove ${esc(m.name)}" onclick="removeCommunityMember('${esc(m.id)}','${esc(m.userId)}','${esc(m.name)}')">×</button>` : ""}
     </div>`;
   }).join("");
 }
+window.removeCommunityMember = async function(membershipId, userId, memberName) {
+  if (!canRemoveMembers()) return showToast("You do not have permission to remove members.", true);
+  if (!confirm(`Remove ${memberName || "this member"} from the community?`)) return;
+  const ref = db.collection("memberships").doc(membershipId);
+  const orgRef = db.collection("organisations").doc(currentCommunityId);
+  try {
+    let removed = false;
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      if (!snap.exists || memberStatus(snap.data()) !== "active") return;
+      tx.update(ref, {status:"removed", removedAt:SERVER_TIME(), removedBy:currentUser.uid});
+      tx.update(orgRef, {membersCount:firebase.firestore.FieldValue.increment(-1)});
+      removed = true;
+    });
+    showToast(removed ? `${memberName || "Member"} removed.` : "This membership is no longer active.");
+    await loadMemberships(); await loadCommunityDetails();
+  } catch (err) { console.error(err); showToast("Could not remove this member. Check Firestore rules.", true); }
+};
+
 window.filterMembers = function() {
   const term = $("memberSearch").value.trim().toLowerCase();
   renderMemberList(membersList.filter(m => `${m.name} ${getRoleLabel(m)}`.toLowerCase().includes(term)));
@@ -1064,7 +1122,7 @@ window.openMemberInbox = async function(otherUserId) {
 
 function pendingIsHidden() { return localStorage.getItem(`notify_pending_hidden_${currentCommunityId}_${currentUser.uid}`) === "1"; }
 function visiblePendingRecords() {
-  if (isCommunityPrivate()) return pendingList.filter(m => m.invited === true || m.invitationId || ["email_invite","invite_link","admin_add"].includes(m.inviteSource));
+  if (isCommunityPrivate()) return pendingList.filter(m => m.invited === true || m.invitationId || ["email_invite","invite_link","admin_add","passcode_join"].includes(m.inviteSource));
   return pendingList;
 }
 function renderPendingList() {
@@ -1114,20 +1172,6 @@ window.rejectMember = async function(membershipId) {
   } catch (err) { console.error(err); showToast("Could not decline this request.", true); }
 };
 
-// Add to pending. Existing active members and duplicate requests are not recreated.
-async function createPendingMembership(userRecord, source="admin_add") {
-  const uid = userRecord.id || userRecord.userId;
-  if (!uid || uid === currentUser.uid) throw new Error("Invalid member account.");
-  const already = membershipDocs.find(m => m.userId === uid && ["active","pending"].includes(memberStatus(m)));
-  if (already) throw new Error(memberStatus(already) === "active" ? "This person is already a member." : "This person is already on the pending list.");
-  const id = `${currentCommunityId}_${uid}`;
-  const ref = db.collection("memberships").doc(id);
-  const snap = await ref.get();
-  if (snap.exists && ["active","pending"].includes(memberStatus(snap.data()))) throw new Error("A membership record already exists for this person.");
-  await ref.set({ organisationId:currentCommunityId, userId:uid, role:"member", position:"Member", status:"pending", invited:true, inviteSource:source, invitedBy:currentUser.uid, invitedByName:currentUserProfile.fullName || currentUser.displayName || "Community administrator", invitedByEmail:currentUser.email || "", invitedAt:SERVER_TIME(), requestedAt:SERVER_TIME() }, { merge:true });
-  return id;
-}
-
 function renderInviteTurnstile() {
   if (!window.turnstile || window.__turnstileWidgetRendered) return;
   try { window.__turnstileWidgetRendered = true; window.turnstile.render("#inviteTurnstile", { sitekey:"0x4AAAAAAG2te920lxHl6MRJ", callback:turnstileSuccess, "expired-callback":turnstileExpired, "error-callback":turnstileExpired }); }
@@ -1135,7 +1179,7 @@ function renderInviteTurnstile() {
 }
 window.addEventListener("load", () => { if ($("addMemberModal")?.classList.contains("active")) renderInviteTurnstile(); });
 window.openAddMemberModal = async function() {
-  if (!requirePermission("manage_members", "Only the founder or a leader with Manage Members permission can invite or add members.")) return;
+  if (isCommunityPrivate() && !canAddMembers()) { showToast("Only authorised leaders can add members to a private group.", true); return; }
   $("addMemberModal").classList.add("active");
   $("searchUserInput").value = "";
   $("userSearchResults").innerHTML = `<div class="empty-state">Search NotifyUs accounts by name or email.</div>`;
@@ -1154,8 +1198,8 @@ window.updateEmailInviteAction = function() {
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const btn = $("sendInviteEmailBtn");
   if (!btn) return;
-  if (known) { btn.textContent = "Add registered member"; btn.disabled = !validEmail; }
-  else { btn.textContent = "Send email invitation"; btn.disabled = !validEmail || !turnstileToken; }
+  if (known) { btn.textContent = canAddMembers() ? "Add registered member" : "Request member addition"; btn.disabled = !validEmail || (isCommunityPrivate() && !canAddMembers()); }
+  else { btn.textContent = "Send email invitation"; btn.disabled = !validEmail || !turnstileToken || (isCommunityPrivate() && !canAddMembers()); }
 };
 
 async function fetchCandidateUsers() {
@@ -1223,123 +1267,147 @@ window.searchPlatformUsers = async function() {
     }).join("");
   } catch (err) { console.error(err); container.innerHTML = `<div class="empty-state error-text">Search failed. Try again.</div>`; }
 };
+function canAddMembers() { return hasPermission("manage_members"); }
+function canRemoveMembers() { return hasPermission("remove_members") || hasPermission("manage_members"); }
+function communityPageLink() { return `${location.origin}/community-details.html?id=${encodeURIComponent(currentCommunityId)}`; }
+function currentJoinPasscode() { return String(communityData?.joinPasscode || "").trim(); }
+function randomFourDigitCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+async function createMembership(userRecord, source="member_added") {
+  const uid = userRecord.id || userRecord.userId;
+  if (!uid || (uid === currentUser.uid && source !== "passcode_join")) throw new Error("Invalid member account.");
+  const existing = membershipDocs.find(m => m.userId === uid && ["active","pending"].includes(memberStatus(m)));
+  if (existing) throw new Error(memberStatus(existing) === "active" ? "This person is already a member." : "This person is already awaiting approval.");
+  const direct = canAddMembers();
+  if (isCommunityPrivate() && !direct && source !== "passcode_join") throw new Error("Only authorised leaders can add members to a private group.");
+  const status = direct ? "active" : "pending";
+  const id = `${currentCommunityId}_${uid}`;
+  const ref = db.collection("memberships").doc(id);
+  const snap = await ref.get();
+  if (snap.exists && ["active","pending"].includes(memberStatus(snap.data()))) throw new Error("A membership record already exists for this person.");
+  const record = {
+    organisationId:currentCommunityId, userId:uid, role:"member", position:"Member", status,
+    invited:source !== "self_join", inviteSource:source, addedBy:currentUser.uid,
+    addedByName:currentUserProfile.fullName || currentUser.displayName || "NotifyUs member",
+    addedByEmail:currentUser.email || "", requestedAt:SERVER_TIME(),
+    ...(direct ? { approvedAt:SERVER_TIME(), approvedBy:currentUser.uid, joinedAt:SERVER_TIME() } : {})
+  };
+  await ref.set(record, { merge:true });
+  if (direct) await db.collection("organisations").doc(currentCommunityId).update({membersCount:firebase.firestore.FieldValue.increment(1)});
+  return {id,status};
+}
+
 window.addUserToCommunity = async function(userId, userName) {
-  if (!requirePermission("manage_members")) return;
+  if (isCommunityPrivate() && !canAddMembers()) return showToast("Only authorised leaders can add members to a private group.", true);
   try {
-    await createPendingMembership({ id:userId }, "admin_add");
-    showToast(`${userName} added to the pending approval list.`);
+    const result = await createMembership({ id:userId }, "member_added");
+    showToast(result.status === "active" ? `${userName} added as a member.` : `${userName} added to Pending for approval.`);
     await loadMemberships();
     await searchPlatformUsers();
   } catch (err) { showToast(err.message || "Could not add this person.", true); }
 };
 
-function makeToken() {
-  if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID().replace(/-/g,"");
-  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
-}
-function inviteLink(token) { return `${location.origin}/index.html?communityInvite=${encodeURIComponent(token)}`; }
-function defaultInviteText(link) {
+function defaultInviteText(link, passcode) {
   const inviterName = currentUserProfile.fullName || currentUser.displayName || "A NotifyUs community representative";
   const inviterEmail = currentUser.email || "Email not available";
-  return `Hello,\n\nYou are invited to join ${communityData.name || "our community"} on NotifyUs We Chat.\n\nInvited by: ${inviterName}\nInviter email: ${inviterEmail}\n\nNotifyUs helps this community share official information, communicate and organise activities.\n\nTo respond to this invitation, sign in to NotifyUs using the invited email address and open this invitation link:\n${link}\n\nYour membership will be placed in the community's pending list for approval.\n\nRegards,\nNotifyUs Community Administration`;
-}
-async function createInviteCampaign(emails, inviteType="email") {
-  const token = makeToken();
-  const doc = {
-    organisationId:currentCommunityId, emails:emails.map(e => String(e).trim().toLowerCase()).filter(Boolean),
-    inviteType, createdBy:currentUser.uid, createdByName:currentUserProfile.fullName || currentUser.displayName || "NotifyUs administrator",
-    createdByEmail:currentUser.email || "", status:"created", createdAt:SERVER_TIME(), expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+30*86400000))
-  };
-  await db.collection("communityInvitations").doc(token).set(doc);
-  return { token, link:inviteLink(token) };
+  return `Hello,\n\nYou are invited to join ${communityData.name || "our community"} on NotifyUs We Chat.\n\nInvited by: ${inviterName}\nInviter email: ${inviterEmail}\n\nOpen the community page:\n${link}\n\nCOMMUNITY PASSCODE: ${passcode}\n\nAfter opening the link, sign in or create your NotifyUs account, enter the four-digit passcode and submit your request. A community leader will review the request. Please keep this passcode private and use it only for this invitation.\n\nRegards,\nNotifyUs Community Administration`;
 }
 window.sendInviteEmail = async function() {
-  if (!requirePermission("manage_members")) return;
+  if (isCommunityPrivate() && !canAddMembers()) return showToast("Only authorised leaders can invite people to a private group.", true);
   const email = $("emailInviteInput").value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("Enter a valid email address.", true); return; }
   const btn = $("sendInviteEmailBtn"); btn.disabled = true; btn.textContent = "Processing…";
-  let campaignToken = null;
   try {
     const registeredUser = loadedUsers.find(u => String(u.email || "").toLowerCase() === email);
     if (registeredUser) {
-      await createPendingMembership(registeredUser, "admin_add");
+      const result = await createMembership(registeredUser, "email_invite");
       $("emailInviteInput").value = "";
-      showToast("This email belongs to a NotifyUs account. The person was added to Pending.");
-      await loadMemberships();
-      closeModal("addMemberModal");
-      return;
+      showToast(result.status === "active" ? "Registered member added directly." : "Registered member added to Pending for approval.");
+      await loadMemberships(); closeModal("addMemberModal"); return;
     }
     if (!turnstileToken) throw new Error("Complete the security verification first.");
-    const campaign = await createInviteCampaign([email], "email");
-    campaignToken = campaign.token;
+    const passcode = currentJoinPasscode();
+    if (!/^\d{4}$/.test(passcode)) throw new Error("A four-digit community passcode has not been configured. Ask an authorised leader to set one first.");
     const response = await fetch("/.netlify/functions/resend-emails", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({ to:email, subject:`Invitation to join ${communityData.name || "a NotifyUs community"}`, text:defaultInviteText(campaign.link), turnstileToken })
+      body:JSON.stringify({to:email, subject:`Invitation to join ${communityData.name || "a NotifyUs community"}`, text:defaultInviteText(communityPageLink(), passcode), turnstileToken})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.message || data.error || "Email service did not accept the invitation.");
-    await db.collection("communityInvitations").doc(campaign.token).set({ status:"sent", sentAt:SERVER_TIME() }, {merge:true});
-    showToast("Invitation email sent.");
+    showToast("Invitation email sent with the community page link and four-digit passcode.");
     $("emailInviteInput").value = "";
-  } catch (err) {
-    console.error(err);
-    if (campaignToken) await db.collection("communityInvitations").doc(campaignToken).set({ status:"send_failed", failureMessage:String(err.message || err) }, {merge:true}).catch(()=>{});
-    showToast(err.message || "Could not send the invitation email.", true);
-  }
+  } catch (err) { console.error(err); showToast(err.message || "Could not send the invitation email.", true); }
   finally { turnstileToken = ""; if (window.turnstile && window.__turnstileWidgetRendered) window.turnstile.reset(); updateEmailInviteAction(); }
 };
 window.inviteAllNearby = async function() {
-  if (!requirePermission("manage_members")) return;
-  if (!turnstileToken) { showToast("Complete the security check first.", true); return; }
+  if (isCommunityPrivate() && !canAddMembers()) return showToast("Only authorised leaders can invite people to a private group.", true);
+  if (!turnstileToken) return showToast("Complete the security check first.", true);
   const chosen = [...selectedNearbyIds];
   const users = await fetchCandidateUsers();
   const targets = chosen.map(uid => users.find(u => u.id === uid)).filter(u => u && u.email);
-  if (!targets.length) { showToast("Select at least one nearby person with an email address.", true); return; }
+  if (!targets.length) return showToast("Select at least one nearby person with an email address.", true);
+  if (targets.length > 5) return showToast("The email service allows up to five recipients per request. Select five or fewer.", true);
   const btn = $("inviteAllNearbyBtn"); btn.disabled = true; btn.textContent = "Preparing invitations…";
-  let token = null;
   try {
+    const passcode = currentJoinPasscode();
+    if (!/^\d{4}$/.test(passcode)) throw new Error("A four-digit community passcode has not been configured.");
     const emails = targets.map(u => u.email.toLowerCase());
-    const campaign = await createInviteCampaign(emails, "nearby_batch"); token = campaign.token;
-    // Resend accepts a recipient array. The backend function must pass arrays through to Resend.
     const response = await fetch("/.netlify/functions/resend-emails", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({ to:emails, subject:`Invitation to join ${communityData.name || "a NotifyUs community"}`, text:defaultInviteText(campaign.link), turnstileToken })
+      body:JSON.stringify({to:emails, subject:`Invitation to join ${communityData.name || "a NotifyUs community"}`, text:defaultInviteText(communityPageLink(), passcode), turnstileToken})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.message || data.error || "The email service did not accept the invitations.");
-    await db.collection("communityInvitations").doc(token).set({ status:"sent", sentAt:SERVER_TIME() }, {merge:true});
-    // Register each known NotifyUs account as an invited pending request.
-    const results = await Promise.allSettled(targets.map(u => createPendingMembership(u, "email_invite")));
+    const results = await Promise.allSettled(targets.map(u => createMembership(u, "email_invite")));
     const added = results.filter(r => r.status === "fulfilled").length;
-    showToast(`Invitation email sent to ${targets.length} people. ${added} added to the pending list.`);
-    selectedNearbyIds.clear();
-    document.querySelectorAll(".nearby-check").forEach(el => el.checked = false);
+    showToast(`Invitation email sent to ${targets.length} people. ${added} NotifyUs accounts added to membership or Pending.`);
+    selectedNearbyIds.clear(); document.querySelectorAll(".nearby-check").forEach(el => el.checked = false);
     await loadMemberships();
-  } catch (err) {
-    console.error(err);
-    if (token) await db.collection("communityInvitations").doc(token).set({ status:"send_failed", failureMessage:String(err.message || err) }, {merge:true}).catch(()=>{});
-    showToast(err.message || "Could not invite nearby members.", true);
-  } finally {
-    turnstileToken = ""; btn.textContent = "Invite selected people";
-    if (window.turnstile && window.__turnstileWidgetRendered) window.turnstile.reset();
-    btn.disabled = true;
-  }
+  } catch (err) { console.error(err); showToast(err.message || "Could not invite nearby members.", true); }
+  finally { turnstileToken = ""; btn.textContent = "Invite selected people"; if (window.turnstile && window.__turnstileWidgetRendered) window.turnstile.reset(); btn.disabled = true; }
 };
-window.createInvitationLink = async function() {
+
+window.openJoinCodeManager = function() {
+  if (!requirePermission("manage_members", "Only the founder or a leader with Manage Members permission can change the join passcode.")) return;
+  $("joinCodeAdminInput").value = currentJoinPasscode();
+  $("joinCodeLinkPreview").textContent = `Community page: ${communityPageLink()}`;
+  $("joinCodeModal").classList.add("active");
+};
+window.generateJoinPasscode = function() { $("joinCodeAdminInput").value = randomFourDigitCode(); };
+window.saveJoinPasscode = async function() {
   if (!requirePermission("manage_members")) return;
+  const code = String($("joinCodeAdminInput").value || "").trim();
+  if (!/^\d{4}$/.test(code)) return showToast("Passcode must contain exactly four digits.", true);
+  const btn = $("saveJoinCodeBtn"); btn.disabled = true; btn.textContent = "Saving…";
   try {
-    const campaign = await createInviteCampaign([], "invite_link");
-    await db.collection("communityInvitations").doc(campaign.token).set({ status:"active" }, {merge:true});
-    const link = campaign.link;
-    $("invitationLinkOutput").value = link;
-    $("invitationLinkPanel").style.display = "block";
-    showToast("Invitation link created. Anyone with this link will enter the pending list after signing in.");
-  } catch (err) { console.error(err); showToast("Could not create an invitation link.", true); }
+    await db.collection("organisations").doc(currentCommunityId).update({joinPasscode:code, joinPasscodeUpdatedAt:SERVER_TIME(), joinPasscodeUpdatedBy:currentUser.uid});
+    communityData.joinPasscode = code;
+    showToast("Community passcode updated.");
+  } catch (err) { console.error(err); showToast("Could not save passcode. Check Firestore rules.", true); }
+  finally { btn.disabled = false; btn.textContent = "Save passcode"; }
 };
-window.copyInvitationLink = async function() {
-  const value = $("invitationLinkOutput").value;
-  try { await navigator.clipboard.writeText(value); showToast("Invitation link copied."); }
-  catch { $("invitationLinkOutput").select(); document.execCommand("copy"); showToast("Invitation link copied."); }
+window.copyJoinDetails = async function() {
+  const text = `Join ${communityData.name || "this community"} on NotifyUs: ${communityPageLink()}\nPasscode: ${currentJoinPasscode()}`;
+  try { await navigator.clipboard.writeText(text); showToast("Community link and passcode copied."); }
+  catch { showToast(text); }
+};
+window.joinCommunityByCode = async function() {
+  const code = String($("joinPasscodeInput").value || "").trim();
+  if (!/^\d{4}$/.test(code)) return showToast("Enter a valid four-digit passcode.", true);
+  if (code !== currentJoinPasscode()) { $("joinCodeResult").textContent = "That passcode is not correct. Check with the person who invited you."; return; }
+  const btn = $("joinByCodeBtn"); btn.disabled = true; btn.textContent = "Submitting…";
+  try {
+    const result = await createMembership({id:currentUser.uid}, "passcode_join");
+    if (result.status === "active") {
+      $("joinCodeResult").textContent = "You are now a member of this community.";
+    } else {
+      $("joinCodeResult").textContent = "Your request has been submitted. A community leader must approve it before you become a member.";
+    }
+    await loadMemberships();
+    if (result.status === "active") { $("joinCommunityPanel").style.display = "none"; $("communityNav").style.display = ""; }
+    else { $("joinByCodeBtn").disabled = true; $("joinPasscodeInput").disabled = true; }
+  } catch (err) { $("joinCodeResult").textContent = err.message || "Could not submit your request."; }
+  finally { btn.disabled = false; btn.textContent = "Join"; }
 };
 
 window.openCommunitySettings = function() {
