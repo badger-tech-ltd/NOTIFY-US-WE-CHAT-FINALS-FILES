@@ -63,6 +63,15 @@
             display: flex; align-items: center; cursor: pointer;
         }
         .header-title { font-size: 16px; font-weight: 800; }
+        .guide-link { display:flex; align-items:center; gap:6px; padding:9px 11px; border:1px solid var(--light-gray); border-radius:10px; color:var(--black); text-decoration:none; font-size:11px; font-weight:700; white-space:nowrap; }
+        .guidance-card { padding:12px; margin:0 0 16px; border:1px solid #dbeafe; background:#f5f9ff; border-radius:12px; color:#1e3a5f; font-size:12px; line-height:1.5; }
+        .guidance-card strong { display:flex; align-items:center; gap:7px; margin-bottom:5px; font-size:12px; }
+        .guidance-card p { color:#42566f; }
+        .field-help { display:block; margin-top:5px; color:var(--gray); font-size:10px; line-height:1.4; }
+        .level-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin-top:7px; }
+        .level-action { border:1px solid var(--light-gray); background:#fff; color:var(--dark-gray); border-radius:7px; padding:5px 7px; font:600 10px Inter,sans-serif; cursor:pointer; }
+        .level-action:hover { border-color:var(--primary-blue); color:var(--primary-blue); }
+        @media(max-width:480px) { .guide-link span { display:none; } .guide-link { padding:9px; } }
 
         /* Top Mode/Navigation Buttons */
         .top-nav {
@@ -376,6 +385,7 @@
         <a href="community-details.html" class="back-btn" id="backLink"><i class="ph ph-arrow-left"></i></a>
         <div class="header-title" id="headerTitle">Community Leadership</div>
     </div>
+    <a class="guide-link" href="leadership-structure-guide.html"><i class="ph ph-book-open-text"></i><span>Structure guide</span></a>
 </header>
 
 <!-- Top Navigation Modes -->
@@ -397,6 +407,25 @@
             <div id="formSection">
                 <div class="panel-heading" id="formHeading">
                     <i class="ph ph-plus-circle"></i> <span>Construct New Office</span>
+                </div>
+
+                <div class="guidance-card">
+                    <strong><i class="ph ph-lightbulb"></i> Build the structure in the right order</strong>
+                    <p>Each level represents an authority rank. Offices on the same level have equal authority. Add a missing level above or between existing levels, or add another office to an existing level. The level numbers below will update automatically.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Where should this office be placed?</label>
+                    <select id="placementMode" onchange="updatePlacementControls()">
+                        <option value="bottom">Level 1 (first leadership level)</option>
+                        <option value="same">Add to an existing level (same authority)</option>
+                        <option value="before">Insert a new level before an existing level</option>
+                    </select>
+                </div>
+                <div class="form-group" id="placementTargetGroup" style="display:none;">
+                    <label id="placementTargetLabel">Choose the target level</label>
+                    <select id="placementTarget"></select>
+                    <small class="field-help" id="placementHelp">Choose the level that determines where this office belongs.</small>
                 </div>
 
                 <div class="form-group">
@@ -430,13 +459,7 @@
                     <div class="permissions-grid" id="permissionsGrid"></div>
                 </div>
 
-                <!-- Edit Mode Extra Controls -->
-                <div class="edit-structure-controls" id="editControls" style="display: none;">
-                    <button class="btn-small" onclick="pushUp()"><i class="ph ph-arrow-up"></i> Push Up (Space above)</button>
-                    <button class="btn-small" onclick="pushDown()"><i class="ph ph-arrow-down"></i> Push Down (Space below)</button>
-                </div>
-
-                <!-- Action Buttons -->
+<!-- Action Buttons -->
                 <div class="form-actions" id="formActions">
                     <button class="btn btn-primary" id="btnNext" onclick="handleNextStep()">
                         <span>Next</span> <i class="ph ph-arrow-right"></i>
@@ -468,40 +491,6 @@
 </div>
 
 <!-- ================= MODALS ================= -->
-
-<!-- Next Step / Hierarchy Question Modal -->
-<div class="modal-overlay" id="nextStepModal">
-    <div class="modal-content">
-        <div class="modal-title" id="modalQuestionTitle">Next Step</div>
-        <div class="modal-desc" id="modalQuestionDesc">Is there any other office with the same authority and roles as this office?</div>
-        
-        <div class="modal-options">
-            <button class="modal-opt-btn" onclick="handleHierarchyChoice('horizontal')">
-                <i class="ph ph-arrows-out-line-horizontal" style="font-size: 18px;"></i>
-                <div>
-                    <strong>Yes, others are below / alongside</strong>
-                    <span>Construct horizontally at this same level</span>
-                </div>
-            </button>
-            
-            <button class="modal-opt-btn" onclick="handleHierarchyChoice('vertical')">
-                <i class="ph ph-arrow-down" style="font-size: 18px;"></i>
-                <div>
-                    <strong>No others are below</strong>
-                    <span>Go down vertically to the next office level</span>
-                </div>
-            </button>
-            
-            <button class="modal-opt-btn" onclick="handleHierarchyChoice('complete')">
-                <i class="ph ph-check-circle" style="font-size: 18px;"></i>
-                <div>
-                    <strong>No more offices</strong>
-                    <span>We have completed the leadership structure</span>
-                </div>
-            </button>
-        </div>
-    </div>
-</div>
 
 <!-- Confirm Remove Modal -->
 <div class="modal-overlay" id="removeModal">
@@ -704,6 +693,7 @@ auth.onAuthStateChanged(async user => {
         renderPermissionsGrid();
         renderStructure();
         updatePermissionUI();
+        updatePlacementControls();
 
         // Set starting level to next available level
         currentLevelIndex = leadershipStructure.length;
@@ -923,16 +913,15 @@ function switchMode(mode) {
 
     if (mode === 'structure') {
         resetForm();
-        $("editControls").style.display = 'none';
         $("btnNext").style.display = 'flex';
         $("btnSaveEdit").style.display = 'none';
         $("btnRemoveOffice").style.display = 'none';
         $("formHeading").innerHTML = `<i class="ph ph-plus-circle"></i> <span>Construct New Office</span>`;
         editingOfficeRef = null;
         currentLevelIndex = leadershipStructure.length;
+        updatePlacementControls();
         renderStructure();
     } else {
-        $("editControls").style.display = 'flex';
         $("btnNext").style.display = 'none';
         $("btnSaveEdit").style.display = 'flex';
         $("formHeading").innerHTML = `<i class="ph ph-pencil-simple"></i> <span>Edit Selected Office</span>`;
@@ -957,6 +946,33 @@ function validateForm() {
     return true;
 }
 
+function updatePlacementControls() {
+    const select = $("placementMode");
+    const mode = select?.value || "bottom";
+    const group = $("placementTargetGroup");
+    const target = $("placementTarget");
+    if (!group || !target || !select) return;
+
+    const levels = leadershipStructure.map((level, index) => ({ number: level.level || index + 1, index }));
+    const firstLevel = levels.length === 0;
+
+    // On the first construction, make the initial destination explicit: Level 1.
+    select.options[0].textContent = firstLevel ? "Level 1 (first leadership level)" : "Add a new level at the bottom";
+    target.innerHTML = levels.map(item => `<option value="${item.index}">Level ${item.number}</option>`).join("");
+    group.style.display = !firstLevel && mode !== "bottom" ? "block" : "none";
+
+    $("placementTargetLabel").textContent = mode === "same"
+        ? "Add this office to which existing level?"
+        : "Insert the new level before which level?";
+    $("placementHelp").textContent = mode === "same"
+        ? "This office will share the same authority level as the offices already there."
+        : "A new level will be inserted above the selected level. Existing levels below it will move down automatically.";
+}
+
+function renumberLeadershipLevels() {
+    leadershipStructure.forEach((level, index) => { level.level = index + 1; });
+}
+
 async function handleNextStep() {
     if (!validateForm()) return;
 
@@ -978,12 +994,23 @@ async function handleNextStep() {
         }
     }
 
-    if (!leadershipStructure[currentLevelIndex]) {
-        leadershipStructure[currentLevelIndex] = { level: currentLevelIndex + 1, offices: [] };
+    const placementMode = $("placementMode")?.value || "bottom";
+    let destinationIndex;
+
+    if (placementMode === "same" && leadershipStructure.length) {
+        destinationIndex = Math.max(0, Math.min(Number($("placementTarget").value) || 0, leadershipStructure.length - 1));
+    } else if (placementMode === "before" && leadershipStructure.length) {
+        destinationIndex = Math.max(0, Math.min(Number($("placementTarget").value) || 0, leadershipStructure.length));
+        leadershipStructure.splice(destinationIndex, 0, { level: destinationIndex + 1, offices: [] });
+    } else {
+        destinationIndex = leadershipStructure.length;
+        leadershipStructure.push({ level: destinationIndex + 1, offices: [] });
     }
-    leadershipStructure[currentLevelIndex].offices.push({
-        title, 
-        occupantName: name, 
+
+    renumberLeadershipLevels();
+    leadershipStructure[destinationIndex].offices.push({
+        title,
+        occupantName: name,
         occupantEmail: email,
         occupantUid,
         photoUrl,
@@ -991,34 +1018,20 @@ async function handleNextStep() {
         termEnd,
         permissions
     });
+    currentLevelIndex = destinationIndex;
+    $("placementMode").value = "bottom";
+    updatePlacementControls();
 
     renderStructure();
     resetForm();
 
-    $("modalQuestionTitle").textContent = `"${title}" Added`;
-    $("modalQuestionDesc").textContent = `Is there any other office with the same authority and roles as "${title}"?`;
-    $("nextStepModal").classList.add("active");
-
-    // Auto-scroll form to top to prepare for next office
-    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function handleHierarchyChoice(choice) {
-    $("nextStepModal").classList.remove("active");
-
-    if (choice === 'horizontal') {
-        showToast("You can now add another office at this same level.");
-        $("officeTitle").focus();
-    } else if (choice === 'vertical') {
-        currentLevelIndex++;
-        if (!leadershipStructure[currentLevelIndex]) {
-            leadershipStructure[currentLevelIndex] = { level: currentLevelIndex + 1, offices: [] };
-        }
-        showToast("Moving down to Level " + (currentLevelIndex + 1) + ". Add the next office below.");
-        $("officeTitle").focus();
-    } else if (choice === 'complete') {
-        saveStructureToFirestore();
+    // Save each addition immediately. Placement is controlled only by the form field.
+    const saved = await saveStructureToFirestore();
+    if (saved) {
+        showToast(`"${title}" added to Level ${destinationIndex + 1}. You can choose the next placement in the form.`);
     }
+
+    $("topPanel").scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function saveStructureToFirestore() {
@@ -1057,7 +1070,7 @@ function resetForm() {
 }
 
 /* =====================================================
-   11. EDITING & PUSH UP / PUSH DOWN
+   11. EDITING
 ===================================================== */
 function selectOfficeForEdit(levelIndex, officeIndex) {
     if (currentMode !== 'edit') return;
@@ -1122,9 +1135,14 @@ async function saveEditedOffice() {
         permissions: [...selectedPermissions]
     };
 
-    // Any replacement of the person holding an office archives the outgoing person.
+    // Ask before archiving: a changed name/email may be a correction, not a real replacement.
     if (!sameOfficeHolder(oldOffice, updatedOffice)) {
-        archivePreviousHolder(oldOffice, "Replaced in office");
+        const addToHistory = window.confirm(
+            `The person assigned to "${updatedOffice.title}" has changed.\\n\\n` +
+            `Should ${oldOffice.occupantName || "the previous office holder"} be added to Previous Leaders?\\n\\n` +
+            `Choose OK to add them to Previous Leaders. Choose Cancel if this is only a correction of a minor error.`
+        );
+        if (addToHistory) archivePreviousHolder(oldOffice, "Replaced in office");
     }
 
     leadershipStructure[levelIndex].offices[officeIndex] = updatedOffice;
@@ -1157,8 +1175,12 @@ async function confirmRemoveOffice() {
     const removed = leadershipStructure[levelIndex].offices[officeIndex];
     leadershipStructure[levelIndex].offices.splice(officeIndex, 1);
     
-    // Preserve the outgoing office holder in the historical directory.
-    archivePreviousHolder(removed, "Office removed from leadership structure");
+    // Ask whether removal is a genuine departure or only a structural correction.
+    const addRemovedToHistory = window.confirm(
+        `Should ${removed.occupantName || "this office holder"} be added to Previous Leaders?\\n\\n` +
+        `Choose OK to preserve this person in Previous Leaders. Choose Cancel if this is only a structural correction.`
+    );
+    if (addRemovedToHistory) archivePreviousHolder(removed, "Office removed from leadership structure");
 
     if (leadershipStructure[levelIndex].offices.length === 0) {
         leadershipStructure.splice(levelIndex, 1);

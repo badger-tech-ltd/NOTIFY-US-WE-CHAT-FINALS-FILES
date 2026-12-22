@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a73e8">
+<title>Leadership Structure Guide | NotifyUs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+<style>
+:root{--blue:#1a73e8;--ink:#172033;--muted:#64748b;--line:#e5eaf1;--paper:#f6f8fb;--white:#fff;--pale:#eef5ff;--green:#16834a;--amber:#a15c00;--shadow:0 8px 28px rgba(20,40,80,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65}
+a{color:inherit}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1120px)/2));position:sticky;top:0;z-index:10}.brand{display:flex;align-items:center;gap:12px;font-weight:800}.back{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;display:grid;place-items:center;text-decoration:none;font-size:20px}.top-actions{display:flex;gap:9px}.top-actions a,.top-actions button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;text-decoration:none;font:700 12px Inter;cursor:pointer}.top-actions .primary{background:var(--ink);color:#fff;border-color:var(--ink)}.wrap{max-width:1120px;margin:auto;padding:34px 22px 70px}.hero{background:linear-gradient(120deg,#102b52,#1a73e8);color:#fff;border-radius:22px;padding:34px;position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:'♧';position:absolute;right:35px;top:-45px;font-size:230px;line-height:1;color:#ffffff12}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c9ddff}.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.15;margin:9px 0 12px;max-width:700px}.hero p{max-width:700px;color:#e3edff;margin:0}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.hero-actions a{padding:10px 15px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800;background:#fff;color:#12315c}.hero-actions a.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff55}.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:25px;margin-top:25px;align-items:start}.toc{position:sticky;top:88px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.toc strong{display:block;font-size:12px;margin:0 0 9px}.toc a{display:block;padding:7px 9px;margin:2px 0;border-radius:8px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600}.toc a:hover{background:var(--pale);color:var(--blue)}.content{min-width:0}.section{background:#fff;border:1px solid var(--line);border-radius:17px;padding:25px;margin-bottom:17px;box-shadow:var(--shadow);scroll-margin-top:85px}.section h2{font-size:20px;line-height:1.3;margin:0 0 10px}.section h3{font-size:14px;margin:20px 0 7px}.section p{font-size:13px;color:#536176;margin:8px 0}.section ul,.section ol{padding-left:21px;color:#536176;font-size:13px}.section li{padding:3px 0}.kicker{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}.note{border-radius:12px;padding:13px 15px;margin:14px 0;font-size:12px;display:flex;gap:10px;align-items:flex-start}.note i{font-size:19px;flex-shrink:0}.info{background:#eff6ff;color:#244a78}.success{background:#effaf3;color:#17643b}.warning{background:#fff7e9;color:#855000}.level-demo{display:flex;flex-direction:column;gap:8px;margin:16px 0}.level{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.number{width:28px;height:28px;display:grid;place-items:center;background:#eaf2ff;color:var(--blue);border-radius:8px;font-weight:800;font-size:12px;flex-shrink:0}.level b{font-size:12px}.level small{display:block;color:var(--muted);font-size:10px}.level .people{margin-left:auto;font-size:10px;color:var(--muted);text-align:right}.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.choice{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfdff}.choice i{font-size:21px;color:var(--blue)}.choice b{display:block;font-size:12px;margin:5px 0}.choice p{font-size:11px;margin:0}.steps{counter-reset:step;display:grid;gap:10px;margin-top:15px}.step{display:grid;grid-template-columns:30px 1fr;gap:11px;align-items:start}.step:before{counter-increment:step;content:counter(step);width:28px;height:28px;border-radius:9px;background:var(--pale);color:var(--blue);font-size:12px;font-weight:800;display:grid;place-items:center}.step b{font-size:12px}.step p{margin:2px 0;font-size:11px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.compare>div{border:1px solid var(--line);border-radius:12px;padding:14px}.compare b{font-size:12px}.compare p{font-size:11px;margin:5px 0}.faq details{border-top:1px solid var(--line);padding:12px 0}.faq summary{font-weight:700;font-size:12px;cursor:pointer}.faq details p{font-size:11px}.footer{color:var(--muted);text-align:center;font-size:10px;padding:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.toc{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.toc strong{grid-column:1/-1}.choice-grid{grid-template-columns:1fr}.hero{padding:26px}.section{padding:20px}}
+@media(max-width:480px){.topbar{padding:0 13px}.brand{font-size:12px}.top-actions a{padding:8px 10px}.wrap{padding:20px 13px 50px}.hero h1{font-size:28px}.toc{grid-template-columns:1fr 1fr}.section h2{font-size:18px}.compare{grid-template-columns:1fr}}
+@media print{body{background:#fff}.topbar,.toc,.hero-actions{display:none}.wrap{padding:0;max-width:none}.hero,.section{box-shadow:none;break-inside:avoid}.layout{display:block}.section{border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><a class="back" href="community-leadership.html" aria-label="Back to community leadership"><i class="ph ph-arrow-left"></i></a><span>Notify Us We Chat <span style="color:#94a3b8;font-weight:500">/ Leadership guide</span></span></div>
+ <div class="top-actions"><a href="community-leadership.html"><i class="ph ph-tree-structure"></i> Leadership</a><button class="primary" onclick="window.print()"><i class="ph ph-printer"></i> Print guide</button></div>
+</header>
+<main class="wrap">
+ <section class="hero">
+  <div class="eyebrow">Community administration · Help centre</div>
+  <h1>Understanding and managing your leadership structure</h1>
+  <p>This guide explains how leadership levels work, how to add or edit offices, how to place people at the same level, and how to keep a correct record of former leaders.</p>
+  <div class="hero-actions"><a href="community-leadership.html"><i class="ph ph-pencil-simple"></i> Open leadership structure</a><a class="secondary" href="#adding">Learn how to add a level</a></div>
+ </section>
+ <div class="layout">
+  <nav class="toc" aria-label="Guide contents"><strong>IN THIS GUIDE</strong>
+   <a href="#basics">1. How levels work</a><a href="#adding">2. Add a level or office</a><a href="#placement">3. Choose placement</a><a href="#editing">4. Edit an office</a><a href="#multiple">5. Multiple office holders</a><a href="#history">6. Previous leaders</a><a href="#saving">7. Save and review</a><a href="#faq">Frequently asked questions</a>
+  </nav>
+  <div class="content">
+   <section class="section" id="basics">
+    <div class="kicker">01 · The foundation</div><h2>How leadership levels work</h2>
+    <p>A <b>level</b> represents a position in the community's leadership hierarchy. Level 1 is the highest level in the structure. Level 2 comes below it, followed by Level 3, and so on.</p>
+    <div class="level-demo">
+     <div class="level"><span class="number">1</span><div><b>Level 1</b><small>Highest leadership level</small></div><span class="people">Office holder(s)</span></div>
+     <div class="level"><span class="number">2</span><div><b>Level 2</b><small>Next level of leadership</small></div><span class="people">Office holder(s)</span></div>
+     <div class="level"><span class="number">3</span><div><b>Level 3</b><small>Next level below Level 2</small></div><span class="people">Office holder(s)</span></div>
+     <div class="level"><span class="number">4</span><div><b>Level 4</b><small>Further leadership level</small></div><span class="people">Office holder(s)</span></div>
+    </div>
+    <div class="note info"><i class="ph ph-info"></i><div><b>Important distinction</b><br>A level is not necessarily one person or one office. Several offices may belong to the same level when they have equal authority in the hierarchy.</div></div>
+   </section>
+   <section class="section" id="adding">
+    <div class="kicker">02 · Building the hierarchy</div><h2>How to add a level or office</h2>
+    <p>Open <b>Community Leadership</b> and use the structure creation controls. When adding an office, first decide whether it belongs to an existing level or needs a new level of its own.</p>
+    <div class="steps">
+     <div class="step"><div><b>Open the leadership page</b><p>Go to the community's leadership structure page.</p></div></div>
+     <div class="step"><div><b>Start adding an office</b><p>Enter the office title and the required office-holder details in the form.</p></div></div>
+     <div class="step"><div><b>Choose where it belongs</b><p>Select whether to add it at the bottom, add it to an existing level, or insert a new level before another level.</p></div></div>
+     <div class="step"><div><b>Complete the office details</b><p>Follow the on-screen prompts. If you are adding more offices, continue until the structure is complete.</p></div></div>
+     <div class="step"><div><b>Finish and save</b><p>Complete the structure workflow and confirm that the new hierarchy appears correctly.</p></div></div>
+    </div>
+   </section>
+   <section class="section" id="placement">
+    <div class="kicker">03 · Placement options</div><h2>Choose the correct placement</h2>
+    <p>The placement option determines whether you are creating a new rank in the hierarchy or adding another office to a rank that already exists.</p>
+    <div class="choice-grid">
+     <div class="choice"><i class="ph ph-arrow-down"></i><b>Add a new level at the bottom</b><p>Use this when the new office belongs below all currently existing levels. It becomes the next numbered level.</p></div>
+     <div class="choice"><i class="ph ph-users-three"></i><b>Add to an existing level</b><p>Use this when the new office has the same authority as offices already grouped at that level. The level number does not change.</p></div>
+     <div class="choice"><i class="ph ph-arrows-in-line-vertical"></i><b>Insert a new level before another</b><p>Use this when the new office needs its own level above a selected level. The selected level and every level below it move down by one number.</p></div>
+    </div>
+    <h3>Example: inserting a new Level 2</h3>
+    <div class="compare">
+     <div><b>Before insertion</b><p>Level 1 — Existing senior office</p><p>Level 2 — Existing office</p><p>Level 3 — Existing office</p></div>
+     <div><b>After inserting before Level 2</b><p>Level 1 — Existing senior office</p><p><b style="color:var(--blue)">Level 2 — Newly added office</b></p><p>Level 3 — Former Level 2 office</p><p>Level 4 — Former Level 3 office</p></div>
+    </div>
+    <div class="note success"><i class="ph ph-check-circle"></i><div><b>Automatic renumbering</b><br>When a level is inserted, the existing levels below it shift down. You do not need to manually rename each affected level.</div></div>
+   </section>
+   <section class="section" id="editing">
+    <div class="kicker">04 · Updating information</div><h2>Edit a particular office</h2>
+    <ol><li>Switch to <b>Edit Current Leaders</b>.</li><li>Locate and select the specific office you want to change.</li><li>Update the office title or the relevant office-holder information.</li><li>Review the details before saving.</li></ol>
+    <div class="note info"><i class="ph ph-pencil-line"></i><div><b>Edit only what needs changing.</b><br>Choose the exact office card first. This helps avoid accidentally changing another office at the same level.</div></div>
+   </section>
+   <section class="section" id="multiple">
+    <div class="kicker">05 · Equal authority</div><h2>Add more than one office to the same level</h2>
+    <p>Some communities have offices that operate at the same authority level. These offices should be grouped under the same level rather than creating unnecessary extra levels.</p>
+    <p><b>Example:</b> If two offices are peers in the community's approved structure, add the second office to the existing level. Both offices remain at that level.</p>
+    <div class="note warning"><i class="ph ph-warning-circle"></i><div><b>Do not use a new level just because there is another person.</b><br>Create a new level only when the office represents a different position in the hierarchy. Use “add to an existing level” for offices with equal authority.</div></div>
+   </section>
+   <section class="section" id="history">
+    <div class="kicker">06 · Leadership history</div><h2>Replacing a leader versus correcting an error</h2>
+    <p>When you change or remove an office holder, the system asks whether the previous person should be moved to <b>Previous Leaders</b>. Choose carefully so that the history remains accurate.</p>
+    <div class="compare">
+     <div><b><i class="ph ph-user-switch" style="color:var(--green)"></i> Genuine replacement</b><p>The former office holder actually left or was replaced by another person. Confirm the archive action so the former holder is recorded under Previous Leaders.</p></div>
+     <div><b><i class="ph ph-spell-check" style="color:var(--blue)"></i> Minor correction</b><p>The same person is still the office holder, but a name, spelling, or other detail was entered incorrectly. Choose the correction option and do not create a former-leader record.</p></div>
+    </div>
+    <div class="note warning"><i class="ph ph-shield-warning"></i><div><b>Keep the history truthful.</b><br>Do not archive someone as a former leader merely to correct a typing mistake. Archive only when a real change of office holder has occurred.</div></div>
+   </section>
+   <section class="section" id="saving">
+    <div class="kicker">07 · Final checks</div><h2>Save and review the structure</h2>
+    <p>Before leaving the leadership editor, review the complete structure and confirm the following:</p>
+    <ul><li>Level 1 is the highest level.</li><li>Levels are in the intended order and numbering is correct.</li><li>Offices with equal authority are grouped at the same level.</li><li>Each office has the correct title and office holder(s).</li><li>Former leaders are recorded only when a genuine replacement or departure occurred.</li><li>The saved structure is visible in the current leadership view.</li></ul>
+    <div class="note success"><i class="ph ph-check-circle"></i><div><b>Good practice</b><br>Use the community's constitution, approved organogram, or other official governance document as the reference when deciding which offices belong at each level.</div></div>
+   </section>
+   <section class="section faq" id="faq">
+    <div class="kicker">Need clarification?</div><h2>Frequently asked questions</h2>
+    <details><summary>Does Level 1 mean one person only?</summary><p>No. A level can contain more than one office if those offices share the same authority in the hierarchy.</p></details>
+    <details><summary>What happens when I insert a level in the middle?</summary><p>The new level takes the selected position. Existing levels at that position and below shift down by one number.</p></details>
+    <details><summary>Should I create a new level for every new office?</summary><p>No. If the office has equal authority to an existing office, add it to that existing level.</p></details>
+    <details><summary>What if I only misspelled a leader's name?</summary><p>Edit the relevant office and treat the change as a correction. Do not archive the same person as a former leader.</p></details>
+    <details><summary>When should I use Previous Leaders?</summary><p>Use it when a person genuinely stops holding the office because another person replaces them or they otherwise leave the position.</p></details>
+    <details><summary>Can I change one office without changing other offices at that level?</summary><p>Yes. Select the specific office in Edit Current Leaders and update that office's details.</p></details>
+   </section>
+  </div>
+ </div>
+ <div class="footer">Notify Us We Chat · Community Leadership Guide</div>
+</main>
+</body>
+</html>
