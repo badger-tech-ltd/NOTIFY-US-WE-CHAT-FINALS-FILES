@@ -465,7 +465,28 @@
         @media(max-width:420px){.hero-card{padding:18px}.admin-actions{gap:6px}.btn-small{font-size:11px;padding:8px 9px}.member-card{padding:10px}.member-role-tag{font-size:10px;padding:4px 7px}.pending-actions{flex-direction:column}}
 
         @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+    
+
+/* Expanded, readable member discovery */
+#addMemberModal .modal-content.wide-modal{max-height:94vh;overflow-y:auto;padding-bottom:24px}
+#addMemberModal .nearby-users,#addMemberModal .recommended-sections{max-height:none;overflow:visible}
+.recommendation-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.recommendation-note{font-size:11px;color:#777;line-height:1.5;margin:2px 0 10px}
+.recommendation-group{margin:15px 0 20px}
+.recommendation-group-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;margin-bottom:5px}
+.recommendation-group-reason{font-size:11px;color:#777;line-height:1.45;margin-bottom:9px}
+.recommendation-list{display:flex;flex-direction:column;gap:7px;max-height:440px;overflow:auto;padding:2px 2px 8px}
+.recommendation-person{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e8e8e8;border-radius:12px;background:#fff;min-width:0}
+.recommendation-person input{width:18px;height:18px;flex-shrink:0;accent-color:#111}
+.recommendation-person .nearby-avatar{width:43px;height:43px}
+.recommendation-person-info{flex:1;min-width:0}
+.recommendation-person-info strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recommendation-person-info small{display:block;font-size:11px;color:#777;margin-top:3px;line-height:1.4;white-space:normal}
+.recommendation-reason{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:20px;background:#f1f5f9;color:#475569;font-size:10px;font-weight:700}
+.recommendation-person .btn-add-user{flex-shrink:0}
+.recommendation-count{font-size:10px;color:#777;font-weight:600}
+@media(min-width:700px){#addMemberModal .modal-content.wide-modal{width:min(760px,96vw)}}
+</style>
 </head>
 <body>
 
@@ -587,36 +608,29 @@
                 <h2>Add or invite people</h2>
                 <button class="close-btn" onclick="closeModal('addMemberModal')"><i class="ph ph-x"></i></button>
             </div>
-            <p class="modal-intro">Public groups allow members to suggest other NotifyUs users; those additions wait for approval unless the person adding them has permission. In private groups, only authorised leaders can add members. Email invitations include the community page link and its four-digit passcode.</p>
-            <div class="modal-subtitle">People near this community</div>
-            <div class="modal-actions-row">
-                <button class="btn-small" onclick="selectAllNearby(true)">Select all</button>
-                <button class="btn-small" onclick="selectAllNearby(false)">Clear selection</button>
-                <button class="btn-small btn-primary-dark" id="inviteAllNearbyBtn" onclick="inviteAllNearby()" disabled>Invite selected people</button>
-            </div>
-            <div class="nearby-users" id="nearbyUsersList"><div class="empty-state">Finding nearby NotifyUs users…</div></div>
-            <div class="modal-subtitle">Search NotifyUs members</div>
-            <input type="text" id="searchUserInput" class="search-bar" placeholder="Search by name or email…" oninput="searchPlatformUsers()">
-            <div class="user-search-results" id="userSearchResults"><div class="empty-state">Type at least two characters.</div></div>
-            <div class="modal-subtitle">Invite someone who is not on NotifyUs</div>
-            <input type="email" id="emailInviteInput" class="modal-field" placeholder="Enter their email address" oninput="updateEmailInviteAction()">
-            <div class="turnstile-wrap"><div id="inviteTurnstile"></div></div>
-            <button class="btn-small btn-primary-dark" id="sendInviteEmailBtn" onclick="sendInviteEmail()" disabled style="width:100%;justify-content:center;padding:12px;">Send email invitation</button></div>
-    </div>
+            <p class="modal-intro">Invite by email, search NotifyUs, or explore recommended people. Each suggestion explains why it appears. Only people not already active or pending in this community are shown.</p>
 
-    <!-- Join passcode management -->
-    <div class="modal-overlay" id="joinCodeModal">
-        <div class="modal-content wide-modal">
-            <div class="modal-header"><h2>Community join passcode</h2><button class="close-btn" onclick="closeModal('joinCodeModal')"><i class="ph ph-x"></i></button></div>
-            <p class="modal-intro">Share this four-digit code only with people you want to invite. Anyone with the code can submit a join request; a leader with Manage Members permission must approve it. Members added directly by an authorised leader do not wait for approval.</p>
-            <label class="modal-subtitle" for="joinCodeAdminInput">Four-digit passcode</label>
-            <input id="joinCodeAdminInput" class="modal-field" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 4821">
-            <div style="display:flex;gap:8px;margin-top:10px;">
-                <button class="btn-small" onclick="generateJoinPasscode()">Generate code</button>
-                <button class="btn-small btn-primary-dark" id="saveJoinCodeBtn" onclick="saveJoinPasscode()">Save passcode</button>
-                <button class="btn-small" onclick="copyJoinDetails()">Copy link + code</button>
+            <div class="modal-subtitle">1. Invite by email</div>
+            <input type="email" id="emailInviteInput" class="modal-field" placeholder="Enter an email address" oninput="updateEmailInviteAction()">
+            <div class="turnstile-wrap"><div id="inviteTurnstile"></div></div>
+            <button class="btn-small btn-primary-dark" id="sendInviteEmailBtn" onclick="sendInviteEmail()" disabled style="width:100%;justify-content:center;padding:12px;">Send email invitation</button>
+
+            <div class="modal-subtitle">2. Search NotifyUs members</div>
+            <input type="text" id="searchUserInput" class="search-bar" placeholder="Search by name, email, institution or location…" oninput="searchPlatformUsers()">
+            <div class="user-search-results" id="userSearchResults"><div class="empty-state">Type at least two characters to search.</div></div>
+
+            <div class="recommendation-heading">
+                <div><div class="modal-subtitle">3. People you may know</div><p class="recommendation-note">Recommendations use profile details and connection information available on NotifyUs. Location is approximate and is never used to reveal someone's exact address.</p></div>
+                <button class="btn-small" onclick="refreshMemberSuggestions()">Refresh</button>
             </div>
-            <div class="settings-summary" id="joinCodeLinkPreview"></div>
+            <div class="modal-actions-row">
+                <button class="btn-small" onclick="selectAllNearby(true)">Select all shown</button>
+                <button class="btn-small" onclick="selectAllNearby(false)">Clear selection</button>
+                <button class="btn-small btn-primary-dark" id="inviteAllNearbyBtn" onclick="inviteAllNearby()" disabled>Invite selected</button>
+            </div>
+            <div id="recommendedMemberSections" class="recommended-sections">
+                <div class="empty-state">Finding relevant NotifyUs members…</div>
+            </div>
         </div>
     </div>
 
@@ -1211,7 +1225,7 @@ window.openAddMemberModal = async function() {
   $("emailInviteInput").value = "";
   selectedNearbyIds.clear();
   renderInviteTurnstile();
-  await loadNearbyUsers();
+  await renderMemberSuggestions();
   updateEmailInviteAction();
 };
 window.closeModal = function(id) { $(id)?.classList.remove("active"); };
@@ -1243,54 +1257,90 @@ function matchesNearby(profile) {
   // Country-only matches are intentionally not treated as nearby.
   return false;
 }
-async function loadNearbyUsers() {
-  $("nearbyUsersList").innerHTML = `<div class="empty-state">Finding NotifyUs members near your registered location…</div>`;
-  try {
-    const users = await fetchCandidateUsers();
-    const nearby = users.filter(u => !isAlreadyMember(u.id) && matchesNearby(u));
-    if (!nearby.length) {
-      $("nearbyUsersList").innerHTML = `<div class="empty-state">No nearby accounts found. Check that your profile and other members have a city or district saved.</div>`;
-      $("inviteAllNearbyBtn").disabled = true;
-      return;
-    }
-    $("nearbyUsersList").innerHTML = nearby.map(u => {
-      const loc = getLocationParts(u);
-      const locality = [loc.city,loc.district].filter(Boolean).join(", ") || (getCoordinates(u) && getCoordinates(currentUserProfile) ? "Within 50 km" : "Nearby");
-      const badge = getVerificationBadge(u);
-      return `<label class="nearby-user"><input type="checkbox" class="nearby-check" value="${esc(u.id)}" onchange="toggleNearbySelection(this)"><span class="nearby-avatar">${u.photoURL || u.profilePicture ? `<img src="${esc(u.photoURL || u.profilePicture)}" alt="">` : esc(initials(u.fullName || u.name))}</span><span class="nearby-info"><strong>${esc(u.fullName || u.name || "NotifyUs member")} ${badge}</strong><small>${esc(locality || u.email)}</small></span></label>`;
-    }).join("");
-    $("nearbyUsersList").dataset.ids = JSON.stringify(nearby.map(u => u.id));
-    $("inviteAllNearbyBtn").disabled = true;
-  } catch (err) { console.error(err); $("nearbyUsersList").innerHTML = `<div class="empty-state error-text">Could not load nearby users. Check your Firestore access.</div>`; }
+function profileTextValues(profile, keys) {
+  const out=[];
+  for (const key of keys) {
+    const value=profile?.[key];
+    if (Array.isArray(value)) out.push(...value.map(x=>String(x?.name || x?.title || x || "").trim().toLowerCase()));
+    else if (typeof value==="string" && value.trim()) out.push(...value.split(/[,;|]/).map(x=>x.trim().toLowerCase()));
+  }
+  return [...new Set(out.filter(Boolean))];
 }
-window.toggleNearbySelection = function(input) {
-  if (input.checked) selectedNearbyIds.add(input.value); else selectedNearbyIds.delete(input.value);
-  $("inviteAllNearbyBtn").disabled = !turnstileToken || selectedNearbyIds.size === 0;
-};
-window.selectAllNearby = function(checked) {
-  document.querySelectorAll(".nearby-check").forEach(el => { el.checked = checked; if (checked) selectedNearbyIds.add(el.value); else selectedNearbyIds.delete(el.value); });
-  $("inviteAllNearbyBtn").disabled = !turnstileToken || selectedNearbyIds.size === 0;
-};
-window.searchPlatformUsers = async function() {
-  const term = $("searchUserInput").value.trim().toLowerCase();
-  const container = $("userSearchResults");
-  if (term.length < 2) { container.innerHTML = `<div class="empty-state">Type at least two characters.</div>`; return; }
-  container.innerHTML = `<div class="empty-state">Searching NotifyUs…</div>`;
+function profileConnectionIds(profile) {
+  const keys=["friends","friendIds","connections","connectionIds","following","followingIds","contacts","contactIds"];
+  const ids=[];
+  keys.forEach(k=>{const v=profile?.[k];if(Array.isArray(v))v.forEach(x=>{const id=typeof x==="string"?x:(x?.uid||x?.userId||x?.id);if(id)ids.push(String(id));});});
+  return [...new Set(ids)];
+}
+function getSuggestionReason(profile, allUsers) {
+  const mine=getLocationParts(currentUserProfile), theirs=getLocationParts(profile);
+  if (mine.city && theirs.city && mine.city===theirs.city) return `Same city: ${theirs.city}`;
+  if (mine.district && theirs.district && mine.district===theirs.district) return `Same district: ${theirs.district}`;
+  const a=getCoordinates(currentUserProfile), b=getCoordinates(profile);
+  if(a&&b){const km=distanceKm(a,b);if(km<=50)return `Nearby · approximately ${Math.round(km)} km away`;}
+  const myInst=profileTextValues(currentUserProfile,["institution","university","school","organisation","organization"]);
+  const theirInst=profileTextValues(profile,["institution","university","school","organisation","organization"]);
+  const commonInst=myInst.find(x=>theirInst.includes(x)); if(commonInst)return `Related institution: ${commonInst}`;
+  const myInterests=profileTextValues(currentUserProfile,["interests","skills","fieldsOfInterest"]);
+  const theirInterests=profileTextValues(profile,["interests","skills","fieldsOfInterest"]);
+  const common=myInterests.filter(x=>theirInterests.includes(x));
+  if(common.length)return `Related interests: ${common.slice(0,2).join(", ")}`;
+  const myCommunities=profileTextValues(currentUserProfile,["communityIds","communities","organisationIds","organizationIds"]);
+  const theirCommunities=profileTextValues(profile,["communityIds","communities","organisationIds","organizationIds"]);
+  if(myCommunities.some(x=>theirCommunities.includes(x)))return "Member of a related community";
+  const myLinks=new Set(profileConnectionIds(currentUserProfile));
+  const theirLinks=profileConnectionIds(profile);
+  if(theirLinks.some(x=>myLinks.has(x)))return "You may share a connection";
+  return "Other NotifyUs member";
+}
+function getSuggestionGroup(profile, allUsers) {
+  const mine=getLocationParts(currentUserProfile), theirs=getLocationParts(profile);
+  const myLinks=new Set(profileConnectionIds(currentUserProfile));
+  if(profileConnectionIds(profile).some(x=>myLinks.has(x)))return "Friends of your friends";
+  if((mine.city&&theirs.city&&mine.city===theirs.city)||(mine.district&&theirs.district&&mine.district===theirs.district)||((getCoordinates(profile)&&getCoordinates(currentUserProfile))&&distanceKm(getCoordinates(profile),getCoordinates(currentUserProfile))<=50))return "People near your location";
+  const reason=getSuggestionReason(profile,allUsers);
+  if(reason.startsWith("Related institution")||reason.startsWith("Related interests"))return "Related profiles";
+  if(reason.includes("related community"))return "People from related communities";
+  return "Other NotifyUs members";
+}
+function renderRecommendationPerson(u, reason) {
+  const name=u.fullName||u.name||"NotifyUs member", photo=u.photoURL||u.profilePicture||u.avatarUrl;
+  return `<label class="recommendation-person"><input type="checkbox" class="nearby-check" value="${esc(u.id)}" onchange="toggleNearbySelection(this)"><span class="nearby-avatar">${photo?`<img src="${esc(photo)}" alt="">`:esc(initials(name))}</span><span class="recommendation-person-info"><strong>${esc(name)} ${getVerificationBadge(u)}</strong><small>${esc([u.headline,u.institution,u.university,u.email].filter(Boolean).slice(0,2).join(" · "))}</small><span class="recommendation-reason">${esc(reason)}</span></span><button type="button" class="btn-add-user" onclick="event.preventDefault();addUserToCommunity('${esc(u.id)}','${esc(name)}')">Add</button></label>`;
+}
+async function renderMemberSuggestions() {
+  const container=$("recommendedMemberSections");
+  container.innerHTML=`<div class="empty-state">Finding relevant NotifyUs members…</div>`;
   try {
-    const users = await fetchCandidateUsers();
-    const found = users.filter(u => !isAlreadyMember(u.id) && `${u.fullName || u.name || ""} ${u.email || ""}`.toLowerCase().includes(term)).slice(0,30);
-    if (!found.length) {
-      const looksEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(term);
-      container.innerHTML = `<div class="empty-state">${looksEmail ? `This email is not linked to an available NotifyUs account. Use the email invitation field below.` : "No available NotifyUs account found."}</div>`;
-      if (looksEmail) { $("emailInviteInput").value = term; updateEmailInviteAction(); }
-      return;
-    }
-    container.innerHTML = found.map(u => {
-      const badge = getVerificationBadge(u);
-      const photo = u.photoURL || u.profilePicture;
-      return `<div class="user-result-item"><div class="info">${photo ? `<img src="${esc(photo)}" alt="">` : `<span class="nearby-avatar">${esc(initials(u.fullName || u.name))}</span>`}<div class="user-result-text"><strong>${esc(u.fullName || u.name || "NotifyUs user")} ${badge}</strong><span>${esc(u.email || "")}</span></div></div><button class="btn-add-user" onclick="addUserToCommunity('${esc(u.id)}','${esc(u.fullName || u.name || "NotifyUs user")}')">Add</button></div>`;
-    }).join("");
-  } catch (err) { console.error(err); container.innerHTML = `<div class="empty-state error-text">Search failed. Try again.</div>`; }
+    const users=await fetchCandidateUsers();
+    const candidates=users.filter(u=>!isAlreadyMember(u.id));
+    const groups=["Friends of your friends","People near your location","Related profiles","People from related communities","Other NotifyUs members"];
+    const grouped=Object.fromEntries(groups.map(g=>[g,[]]));
+    candidates.forEach(u=>{const group=getSuggestionGroup(u,users);grouped[group].push(u);});
+    const reasons={"Friends of your friends":"People whose profile connection lists overlap with connections recorded on your profile.","People near your location":"People sharing your city or district, or within 50 km where coordinates are available.","Related profiles":"People with a similar institution, interests, skills or professional/academic profile.","People from related communities":"People whose profile lists a community or organisation in common with yours.","Other NotifyUs members":"More people on NotifyUs who may be relevant to discover."};
+    let html="";
+    groups.forEach(group=>{
+      const list=grouped[group];
+      if(!list.length)return;
+      html+=`<section class="recommendation-group"><div class="recommendation-group-title"><span>${esc(group)}</span><span class="recommendation-count">${list.length} people</span></div><p class="recommendation-group-reason">${esc(reasons[group])}</p><div class="recommendation-list">${list.map(u=>renderRecommendationPerson(u,getSuggestionReason(u,users))).join("")}</div></section>`;
+    });
+    container.innerHTML=html||`<div class="empty-state">No new NotifyUs members are available to suggest right now.</div>`;
+    $("inviteAllNearbyBtn").disabled=true;
+  } catch(err){console.error(err);container.innerHTML=`<div class="empty-state error-text">Could not load suggestions. Check Firestore access to user profiles.</div>`;}
+}
+async function loadNearbyUsers(){return renderMemberSuggestions();}
+window.refreshMemberSuggestions=async function(){loadedUsers=[];selectedNearbyIds.clear();await renderMemberSuggestions();};
+window.toggleNearbySelection=function(input){if(input.checked)selectedNearbyIds.add(input.value);else selectedNearbyIds.delete(input.value);$("inviteAllNearbyBtn").disabled=!turnstileToken||selectedNearbyIds.size===0;};
+window.selectAllNearby=function(checked){document.querySelectorAll("#recommendedMemberSections .nearby-check").forEach(el=>{el.checked=checked;if(checked)selectedNearbyIds.add(el.value);else selectedNearbyIds.delete(el.value);});$("inviteAllNearbyBtn").disabled=!turnstileToken||selectedNearbyIds.size===0;};
+window.searchPlatformUsers=async function(){
+ const term=$("searchUserInput").value.trim().toLowerCase(),container=$("userSearchResults");
+ if(term.length<2){container.innerHTML=`<div class="empty-state">Type at least two characters to search.</div>`;return;}
+ container.innerHTML=`<div class="empty-state">Searching NotifyUs…</div>`;
+ try{
+  const users=await fetchCandidateUsers();
+  const found=users.filter(u=>!isAlreadyMember(u.id)&&`${u.fullName||u.name||""} ${u.email||""} ${u.institution||""} ${u.university||""}`.toLowerCase().includes(term)).slice(0,50);
+  if(!found.length){const looksEmail=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(term);container.innerHTML=`<div class="empty-state">${looksEmail?"No available NotifyUs account matches this email. You can send an email invitation below.":"No available NotifyUs account found."}</div>`;if(looksEmail){$("emailInviteInput").value=term;updateEmailInviteAction();}return;}
+  container.innerHTML=found.map(u=>renderRecommendationPerson(u,"Matched your search")).join("");
+ }catch(err){console.error(err);container.innerHTML=`<div class="empty-state error-text">Search failed. Try again.</div>`;}
 };
 function canAddMembers() { return hasPermission("manage_members"); }
 function canRemoveMembers() { return hasPermission("remove_members") || hasPermission("manage_members"); }
@@ -1376,6 +1426,7 @@ window.inviteAllNearby = async function() {
   try {
     const passcode = currentJoinPasscode();
     if (!/^\d{4}$/.test(passcode)) throw new Error("A four-digit community passcode has not been configured.");
+    if (targets.length > 5) throw new Error("Select five or fewer people per invitation batch.");
     const emails = targets.map(u => u.email.toLowerCase());
     const response = await fetch("/.netlify/functions/resend-emails", {
       method:"POST", headers:{"Content-Type":"application/json"},

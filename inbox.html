@@ -1402,6 +1402,8 @@ button {
     <i class="ph ph-list"></i>
 </button>
 
+<div id="inboxTurnstile" aria-hidden="true" style="position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden"></div>
+
 <!-- CHAT MENU -->
 <div class="modal-overlay" id="chatMenuModal" onclick="closeModal('chatMenuModal')">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
@@ -1422,8 +1424,8 @@ button {
             <i class="ph ph-images"></i> Media and documents
         </button>
 
-        <button class="menu-option" onclick="showToast('Notification settings will be available here.')">
-            <i class="ph ph-bell-slash"></i> Mute notifications
+        <button class="menu-option" id="muteEmailMenuAction" onclick="toggleEmailMuteForCurrentChat()">
+            <i class="ph ph-envelope-simple-slash"></i> Mute email notifications
         </button>
     </div>
 </div>
@@ -1433,6 +1435,8 @@ button {
     <button onclick="replyToSelected()"><i class="ph ph-arrow-bend-up-left"></i> Reply</button>
     <button id="editMessageAction" onclick="editSelectedMessage()" style="display:none"><i class="ph ph-pencil-simple"></i> Edit</button>
     <button id="deleteMessageAction" class="danger" onclick="deleteSelectedMessage()" style="display:none"><i class="ph ph-trash"></i> Delete</button>
+    <button id="muteSenderEmailAction" onclick="toggleEmailMuteForSelectedSender()" style="display:none"><i class="ph ph-envelope-simple-slash"></i> Mute email notifications from this person</button>
+    <button id="emailMessageAction" onclick="emailSelectedMessage()" style="display:none"><i class="ph ph-envelope"></i> Email everyone about this message</button>
     <div class="menu-divider"></div>
     <div class="reaction-grid" aria-label="Choose a reaction">
         <button title="Like" onclick="reactToSelected('👍')">👍</button>
@@ -1863,12 +1867,14 @@ async function initializeDirectChat(conversationId) {
         participants,
         name:other.fullName || other.name || other.nickname || "User",
         photo:other.photoURL || other.profilePicture || "",
-        phone:other.phoneNumber || ""
+        phone:other.phoneNumber || "",
+        email:other.email || other.emailAddress || other.contactEmail || ""
     };
 
     memberProfiles[otherUserId] = other;
 
     setHeader(chatContext.name,chatContext.photo,"Direct message",isVerifiedProfile(other));
+    updateEmailMuteMenuLabel();
 
     await loadIdentityOptions();
 
@@ -2071,79 +2077,106 @@ function setupTopics(topics) {
    10. MESSAGE LISTENER
 ========================================= */
 
-function startMessageListener() {
+async function startMessageListener() {
 
     if (messageUnsubscribe) {
         messageUnsubscribe();
+        messageUnsubscribe = null;
     }
 
     const container = $("messages");
+    const contextKey = [currentUser?.uid,chatContext?.type,chatContext?.id,
+        chatContext?.type === "group" ? activeTopic : "direct"].join("|");
 
-    container.innerHTML = "";
+    // Never mix messages from a previous conversation or group topic.
+    lastMessages = [];
+    container.innerHTML = `<div class="empty-state">Opening saved messages...</div>`;
 
-    restoreLocalMessages().then(cached => {
-        if (cached.length && !lastMessages.length) {
-            lastMessages = cached.sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
-            renderMessages(lastMessages);
-        }
-    });
+    const cached = await restoreLocalMessages();
+    if (contextKey !== [currentUser?.uid,chatContext?.type,chatContext?.id,
+        chatContext?.type === "group" ? activeTopic : "direct"].join("|")) return;
 
-    let query;
+    lastMessages = cached.sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+    if (lastMessages.length) {
+        renderMessages(lastMessages);
+    } else {
+        container.innerHTML = `<div class="empty-state">Checking for messages...</div>`;
+    }
+
+    let query = db.collection("messages");
 
     if (chatContext.type === "group") {
-
-        query = db.collection("messages")
-            .where("groupId","==",chatContext.id)
-            .where("topicId","==",activeTopic)
-            .orderBy("createdAt","asc")
-        ;
-
+        query = query.where("groupId","==",chatContext.id)
+                     .where("topicId","==",activeTopic);
     } else {
+        query = query.where("conversationId","==",chatContext.id);
+    }
 
-        query = db.collection("messages")
-            .where("conversationId","==",chatContext.id)
-            .orderBy("createdAt","asc")
-        ;
+    query = query.orderBy("createdAt","asc");
 
+    // On a returning visit, request only messages newer than the newest
+    // locally archived message. A short overlap protects against timestamp ties;
+    // message IDs deduplicate the overlap locally.
+    if (lastMessages.length) {
+        const newestMillis = Math.max(...lastMessages.map(m => dateValue(m.createdAt)));
+        if (newestMillis > 0) {
+            query = query.startAfter(new Date(newestMillis - 1000));
+        }
     }
 
     messageUnsubscribe = query.onSnapshot(snapshot => {
-
         const nearBottom =
             container.scrollHeight - container.scrollTop -
             container.clientHeight < 130;
 
-        const previousHeight = container.scrollHeight;
-
-        const liveMessages = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
+        const changed = snapshot.docChanges();
         const merged = new Map(lastMessages.map(message => [message.id,message]));
-        liveMessages.forEach(message => merged.set(message.id,message));
-        lastMessages = Array.from(merged.values()).sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+
+        changed.forEach(change => {
+            const message = {id:change.doc.id,...change.doc.data()};
+            if (change.type === "removed") {
+                merged.delete(message.id);
+                deleteLocalMessageArchive(message.id);
+            } else {
+                merged.set(message.id,message);
+                if (message.mediaURL || message.fileURL) cacheMessageMedia(message);
+            }
+        });
+
+        // Also merge the returned documents so the initial empty-cache sync works.
+        snapshot.docs.forEach(doc => merged.set(doc.id,{id:doc.id,...doc.data()}));
+
+        lastMessages = Array.from(merged.values())
+            .sort((a,b) => dateValue(a.createdAt)-dateValue(b.createdAt));
+
         saveLocalMessages(lastMessages);
-        liveMessages.forEach(message => { if (message.mediaURL || message.fileURL) cacheMessageMedia(message); });
         renderMessages(lastMessages);
 
         if (nearBottom) {
             scrollToBottom();
-        } else if (snapshot.docChanges().some(c => c.type === "added")) {
+        } else if (changed.some(change => change.type === "added")) {
             $("scrollDown").classList.add("show");
         }
 
     },error => {
-
         console.error("Message listener error:",error);
 
-        container.innerHTML = `
-            <div class="empty-state">
-                Unable to load messages.<br>
-                ${esc(error.message)}
-            </div>
-        `;
-
+        // Keep cached history visible when offline or when Firebase is unavailable.
+        if (!lastMessages.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    No saved messages are available offline.<br>
+                    ${esc(error.message)}
+                </div>`;
+        } else {
+            const notice = document.createElement("div");
+            notice.className = "empty-state";
+            notice.style.cssText = "padding:6px;font-size:11px;color:#64748b";
+            notice.textContent = "Showing saved messages. Synchronisation will resume when connected.";
+            container.prepend(notice);
+        }
     });
-
 }
-
 
 /* =========================================
    11. RENDER ALL MESSAGES
@@ -2593,6 +2626,13 @@ function openContextMenu(event,message) {
         message.senderId === currentUser.uid && !!message.text ? "flex" : "none";
     if (deleteAction) deleteAction.style.display =
         canDeleteMessage(message) ? "flex" : "none";
+    const muteAction = $("muteSenderEmailAction");
+    if (muteAction) muteAction.style.display =
+        message.senderId !== currentUser.uid ? "flex" : "none";
+    const emailAction = $("emailMessageAction");
+    if (emailAction) emailAction.style.display =
+        message.senderId === currentUser.uid && chatContext?.type === "group" ? "flex" : "none";
+    if (emailAction) emailAction.textContent = "✉ Email everyone about this message";
 
     menu.classList.add("show");
     let x = event ? event.clientX : 20;
@@ -2715,6 +2755,206 @@ async function reactToSelected(emoji) {
 
 
 /* =========================================
+   EMAIL NOTIFICATIONS — SAME RESEND ENDPOINT
+   Uses the dashboard's invisible Turnstile flow.
+========================================= */
+let inboxTurnstileWidgetId = null;
+let inboxTurnstileLoadPromise = null;
+
+function loadInboxTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (!inboxTurnstileLoadPromise) {
+        inboxTurnstileLoadPromise = new Promise((resolve,reject) => {
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.async = true;
+            script.defer = true;
+            script.onload = () => {
+                const started = Date.now();
+                const poll = setInterval(() => {
+                    if (window.turnstile) { clearInterval(poll); resolve(); }
+                    else if (Date.now() - started > 10000) { clearInterval(poll); reject(new Error("Email security verification did not load.")); }
+                },100);
+            };
+            script.onerror = () => reject(new Error("Could not load email security verification."));
+            document.head.appendChild(script);
+        });
+    }
+    return inboxTurnstileLoadPromise;
+}
+
+async function getInboxTurnstileToken() {
+    await loadInboxTurnstile();
+    return new Promise((resolve,reject) => {
+        let settled = false;
+        const finish = (fn,value) => { if (settled) return; settled = true; fn(value); };
+        try {
+            const options = {
+                sitekey:"0x4AAAAAAG2te920lxHl6MRJ",
+                size:"invisible",
+                callback:token => finish(resolve,token),
+                "error-callback":() => finish(reject,new Error("Email security verification failed.")),
+                "expired-callback":() => finish(reject,new Error("Email security verification expired. Please try again."))
+            };
+            if (inboxTurnstileWidgetId === null) {
+                inboxTurnstileWidgetId = window.turnstile.render("#inboxTurnstile",options);
+            } else {
+                window.turnstile.reset(inboxTurnstileWidgetId);
+                window.turnstile.execute(inboxTurnstileWidgetId);
+                return;
+            }
+            window.turnstile.execute(inboxTurnstileWidgetId);
+        } catch(error) { finish(reject,error); }
+    });
+}
+
+async function sendInboxEmail(to,subject,textBody) {
+    const recipient = String(to || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error("The recipient has no valid email address.");
+    const token = await getInboxTurnstileToken();
+    const response = await fetch("/.netlify/functions/resend-emails",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({to:recipient,subject,text:textBody,turnstileToken:token})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success === false || result.error) {
+        throw new Error(result.message || result.error || `Email service returned ${response.status}`);
+    }
+    return result;
+}
+
+function profileEmail(profile={}) {
+    return String(profile.email || profile.emailAddress || profile.contactEmail || "").trim().toLowerCase();
+}
+
+async function isEmailMutedByRecipient(recipientUid,senderUid=currentUser?.uid) {
+    if (!recipientUid || !senderUid) return false;
+    try {
+        const snap = await db.collection("users").doc(recipientUid).get();
+        const data = snap.exists ? snap.data() : {};
+        const muted = Array.isArray(data.mutedEmailSenders) ? data.mutedEmailSenders : [];
+        return muted.includes(senderUid);
+    } catch(error) {
+        console.warn("Could not check recipient email mute preference:",error);
+        // Fail closed: do not bypass a recipient's preference if it cannot be checked.
+        return true;
+    }
+}
+
+async function setEmailMuteForUser(targetUid,muted) {
+    if (!currentUser || !targetUid || targetUid === currentUser.uid) return;
+    const ref = db.collection("users").doc(currentUser.uid);
+    if (muted) await ref.set({mutedEmailSenders:FV.arrayUnion(targetUid)},{merge:true});
+    else await ref.set({mutedEmailSenders:FV.arrayRemove(targetUid)},{merge:true});
+    const snap = await ref.get();
+    userProfile = {...userProfile,...(snap.exists ? snap.data() : {})};
+}
+
+function isEmailMuted(targetUid) {
+    return Array.isArray(userProfile.mutedEmailSenders) && userProfile.mutedEmailSenders.includes(targetUid);
+}
+
+async function toggleEmailMuteForCurrentChat() {
+    if (!chatContext || chatContext.type !== "direct" || !chatContext.otherUserId) {
+        showToast("For a group, use the sender's message menu to mute that person's email notifications.");
+        return;
+    }
+    const targetUid = chatContext.otherUserId;
+    const currentlyMuted = isEmailMuted(targetUid);
+    try {
+        await setEmailMuteForUser(targetUid,!currentlyMuted);
+        showToast(currentlyMuted ? "Email notifications from this person are unmuted." : "Email notifications from this person are muted.");
+        $("chatMenuModal")?.classList.remove("show");
+        updateEmailMuteMenuLabel();
+    } catch(error) { showToast("Could not update email mute: " + error.message); }
+}
+
+async function toggleEmailMuteForSelectedSender() {
+    const targetUid = selectedMessage?.senderId;
+    if (!targetUid || targetUid === currentUser.uid) return;
+    const currentlyMuted = isEmailMuted(targetUid);
+    try {
+        await setEmailMuteForUser(targetUid,!currentlyMuted);
+        $("contextMenu").classList.remove("show");
+        showToast(currentlyMuted ? "Email notifications from this person are unmuted." : "Email notifications from this person are muted.");
+    } catch(error) { showToast("Could not update email mute: " + error.message); }
+}
+
+function updateEmailMuteMenuLabel() {
+    const button = $("muteEmailMenuAction");
+    if (!button) return;
+    if (!chatContext || chatContext.type !== "direct") {
+        button.style.display = "none";
+        return;
+    }
+    button.style.display = "flex";
+    const muted = isEmailMuted(chatContext.otherUserId);
+    button.innerHTML = muted
+        ? '<i class="ph ph-envelope"></i> Unmute email notifications'
+        : '<i class="ph ph-envelope-simple-slash"></i> Mute email notifications';
+}
+
+async function sendDirectMessageEmailNotification(messageText) {
+    if (!chatContext || chatContext.type !== "direct") return;
+    const recipientUid = chatContext.otherUserId;
+    const recipientProfile = memberProfiles[recipientUid] || {};
+    const email = chatContext.email || profileEmail(recipientProfile);
+    if (!email) { showToast("Message sent, but this person has no email address on their profile."); return; }
+    if (await isEmailMutedByRecipient(recipientUid)) {
+        showToast("Message sent. The recipient has muted email notifications from you.");
+        return;
+    }
+    const senderName = userProfile.fullName || currentUser.displayName || "A NotifyUs user";
+    const subject = `New NotifyUs message from ${senderName}`;
+    const textBody = [
+        `Hello ${chatContext.name || "there"},`,
+        "",
+        `${senderName} sent you a message on Notify Us We Chat:`,
+        "",
+        messageText,
+        "",
+        "Open NotifyUs to reply in your inbox.",
+        "",
+        "Notify Us We Chat"
+    ].join("\n");
+    await sendInboxEmail(email,subject,textBody);
+    showToast("Email notification sent successfully.");
+}
+
+async function emailSelectedMessage() {
+    const message = selectedMessage;
+    $("contextMenu").classList.remove("show");
+    if (!message || chatContext?.type !== "group" || message.senderId !== currentUser.uid) return;
+    const recipients = Object.entries(memberProfiles)
+        .filter(([uid,profile]) => uid !== currentUser.uid && profileEmail(profile))
+        .map(([uid,profile]) => ({uid,email:profileEmail(profile),name:profile.fullName || profile.name || "Member"}));
+    if (!recipients.length) { showToast("No group members have valid email addresses."); return; }
+    if (!confirm(`Send this message by email to group members who have not muted email notifications from you?`)) return;
+    let sent = 0, skipped = 0, failed = 0;
+    for (const person of recipients) {
+        try {
+            if (await isEmailMutedByRecipient(person.uid)) { skipped++; continue; }
+            const subject = `NotifyUs group message: ${chatContext.name || "Group"}`;
+            const body = [
+                `Hello ${person.name},`,
+                "",
+                `${userProfile.fullName || currentUser.displayName || "A group member"} posted a message in ${chatContext.name || "your group"}:`,
+                "",
+                message.text || (message.fileName ? `Attachment: ${message.fileName}` : "A media message was shared."),
+                "",
+                "Open NotifyUs to view the conversation and reply.",
+                "",
+                "Notify Us We Chat"
+            ].join("\n");
+            await sendInboxEmail(person.email,subject,body);
+            sent++;
+        } catch(error) { failed++; console.error("Group message email failed:",person.email,error); }
+    }
+    showToast(`Email results: ${sent} sent, ${skipped} muted, ${failed} failed.`);
+}
+
+/* =========================================
    17. SEND MESSAGE
 ========================================= */
 
@@ -2801,6 +3041,17 @@ async function sendMessage() {
         cancelReply();
 
         await stopTyping();
+
+        if (chatContext.type === "direct") {
+            const shouldEmail = confirm(`Your message was sent to ${chatContext.name || "the recipient"}. Would you also like to send an email notification?`);
+            if (shouldEmail) {
+                try { await sendDirectMessageEmailNotification(text); }
+                catch(emailError) {
+                    console.error("Direct message email failed:",emailError);
+                    showToast("Chat message sent, but email could not be sent: " + emailError.message);
+                }
+            }
+        }
 
     } catch(error) {
 
@@ -3397,6 +3648,21 @@ async function sendMediaMessage(media) {
     await batch.commit();
 
     cancelReply();
+
+    if (chatContext.type === "direct") {
+        const description = media.type.startsWith("image") ? "A photo was shared with you." :
+            media.type.startsWith("video") ? "A video was shared with you." :
+            media.type.startsWith("audio") ? "A voice message was shared with you." :
+            `A document was shared with you: ${media.name || "attachment"}.`;
+        const shouldEmail = confirm(`Your attachment was sent to ${chatContext.name || "the recipient"}. Would you also like to send an email notification?`);
+        if (shouldEmail) {
+            try { await sendDirectMessageEmailNotification(description); }
+            catch(emailError) {
+                console.error("Attachment email notification failed:",emailError);
+                showToast("Attachment sent, but email could not be sent: " + emailError.message);
+            }
+        }
+    }
 
 }
 

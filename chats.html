@@ -248,6 +248,21 @@ main{max-width:700px;margin:auto;padding:16px}
   gap:8px;
   align-items:center;
 }
+.chat-name-row{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+.chat-name-row .chat-name{min-width:0}
+.chat-verification-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  line-height:1;
+  flex-shrink:0;
+}
 .chat-name{
   font-size:14px;
   font-weight:700;
@@ -1148,14 +1163,60 @@ window.openCommunityChats = function() {
 };
 
 /* =========================================================
+   USER VERIFICATION BADGE
+   Uses the same fields and colours as index.html.
+========================================================= */
+
+function getUserVerificationBadge(profile) {
+  if (!profile) return "";
+
+  const verified = profile.verified === true;
+  const level = String(
+    profile.verificationLevel ||
+    profile.verificationBadge ||
+    profile.badge ||
+    ""
+  ).toLowerCase();
+
+  if (!verified && !level) return "";
+
+  const colors = {
+    blue:"#1a73e8",
+    yellow:"#e6b800",
+    red:"#d62828"
+  };
+
+  const color = colors[level] || "#1a73e8";
+  const label = level ? `${level} verification` : "Verified";
+
+  return `<i class="ph-fill ph-seal-check chat-verification-badge"
+            style="color:${color}"
+            title="${esc(label)}"
+            aria-label="${esc(label)}"></i>`;
+}
+
+/* =========================================================
    INBOX: DIRECT CONVERSATIONS
 ========================================================= */
 
 function loadInbox() {
   const container = $("chatListContainer");
 
-  container.innerHTML =
-    `<div class="muted">Loading conversations...</div>`;
+  const cacheKey = `notifyus_chatlist_${currentUser.uid}`;
+  let hasCachedRows = false;
+  try {
+    const cachedRows = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+    if (Array.isArray(cachedRows) && cachedRows.length) {
+      inboxChats = cachedRows;
+      renderChats(cachedRows,false);
+      hasCachedRows = true;
+    }
+  } catch (cacheError) {
+    console.warn("Could not restore saved conversation list:",cacheError);
+  }
+  if (!hasCachedRows) {
+    container.innerHTML = `<div class="muted">Loading conversations...</div>`;
+  }
 
   unsubInbox = db.collection("conversations")
     .where("participants","array-contains",currentUser.uid)
@@ -1186,20 +1247,49 @@ function loadInbox() {
           id:doc.id,
           name:profile.fullName || profile.nickname || "Unknown user",
           avatar:profile.photoURL || profile.profilePicture || "",
+          verificationBadge:getUserVerificationBadge(profile),
+          verified:profile.verified === true ||
+            !!(profile.verificationLevel || profile.verificationBadge || profile.badge),
           preview:conversation.lastMessage || "No messages yet",
           updatedAt:conversation.updatedAt,
           unread:readUserUnread(conversation)
         });
       }
 
+      // Verified users with unread messages are shown first.
+      // Other unread conversations follow, then read conversations.
+      const timestamp = value => {
+        if (!value) return 0;
+        if (typeof value.toMillis === "function") return value.toMillis();
+        if (value.seconds) return value.seconds * 1000;
+        const parsed = new Date(value).getTime();
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
+
+      rows.sort((a,b) => {
+        const priority = chat => chat.verified && chat.unread > 0 ? 2 :
+          chat.unread > 0 ? 1 : 0;
+        return priority(b) - priority(a) ||
+          timestamp(b.updatedAt) - timestamp(a.updatedAt);
+      });
+
       inboxChats = rows;
       renderChats(rows,false);
+      try {
+        localStorage.setItem(cacheKey,JSON.stringify(rows.map(row => ({
+          ...row,
+          updatedAt:timestamp(row.updatedAt)
+        }))));
+      } catch (cacheError) {
+        console.warn("Could not save conversation list locally:",cacheError);
+      }
 
       refreshBottomUnreadBadge();
 
     },error => {
       console.error("Inbox listener:",error);
-      container.innerHTML = errorBox(error);
+      if (!hasCachedRows) container.innerHTML = errorBox(error);
+      else showToast("Showing saved conversations. Reconnect to synchronise.");
     });
 }
 
@@ -1246,31 +1336,55 @@ function loadGroups() {
 
     for (const doc of snapshot.docs) {
       const group = doc.data();
+      let memberData = null;
+      let membershipVerified = false;
+
+      // Privacy first: verify membership before reading or displaying
+      // any message preview, sender, timestamp or unread information.
+      try {
+        const memberSnap = await db.collection("groups")
+          .doc(doc.id)
+          .collection("members")
+          .doc(currentUser.uid)
+          .get();
+
+        if (memberSnap.exists) {
+          memberData = memberSnap.data() || {};
+          const status = String(memberData.status || "active").toLowerCase();
+          membershipVerified = !["pending", "removed", "declined", "rejected", "inactive", "left"].includes(status);
+        }
+      } catch (error) {
+        // Never fall back to group.lastMessage when membership cannot
+        // be verified (for example, during a poor network connection).
+        console.warn("Could not verify group membership:", doc.id, error);
+        rows.push({
+          id:doc.id,
+          name:group.name || "Unnamed group",
+          avatar:group.logoUrl || group.photoURL || "",
+          preview:"Connection issue. Reconnect to check group membership.",
+          updatedAt:null,
+          unread:0,
+          membershipState:"unknown"
+        });
+        continue;
+      }
+
+      if (!membershipVerified) {
+        rows.push({
+          id:doc.id,
+          name:group.name || "Unnamed group",
+          avatar:group.logoUrl || group.photoURL || "",
+          preview:"You are not a member of this group.",
+          updatedAt:null,
+          unread:0,
+          membershipState:"not-member"
+        });
+        continue;
+      }
 
       let unread = readUserUnread(group);
-
-      // If the group stores unread count in the member record,
-      // use that value as a fallback.
       if (!unread) {
-        try {
-          const memberSnap = await db.collection("groups")
-            .doc(doc.id)
-            .collection("members")
-            .doc(currentUser.uid)
-            .get();
-
-          if (memberSnap.exists) {
-            const memberData = memberSnap.data();
-
-            unread = Number(
-              memberData.unreadCount ??
-              memberData.unread ??
-              0
-            ) || 0;
-          }
-        } catch(error) {
-          console.warn("Could not load group unread count:",error);
-        }
+        unread = Number(memberData?.unreadCount ?? memberData?.unread ?? 0) || 0;
       }
 
       rows.push({
@@ -1279,7 +1393,8 @@ function loadGroups() {
         avatar:group.logoUrl || group.photoURL || "",
         preview:group.lastMessage || "No messages yet",
         updatedAt:group.updatedAt,
-        unread
+        unread,
+        membershipState:"member"
       });
     }
 
@@ -1345,16 +1460,23 @@ function renderChats(chats,isGroup) {
       ? `group-details.html?id=${encodeURIComponent(chat.id)}`
       : "";
 
+    const canSeeGroupContent = !isGroup || chat.membershipState === "member";
+    const safeTime = canSeeGroupContent ? timeText(chat.updatedAt) : "";
+    const safeUnread = canSeeGroupContent ? (Number(chat.unread) || 0) : 0;
+
     return `
-      <div class="chat-item ${chat.unread > 0 ? "unread" : ""}"
+      <div class="chat-item ${safeUnread > 0 ? "unread" : ""}"
            onclick="openConversation('${esc(url)}')">
 
         ${photo(chat.avatar,chat.name,isGroup)}
 
         <div class="chat-details">
           <div class="chat-title-row">
-            <div class="chat-name">${esc(chat.name)}</div>
-            <div class="chat-time">${esc(timeText(chat.updatedAt))}</div>
+            <div class="chat-name-row">
+              <div class="chat-name">${esc(chat.name)}</div>
+              ${!isGroup ? (chat.verificationBadge || "") : ""}
+            </div>
+            <div class="chat-time">${esc(safeTime)}</div>
           </div>
 
           <div class="chat-preview">${esc(chat.preview)}</div>
@@ -1362,13 +1484,13 @@ function renderChats(chats,isGroup) {
 
         <div class="item-actions">
           ${
-            chat.unread > 0
-              ? `<span class="unread-badge">${chat.unread > 99 ? "99+" : chat.unread}</span>`
+            safeUnread > 0
+              ? `<span class="unread-badge">${safeUnread > 99 ? "99+" : safeUnread}</span>`
               : ""
           }
 
           ${
-            isGroup
+            isGroup && chat.membershipState === "member"
               ? `<button class="item-more"
                    title="Group details"
                    onclick="event.stopPropagation();openGroupDetails('${esc(chat.id)}')">
